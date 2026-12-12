@@ -1,21 +1,30 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Целуй и знакомься — Stol & Chat</title>
+  <title>Целуй и знакомься — Jonli Stol va Chat</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    /* =========================================================================
+       DIZAYN O'ZGARUVCHILARI (THEME & TOKENS)
+       ========================================================================= */
     :root {
-      --wood-1: #cf9c63;
-      --wood-2: #bd864b;
-      --wood-3: #a77138;
-      --orange-btn: #f39a27;
-      --ink: #2b1a0e;
+      --wood-1: #d4a166;
+      --wood-2: #c1894c;
+      --wood-3: #a87137;
+      --wood-border: #8c5924;
+      --orange-1: #ffb13b;
+      --orange-2: #ee8819;
+      --ink: #2a180b;
+      --muted: #6f5641;
+      --chat-bg: #f6f1ea;
       --card-bg: #ffffff;
-      --line: rgba(120, 75, 30, 0.16);
-      --yes: #2f9e44;
-      --no: #e03131;
+      --card-line: rgba(125, 80, 35, 0.16);
+      --accent-green: #2f9e44;
+      --accent-red: #e03131;
+      --accent-pink: #f03e3e;
     }
 
     * {
@@ -28,23 +37,28 @@
       padding: 0;
       min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #e8d7c3;
       color: var(--ink);
-      background: #e9d9c5;
       display: flex;
       justify-content: center;
       overflow-x: hidden;
     }
 
+    /* Mobil va Telegram Mini App konteyneri */
     #app {
       width: 100%;
       max-width: 460px;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      background: #f5efe6;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      background: var(--chat-bg);
+      box-shadow: 0 12px 32px rgba(38, 18, 4, 0.25);
+      position: relative;
     }
 
+    /* =========================================================================
+       YUQORI YOG'OCH STOL ZONASI
+       ========================================================================= */
     .table-zone {
       position: relative;
       padding: 8px 8px 10px;
@@ -58,8 +72,8 @@
           var(--wood-3) 20px,
           var(--wood-3) 36px
         );
-      border-bottom: 2px solid #9e682f;
-      box-shadow: inset 0 -6px 14px rgba(55, 28, 5, 0.22);
+      border-bottom: 2px solid var(--wood-border);
+      box-shadow: inset 0 -6px 14px rgba(52, 26, 4, 0.24);
     }
 
     .top-bar {
@@ -70,28 +84,28 @@
       margin-bottom: 6px;
     }
 
-    .balances {
+    .wallet-box {
       display: flex;
       flex-direction: column;
       gap: 2px;
-      background: rgba(52, 27, 8, 0.48);
-      border: 1px solid rgba(255, 235, 200, 0.35);
+      background: rgba(48, 25, 7, 0.52);
+      border: 1px solid rgba(255, 236, 204, 0.35);
       border-radius: 12px;
       padding: 4px 9px;
       color: #fff;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .bal-row {
+    .wallet-row {
       display: flex;
       align-items: center;
       gap: 5px;
       line-height: 1.2;
     }
 
-    .top-controls {
+    .top-btns {
       display: flex;
       align-items: center;
       gap: 5px;
@@ -101,8 +115,8 @@
       width: 33px;
       height: 33px;
       border-radius: 50%;
-      border: 2px solid #fff3dc;
-      background: linear-gradient(180deg, #ffae38, var(--orange-btn));
+      border: 2px solid #fff4de;
+      background: linear-gradient(180deg, var(--orange-1), var(--orange-2));
       color: #fff;
       font-size: 11.5px;
       font-weight: 900;
@@ -110,17 +124,18 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 3px 6px rgba(70, 35, 5, 0.35);
+      box-shadow: 0 3px 6px rgba(65, 32, 4, 0.35);
       padding: 0;
+      transition: transform 0.12s ease;
     }
 
     .round-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.93);
     }
 
     .table-badge {
-      background: rgba(52, 27, 8, 0.52);
-      border: 1px solid rgba(255, 235, 200, 0.35);
+      background: rgba(48, 25, 7, 0.54);
+      border: 1px solid rgba(255, 236, 204, 0.35);
       border-radius: 11px;
       padding: 4px 8px;
       color: #fff;
@@ -133,20 +148,21 @@
     .table-badge b {
       display: block;
       font-size: 13px;
-      color: #ffe39f;
+      color: #ffe4a3;
     }
 
-    .sub-pills {
+    .status-strip {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
-      margin: -2px 0 6px 58px;
+      margin: -1px 0 6px 58px;
       flex-wrap: wrap;
     }
 
-    .mini-pill {
-      background: rgba(65, 34, 10, 0.58);
-      color: #fff7e6;
+    .status-chip {
+      background: rgba(58, 30, 8, 0.58);
+      color: #fff8ea;
       border-radius: 999px;
       padding: 2px 8px;
       font-size: 10px;
@@ -155,7 +171,20 @@
       cursor: pointer;
     }
 
-    .seats-board {
+    .live-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #69db7c;
+      margin-right: 4px;
+      box-shadow: 0 0 6px #69db7c;
+    }
+
+    /* =========================================================================
+       STOL ATROFIDAGI 10 TA O'RIN VA MARKAZIY SHISHA
+       ========================================================================= */
+    .seats-grid {
       position: relative;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -170,11 +199,21 @@
       align-items: center;
       cursor: pointer;
       user-select: none;
+      transition: transform 0.15s ease;
+    }
+
+    .seat:active {
+      transform: scale(0.96);
     }
 
     .seat.selected .avatar-box {
       outline: 3px solid #fff275;
-      box-shadow: 0 0 12px rgba(255, 242, 117, 0.85);
+      box-shadow: 0 0 12px rgba(255, 242, 117, 0.9);
+    }
+
+    .seat.targeted .avatar-box {
+      outline: 3px solid #ff6b6b;
+      box-shadow: 0 0 14px rgba(255, 107, 107, 0.95);
     }
 
     .crown-top {
@@ -184,6 +223,7 @@
       transform: translateX(-50%);
       font-size: 15px;
       z-index: 4;
+      pointer-events: none;
     }
 
     .hat-left {
@@ -192,7 +232,8 @@
       left: 2px;
       font-size: 13px;
       z-index: 4;
-      transform: rotate(-18deg);
+      transform: rotate(-16deg);
+      pointer-events: none;
     }
 
     .badge-right {
@@ -201,6 +242,7 @@
       right: 2px;
       font-size: 12px;
       z-index: 4;
+      pointer-events: none;
     }
 
     .avatar-box {
@@ -208,7 +250,7 @@
       width: 60px;
       height: 60px;
       border-radius: 13px;
-      border: 2px solid rgba(255, 255, 255, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.88);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -216,7 +258,7 @@
       font-weight: 900;
       color: #fff;
       overflow: hidden;
-      box-shadow: 0 4px 8px rgba(45, 22, 4, 0.35);
+      box-shadow: 0 4px 8px rgba(45, 22, 4, 0.36);
     }
 
     .avatar-pattern {
@@ -234,7 +276,7 @@
       position: absolute;
       top: 2px;
       right: 3px;
-      background: rgba(214, 40, 40, 0.92);
+      background: rgba(214, 40, 40, 0.94);
       color: #fff;
       font-size: 10px;
       font-weight: 900;
@@ -249,9 +291,10 @@
       right: 2px;
       font-size: 14px;
       z-index: 3;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
     }
 
-    .seat-label {
+    .seat-name {
       margin-top: 2px;
       font-size: 10.5px;
       font-weight: 800;
@@ -271,10 +314,11 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
     }
 
-    .center-ring {
+    /* Markaziy shisha va aylana o'q */
+    .center-hub {
       grid-column: 2 / span 2;
       position: relative;
-      height: 118px;
+      height: 122px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -282,46 +326,49 @@
     }
 
     .ring-svg {
-      width: 110px;
-      height: 110px;
-      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      opacity: 0.78;
+      pointer-events: none;
     }
 
-    .kiss-action-btn {
+    .bottle-wrap {
+      position: relative;
+      width: 56px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+      transform-origin: 50% 50%;
+      transition: transform 1.8s cubic-bezier(0.18, 0.86, 0.24, 1);
+      filter: drop-shadow(0 5px 8px rgba(25, 12, 2, 0.45));
+    }
+
+    .kiss-btn {
       position: absolute;
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: 2px solid #fff;
       background: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 17px;
+      font-size: 16px;
       cursor: pointer;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.32);
-      z-index: 5;
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.3);
+      z-index: 6;
       padding: 0;
     }
 
     .kiss-top { top: -2px; left: 50%; transform: translateX(-50%); }
     .kiss-bottom { bottom: -2px; left: 50%; transform: translateX(-50%); }
 
-    .spin-trigger {
-      position: absolute;
-      background: linear-gradient(135deg, #ff7a1a, #ff3b7f);
-      color: #fff;
-      border: 2px solid #fff;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 10.5px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
-      z-index: 6;
-    }
-
-    .kiss-prompt {
+    /* O'pish / Rad etish paneli */
+    .kiss-bar {
       display: none;
       align-items: center;
       justify-content: space-between;
@@ -329,38 +376,41 @@
       margin-top: 6px;
       padding: 6px 10px;
       border-radius: 12px;
-      background: rgba(35, 18, 6, 0.9);
+      background: rgba(34, 17, 5, 0.92);
       color: #fff;
       font-size: 11.5px;
       font-weight: 800;
     }
 
-    .kiss-prompt.show {
+    .kiss-bar.show {
       display: flex;
     }
 
-    .p-yes {
+    .btn-yes {
       border: 0;
       border-radius: 8px;
-      background: var(--yes);
+      background: var(--accent-green);
       color: #fff;
       font-size: 11px;
       font-weight: 800;
-      padding: 5px 9px;
+      padding: 5px 10px;
       cursor: pointer;
     }
 
-    .p-no {
+    .btn-no {
       border: 0;
       border-radius: 8px;
-      background: var(--no);
+      background: var(--accent-red);
       color: #fff;
       font-size: 11px;
       font-weight: 800;
-      padding: 5px 9px;
+      padding: 5px 10px;
       cursor: pointer;
     }
 
+    /* =========================================================================
+       PASTKI JONLI CHAT (5 TA XABAR KO'RINADIGAN VA SCROLL QILINADIGAN)
+       ========================================================================= */
     .chat-section {
       position: relative;
       flex: 1;
@@ -368,29 +418,65 @@
       flex-direction: column;
       justify-content: flex-end;
       padding: 8px 8px 0;
-      background: #f6f1ea;
+      background: var(--chat-bg);
       gap: 6px;
     }
 
-    .chat-list {
+    .chat-header-mini {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 0 48px 0 2px;
+    }
+
+    /* 5 ta xabar balandligiga moslangan, yuqoriga-pastga aylantiriladigan konteyner */
+    .chat-viewport {
+      height: 218px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 210px;
-      overflow-y: auto;
-      padding-right: 46px;
+      padding-right: 48px;
+      padding-bottom: 2px;
+    }
+
+    .chat-viewport::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .chat-viewport::-webkit-scrollbar-thumb {
+      background: rgba(120, 80, 35, 0.3);
+      border-radius: 999px;
     }
 
     .chat-card {
+      min-height: 38px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: var(--card-bg);
-      border: 1px solid var(--line);
+      border: 1px solid var(--card-line);
       border-radius: 12px;
-      padding: 6px 9px;
+      padding: 5px 9px;
       box-shadow: 0 2px 5px rgba(60, 35, 10, 0.06);
       font-size: 12.5px;
+      flex-shrink: 0;
+      animation: msgIn 0.22s ease-out;
+    }
+
+    @keyframes msgIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .mini-av {
@@ -414,21 +500,28 @@
       font-size: 11px;
       font-weight: 800;
       color: #3b2615;
+      white-space: nowrap;
     }
 
+    .msg-text {
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    /* O'ng yon suzuvchi tugmalar */
     .side-floats {
       position: absolute;
       right: 8px;
-      top: 10px;
+      top: 26px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       z-index: 12;
     }
 
     .float-circle {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: #fff;
       border: 1px solid #dfd2c3;
@@ -436,10 +529,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 19px;
+      font-size: 18px;
       cursor: pointer;
     }
 
+    /* Tug'ilgan kun banneri */
     .bday-banner {
       display: flex;
       align-items: center;
@@ -448,11 +542,11 @@
       border: 1px solid #e6d3ad;
       border-radius: 12px;
       overflow: hidden;
-      min-height: 44px;
+      min-height: 42px;
     }
 
     .bday-text {
-      padding: 6px 10px;
+      padding: 5px 10px;
       font-size: 11.5px;
       font-weight: 700;
       color: #3a2614;
@@ -460,15 +554,16 @@
     }
 
     .bday-gift-btn {
-      width: 50px;
+      width: 48px;
       align-self: stretch;
       border: 0;
       background: #74b816;
       color: #fff;
-      font-size: 19px;
+      font-size: 18px;
       cursor: pointer;
     }
 
+    /* Pastki xabar yozish paneli */
     .composer {
       display: flex;
       align-items: center;
@@ -486,6 +581,7 @@
       font-size: 11px;
       font-weight: 800;
       white-space: nowrap;
+      cursor: pointer;
     }
 
     .composer input {
@@ -514,51 +610,57 @@
 </head>
 <body>
   <div id="app">
+    <!-- YUQORI YOG'OCH STOL VA 10 TA O'RIN -->
     <section class="table-zone">
       <div class="top-bar">
-        <div class="balances" id="walletBox" title="+15 000 bonus olish">
-          <div class="bal-row">❤ <span id="heartsCount">15000</span></div>
-          <div class="bal-row">💎 <span id="diamondsCount">2500</span></div>
+        <div class="wallet-box" id="walletBox" title="+15 000 bonus qo‘shish">
+          <div class="wallet-row">❤ <span id="heartsCount">15000</span></div>
+          <div class="wallet-row">💎 <span id="diamondsCount">2500</span></div>
         </div>
 
-        <div class="top-controls">
-          <button class="round-btn" id="newPlayerBtn" title="Yangi o‘yinchi #400+">+400</button>
-          <button class="round-btn" id="tableJumpBtn" title="Stolni almashtirish">#27</button>
-          <button class="round-btn" id="giftQuickBtn" title="Sovg‘a yuborish">🎁</button>
-          <button class="round-btn" id="adminQuickBtn" title="Admin (7777)">⚙</button>
+        <div class="top-btns">
+          <button class="round-btn" id="spinBtn" title="Shishani aylantirish">🍾</button>
+          <button class="round-btn" id="addSeatBtn" title="Yangi o‘yinchi #400+">+400</button>
+          <button class="round-btn" id="giftBtn" title="Sovg‘a yuborish">🎁</button>
+          <button class="round-btn" id="adminBtn" title="Admin (PIN: 7777)">⚙</button>
         </div>
 
         <div class="table-badge">
           Stol
           <b id="tableNum">4</b>
         </div>
-        <button class="round-btn" id="refreshTableBtn" title="Stolni aylantirish">↻</button>
+        <button class="round-btn" id="nextTableBtn" title="Keyingi stol">↻</button>
       </div>
 
-      <div class="sub-pills">
-        <span class="mini-pill">ID 400+</span>
-        <span class="mini-pill">Bonus 15 000</span>
-        <button class="mini-pill" id="profileQuickBtn">Profil</button>
+      <div class="status-strip">
+        <span class="status-chip"><span class="live-dot"></span>Jonli stol • ID 400+</span>
+        <button class="status-chip" id="liveToggleBtn">Jonli chat: ON</button>
       </div>
 
-      <div class="seats-board" id="seatsBoard"></div>
+      <div class="seats-grid" id="seatsGrid"></div>
 
-      <div class="kiss-prompt" id="kissPrompt">
-        <span id="kissPromptText">💋 O‘pish taklifi</span>
+      <div class="kiss-bar" id="kissBar">
+        <span id="kissText">💋 O‘pish taklifi</span>
         <div style="display:flex;gap:6px;">
-          <button class="p-yes" id="promptYes">Ha</button>
-          <button class="p-no" id="promptNo">Yo‘q</button>
+          <button class="btn-yes" id="kissYesBtn">O‘pish</button>
+          <button class="btn-no" id="kissNoBtn">Rad etish</button>
         </div>
       </div>
     </section>
 
+    <!-- PASTKI JONLI CHAT (5 TA XABAR KO'RINADIGAN VA AYLANADIGAN) -->
     <section class="chat-section">
-      <div class="side-floats">
-        <button class="float-circle" id="cinemaBtn" title="Reyting">🏆</button>
-        <button class="float-circle" id="musicBtn" title="Musiqa">🎵</button>
+      <div class="chat-header-mini">
+        <span>💬 Jonli chat (oxirgi 5 ta ko‘rinadi • yuqori/pastga suring)</span>
+        <span id="msgTotalLabel">0 ta</span>
       </div>
 
-      <div class="chat-list" id="chatList"></div>
+      <div class="side-floats">
+        <button class="float-circle" id="topRankBtn" title="Reyting">🏆</button>
+        <button class="float-circle" id="musicNoteBtn" title="Musiqa">🎵</button>
+      </div>
+
+      <div class="chat-viewport" id="chatViewport"></div>
 
       <div class="bday-banner">
         <div class="bday-text">Bekzodning tug‘ilgan kuni! Tilak yozing va sovg‘a yuboring</div>
@@ -567,27 +669,36 @@
 
       <form class="composer" id="chatForm">
         <span class="to-pill" id="toTargetPill">→ Feruza</span>
-        <input type="text" id="chatInput" placeholder="Xabar yozing" maxlength="150" />
+        <input type="text" id="chatInput" placeholder="Xabar yozing..." maxlength="150" autocomplete="off" />
         <button class="send-circle" type="submit">➤</button>
       </form>
     </section>
   </div>
 
   <script>
+    /* =========================================================================
+       TELEGRAM WEBAPP INITSIALIZATSIYASI
+       ========================================================================= */
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
     }
 
+    /* =========================================================================
+       O'YIN HOLATI (STATE)
+       ========================================================================= */
     const state = {
       hearts: 15000,
       diamonds: 2500,
       nextId: 410,
       table: 4,
-      selectedId: 5,
-      ringDeg: 0,
-      lastPair: null,
+      selectedId: 404,
+      targetedId: null,
+      bottleAngle: 0,
+      spinning: false,
+      liveChatActive: true,
+      pendingPair: null,
       players: [
         { id: 400, name: "Aziza, 21", shortName: "Aziza", init: "A", color: "#8e24aa", count: 11, gift: "🎂", crown: true, badge: "🏪" },
         { id: 401, name: "Jasur, 25", shortName: "Jasur", init: "J", color: "#1971c2", count: 8, gift: "🍒", hat: "🎩", badge: "🎡" },
@@ -606,302 +717,271 @@
       messages: [
         { fromInit: "F", fromColor: "#1c7ed6", toInit: "G", toColor: "#a61e4d", text: "💖", isPair: true },
         { fromInit: "G", fromColor: "#a61e4d", author: "Gulnora", text: "Ana xolos 🙈" },
-        { fromInit: "S", fromColor: "#d9480f", author: "Sayyora", text: "Salom!" }
+        { fromInit: "S", fromColor: "#d9480f", author: "Sayyora", text: "Salom hammaga!" },
+        { fromInit: "J", fromColor: "#1971c2", author: "Jasur", text: "Kim shishani aylantiradi?" },
+        { fromInit: "M", fromColor: "#6741d9", author: "Malika", text: "Men tayyorman 😊" }
       ]
     };
 
-    function createSeatEl(p) {
+    const livePhrases = [
+      "Salom, stol qiziyapti 🔥",
+      "Kim o‘pishga tayyor? 💋",
+      "Ajoyib kayfiyat ✨",
+      "Yangi o‘yinchilar bormi?",
+      "Sovg‘a ulashamizmi 🎁",
+      "Zor davra bo‘ldi 👏"
+    ];
+
+    /* =========================================================================
+       STOL VA 12 TA O'RINNI CHIZISH
+       ========================================================================= */
+    function createSeatElement(p) {
       const el = document.createElement("div");
-      el.className = "seat" + (p.id === state.selectedId ? " selected" : "");
+      const classes = ["seat"];
+      if (p.id === state.selectedId) classes.push("selected");
+      if (p.id === state.targetedId) classes.push("targeted");
+      el.className = classes.join(" ");
+
       el.innerHTML = `
-        ${p.crown ? `<span class="crown-top">👑</span>` : ""}
-        ${p.hat ? `<span class="hat-left">${p.hat}</span>` : ""}
-        ${p.badge ? `<span class="badge-right">${p.badge}</span>` : ""}
-        <div class="avatar-box" style="background:${p.color}">
-          <span class="avatar-pattern">💋</span>
-          ${p.count !== null ? `<span class="count-tag">${p.count}</span>` : ""}
-          <span>${p.init}</span>
-          ${p.gift ? `<span class="gift-corner">${p.gift}</span>` : ""}
-        </div>
-        <div class="seat-label">${p.name}</div>
-        <div class="seat-id">ID:${p.id}</div>
-      `;
-      el.addEventListener("click", () => {
-        state.selectedId = p.id;
-        renderBoard();
-      });
-      return el;
-    }
+        ${p.crown ? `<span class="crown-top">👑</span>` :  "";
+        const hatHtml = p.hat ? `<span class="hat-left">${p.hat}</span>` : "";
+        const badgeHtml = p.badge ? `<span class="badge-right">${p.badge}</span>` : "";
+        const countHtml = p.count !== null && p.count !== undefined
+          ? `<span class="count-tag">${p.count}</span>`
+          : "";
+        const giftHtml = p.gift ? `<span class="gift-corner">${p.gift}</span>` : "";
 
-    function spinAction() {
-      state.ringDeg += 360 + Math.floor(Math.random() * 180);
-      const fromP = state.players.find((p) => p.id === state.selectedId) || state.players[0];
-      const others = state.players.filter((p) => p.id !== fromP.id);
-      const toP = others[Math.floor(Math.random() * others.length)] || fromP;
-      state.selectedId = toP.id;
-      state.lastPair = { from: fromP, to: toP };
-      renderBoard();
+        el.innerHTML = `
+          ${crownHtml}
+          ${hatHtml}
+          ${badgeHtml}
+          <div class="avatar-box" style="background:${p.color}">
+            <span class="avatar-pattern">💋</span>
+            ${countHtml}
+            <span>${p.init}</span>
+            ${giftHtml}
+          </div>
+          <div class="seat-label">${p.name}</div>
+          <div class="seat-id">ID:${p.id}</div>
+        `;
 
-      const prompt = document.getElementById("kissPrompt");
-      document.getElementById("kissPromptText").textContent = `${fromP.shortName} → ${toP.shortName} (ID:${toP.id})`;
-      prompt.classList.add("show");
-    }
-
-    function kissAction() {
-      const p = state.players.find((item) => item.id === state.selectedId) || state.players[0];
-      p.count = (p.count || 0) + 1;
-      state.messages.push({
-        fromInit: "S",
-        fromColor: "#f76707",
-        toInit: p.init,
-        toColor: p.color,
-        text: "💋",
-        isPair: true
-      });
-      renderBoard();
-      renderChat();
-    }
-
-    function createCenterRingEl() {
-      const wrap = document.createElement("div");
-      wrap.className = "center-ring";
-      wrap.innerHTML = `
-        <button class="kiss-action-btn kiss-top" id="kissTopBtn" title="O‘pish">💋</button>
-        <svg class="ring-svg" id="ringSvg" style="transform:rotate(${state.ringDeg}deg)" viewBox="0 0 120 120">
-          <path d="M60 14 A46 46 0 0 1 105 56" fill="none" stroke="#8ce99a" stroke-width="7" stroke-linecap="round"/>
-          <polygon points="105,64 98,51 112,51" fill="#8ce99a"/>
-          <path d="M106 60 A46 46 0 0 1 64 105" fill="none" stroke="#8ce99a" stroke-width="7" stroke-linecap="round"/>
-          <polygon points="56,105 69,98 69,112" fill="#8ce99a"/>
-          <path d="M60 106 A46 46 0 0 1 15 64" fill="none" stroke="#8ce99a" stroke-width="7" stroke-linecap="round"/>
-          <polygon points="15,56 22,69 8,69" fill="#8ce99a"/>
-          <path d="M14 60 A46 46 0 0 1 56 15" fill="none" stroke="#8ce99a" stroke-width="7" stroke-linecap="round"/>
-          <polygon points="64,15 51,22 51,8" fill="#8ce99a"/>
-        </svg>
-        <button class="spin-trigger" id="spinRingBtn">Aylantir</button>
-        <button class="kiss-action-btn kiss-bottom" id="kissBottomBtn" title="O‘pish">💋</button>
-      `;
-
-      setTimeout(() => {
-        const spinBtn = document.getElementById("spinRingBtn");
-        const kTop = document.getElementById("kissTopBtn");
-        const kBot = document.getElementById("kissBottomBtn");
-        if (spinBtn) spinBtn.addEventListener("click", spinAction);
-        if (kTop) kTop.addEventListener("click", kissAction);
-        if (kBot) kBot.addEventListener("click", kissAction);
-      }, 0);
-
-      return wrap;
-    }
-
-    function renderBoard() {
-      const board = document.getElementById("seatsBoard");
-      board.innerHTML = "";
-
-      const list = state.players;
-      for (let i = 0; i < Math.min(4, list.length); i++) {
-        board.appendChild(createSeatEl(list[i]));
-      }
-      if (list[4]) board.appendChild(createSeatEl(list[4]));
-      board.appendChild(createCenterRingEl());
-      if (list[5]) board.appendChild(createSeatEl(list[5]));
-      for (let i = 6; i < list.length; i++) {
-        board.appendChild(createSeatEl(list[i]));
-      }
-
-      const target = state.players.find((p) => p.id === state.selectedId) || state.players[0];
-      document.getElementById("toTargetPill").textContent = `→ ${target.shortName}`;
-      document.getElementById("heartsCount").textContent = state.hearts;
-      document.getElementById("diamondsCount").textContent = state.diamonds;
-      document.getElementById("tableNum").textContent = state.table;
-    }
-
-    function renderChat() {
-      const list = document.getElementById("chatList");
-      list.innerHTML = "";
-      state.messages.forEach((m) => {
-        const row = document.createElement("div");
-        row.className = "chat-card";
-        if (m.isPair) {
-          row.innerHTML = `
-            <span class="mini-av" style="background:${m.fromColor}">${m.fromInit}</span>
-            <span>${m.text}</span>
-            <span style="color:#868e96;font-weight:900;">»</span>
-            <span class="mini-av" style="background:${m.toColor}">${m.toInit}</span>
-          `;
-        } else {
-          row.innerHTML = `
-            <span class="mini-av" style="background:${m.fromColor}">${m.fromInit}</span>
-            <span class="name-chip">${m.author}</span>
-            <span>${m.text}</span>
-          `;
-        }
-        list.appendChild(row);
-      });
-      list.scrollTop = list.scrollHeight;
-    }
-
-    document.getElementById("chatForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const inp = document.getElementById("chatInput");
-      const val = inp.value.trim();
-      if (!val) return;
-      state.messages.push({
-        fromInit: "S",
-        fromColor: "#e8590c",
-        author: "Siz",
-        text: val
-      });
-      inp.value = "";
-      renderChat();
-    });
-
-    document.getElementById("walletBox").addEventListener("click", () => {
-      state.hearts += 15000;
-      state.diamonds += 250;
-      renderBoard();
-      state.messages.push({
-        fromInit: "🎁",
-        fromColor: "#f76707",
-        author: "Bonus",
-        text: "+15 000 ❤ qo‘shildi!"
-      });
-      renderChat();
-    });
-
-    document.getElementById("newPlayerBtn").addEventListener("click", () => {
-      const id = state.nextId++;
-      const colors = ["#1565c0", "#8e24aa", "#00695c", "#d84315", "#ad1457", "#2e7d32"];
-      const color = colors[id % colors.length];
-      const name = "Yangi #" + id;
-      const p = {
-        id,
-        name,
-        shortName: name,
-        init: "Y",
-        color,
-        count: 1,
-        gift: "🎁",
-        crown: false
-      };
-      if (state.players.length >= 12) state.players.shift();
-      state.players.push(p);
-      state.selectedId = p.id;
-      state.hearts += 15000;
-      renderBoard();
-      state.messages.push({
-        fromInit: "Y",
-        fromColor: color,
-        author: "Sistema",
-        text: `${name} (ID:${id}) qo‘shildi • +15 000 ❤`
-      });
-      renderChat();
-    });
-
-    document.getElementById("giftQuickBtn").addEventListener("click", () => {
-      const p = state.players.find((item) => item.id === state.selectedId) || state.players[0];
-      p.gift = "🌹";
-      p.count = (p.count || 0) + 1;
-      state.hearts = Math.max(0, state.hearts - 15);
-      renderBoard();
-      state.messages.push({
-        fromInit: "🌹",
-        fromColor: "#e03131",
-        author: "Sovg‘a",
-        text: `🌹 → ${p.shortName} (ID:${p.id})`
-      });
-      renderChat();
-    });
-
-    document.getElementById("adminQuickBtn").addEventListener("click", () => {
-      const pin = prompt("Admin PIN (7777):");
-      if (pin === "7777") {
-        state.hearts += 15000;
-        renderBoard();
-        state.messages.push({
-          fromInit: "⚙",
-          fromColor: "#f39a27",
-          author: "Admin",
-          text: "PIN 7777 tasdiqlandi • +15 000 ❤"
+        el.addEventListener("click", () => {
+          state.selectedId = p.id;
+          renderBoard();
         });
-        renderChat();
-      } else if (pin !== null) {
-        alert("PIN noto‘g‘ri");
+
+        return el;
       }
-    });
 
-    document.getElementById("profileQuickBtn").addEventListener("click", () => {
-      const p = state.players.find((item) => item.id === state.selectedId) || state.players[0];
-      alert(`${p.name}\nID: ${p.id}\nReyting/Ball: ${p.count || 0}`);
-    });
+      function spinAction() {
+        const list = state.players;
+        if (!list.length) return;
 
-    document.getElementById("promptYes").addEventListener("click", () => {
-      if (state.lastPair) {
-        state.lastPair.to.count = (state.lastPair.to.count || 0) + 1;
+        state.ringDeg += 360 + Math.floor(Math.random() * 180);
+        const fromP = list.find((p) => p.id === state.selectedId) || list[0];
+        const others = list.filter((p) => p.id !== fromP.id);
+        const toP = others.length
+          ? others[Math.floor(Math.random() * others.length)]
+          : fromP;
+
+        state.targetedId = toP.id;
+        state.lastPair = { from: fromP, to: toP };
+        renderBoard();
+
+        const prompt = document.getElementById("kissPrompt");
+        const promptText = document.getElementById("kissPromptText");
+        if (prompt && promptText) {
+          promptText.textContent = `${fromP.shortName} → ${toP.shortName} (ID:${toP.id})`;
+          prompt.classList.add("show");
+        }
+      }
+
+      function kissAction() {
+        const p = state.players.find((item) => item.id === (state.targetedId || state.selectedId)) || state.players[0];
+        if (!p) return;
+
+        p.count = (p.count || 0) + 1;
         state.messages.push({
-          fromInit: state.lastPair.from.init,
-          fromColor: state.lastPair.from.color,
-          toInit: state.lastPair.to.init,
-          toColor: state.lastPair.to.color,
+          fromInit: "S",
+          fromColor: "#f76707",
+          toInit: p.init,
+          toColor: p.color,
           text: "💋",
           isPair: true
         });
+        renderBoard();
+        renderChat();
       }
-      document.getElementById("kissPrompt").classList.remove("show");
+
+      function createCenterRingEl() {
+        const wrap = document.createElement("div");
+        wrap.className = "center-ring";
+        wrap.innerHTML = `
+          <button type="button" class="kiss-action-btn kiss-top" id="kissTopBtn" title="Поцелуй">💋</button>
+          <svg class="ring-svg" id="ringSvg" style="transform:rotate(${state.ringDeg}deg)" viewBox="0 0 120 120">
+            <path d="M60 14 A46 46 0 0 1 105 56" fill="none" stroke="#8ce99a" stroke-width="7" stroke-linecap="round"/>
+            <polygon points="105,64 98,51 112,51" fill="#8ce99a"/>
+            <path d="M106 60 A46 46 0 0 1 64 105" fill="none" stroke="#8ce99a" stroke-width="7" stroke-linecap="round"/>
+            <polygon points="56,105 69,98 69,112" fill="#8ce99a"/>
+            <path d="M60 106 A46 46 0 0 1 15 64" fill="none" stroke="#8ce99a" stroke-width="7" stroke-linecap="round"/>
+            <polygon points="15,56 22,69 8,69" fill="#8ce99a"/>
+            <path d="M14 60 A46 46 0 0 1 56 15" fill="none" stroke="#8ce99a" stroke-width="7" stroke-linecap="round"/>
+            <polygon points="64,15 51,22 51,8" fill="#8ce99a"/>
+          </svg>
+          <button type="button" class="spin-trigger" id="spinRingBtn">Крутить</button>
+          <button type="button" class="kiss-action-btn kiss-bottom" id="kissBottomBtn" title="Поцелуй">💋</button>
+        `;
+
+        setTimeout(() => {
+          const spinBtn = document.getElementById("spinRingBtn");
+          const kTop = document.getElementById("kissTopBtn");
+          const kBot = document.getElementById("kissBottomBtn");
+          if (spinBtn) spinBtn.addEventListener("click", spinAction);
+          if (kTop) kTop.addEventListener("click", kissAction);
+          if (kBot) kBot.addEventListener("click", kissAction);
+        }, 0);
+
+        return wrap;
+      }
+
+      function renderBoard() {
+        const board = document.getElementById("seatsBoard");
+        if (!board) return;
+        board.innerHTML = "";
+
+        const list = state.players;
+        for (let i = 0; i < Math.min(4, list.length); i++) {
+          board.appendChild(createSeatElement(list[i]));
+        }
+        if (list[4]) board.appendChild(createSeatElement(list[4]));
+        board.appendChild(createCenterRingEl());
+        if (list[5]) board.appendChild(createSeatElement(list[5]));
+        for (let i = 6; i < Math.min(12, list.length); i++) {
+          board.appendChild(createSeatElement(list[i]));
+        }
+
+        const target = state.players.find((p) => p.id === (state.targetedId || state.selectedId)) || state.players[0];
+        const toPill = document.getElementById("toTargetPill");
+        const heartsEl = document.getElementById("heartsCount");
+        const diamondsEl = document.getElementById("diamondsCount");
+        const tableEl = document.getElementById("tableNum");
+
+        if (toPill && target) toPill.textContent = `→ ${target.shortName}`;
+        if (heartsEl) heartsEl.textContent = state.hearts;
+        if (diamondsEl) diamondsEl.textContent = state.diamonds;
+        if (tableEl) tableEl.textContent = state.table;
+      }
+
+      function renderChat() {
+        const list = document.getElementById("chatList");
+        if (!list) return;
+        list.innerHTML = "";
+
+        const recent = state.messages.slice(-5);
+        recent.forEach((m) => {
+          const row = document.createElement("div");
+          row.className = "chat-card";
+          if (m.isPair) {
+            row.innerHTML = `
+              <span class="mini-av" style="background:${m.fromColor}">${m.fromInit}</span>
+              <span>${m.text}</span>
+              <span style="color:#868e96;font-weight:900;">»</span>
+              <span class="mini-av" style="background:${m.toColor}">${m.toInit}</span>
+            `;
+          } else {
+            row.innerHTML = `
+              <span class="mini-av" style="background:${m.fromColor}">${m.fromInit}</span>
+              <span class="name-chip">${m.author}</span>
+              <span>${m.text}</span>
+            `;
+          }
+          list.appendChild(row);
+        });
+        list.scrollTop = list.scrollHeight;
+      }
+
+      const chatForm = document.getElementById("chatForm");
+      if (chatForm) {
+        chatForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const inp = document.getElementById("chatInput");
+          if (!inp) return;
+          const val = inp.value.trim();
+          if (!val) return;
+          state.messages.push({
+            fromInit: "S",
+            fromColor: "#e8590c",
+            author: "Вы",
+            text: val
+          });
+          inp.value = "";
+          renderChat();
+        });
+      }
+
+      const promptYes = document.getElementById("promptYes");
+      if (promptYes) {
+        promptYes.addEventListener("click", () => {
+          if (state.lastPair) {
+            state.lastPair.to.count = (state.lastPair.to.count || 0) + 1;
+            state.messages.push({
+              fromInit: state.lastPair.from.init,
+              fromColor: state.lastPair.from.color,
+              toInit: state.lastPair.to.init,
+              toColor: state.lastPair.to.color,
+              text: "💋",
+              isPair: true
+            });
+          }
+          const prompt = document.getElementById("kissPrompt");
+          if (prompt) prompt.classList.remove("show");
+          renderBoard();
+          renderChat();
+        });
+      }
+
+      const promptNo = document.getElementById("promptNo");
+      if (promptNo) {
+        promptNo.addEventListener("click", () => {
+          const prompt = document.getElementById("kissPrompt");
+          if (prompt) prompt.classList.remove("show");
+          state.messages.push({
+            fromInit: "✖",
+            fromColor: "#e03131",
+            author: "Статус",
+            text: "Поцелуй отклонён."
+          });
+          renderChat();
+        });
+      }
+
+      const refreshBtn = document.getElementById("refreshTableBtn");
+      if (refreshBtn) refreshBtn.addEventListener("click", spinAction);
+
+      const jumpBtn = document.getElementById("tableJumpBtn");
+      if (jumpBtn) {
+        jumpBtn.addEventListener("click", () => {
+          state.table = state.table >= 2000 ? 1 : state.table + 1;
+          renderBoard();
+        });
+      }
+
+      setInterval(() => {
+        if (!state.players.length || !livePhrases.length) return;
+        const p = state.players[Math.floor(Math.random() * state.players.length)];
+        const phrase = livePhrases[Math.floor(Math.random() * livePhrases.length)];
+        state.messages.push({
+          fromInit: p.init,
+          fromColor: p.color,
+          author: p.shortName,
+          text: phrase
+        });
+        renderChat();
+      }, 4500);
+
       renderBoard();
       renderChat();
-    });
-
-    document.getElementById("promptNo").addEventListener("click", () => {
-      document.getElementById("kissPrompt").classList.remove("show");
-      state.messages.push({
-        fromInit: "✖",
-        fromColor: "#e03131",
-        author: "Holat",
-        text: "O‘pish rad etildi."
-      });
-      renderChat();
-    });
-
-    document.getElementById("refreshTableBtn").addEventListener("click", spinAction);
-
-    document.getElementById("tableJumpBtn").addEventListener("click", () => {
-      state.table = state.table >= 2000 ? 1 : state.table + 1;
-      renderBoard();
-    });
-
-    document.getElementById("bdayGiftBtn").addEventListener("click", () => {
-      state.messages.push({
-        fromInit: "🎁",
-        fromColor: "#74b816",
-        author: "Bekzod",
-        text: "Tug‘ilgan kun sovg‘asi qabul qilindi! 🎂"
-      });
-      renderChat();
-    });
-
-    document.getElementById("cinemaBtn").addEventListener("click", () => {
-      const top = [...state.players].sort((a, b) => (b.count || 0) - (a.count || 0))[0];
-      state.messages.push({
-        fromInit: "🏆",
-        fromColor: "#5c7cfa",
-        author: "Reyting",
-        text: `1-o‘rin: ${top.shortName} (${top.count || 0})`
-      });
-      renderChat();
-    });
-
-    document.getElementById("musicBtn").addEventListener("click", () => {
-      state.messages.push({
-        fromInit: "🎶",
-        fromColor: "#f06595",
-        author: "Musiqa",
-        text: "Stol musiqasi yoqildi."
-      });
-      renderChat();
-    });
-
-    renderBoard();
-    renderChat();
+    })();
   </script>
 </body>
 </html>
