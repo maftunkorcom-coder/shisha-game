@@ -930,4 +930,1122 @@
   <div class="privacy-shield" id="privacyShield">
     <div style="font-size:38px;margin-bottom:8px;">🛡️</div>
     <b>Ekran himoyalangan</b>
-    <p style="font-size:13px;color:#ccc;max-width
+    <p style="font-size:13px;color:#ccc;max-width:280px;">O‘yin ichida skrinshot va ekran yozib olish cheklangan. Davom etish uchun oynaga qayting.</p>
+  </div>
+
+  <div class="fx-layer" id="fxLayer"></div>
+
+  <div id="app">
+    <header class="topbar">
+      <div class="wallet">
+        <div class="stat-pill" id="heartsPill" title="Bonus">❤ <span id="heartsVal">15000</span></div>
+        <div class="stat-pill" id="diamondsPill" title="Olmoslar">💎 <span id="diamondsVal">2500</span></div>
+      </div>
+      <div class="top-btns">
+        <button class="ico-btn" id="leagueBtn" title="Liga va Reyting">🏆</button>
+        <button class="ico-btn" id="bonusBtn" title="Bonus">🎁</button>
+        <button class="admin-btn" id="openAdminBtn">⚙️ Admin</button>
+      </div>
+    </header>
+
+    <div class="ribbon-bar">
+      <button class="rib-nav" id="prev10Btn" title="Oldingi 10 stol">◀</button>
+      <div class="ribbon-10" id="tablesRibbon"></div>
+      <button class="rib-nav" id="next10Btn" title="Keyingi 10 stol">▶</button>
+    </div>
+
+    <div class="global-banner" id="globalBanner">
+      <span id="globalBannerText">📢 Global xabar</span>
+      <button class="ico-btn" style="width:22px;height:22px;font-size:11px;" id="closeBannerBtn">✕</button>
+    </div>
+
+    <section class="arena">
+      <div class="status-row">
+        <div class="status-pill" id="statusPill">Stol #1 • Shishani aylantiring</div>
+        <button class="jump-btn" id="jumpTableBtn">#1–2000</button>
+      </div>
+
+      <div class="board" id="board">
+        <div id="seatsLayer"></div>
+
+        <div class="bottle" id="bottle" title="Aylantirish">
+          <svg viewBox="0 0 60 110" width="100%" height="100%">
+            <rect x="24" y="4" width="12" height="10" rx="2" fill="#b46b2e" stroke="#4f290a" stroke-width="2" />
+            <path d="M23 14 H37 V28 L47 42 V88 C47 93 43 97 38 97 H22 C17 97 13 93 13 88 V42 L23 28 Z"
+                  fill="#2ec46d" stroke="#145c32" stroke-width="2.5" />
+            <rect x="17" y="50" width="26" height="22" rx="4" fill="#fff4d6" stroke="#145c32" stroke-width="1.5" />
+            <text x="30" y="64" text-anchor="middle" font-size="8.5" font-weight="900" fill="#145c32">KISS</text>
+          </svg>
+        </div>
+
+        <div class="kiss-modal" id="kissModal">
+          <div class="kiss-users">
+            <div>
+              <div class="kiss-av" id="kFromAv">Д</div>
+              <div id="kFromName">Дил</div>
+            </div>
+            <div style="font-size:15px;color:var(--gold);">⇄</div>
+            <div>
+              <div class="kiss-av" id="kToAv">Б</div>
+              <div id="kToName">Бек</div>
+            </div>
+          </div>
+          <div class="kiss-actions">
+            <button class="btn-accept" id="kissYesBtn">💋 O‘pish</button>
+            <button class="btn-decline" id="kissNoBtn">✖ Rad etish</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="action-strip">
+      <button class="act-btn primary" id="spinBtn">🍾<span>Aylantir</span></button>
+      <button class="act-btn" id="profileBtn">🪪<span>Profil</span></button>
+      <button class="act-btn" id="newUserBtn">➕<span>Yangi #400+</span></button>
+      <button class="act-btn" id="allGiftsBtn">🎉<span>Hammaga</span></button>
+      <button class="act-btn" id="clearBtn">✨<span>Tozala</span></button>
+    </div>
+
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="odno">🌼 Sovg‘alar</button>
+        <button class="tab" data-tab="vip">👑 VIP / Qulfli</button>
+        <button class="tab" data-tab="niceIds">💎 Chiroyli ID</button>
+        <button class="tab" data-tab="gestures">😊 Jestlar</button>
+        <button class="tab" data-tab="frames">🖼 Ramkalar</button>
+      </div>
+      <div class="grid-4" id="itemsGrid"></div>
+    </section>
+
+    <div class="music-bar">
+      <span id="nowPlayingText">🎵 DJ Track — Spin The Bottle Mix</span>
+      <button class="mini-btn warn" id="nextTrackBtn">Keyingi ▶</button>
+    </div>
+
+    <section class="chat-box">
+      <div class="chat-msgs" id="chatMsgs">
+        <div class="msg"><b>Sistema:</b> Yangi o‘yinchilar ID raqami 400 dan boshlanadi va 15 000 bonus oladi.</div>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <input class="chat-inp" id="chatInp" type="text" maxlength="140" placeholder="Xabar yozing..." />
+        <button class="send-btn" type="submit">➤</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="overlay" id="profileOverlay">
+    <div class="p-sheet">
+      <div class="p-hero">
+        <div class="p-vip-ribbon" id="pVipTag">VIP</div>
+        <div class="p-id-badge" id="pIdBadge">ID: 400</div>
+        <button class="p-close-btn" id="closeProfileBtn">✕</button>
+        <div class="p-hero-avatar" id="pHeroAvatar">Д</div>
+        <div class="p-name-overlay" id="pHeroName">Дил</div>
+      </div>
+
+      <div class="p-stats-wrap">
+        <div class="p-trophy">🏆</div>
+        <div class="p-stat-row">
+          <span>💋</span>
+          <span class="p-stat-label">Упич</span>
+          <span class="p-stat-val" id="pKisses">300 000</span>
+          <span class="p-stat-rank">Reyting</span>
+        </div>
+        <div class="p-stat-row">
+          <span>💖</span>
+          <span class="p-stat-label">Ухаж</span>
+          <span class="p-stat-val" id="pCare">500</span>
+          <span class="p-stat-rank">Reyting</span>
+        </div>
+        <div class="p-stat-row">
+          <span>😊</span>
+          <span class="p-stat-label">Смайл</span>
+          <span class="p-stat-val" id="pSmile">200 000</span>
+          <span class="p-stat-rank">Reyting</span>
+        </div>
+        <div class="p-stat-row">
+          <span>🎶</span>
+          <span class="p-stat-label">Музика</span>
+          <span class="p-stat-val" id="pMusic">350 000</span>
+          <span class="p-stat-rank">Reyting</span>
+        </div>
+      </div>
+
+      <div class="p-suitor-box">
+        <div class="p-suitor-av" id="pSuitorAv">G</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:700;" id="pSuitorTitle">Ухаживает Global</div>
+          <div style="font-size:12px;color:#7c6a5d;" id="pSuitorMeta">❤ 500 • ID: 400</div>
+          <button class="p-care-btn" id="pCareBtn">Ухаживать</button>
+        </div>
+      </div>
+
+      <div class="p-actions-row">
+        <button class="p-act-btn" style="background:#ef5336;" id="pActKiss" title="O‘pish">💋</button>
+        <button class="p-act-btn" style="background:#ef6c2b;" id="pActGift" title="Sovg‘a">🎁</button>
+        <button class="p-act-btn" style="background:#f29d24;" id="pActVip" title="VIP">🏅</button>
+        <button class="p-act-btn" style="background:#4696e5;" id="pActMsg" title="Xabar">✉</button>
+        <button class="p-act-btn" style="background:#48b856;" id="pActBan" title="Ban / Holat">🚫</button>
+        <button class="p-act-btn" style="background:#f45ca2;" id="pActPlus" title="Smayl">😊+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="infoOverlay">
+    <div class="sheet">
+      <div class="sheet-head">
+        <b id="infoTitle">Ma’lumot</b>
+        <button class="ico-btn" id="closeInfoBtn">✕</button>
+      </div>
+      <div id="infoBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="adminOverlay">
+    <div class="sheet">
+      <div class="sheet-head">
+        <b>⚙️ Admin Boshqaruv Paneli</b>
+        <button class="ico-btn" id="closeAdminBtn">✕</button>
+      </div>
+
+      <div class="tabs" id="adminTabs">
+        <button class="tab active" data-atab="site">🌐 Sayt & Stol</button>
+        <button class="tab" data-atab="prices">💎 Narxlar & ID</button>
+        <button class="tab" data-atab="users">👤 Profillar & Ban</button>
+        <button class="tab" data-atab="broadcast">📢 SMS & Bonus</button>
+      </div>
+
+      <div id="adminBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+    }
+
+    const STORAGE_KEY = "shisha_game_clean_v400";
+    const NEW_USER_BONUS = 15000;
+
+    function createNewcomer(regId, customName = "") {
+      const names = ["Азиз", "Нигора", "Тимур", "Зуҳра", "Достон", "Шаҳноза", "Сардор", "Одина"];
+      const colors = ["#1565c0", "#8e24aa", "#00695c", "#d84315", "#ad1457", "#2e7d32", "#4527a0", "#00838f"];
+      const name = customName || (names[(regId - 400) % names.length] + " #" + regId);
+      const color = colors[(regId - 400) % colors.length];
+      const seatsCoords = [
+        { x: 16, y: 18 }, { x: 39, y: 18 }, { x: 62, y: 18 }, { x: 85, y: 18 },
+        { x: 16, y: 48 }, { x: 85, y: 48 }, { x: 16, y: 76 }, { x: 85, y: 76 },
+        { x: 25, y: 92 }, { x: 50, y: 92 }, { x: 75, y: 92 }, { x: 50, y: 76 }
+      ];
+      const pos = seatsCoords[(regId - 400) % seatsCoords.length];
+
+      return {
+        id: regId,
+        regId: regId,
+        niceId: null,
+        name: name,
+        init: name.slice(0, 1).toUpperCase(),
+        kisses: 300000,
+        care: 500,
+        smile: 200000,
+        music: 350000,
+        suitor: "Global",
+        suitorHearts: 500,
+        vip: false,
+        banned: false,
+        frame: "",
+        color: color,
+        x: pos.x,
+        y: pos.y,
+        gifts: ["🎁"]
+      };
+    }
+
+    const defaultState = {
+      siteTitle: "Spin The Bottle — Global",
+      welcomeMsg: "Yangi ID 400+ • Bonus 15 000",
+      adminPin: "7777",
+      tableColor1: "#472d1c",
+      tableColor2: "#24160d",
+      hearts: 15000,
+      diamonds: 2500,
+      nextRegId: 403,
+      currentTable: 1,
+      ribbonStart: 1,
+      players: [
+        createNewcomer(400, "Дил"),
+        createNewcomer(401, "Жасур"),
+        createNewcomer(402, "Малика"),
+        { ...createNewcomer(403, "Бек"), x: 85, y: 18, color: "#00695c" },
+        { ...createNewcomer(404, "Санжар"), x: 16, y: 48, color: "#d84315" },
+        { ...createNewcomer(405, "Сайёра"), x: 85, y: 48, color: "#ad1457" },
+        { ...createNewcomer(406, "Феруза"), x: 16, y: 76, color: "#283593" },
+        { ...createNewcomer(407, "Отабек"), x: 85, y: 76, color: "#2e7d32" },
+        { ...createNewcomer(408, "Дилноза"), x: 25, y: 92, color: "#4527a0" },
+        { ...createNewcomer(409, "Шоҳ"), x: 50, y: 92, color: "#00838f" },
+        { ...createNewcomer(410, "Мадина"), x: 75, y: 92, color: "#9c27b0" },
+        { ...createNewcomer(411, "Сиз"), x: 50, y: 76, color: "#ef6c00" }
+      ],
+      catalog: {
+        odno: [
+          { id: "g1", title: "Atirgul", icon: "🌹", price: 15, locked: false, freq: 523 },
+          { id: "g2", title: "Tort", icon: "🎂", price: 30, locked: false, freq: 659 },
+          { id: "g3", title: "Olcha", icon: "🍒", price: 20, locked: false, freq: 784 },
+          { id: "g4", title: "Guldasta", icon: "💐", price: 45, locked: false, freq: 587 },
+          { id: "g5", title: "Uzuk", icon: "💍", price: 120, locked: false, freq: 880 },
+          { id: "g6", title: "Ayiqcha", icon: "🧸", price: 65, locked: false, freq: 440 },
+          { id: "g7", title: "Kokteyl", icon: "🍹", price: 35, locked: false, freq: 740 },
+          { id: "g8", title: "Shampan", icon: "🥂", price: 80, locked: false, freq: 698 }
+        ],
+        vip: [
+          { id: "v1", title: "Oltin Toj", icon: "👑", price: 250, locked: false, freq: 988 },
+          { id: "v2", title: "Olmos", icon: "💎", price: 300, locked: false, freq: 1175 },
+          { id: "v3", title: "Superkar", icon: "🏎️", price: 500, locked: true, freq: 330 },
+          { id: "v4", title: "Qasr", icon: "🏰", price: 750, locked: true, freq: 523 },
+          { id: "v5", title: "Galaktika", icon: "🌌", price: 600, locked: false, freq: 698 },
+          { id: "v6", title: "Raketa", icon: "🚀", price: 450, locked: false, freq: 294 },
+          { id: "v7", title: "Sher", icon: "🦁", price: 550, locked: true, freq: 220 },
+          { id: "v8", title: "Kubok", icon: "🏆", price: 380, locked: false, freq: 1046 }
+        ],
+        niceIds: [
+          { id: "nid1", title: "ID #777", niceCode: 777, icon: "✨", price: 300, locked: false, freq: 988 },
+          { id: "nid2", title: "ID #888", niceCode: 888, icon: "🌟", price: 500, locked: false, freq: 1046 },
+          { id: "nid3", title: "ID #999", niceCode: 999, icon: "🔥", price: 750, locked: false, freq: 1175 },
+          { id: "nid4", title: "ID #1000", niceCode: 1000, icon: "💠", price: 900, locked: false, freq: 880 },
+          { id: "nid5", title: "ID #1777", niceCode: 1777, icon: "👑", price: 1200, locked: false, freq: 988 },
+          { id: "nid6", title: "ID #2026", niceCode: 2026, icon: "🚀", price: 1500, locked: false, freq: 1046 },
+          { id: "nid7", title: "ID #7777", niceCode: 7777, icon: "💎", price: 2500, locked: false, freq: 1175 },
+          { id: "nid8", title: "ID #9999", niceCode: 9999, icon: "🏆", price: 4000, locked: false, freq: 1318 }
+        ],
+        gestures: [
+          { id: "j1", title: "O‘pish", icon: "😘", price: 5, locked: false, freq: 880 },
+          { id: "j2", title: "Yurak", icon: "💖", price: 5, locked: false, freq: 784 },
+          { id: "j3", title: "Kulgili", icon: "😂", price: 5, locked: false, freq: 659 },
+          { id: "j4", title: "Zo‘r", icon: "😎", price: 5, locked: false, freq: 587 },
+          { id: "j5", title: "Bayram", icon: "🥳", price: 8, locked: false, freq: 988 },
+          { id: "j6", title: "Uyatchan", icon: "😳", price: 5, locked: false, freq: 523 },
+          { id: "j7", title: "Qarsak", icon: "👏", price: 5, locked: false, freq: 740 },
+          { id: "j8", title: "Olov", icon: "🔥", price: 10, locked: false, freq: 880 }
+        ],
+        frames: [
+          { id: "f1", title: "Oltin ramka", icon: "🟡", price: 500, frameClass: "frame-gold", locked: false, freq: 880 },
+          { id: "f2", title: "Olovli ramka", icon: "🔥", price: 1500, frameClass: "frame-fire", locked: false, freq: 988 },
+          { id: "f3", title: "Qirollik", icon: "👑", price: 5000, frameClass: "frame-royal", locked: false, freq: 1046 },
+          { id: "f4", title: "Oddiy", icon: "⬜", price: 0, frameClass: "", locked: false, freq: 523 }
+        ]
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(defaultState)),
+          ...parsed,
+          players: Array.isArray(parsed.players) && parsed.players.length ? parsed.players : defaultState.players,
+          catalog: { ...defaultState.catalog, ...(parsed.catalog || {}) }
+        };
+      } catch (_) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    let state = loadState();
+    let selectedId = state.players[0] ? state.players[0].id : 400;
+    let activeTab = "odno";
+    let adminTab = "site";
+    let adminUnlocked = false;
+    let angle = 0;
+    let spinning = false;
+    let audioCtx = null;
+    let fxList = [];
+    let fxTimer = null;
+
+    const tracks = [
+      "🎵 DJ Track — Spin The Bottle Mix",
+      "🎶 Yulduz Usmonova — Sog‘indingmi?",
+      "🎧 Eldido — Seni deb (Club Edit)",
+      "🎼 Night Lounge — Global Table"
+    ];
+    let trackIdx = 0;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+
+    function getDisplayId(p) {
+      return p.niceId ? `${p.niceId} ★` : `${p.regId || p.id}`;
+    }
+
+    function playSound(freq = 660) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.24, now + 0.14);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.29);
+      } catch (_) {}
+    }
+
+    function addMsg(text, isAdmin = false) {
+      const box = document.getElementById("chatMsgs");
+      const el = document.createElement("div");
+      el.className = "msg" + (isAdmin ? " admin-msg" : "");
+      el.textContent = text;
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function applyThemeAndWallet() {
+      document.title = state.siteTitle;
+      document.documentElement.style.setProperty("--table-c1", state.tableColor1);
+      document.documentElement.style.setProperty("--table-c2", state.tableColor2);
+      document.getElementById("heartsVal").textContent = fmt(state.hearts);
+      document.getElementById("diamondsVal").textContent = fmt(state.diamonds);
+      document.getElementById("statusPill").textContent = `Stol #${state.currentTable} • ${state.welcomeMsg}`;
+    }
+
+    function renderRibbon() {
+      const wrap = document.getElementById("tablesRibbon");
+      wrap.innerHTML = "";
+      const start = Math.max(1, Math.min(1991, Number(state.ribbonStart) || 1));
+      state.ribbonStart = start;
+
+      for (let num = start; num < start + 10; num++) {
+        const btn = document.createElement("button");
+        btn.className = "t-chip" + (num === state.currentTable ? " active" : "");
+        btn.textContent = num;
+        btn.title = `Stol #${num}`;
+        btn.addEventListener("click", () => switchTable(num));
+        wrap.appendChild(btn);
+      }
+    }
+
+    function switchTable(num) {
+      const clean = Math.max(1, Math.min(2000, Number(num) || 1));
+      state.currentTable = clean;
+      state.ribbonStart = Math.floor((clean - 1) / 10) * 10 + 1;
+      saveState();
+      renderRibbon();
+      applyThemeAndWallet();
+      playSound(740);
+      addMsg(`🪑 Stol #${clean} ga o‘tdingiz.`);
+    }
+
+    function registerNewPlayer() {
+      const regNumber = Math.max(400, Number(state.nextRegId) || 400);
+      state.nextRegId = regNumber + 1;
+      state.hearts += NEW_USER_BONUS;
+
+      const fresh = createNewcomer(regNumber);
+      if (state.players.length >= 12) {
+        state.players.shift();
+      }
+      state.players.push(fresh);
+      selectedId = fresh.id;
+
+      saveState();
+      applyThemeAndWallet();
+      renderSeats();
+      playSound(988);
+      addMsg(`🎉 Yangi o‘yinchi qo‘shildi: ${fresh.name} (ID: ${fresh.regId}) • +${fmt(NEW_USER_BONUS)} ❤ bonus berildi!`);
+    }
+
+    function renderSeats() {
+      const layer = document.getElementById("seatsLayer");
+      layer.innerHTML = "";
+      state.players.forEach((p) => {
+        const el = document.createElement("div");
+        el.className = "seat" + (p.id === selectedId ? " selected" : "") + (p.banned ? " banned" : "");
+        el.style.left = p.x + "%";
+        el.style.top = p.y + "%";
+        const lastG = p.gifts[p.gifts.length - 1] || "";
+        el.innerHTML = `
+          <div class="seat-card ${p.frame || ""}" style="background:${p.color}">
+            ${p.banned ? "🚫" : p.init}
+            <span class="seat-score">${p.care}</span>
+            ${lastG ? `<span class="seat-gift">${lastG}</span>` : ""}
+          </div>
+          <div class="seat-name">${p.name}</div>
+          <div class="seat-id">ID:${getDisplayId(p)}</div>
+        `;
+        el.addEventListener("click", () => {
+          selectedId = p.id;
+          renderSeats();
+        });
+        layer.appendChild(el);
+      });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("itemsGrid");
+      grid.innerHTML = "";
+      (state.catalog[activeTab] || []).forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "tile" + (item.locked ? " locked" : "");
+        const currency = activeTab === "niceIds" ? "💎" : "❤";
+        div.innerHTML = `
+          ${item.locked ? `<span class="lock-tag">🔒</span>` : ""}
+          <span class="tile-ico">${item.icon}</span>
+          <div class="tile-title">${item.title}</div>
+          <div class="tile-sub">${currency} ${fmt(item.price)}</div>
+        `;
+        div.addEventListener("click", () => handleCatalogClick(item));
+        grid.appendChild(div);
+      });
+    }
+
+    function trimFxToLast() {
+      if (fxList.length <= 1) return;
+      const last = fxList[fxList.length - 1];
+      fxList.forEach((el) => {
+        if (el !== last && el.parentNode) {
+          el.classList.add("fade");
+          setTimeout(() => {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 350);
+        }
+      });
+      fxList = [last];
+    }
+
+    function flyFx(icon, sx, sy, ex, ey) {
+      const layer = document.getElementById("fxLayer");
+      const el = document.createElement("div");
+      el.className = "fx-el";
+      el.textContent = icon;
+      el.style.left = sx + "px";
+      el.style.top = sy + "px";
+      layer.appendChild(el);
+      fxList.push(el);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          el.style.left = ex + "px";
+          el.style.top = ey + "px";
+          el.style.transform = "translate(-50%, -50%) scale(1.15)";
+        });
+      });
+
+      clearTimeout(fxTimer);
+      fxTimer = setTimeout(trimFxToLast, 3200);
+    }
+
+    function handleCatalogClick(item, allPlayers = false) {
+      if (item.locked) {
+        addMsg(`🔒 "${item.title}" hozircha qulflangan.`);
+        return;
+      }
+
+      const target = state.players.find((p) => p.id === selectedId) || state.players[0];
+
+      if (activeTab === "niceIds") {
+        if (state.diamonds < item.price) {
+          addMsg("💎 Chiroyli ID sotib olish uchun olmoslar yetarli emas!");
+          return;
+        }
+        state.diamonds -= item.price;
+        target.niceId = item.niceCode;
+        saveState();
+        applyThemeAndWallet();
+        renderSeats();
+        playSound(item.freq);
+        addMsg(`💎 ${target.name} pullik chiroyli ID #${item.niceCode} sotib oldi!`);
+        return;
+      }
+
+      if (activeTab === "frames") {
+        if (state.hearts < item.price) {
+          addMsg("❤ Yuraklar yetarli emas!");
+          return;
+        }
+        state.hearts -= item.price;
+        target.frame = item.frameClass || "";
+        saveState();
+        applyThemeAndWallet();
+        renderSeats();
+        playSound(item.freq);
+        addMsg(`🖼 ${target.name} uchun "${item.title}" ramkasi o‘rnatildi!`);
+        return;
+      }
+
+      playSound(item.freq);
+      const board = document.getElementById("board").getBoundingClientRect();
+      const sx = board.left + board.width / 2;
+      const sy = board.top + board.height / 2;
+
+      if (allPlayers) {
+        state.players.forEach((p) => {
+          if (!p.banned) {
+            p.music += 1;
+            p.gifts.push(item.icon);
+          }
+        });
+        saveState();
+        renderSeats();
+        flyFx(item.icon, sx, sy, sx, sy - 35);
+        addMsg(`🎉 Stol #${state.currentTable} dagi hammaga ${item.icon} ${item.title} yuborildi!`);
+        return;
+      }
+
+      if (target.banned) {
+        addMsg(`🚫 ${target.name} ban holatida.`);
+        return;
+      }
+
+      if (state.hearts >= item.price) {
+        state.hearts -= item.price;
+      }
+      target.music += 1;
+      if (activeTab === "gestures") target.smile += 1;
+      target.gifts.push(item.icon);
+      saveState();
+      applyThemeAndWallet();
+      renderSeats();
+
+      const ex = board.left + (target.x / 100) * board.width;
+      const ey = board.top + (target.y / 100) * board.height;
+      flyFx(item.icon, sx, sy, ex, ey);
+      addMsg(`${item.icon} ${item.title} → ${target.name} (ID:${getDisplayId(target)})`);
+    }
+
+    function spinBottle() {
+      if (spinning) return;
+      const activePool = state.players.filter((p) => !p.banned);
+      if (activePool.length < 2) return;
+
+      spinning = true;
+      document.getElementById("kissModal").classList.remove("open");
+      document.getElementById("statusPill").textContent = `Stol #${state.currentTable} • Shisha aylanmoqda...`;
+
+      const fromP = activePool.find((p) => p.id === selectedId) || activePool[0];
+      const others = activePool.filter((p) => p.id !== fromP.id);
+      const toP = others[Math.floor(Math.random() * others.length)];
+
+      const rect = document.getElementById("board").getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const tx = (toP.x / 100) * rect.width;
+      const ty = (toP.y / 100) * rect.height;
+
+      const deg = (Math.atan2(ty - cy, tx - cx) * 180) / Math.PI + 90;
+      const mod = ((angle % 360) + 360) % 360;
+      const delta = ((deg - mod) % 360 + 360) % 360;
+      angle += 360 * 4 + delta;
+
+      const bottle = document.getElementById("bottle");
+      bottle.style.transition = "transform 2.1s cubic-bezier(0.18, 0.85, 0.25, 1)";
+      bottle.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+
+      setTimeout(() => {
+        spinning = false;
+        document.getElementById("statusPill").textContent = `${fromP.name} → ${toP.name}`;
+        document.getElementById("kFromAv").textContent = fromP.init;
+        document.getElementById("kFromAv").style.background = fromP.color;
+        document.getElementById("kFromName").textContent = fromP.name;
+        document.getElementById("kToAv").textContent = toP.init;
+        document.getElementById("kToAv").style.background = toP.color;
+        document.getElementById("kToName").textContent = toP.name;
+        document.getElementById("kissModal").classList.add("open");
+      }, 2150);
+    }
+
+    function openProfile(id = selectedId) {
+      const p = state.players.find((item) => item.id === id) || state.players[0];
+      selectedId = p.id;
+      renderSeats();
+
+      const hero = document.getElementById("pHeroAvatar");
+      hero.textContent = p.init;
+      hero.style.background = `linear-gradient(155deg, ${p.color}, #23140c)`;
+      document.getElementById("pVipTag").style.display = p.vip ? "block" : "none";
+      document.getElementById("pIdBadge").textContent = `ID: ${getDisplayId(p)}`;
+      document.getElementById("pHeroName").textContent = p.name + (p.banned ? " (BAN)" : "");
+
+      document.getElementById("pKisses").textContent = fmt(p.kisses);
+      document.getElementById("pCare").textContent = fmt(p.care);
+      document.getElementById("pSmile").textContent = fmt(p.smile);
+      document.getElementById("pMusic").textContent = fmt(p.music);
+
+      document.getElementById("pSuitorAv").textContent = (p.suitor || "G").slice(0, 1).toUpperCase();
+      document.getElementById("pSuitorTitle").textContent = `Ухаживает ${p.suitor}`;
+      document.getElementById("pSuitorMeta").textContent = `❤ ${fmt(p.suitorHearts)} • ID: ${getDisplayId(p)}`;
+
+      document.getElementById("profileOverlay").classList.add("open");
+    }
+
+    function openInfo(mode) {
+      const title = document.getElementById("infoTitle");
+      const body = document.getElementById("infoBody");
+
+      if (mode === "league") {
+        title.textContent = "🏆 Reyting Jadvali";
+        const sorted = [...state.players].sort((a, b) => (b.kisses + b.music) - (a.kisses + a.music));
+        body.innerHTML = sorted.map((p, idx) => `
+          <div class="list-row">
+            <span><b>#${idx + 1}</b> ${p.name} <small style="color:var(--gold);">(ID:${getDisplayId(p)})</small></span>
+            <b>💋 ${fmt(p.kisses)} • 🎶 ${fmt(p.music)}</b>
+          </div>
+        `).join("");
+      } else if (mode === "bonus") {
+        title.textContent = "🎁 Yangi o‘yinchi bonusi";
+        body.innerHTML = `
+          <div class="list-row">
+            <span>Yangi kirganlarga bonus: <b>+15 000 ❤</b></span>
+            <button class="mini-btn" id="claimBonusBtn">Olish</button>
+          </div>
+        `;
+        setTimeout(() => {
+          const btn = document.getElementById("claimBonusBtn");
+          if (btn) btn.addEventListener("click", () => {
+            state.hearts += NEW_USER_BONUS;
+            saveState();
+            applyThemeAndWallet();
+            playSound(880);
+            addMsg(`🎁 +${fmt(NEW_USER_BONUS)} ❤ bonus qo‘shildi!`);
+            document.getElementById("infoOverlay").classList.remove("open");
+          });
+        }, 0);
+      } else if (mode === "jump") {
+        title.textContent = "🪑 Stolga tez o‘tish (1–2000)";
+        body.innerHTML = `
+          <div class="field">
+            <label>Stol raqamini kiriting (1 dan 2000 gacha)</label>
+            <input type="number" id="jumpNumInp" min="1" max="2000" value="${state.currentTable}" />
+          </div>
+          <button class="mini-btn" style="width:100%;padding:9px;" id="goJumpBtn">Stolga o‘tish</button>
+        `;
+        setTimeout(() => {
+          document.getElementById("goJumpBtn").addEventListener("click", () => {
+            switchTable(document.getElementById("jumpNumInp").value);
+            document.getElementById("infoOverlay").classList.remove("open");
+          });
+        }, 0);
+      }
+
+      document.getElementById("infoOverlay").classList.add("open");
+    }
+
+    function renderAdminPanel() {
+      const body = document.getElementById("adminBody");
+
+      if (!adminUnlocked) {
+        body.innerHTML = `
+          <div class="field">
+            <label>Admin parolini kiriting (standart: 7777)</label>
+            <input type="password" id="adminPinInp" placeholder="Parol..." />
+          </div>
+          <button class="mini-btn" style="width:100%;padding:9px;" id="unlockAdminBtn">Kirish</button>
+        `;
+        document.getElementById("unlockAdminBtn").addEventListener("click", () => {
+          const val = document.getElementById("adminPinInp").value.trim();
+          if (val === state.adminPin) {
+            adminUnlocked = true;
+            renderAdminPanel();
+          } else {
+            alert("Parol noto‘g‘ri!");
+          }
+        });
+        return;
+      }
+
+      if (adminTab === "site") {
+        body.innerHTML = `
+          <div class="field">
+            <label>Sayt sarlavhasi</label>
+            <input type="text" id="admSiteTitle" value="${state.siteTitle}" />
+          </div>
+          <div class="field">
+            <label>Stol ustidagi holat matni</label>
+            <input type="text" id="admWelcome" value="${state.welcomeMsg}" />
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Yuraklar (❤)</label>
+              <input type="number" id="admHearts" value="${state.hearts}" />
+            </div>
+            <div class="field">
+              <label>Olmoslar (💎)</label>
+              <input type="number" id="admDiamonds" value="${state.diamonds}" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Keyingi ID (400+)</label>
+              <input type="number" id="admNextId" min="400" value="${state.nextRegId}" />
+            </div>
+            <div class="field">
+              <label>Yangi Admin parol</label>
+              <input type="text" id="admNewPin" value="${state.adminPin}" />
+            </div>
+          </div>
+          <button class="mini-btn" style="width:100%;padding:9px;" id="saveSiteBtn">💾 Sozlamalarni saqlash</button>
+        `;
+        document.getElementById("saveSiteBtn").addEventListener("click", () => {
+          state.siteTitle = document.getElementById("admSiteTitle").value.trim() || state.siteTitle;
+          state.welcomeMsg = document.getElementById("admWelcome").value.trim() || state.welcomeMsg;
+          state.hearts = Number(document.getElementById("admHearts").value) || 0;
+          state.diamonds = Number(document.getElementById("admDiamonds").value) || 0;
+          state.nextRegId = Math.max(400, Number(document.getElementById("admNextId").value) || 400);
+          state.adminPin = document.getElementById("admNewPin").value.trim() || state.adminPin;
+          saveState();
+          applyThemeAndWallet();
+          addMsg("⚙️ Admin sozlamalari saqlandi.", true);
+        });
+      } else if (adminTab === "prices") {
+        const categories = [
+          { key: "odno", label: "Sovg‘alar" },
+          { key: "vip", label: "VIP / Qulfli" },
+          { key: "niceIds", label: "Chiroyli ID (💎)" },
+          { key: "gestures", label: "Jestlar" },
+          { key: "frames", label: "Ramkalar" }
+        ];
+        body.innerHTML = `
+          <div class="field">
+            <label>Bo‘limni tanlang</label>
+            <select id="admCatSelect">
+              ${categories.map((c) => `<option value="${c.key}">${c.label}</option>`).join("")}
+            </select>
+          </div>
+          <div id="admPriceList"></div>
+        `;
+        const sel = document.getElementById("admCatSelect");
+        const drawCat = () => {
+          const cat = sel.value;
+          const list = state.catalog[cat] || [];
+          document.getElementById("admPriceList").innerHTML = list.map((it, idx) => `
+            <div class="list-row" style="flex-direction:column;align-items:stretch;">
+              <div class="row-3">
+                <input type="text" value="${it.icon}" data-f="icon" data-i="${idx}" />
+                <input type="text" value="${it.title}" data-f="title" data-i="${idx}" />
+                <input type="number" value="${it.price}" data-f="price" data-i="${idx}" />
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;">
+                <label style="font-size:11px;display:flex;align-items:center;gap:4px;">
+                  <input type="checkbox" ${it.locked ? "checked" : ""} data-f="locked" data-i="${idx}" /> Qulflangan
+                </label>
+                <button class="mini-btn" data-save-idx="${idx}">Saqlash</button>
+              </div>
+            </div>
+          `).join("");
+
+          document.querySelectorAll("[data-save-idx]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const i = Number(btn.dataset.saveIdx);
+              const box = btn.closest(".list-row");
+              list[i].icon = box.querySelector('[data-f="icon"]').value.trim() || list[i].icon;
+              list[i].title = box.querySelector('[data-f="title"]').value.trim() || list[i].title;
+              list[i].price = Number(box.querySelector('[data-f="price"]').value) || 0;
+              list[i].locked = box.querySelector('[data-f="locked"]').checked;
+              saveState();
+              renderGrid();
+              addMsg(`💎 "${list[i].title}" narxi (${list[i].price}) yangilandi.`, true);
+            });
+          });
+        };
+        sel.addEventListener("change", drawCat);
+        drawCat();
+      } else if (adminTab === "users") {
+        body.innerHTML = state.players.map((p, idx) => `
+          <div class="list-row" style="flex-direction:column;align-items:stretch;">
+            <div style="font-size:11px;color:var(--gold);font-weight:800;">ID: ${getDisplayId(p)}</div>
+            <div class="row-3">
+              <input type="text" value="${p.name}" data-uf="name" />
+              <input type="number" value="${p.kisses}" data-uf="kisses" title="Упич" />
+              <input type="number" value="${p.music}" data-uf="music" title="Музика" />
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;">
+              <label style="font-size:11px;">
+                <input type="checkbox" ${p.vip ? "checked" : ""} data-uf="vip" /> VIP
+              </label>
+              <button class="mini-btn ${p.banned ? "" : "danger"}" data-ban-idx="${idx}">
+                ${p.banned ? "✅ Bandan ochish" : "🚫 Ban"}
+              </button>
+              <button class="mini-btn" data-usave-idx="${idx}">Saqlash</button>
+            </div>
+          </div>
+        `).join("");
+
+        document.querySelectorAll("[data-usave-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.usaveIdx);
+            const row = btn.closest(".list-row");
+            const p = state.players[idx];
+            p.name = row.querySelector('[data-uf="name"]').value.trim() || p.name;
+            p.init = p.name.slice(0, 1).toUpperCase();
+            p.kisses = Number(row.querySelector('[data-uf="kisses"]').value) || 0;
+            p.music = Number(row.querySelector('[data-uf="music"]').value) || 0;
+            p.vip = row.querySelector('[data-uf="vip"]').checked;
+            saveState();
+            renderSeats();
+            addMsg(`👤 ${p.name} (ID:${getDisplayId(p)}) profili yangilandi.`, true);
+          });
+        });
+
+        document.querySelectorAll("[data-ban-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.banIdx);
+            const p = state.players[idx];
+            p.banned = !p.banned;
+            saveState();
+            renderSeats();
+            renderAdminPanel();
+            addMsg(p.banned ? `🚫 ${p.name} ban qilindi!` : `✅ ${p.name} bandan chiqarildi.`, true);
+          });
+        });
+      } else if (adminTab === "broadcast") {
+        body.innerHTML = `
+          <div class="field">
+            <label>Barcha stollarga (1–2000) bir vaqtda SMS / E’lon yuborish</label>
+            <input type="text" id="admSmsText" placeholder="Masalan: Barcha stollarga salom!" />
+          </div>
+          <button class="mini-btn warn" style="width:100%;padding:9px;margin-bottom:12px;" id="sendAllSmsBtn">
+            📢 1–2000 barcha stollarga SMS yuborish
+          </button>
+
+          <div class="field">
+            <label>Onlayn o‘yinchilarga bonus tarqatish (❤ Yurak)</label>
+            <input type="number" id="admBonusVal" value="15000" />
+          </div>
+          <button class="mini-btn" style="width:100%;padding:9px;" id="giveOnlineBonusBtn">
+            🎁 Barcha onlayn o‘yinchilarga bonus berish
+          </button>
+        `;
+
+        document.getElementById("sendAllSmsBtn").addEventListener("click", () => {
+          const txt = document.getElementById("admSmsText").value.trim();
+          if (!txt) return;
+          document.getElementById("globalBannerText").textContent = `📢 ADMIN (1–2000): ${txt}`;
+          document.getElementById("globalBanner").classList.add("show");
+          addMsg(`📢 [1–2000 barcha stolga SMS]: ${txt}`, true);
+          playSound(988);
+        });
+
+        document.getElementById("giveOnlineBonusBtn").addEventListener("click", () => {
+          const amount = Number(document.getElementById("admBonusVal").value) || 0;
+          if (amount <= 0) return;
+          state.hearts += amount;
+          state.players.forEach((p) => {
+            if (!p.banned) p.care += 10;
+          });
+          saveState();
+          applyThemeAndWallet();
+          renderSeats();
+          playSound(1046);
+          addMsg(`🎁 Admin barcha onlayn o‘yinchilarga +${fmt(amount)} ❤ bonus berdi!`, true);
+        });
+      }
+    }
+
+    function triggerShieldTemporarily() {
+      document.getElementById("privacyShield").classList.add("show");
+      document.getElementById("app").classList.add("blurred");
+    }
+
+    function clearShield() {
+      document.getElementById("privacyShield").classList.remove("show");
+      document.getElementById("app").classList.remove("blurred");
+    }
+
+    window.addEventListener("blur", triggerShieldTemporarily);
+    window.addEventListener("focus", clearShield);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) triggerShieldTemporarily();
+      else clearShield();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.key === "PrintScreen" ||
+        ((e.ctrlKey || e.metaKey) && ["s", "p", "u", "c"].includes(e.key.toLowerCase())) ||
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && ["s", "i", "j", "c"].includes(e.key.toLowerCase()))
+      ) {
+        e.preventDefault();
+        triggerShieldTemporarily();
+        setTimeout(clearShield, 1500);
+      }
+    });
+
+    document.getElementById("prev10Btn").addEventListener("click", () => {
+      state.ribbonStart = Math.max(1, state.ribbonStart - 10);
+      renderRibbon();
+    });
+
+    document.getElementById("next10Btn").addEventListener("click", () => {
+      state.ribbonStart = Math.min(1991, state.ribbonStart + 10);
+      renderRibbon();
+    });
+
+    document.getElementById("jumpTableBtn").addEventListener("click", () => openInfo("jump"));
+    document.getElementById("closeBannerBtn").addEventListener("click", () => {
+      document.getElementById("globalBanner").classList.remove("show");
+    });
+
+    document.getElementById("spinBtn").addEventListener("click", spinBottle);
+    document.getElementById("bottle").addEventListener("click", spinBottle);
+    document.getElementById("profileBtn").addEventListener("click", () => openProfile(selectedId));
+    document.getElementById("newUserBtn").addEventListener("click", registerNewPlayer);
+    document.getElementById("allGiftsBtn").addEventListener("click", () => handleCatalogClick(state.catalog.odno[0], true));
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      document.getElementById("fxLayer").innerHTML = "";
+      fxList = [];
+    });
+
+    document.getElementById("nextTrackBtn").addEventListener("click", () => {
+      trackIdx = (trackIdx + 1) % tracks.length;
+      document.getElementById("nowPlayingText").textContent = tracks[trackIdx];
+      playSound(659);
+    });
+
+    document.getElementById("leagueBtn").addEventListener("click", () => openInfo("league"));
+    document.getElementById("bonusBtn").addEventListener("click", () => openInfo("bonus"));
+    document.getElementById("heartsPill").addEventListener("click", () => openInfo("bonus"));
+    document.getElementById("closeInfoBtn").addEventListener("click", () => {
+      document.getElementById("infoOverlay").classList.remove("open");
+    });
+
+    document.getElementById("openAdminBtn").addEventListener("click", () => {
+      document.getElementById("adminOverlay").classList.add("open");
+      renderAdminPanel();
+    });
+    document.getElementById("closeAdminBtn").addEventListener("click", () => {
+      document.getElementById("adminOverlay").classList.remove("open");
+    });
+
+    document.querySelectorAll("#adminTabs .tab").forEach((t) => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll("#adminTabs .tab").forEach((x) => x.classList.remove("active"));
+        t.classList.add("active");
+        adminTab = t.dataset.atab;
+        renderAdminPanel();
+      });
+    });
+
+    document.getElementById("closeProfileBtn").addEventListener("click", () => {
+      document.getElementById("profileOverlay").classList.remove("open");
+    });
+
+    document.getElementById("pCareBtn").addEventListener("click", () => {
+      const p = state.players.find((item) => item.id === selectedId) || state.players[0];
+      p.care += 1;
+      p.suitorHearts += 1;
+      saveState();
+      playSound(784);
+      openProfile(p.id);
+      addMsg(`💖 ${p.name} (ID:${getDisplayId(p)}) uchun Ухаж qo‘shildi!`);
+    });
+
+    document.getElementById("pActKiss").addEventListener("click", () => {
+      const p = state.players.find((item) => item.id === selectedId) || state.players[0];
+      p.kisses += 1;
+      saveState();
+      playSound(880);
+      openProfile(p.id);
+    });
+
+    document.getElementById("pActGift").addEventListener("click", () => {
+      document.getElementById("profileOverlay").classList.remove("open");
+      handleCatalogClick(state.catalog.odno[0]);
+    });
+
+    document.getElementById("pActVip").addEventListener("click", () => {
+      const p = state.players.find((item) => item.id === selectedId) || state.players[0];
+      p.vip = !p.vip;
+      saveState();
+      openProfile(p.id);
+    });
+
+    document.getElementById("pActMsg").addEventListener("click", () => {
+      const p = state.players.find((item) => item.id === selectedId) || state.players[0];
+      document.getElementById("profileOverlay").classList.remove("open");
+      document.getElementById("chatInp").value = `@${p.name} `;
+      document.getElementById("chatInp").focus();
+    });
+
+    document.getElementById("pActBan").addEventListener("click", () => {
+      const p = state.players.find((item) => item.id === selectedId) || state.players[0];
+      p.banned = !p.banned;
+      saveState();
+      renderSeats();
+      openProfile(p.id);
+      addMsg(p.banned ? `🚫 ${p.name} ban qilindi.` : `✅ ${p.name} bandan chiqarildi.`);
+    });
+
+    document.getElementById("pActPlus").addEventListener("click", () => {
+      const p = state.players.find((item) => item.id === selectedId) || state.players[0];
+      p.smile += 1;
+      saveState();
+      openProfile(p.id);
+    });
+
+    document.getElementById("kissYesBtn").addEventListener("click", () => {
+      const name = document.getElementById("kToName").textContent;
+      const p = state.players.find((item) => item.name === name);
+      if (p) {
+        p.kisses += 1;
+        saveState();
+        renderSeats();
+        const rect = document.getElementById("board").getBoundingClientRect();
+        playSound(880);
+        flyFx("💋", rect.left + rect.width / 2, rect.top + rect.height / 2,
+              rect.left + (p.x / 100) * rect.width, rect.top + (p.y / 100) * rect.height);
+      }
+      addMsg(`💋 ${name} o‘pishni qabul qildi!`);
+      document.getElementById("kissModal").classList.remove("open");
+    });
+
+    document.getElementById("kissNoBtn").addEventListener("click", () => {
+      const name = document.getElementById("kToName").textContent;
+      playSound(320);
+      addMsg(`✖ ${name} rad etdi.`);
+      document.getElementById("kissModal").classList.remove("open");
+    });
+
+    document.querySelectorAll(".panel .tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".panel .tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeTab = tab.dataset.tab;
+        renderGrid();
+      });
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("chatInp");
+      const val = inp.value.trim();
+      if (!val) return;
+      addMsg(`[Stol #${state.currentTable}] Siz: ${val}`);
+      inp.value = "";
+    });
+
+    applyThemeAndWallet();
+    renderRibbon();
+    renderSeats();
+    renderGrid();
+  </script>
+</body>
+</html>
