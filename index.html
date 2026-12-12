@@ -1,987 +1,150 @@
-```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Целуй и знакомься — Jonli Stol va Chat</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    /* =========================================================================
-       DIZAYN O'ZGARUVCHILARI (THEME & TOKENS)
-       ========================================================================= */
-    :root {
-      --wood-1: #d4a166;
-      --wood-2: #c1894c;
-      --wood-3: #a87137;
-      --wood-border: #8c5924;
-      --orange-1: #ffb13b;
-      --orange-2: #ee8819;
-      --ink: #2a180b;
-      --muted: #6f5641;
-      --chat-bg: #f6f1ea;
-      --card-bg: #ffffff;
-      --card-line: rgba(125, 80, 35, 0.16);
-      --accent-green: #2f9e44;
-      --accent-red: #e03131;
-      --accent-pink: #f03e3e;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100dvh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #e8d7c3;
-      color: var(--ink);
-      display: flex;
-      justify-content: center;
-      overflow-x: hidden;
-    }
-
-    /* Mobil va Telegram Mini App konteyneri */
-    #app {
-      width: 100%;
-      max-width: 460px;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      background: var(--chat-bg);
-      box-shadow: 0 12px 32px rgba(38, 18, 4, 0.25);
-      position: relative;
-    }
-
-    /* =========================================================================
-       YUQORI YOG'OCH STOL ZONASI
-       ========================================================================= */
-    .table-zone {
-      position: relative;
-      padding: 8px 8px 10px;
-      background:
-        repeating-linear-gradient(
-          90deg,
-          var(--wood-1) 0px,
-          var(--wood-1) 18px,
-          var(--wood-2) 18px,
-          var(--wood-2) 20px,
-          var(--wood-3) 20px,
-          var(--wood-3) 36px
-        );
-      border-bottom: 2px solid var(--wood-border);
-      box-shadow: inset 0 -6px 14px rgba(52, 26, 4, 0.24);
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .wallet-box {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      background: rgba(48, 25, 7, 0.52);
-      border: 1px solid rgba(255, 236, 204, 0.35);
-      border-radius: 12px;
-      padding: 4px 9px;
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .wallet-row {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      line-height: 1.2;
-    }
-
-    .top-btns {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .round-btn {
-      width: 33px;
-      height: 33px;
-      border-radius: 50%;
-      border: 2px solid #fff4de;
-      background: linear-gradient(180deg, var(--orange-1), var(--orange-2));
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 900;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 3px 6px rgba(65, 32, 4, 0.35);
-      padding: 0;
-      transition: transform 0.12s ease;
-    }
-
-    .round-btn:active {
-      transform: scale(0.93);
-    }
-
-    .table-badge {
-      background: rgba(48, 25, 7, 0.54);
-      border: 1px solid rgba(255, 236, 204, 0.35);
-      border-radius: 11px;
-      padding: 4px 8px;
-      color: #fff;
-      text-align: right;
-      font-size: 10px;
-      font-weight: 800;
-      line-height: 1.15;
-    }
-
-    .table-badge b {
-      display: block;
-      font-size: 13px;
-      color: #ffe4a3;
-    }
-
-    .status-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin: -1px 0 6px 58px;
-      flex-wrap: wrap;
-    }
-
-    .status-chip {
-      background: rgba(58, 30, 8, 0.58);
-      color: #fff8ea;
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 10px;
-      font-weight: 800;
-      border: 0;
-      cursor: pointer;
-    }
-
-    .live-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #69db7c;
-      margin-right: 4px;
-      box-shadow: 0 0 6px #69db7c;
-    }
-
-    /* =========================================================================
-       STOL ATROFIDAGI 10 TA O'RIN VA MARKAZIY SHISHA
-       ========================================================================= */
-    .seats-grid {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px 6px;
-      padding: 4px 2px 2px;
-    }
-
-    .seat {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.15s ease;
-    }
-
-    .seat:active {
-      transform: scale(0.96);
-    }
-
-    .seat.selected .avatar-box {
-      outline: 3px solid #fff275;
-      box-shadow: 0 0 12px rgba(255, 242, 117, 0.9);
-    }
-
-    .seat.targeted .avatar-box {
-      outline: 3px solid #ff6b6b;
-      box-shadow: 0 0 14px rgba(255, 107, 107, 0.95);
-    }
-
-    .crown-top {
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 15px;
-      z-index: 4;
-      pointer-events: none;
-    }
-
-    .hat-left {
-      position: absolute;
-      top: -8px;
-      left: 2px;
-      font-size: 13px;
-      z-index: 4;
-      transform: rotate(-16deg);
-      pointer-events: none;
-    }
-
-    .badge-right {
-      position: absolute;
-      top: -8px;
-      right: 2px;
-      font-size: 12px;
-      z-index: 4;
-      pointer-events: none;
-    }
-
-    .avatar-box {
-      position: relative;
-      width: 60px;
-      height: 60px;
-      border-radius: 13px;
-      border: 2px solid rgba(255, 255, 255, 0.88);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 900;
-      color: #fff;
-      overflow: hidden;
-      box-shadow: 0 4px 8px rgba(45, 22, 4, 0.36);
-    }
-
-    .avatar-pattern {
-      position: absolute;
-      inset: 0;
-      opacity: 0.22;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .count-tag {
-      position: absolute;
-      top: 2px;
-      right: 3px;
-      background: rgba(214, 40, 40, 0.94);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 1px 5px;
-      border-radius: 8px;
-      z-index: 3;
-    }
-
-    .gift-corner {
-      position: absolute;
-      bottom: 1px;
-      right: 2px;
-      font-size: 14px;
-      z-index: 3;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
-    }
-
-    .seat-name {
-      margin-top: 2px;
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #fffaf0;
-      text-shadow: 0 1px 2px rgba(40, 18, 2, 0.85);
-      max-width: 74px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-align: center;
-    }
-
-    .seat-id {
-      font-size: 9px;
-      font-weight: 800;
-      color: #ffe8a3;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-    }
-
-    /* Markaziy shisha va aylana o'q */
-    .center-hub {
-      grid-column: 2 / span 2;
-      position: relative;
-      height: 122px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 2px 0;
-    }
-
-    .ring-svg {
-      position: absolute;
-      width: 112px;
-      height: 112px;
-      opacity: 0.78;
-      pointer-events: none;
-    }
-
-    .bottle-wrap {
-      position: relative;
-      width: 56px;
-      height: 92px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 5;
-      transform-origin: 50% 50%;
-      transition: transform 1.8s cubic-bezier(0.18, 0.86, 0.24, 1);
-      filter: drop-shadow(0 5px 8px rgba(25, 12, 2, 0.45));
-    }
-
-    .kiss-btn {
-      position: absolute;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 2px solid #fff;
-      background: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      cursor: pointer;
-      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.3);
-      z-index: 6;
-      padding: 0;
-    }
-
-    .kiss-top { top: -2px; left: 50%; transform: translateX(-50%); }
-    .kiss-bottom { bottom: -2px; left: 50%; transform: translateX(-50%); }
-
-    /* O'pish / Rad etish paneli */
-    .kiss-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 6px;
-      padding: 6px 10px;
-      border-radius: 12px;
-      background: rgba(34, 17, 5, 0.92);
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-
-    .kiss-bar.show {
-      display: flex;
-    }
-
-    .btn-yes {
-      border: 0;
-      border-radius: 8px;
-      background: var(--accent-green);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 5px 10px;
-      cursor: pointer;
-    }
-
-    .btn-no {
-      border: 0;
-      border-radius: 8px;
-      background: var(--accent-red);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 5px 10px;
-      cursor: pointer;
-    }
-
-    /* =========================================================================
-       PASTKI JONLI CHAT (5 TA XABAR KO'RINADIGAN VA SCROLL QILINADIGAN)
-       ========================================================================= */
-    .chat-section {
-      position: relative;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 8px 8px 0;
-      background: var(--chat-bg);
-      gap: 6px;
-    }
-
-    .chat-header-mini {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      padding: 0 48px 0 2px;
-    }
-
-    /* 5 ta xabar balandligiga moslangan, yuqoriga-pastga aylantiriladigan konteyner */
-    .chat-viewport {
-      height: 218px;
-      overflow-y: auto;
-      scroll-behavior: smooth;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-right: 48px;
-      padding-bottom: 2px;
-    }
-
-    .chat-viewport::-webkit-scrollbar {
-      width: 4px;
-    }
-
-    .chat-viewport::-webkit-scrollbar-thumb {
-      background: rgba(120, 80, 35, 0.3);
-      border-radius: 999px;
-    }
-
-    .chat-card {
-      min-height: 38px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-line);
-      border-radius: 12px;
-      padding: 5px 9px;
-      box-shadow: 0 2px 5px rgba(60, 35, 10, 0.06);
-      font-size: 12.5px;
-      flex-shrink: 0;
-      animation: msgIn 0.22s ease-out;
-    }
-
-    @keyframes msgIn {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .mini-av {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 900;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .name-chip {
-      border: 1px solid #d5c3ae;
-      background: #fdf8f2;
-      border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #3b2615;
-      white-space: nowrap;
-    }
-
-    .msg-text {
-      line-height: 1.25;
-      word-break: break-word;
-    }
-
-    /* O'ng yon suzuvchi tugmalar */
-    .side-floats {
-      position: absolute;
-      right: 8px;
-      top: 26px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      z-index: 12;
-    }
-
-    .float-circle {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #fff;
-      border: 1px solid #dfd2c3;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      cursor: pointer;
-    }
-
-    /* Tug'ilgan kun banneri */
-    .bday-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #f5ecd8;
-      border: 1px solid #e6d3ad;
-      border-radius: 12px;
-      overflow: hidden;
-      min-height: 42px;
-    }
-
-    .bday-text {
-      padding: 5px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #3a2614;
-      line-height: 1.25;
-    }
-
-    .bday-gift-btn {
-      width: 48px;
-      align-self: stretch;
-      border: 0;
-      background: #74b816;
-      color: #fff;
-      font-size: 18px;
-      cursor: pointer;
-    }
-
-    /* Pastki xabar yozish paneli */
-    .composer {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 8px 10px;
-      background: #fff;
-      border-top: 1px solid #e5dacb;
-    }
-
-    .to-pill {
-      background: #f1e6d8;
-      color: #5a3e25;
-      border-radius: 999px;
-      padding: 5px 9px;
-      font-size: 11px;
-      font-weight: 800;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .composer input {
-      flex: 1;
-      border: 0;
-      background: transparent;
-      font-size: 13px;
-      color: var(--ink);
-      outline: none;
-      padding: 6px 4px;
-    }
-
-    .send-circle {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 0;
-      background: linear-gradient(135deg, #ff7a1a, #f76707);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-  </style>
-</head>
-<body>
-  <div id="app">
-    <!-- YUQORI YOG'OCH STOL VA 10 TA O'RIN -->
-    <section class="table-zone">
-      <div class="top-bar">
-        <div class="wallet-box" id="walletBox" title="+15 000 bonus qo‘shish">
-          <div class="wallet-row">❤ <span id="heartsCount">15000</span></div>
-          <div class="wallet-row">💎 <span id="diamondsCount">2500</span></div>
-        </div>
-
-        <div class="top-btns">
-          <button class="round-btn" id="spinBtn" title="Shishani aylantirish">🍾</button>
-          <button class="round-btn" id="addSeatBtn" title="Yangi o‘yinchi #400+">+400</button>
-          <button class="round-btn" id="giftBtn" title="Sovg‘a yuborish">🎁</button>
-          <button class="round-btn" id="adminBtn" title="Admin (PIN: 7777)">⚙</button>
-        </div>
-
-        <div class="table-badge">
-          Stol
-          <b id="tableNum">4</b>
-        </div>
-        <button class="round-btn" id="nextTableBtn" title="Keyingi stol">↻</button>
-      </div>
-
-      <div class="status-strip">
-        <span class="status-chip"><span class="live-dot"></span>Jonli stol • ID 400+</span>
-        <button class="status-chip" id="liveToggleBtn">Jonli chat: ON</button>
-      </div>
-
-      <div class="seats-grid" id="seatsGrid"></div>
-
-      <div class="kiss-bar" id="kissBar">
-        <span id="kissText">💋 O‘pish taklifi</span>
-        <div style="display:flex;gap:6px;">
-          <button class="btn-yes" id="kissYesBtn">O‘pish</button>
-          <button class="btn-no" id="kissNoBtn">Rad etish</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- PASTKI JONLI CHAT (5 TA XABAR KO'RINADIGAN VA AYLANADIGAN) -->
-    <section class="chat-section">
-      <div class="chat-header-mini">
-        <span>💬 Jonli chat (oxirgi 5 ta ko‘rinadi • yuqori/pastga suring)</span>
-        <span id="msgTotalLabel">0 ta</span>
-      </div>
-
-      <div class="side-floats">
-        <button class="float-circle" id="topRankBtn" title="Reyting">🏆</button>
-        <button class="float-circle" id="musicNoteBtn" title="Musiqa">🎵</button>
-      </div>
-
-      <div class="chat-viewport" id="chatViewport"></div>
-
-      <div class="bday-banner">
-        <div class="bday-text">Bekzodning tug‘ilgan kuni! Tilak yozing va sovg‘a yuboring</div>
-        <button class="bday-gift-btn" id="bdayGiftBtn" title="Sovg‘a yuborish">🎁</button>
-      </div>
-
-      <form class="composer" id="chatForm">
-        <span class="to-pill" id="toTargetPill">→ Feruza</span>
-        <input type="text" id="chatInput" placeholder="Xabar yozing..." maxlength="150" autocomplete="off" />
-        <button class="send-circle" type="submit">➤</button>
-      </form>
-    </section>
-  </div>
-
-  <script>
-    /* =========================================================================
-       TELEGRAM WEBAPP INITSIALIZATSIYASI
-       ========================================================================= */
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    /* =========================================================================
-       O'YIN HOLATI (STATE)
-       ========================================================================= */
-    const state = {
-      hearts: 15000,
-      diamonds: 2500,
-      nextId: 410,
-      table: 4,
-      selectedId: 404,
-      targetedId: null,
-      bottleAngle: 0,
-      spinning: false,
-      liveChatActive: true,
-      pendingPair: null,
-      players: [
-        { id: 400, name: "Aziza, 21", shortName: "Aziza", init: "A", color: "#8e24aa", count: 11, gift: "🎂", crown: true, badge: "🏪" },
-        { id: 401, name: "Jasur, 25", shortName: "Jasur", init: "J", color: "#1971c2", count: 8, gift: "🍒", hat: "🎩", badge: "🎡" },
-        { id: 402, name: "Malika, 21", shortName: "Malika", init: "M", color: "#6741d9", count: 6, gift: "🍹", hat: "🧢" },
-        { id: 403, name: "Bek, 27", shortName: "Bek", init: "B", color: "#0ca678", count: 5, gift: "🥛", crown: true, badge: "🛡" },
-
-        { id: 404, name: "Sanjar, 28", shortName: "Sanjar", init: "S", color: "#9c36b5", count: 8, gift: "🍸" },
-        { id: 405, name: "Sayyora, 23", shortName: "Sayyora", init: "S", color: "#a61e4d", count: 13, gift: "🍷" },
-
-        { id: 406, name: "Feruza, 22", shortName: "Feruza", init: "F", color: "#1c7ed6", count: 10, gift: "🥛", hat: "👒" },
-        { id: 407, name: "Otabek, 26", shortName: "Otabek", init: "O", color: "#2b8a3e", count: 9, gift: "🍸", hat: "🪖" },
-
-        { id: 408, name: "Dilnoza, 19", shortName: "Dilnoza", init: "D", color: "#5f3dc4", count: 2, gift: "🚤", crown: true },
-        { id: 409, name: "Shoh, 24", shortName: "Shoh", init: "S", color: "#495057", count: 4, gift: "🐳", crown: true }
-      ],
-      messages: [
-        { fromInit: "F", fromColor: "#1c7ed6", toInit: "G", toColor: "#a61e4d", text: "💖", isPair: true },
-        { fromInit: "G", fromColor: "#a61e4d", author: "Gulnora", text: "Ana xolos 🙈" },
-        { fromInit: "S", fromColor: "#d9480f", author: "Sayyora", text: "Salom hammaga!" },
-        { fromInit: "J", fromColor: "#1971c2", author: "Jasur", text: "Kim shishani aylantiradi?" },
-        { fromInit: "M", fromColor: "#6741d9", author: "Malika", text: "Men tayyorman 😊" }
-      ]
-    };
-
-    const livePhrases = [
-      "Salom, stol qiziyapti 🔥",
-      "Kim o‘pishga tayyor? 💋",
-      "Ajoyib kayfiyat ✨",
-      "Yangi o‘yinchilar bormi?",
-      "Sovg‘a ulashamizmi 🎁",
-      "Zor davra bo‘ldi 👏"
-    ];
-
-    /* =========================================================================
-       STOL VA 12 TA O'RINNI CHIZISH
-       ========================================================================= */
-    function createSeatElement(p) {
-      const el = document.createElement("div");
-      const classes = ["seat"];
-      if (p.id === state.selectedId) classes.push("selected");
-      if (p.id === state.targetedId) classes.push("targeted");
-      el.className = classes.join(" ");
-
-      el.innerHTML = `
-        ${p.crown ? `<span class="crown-top">👑</span>` :  "";
-        const hatHtml = p.hat ? `<span class="hat-left">${p.hat}</span>` : "";
-        const badgeHtml = p.badge ? `<span class="badge-right">${p.badge}</span>` : "";
-        const countHtml = p.count !== null && p.count !== undefined
-          ? `<span class="count-tag">${p.count}</span>`
-          : "";
-        const giftHtml = p.gift ? `<span class="gift-corner">${p.gift}</span>` : "";
-
-        el.innerHTML = `
-          ${crownHtml}
-          ${hatHtml}
-          ${badgeHtml}
-          <div class="avatar-box" style="background:${p.color}">
-            <span class="avatar-pattern">💋</span>
-            ${countHtml}
-            <span>${p.init}</span>
-            ${giftHtml}
-          </div>
-          <div class="seat-label">${p.name}</div>
-          <div class="seat-id">ID:${p.id}</div>
-        `;
-
-        el.addEventListener("click", () => {
-          state.selectedId = p.id;
-          renderBoard();
-        });
-
-        return el;
-      }
-
-      function spinAction() {
-        const list = state.players;
-        if (!list.length) return;
-
-        state.ringDeg += 360 + Math.floor(Math.random() * 180);
-        const fromP = list.find((p) => p.id === state.selectedId) || list[0];
-        const others = list.filter((p) => p.id !== fromP.id);
-        const toP = others.length
-          ? others[Math.floor(Math.random() * others.length)]
-          : fromP;
-
-        state.targetedId = toP.id;
-        state.lastPair = { from: fromP, to: toP };
-        renderBoard();
-
-        const prompt = document.getElementById("kissPrompt");
-        const promptText = document.getElementById("kissPromptText");
-        if (prompt && promptText) {
-          promptText.textContent = `${fromP.shortName} → ${toP.shortName} (ID:${toP.id})`;
-          prompt.classList.add("show");
-        }
-      }
-
-      function kissAction() {
-        const p = state.players.find((item) => item.id === (state.targetedId || state.selectedId)) || state.players[0];
-        if (!p) return;
-
-        p.count = (p.count || 0) + 1;
-        state.messages.push({
-          fromInit: "S",
-          fromColor: "#f76707",
-          toInit: p.init,
-          toColor: p.color,
-          text: "💋",
-          isPair: true
-        });
-        renderBoard();
-        renderChat();
-      }
-
-      function createCenterRingEl() {
-        const wrap = document.createElement("div");
-        wrap.className = "center-ring";
-        wrap.innerHTML = `
-          <button type="button" class="kiss-action-btn kiss-top" id="kissTopBtn" title="Поцелуй">💋</button>
-          <svg class="ring-svg" id="ringSvg" style="transform:rotate(${state.ringDeg}deg)" viewBox="0 0 120 120">
-            <path d="M60 14 A46 46 0 0 1 105 56" fill="none" stroke="#8ce99a" stroke-width="7" stroke-linecap="round"/>
-            <polygon points="105,64 98,51 112,51" fill="#8ce99a"/>
-            <path d="M106 60 A46 46 0 0 1 64 105" fill="none" stroke="#8ce99a" stroke-width="7" stroke-linecap="round"/>
-            <polygon points="56,105 69,98 69,112" fill="#8ce99a"/>
-            <path d="M60 106 A46 46 0 0 1 15 64" fill="none" stroke="#8ce99a" stroke-width="7" stroke-linecap="round"/>
-            <polygon points="15,56 22,69 8,69" fill="#8ce99a"/>
-            <path d="M14 60 A46 46 0 0 1 56 15" fill="none" stroke="#8ce99a" stroke-width="7" stroke-linecap="round"/>
-            <polygon points="64,15 51,22 51,8" fill="#8ce99a"/>
-          </svg>
-          <button type="button" class="spin-trigger" id="spinRingBtn">Крутить</button>
-          <button type="button" class="kiss-action-btn kiss-bottom" id="kissBottomBtn" title="Поцелуй">💋</button>
-        `;
-
-        setTimeout(() => {
-          const spinBtn = document.getElementById("spinRingBtn");
-          const kTop = document.getElementById("kissTopBtn");
-          const kBot = document.getElementById("kissBottomBtn");
-          if (spinBtn) spinBtn.addEventListener("click", spinAction);
-          if (kTop) kTop.addEventListener("click", kissAction);
-          if (kBot) kBot.addEventListener("click", kissAction);
-        }, 0);
-
-        return wrap;
-      }
-
-      function renderBoard() {
-        const board = document.getElementById("seatsBoard");
-        if (!board) return;
-        board.innerHTML = "";
-
-        const list = state.players;
-        for (let i = 0; i < Math.min(4, list.length); i++) {
-          board.appendChild(createSeatElement(list[i]));
-        }
-        if (list[4]) board.appendChild(createSeatElement(list[4]));
-        board.appendChild(createCenterRingEl());
-        if (list[5]) board.appendChild(createSeatElement(list[5]));
-        for (let i = 6; i < Math.min(12, list.length); i++) {
-          board.appendChild(createSeatElement(list[i]));
-        }
-
-        const target = state.players.find((p) => p.id === (state.targetedId || state.selectedId)) || state.players[0];
-        const toPill = document.getElementById("toTargetPill");
-        const heartsEl = document.getElementById("heartsCount");
-        const diamondsEl = document.getElementById("diamondsCount");
-        const tableEl = document.getElementById("tableNum");
-
-        if (toPill && target) toPill.textContent = `→ ${target.shortName}`;
-        if (heartsEl) heartsEl.textContent = state.hearts;
-        if (diamondsEl) diamondsEl.textContent = state.diamonds;
-        if (tableEl) tableEl.textContent = state.table;
-      }
-
-      function renderChat() {
-        const list = document.getElementById("chatList");
-        if (!list) return;
-        list.innerHTML = "";
-
-        const recent = state.messages.slice(-5);
-        recent.forEach((m) => {
-          const row = document.createElement("div");
-          row.className = "chat-card";
-          if (m.isPair) {
-            row.innerHTML = `
-              <span class="mini-av" style="background:${m.fromColor}">${m.fromInit}</span>
-              <span>${m.text}</span>
-              <span style="color:#868e96;font-weight:900;">»</span>
-              <span class="mini-av" style="background:${m.toColor}">${m.toInit}</span>
-            `;
-          } else {
-            row.innerHTML = `
-              <span class="mini-av" style="background:${m.fromColor}">${m.fromInit}</span>
-              <span class="name-chip">${m.author}</span>
-              <span>${m.text}</span>
-            `;
-          }
-          list.appendChild(row);
-        });
-        list.scrollTop = list.scrollHeight;
-      }
-
-      const chatForm = document.getElementById("chatForm");
-      if (chatForm) {
-        chatForm.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const inp = document.getElementById("chatInput");
-          if (!inp) return;
-          const val = inp.value.trim();
-          if (!val) return;
-          state.messages.push({
-            fromInit: "S",
-            fromColor: "#e8590c",
-            author: "Вы",
-            text: val
-          });
-          inp.value = "";
-          renderChat();
-        });
-      }
-
-      const promptYes = document.getElementById("promptYes");
-      if (promptYes) {
-        promptYes.addEventListener("click", () => {
-          if (state.lastPair) {
-            state.lastPair.to.count = (state.lastPair.to.count || 0) + 1;
-            state.messages.push({
-              fromInit: state.lastPair.from.init,
-              fromColor: state.lastPair.from.color,
-              toInit: state.lastPair.to.init,
-              toColor: state.lastPair.to.color,
-              text: "💋",
-              isPair: true
-            });
-          }
-          const prompt = document.getElementById("kissPrompt");
-          if (prompt) prompt.classList.remove("show");
-          renderBoard();
-          renderChat();
-        });
-      }
-
-      const promptNo = document.getElementById("promptNo");
-      if (promptNo) {
-        promptNo.addEventListener("click", () => {
-          const prompt = document.getElementById("kissPrompt");
-          if (prompt) prompt.classList.remove("show");
-          state.messages.push({
-            fromInit: "✖",
-            fromColor: "#e03131",
-            author: "Статус",
-            text: "Поцелуй отклонён."
-          });
-          renderChat();
-        });
-      }
-
-      const refreshBtn = document.getElementById("refreshTableBtn");
-      if (refreshBtn) refreshBtn.addEventListener("click", spinAction);
-
-      const jumpBtn = document.getElementById("tableJumpBtn");
-      if (jumpBtn) {
-        jumpBtn.addEventListener("click", () => {
-          state.table = state.table >= 2000 ? 1 : state.table + 1;
-          renderBoard();
-        });
-      }
-
-      setInterval(() => {
-        if (!state.players.length || !livePhrases.length) return;
-        const p = state.players[Math.floor(Math.random() * state.players.length)];
-        const phrase = livePhrases[Math.floor(Math.random() * livePhrases.length)];
-        state.messages.push({
-          fromInit: p.init,
-          fromColor: p.color,
-          author: p.shortName,
-          text: phrase
-        });
-        renderChat();
-      }, 4500);
-
-      renderBoard();
-      renderChat();
-    })();
-  </script>
-</body>
-</html>
+<meta charset="utf-8">
+<title>Шиша ўйини</title>
+<meta name="claude:search" content="Шиша is an Uzbek spin-the-bottle party game for Telegram mini apps. Twelve players sit around a table, the bottle picks a boy and a girl who jump to the centre and decide to kiss or refuse. Has table backgrounds, gifts, gestures, shop, settings and chat. Warm wood table with photo frames.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--ink:#1c1c28;--mute:#7a7a8c;--line:#e3e3ea;--chip:#f3f3f7;--ok:#6dbb3a;--no:#e0474c;--gold:#f0a21f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b24;--ink:#f1f1f6;--mute:#9a9aae;--line:#33333f;--chip:#2a2a36}}
+:root[data-theme="dark"]{--bg:#1b1b24;--ink:#f1f1f6;--mute:#9a9aae;--line:#33333f;--chip:#2a2a36}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column}
+#to{display:none;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+#to b{display:block;color:var(--ink);font-size:15px}#to .plus{margin-left:auto}
+#table{background:var(--tb,repeating-linear-gradient(92deg,#d9964a 0 7px,#cf8a3d 7px 12px,#dc9c52 12px 20px));padding:8px;position:relative;box-shadow:inset 0 0 40px rgba(60,20,0,.4)}
+#bar{display:flex;gap:6px;align-items:center;margin-bottom:16px;color:#fff;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.b{width:34px;height:34px;border-radius:50%;background:#f4a43a;border:2px solid #ffd08a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;padding:0;text-shadow:none}
+.hs{display:flex;flex-direction:column;font-size:15px;line-height:1.15;cursor:pointer;margin-right:2px}
+.tn{margin-left:auto;font-size:12px;text-align:right;line-height:1.1}.bw{position:relative}.pill{position:absolute;top:36px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);color:#c4721a;font-size:10px;border-radius:8px;padding:0 6px;white-space:nowrap;text-shadow:none}
+#board{position:relative;aspect-ratio:1.1}
+.seat{position:absolute;width:15%;aspect-ratio:1;margin:-7.5% 0 0 -7.5%;border-radius:8px;border:3px solid #fff;overflow:hidden;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:clamp(18px,6vw,30px);transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.seat.vip{border-color:var(--gold)}.seat.me{border-color:#8be08f}
+.seat.front{z-index:5;box-shadow:0 0 0 4px #fff35c,0 6px 16px rgba(0,0,0,.5)}
+.seat .nm{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);font-size:9px;font-weight:700;text-align:center;padding:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .gf{position:absolute;top:0;right:2px;font-size:18px}
+.seat .cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);font-size:34px}
+#bottle{position:absolute;left:50%;top:50%;width:11%;margin:-16.5% 0 0 -5.5%;transition:transform 2.2s cubic-bezier(.15,.7,.2,1);filter:drop-shadow(2px 4px 4px rgba(0,0,0,.4))}
+#msg{position:absolute;left:20%;right:20%;top:32%;text-align:center;color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.7);z-index:6;pointer-events:none}
+.hh{position:absolute;left:50%;top:50%;font-size:26px;z-index:7;animation:fly 1.6s ease-out forwards;pointer-events:none}
+@keyframes fly{to{transform:translate(var(--x),-120px) scale(1.6);opacity:0}}
+#ctl:empty{display:none}#ctl{display:flex;gap:10px;justify-content:center;min-height:50px;padding:8px;background:var(--chip)}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 18px;color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid #fff35c;outline-offset:2px}
+.yes{background:var(--ok)}.no{background:var(--no)}
+#chat{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.m{display:flex;align-items:center;gap:6px;font-size:14px}
+.av{width:26px;height:26px;border-radius:5px;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.bub{background:var(--chip);border-radius:12px;padding:6px 10px}.bub b{display:block;font-size:12px;color:var(--mute)}
+#foot{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--line);align-items:center}
+input{flex:1;min-width:0;background:none;color:var(--ink);border:0;font:inherit;padding:10px 4px}input:focus{outline:none}
+.send,.plus{width:40px;height:40px;border-radius:50%;background:#f4a43a;padding:0;font-size:18px}.plus{background:var(--ok);font-size:24px}
+.gb{background:none;font-size:22px;padding:0 4px}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:9}#sheet.show{display:flex}
+#card{background:var(--bg);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px;max-height:82%;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#card h3{margin:0 0 10px}
+.big{width:100%;aspect-ratio:1.5;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:900;color:#fff;position:relative}
+.big i{position:absolute;left:0;top:10px;background:var(--gold);padding:2px 12px;border-radius:0 8px 8px 0;font-style:normal;font-size:16px}
+.stats{display:flex;justify-content:space-around;margin:12px 0;font-weight:800}
+.row{display:flex;gap:10px}.row button{background:#f4a43a;flex:1}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{background:var(--chip);color:var(--ink);padding:7px 14px;border-radius:999px}.tabs .on{background:#f4a43a;color:#fff}
+.gg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:12px;font-weight:700}
+.gg button{width:100%;background:var(--chip);color:var(--ink);padding:8px 2px;font-size:30px;line-height:1.1}.gg small{display:block;font-size:13px;color:#d9531e}
+.li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);font-weight:700;cursor:pointer}
+.sw{margin-left:auto;width:46px;height:26px;border-radius:13px;background:#c9c9d3;position:relative}.sw.on{background:var(--ok)}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}.sw.on::after{left:23px}
+.bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.bgs div{text-align:center;font-size:12px;font-weight:700}.bgs i{display:block;aspect-ratio:1;border-radius:12px;margin-bottom:4px;border:3px solid transparent}.bgs .on i{border-color:var(--ok)}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;font-weight:800}.pk button{background:var(--chip);color:var(--ink);padding:14px 4px;font-size:20px}.pk small{display:block;font-size:12px;color:var(--mute)}
+#sheet:not(.bt){align-items:center;padding:16px}#sheet:not(.bt) #card{border-radius:24px;max-width:440px;position:relative;max-height:88%}
+#sheet.pp{align-items:flex-start!important;padding-top:150px!important}#sheet.pp #card{width:72%}
+.x{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;background:var(--chip);color:var(--ink);padding:0;font-size:16px;z-index:2}
+.mt{text-align:center;color:var(--mute);font-weight:800;margin:4px 36px 14px}
+.shp{margin:-16px;padding:16px;border-radius:24px;background:linear-gradient(#ee6a6a 0,#fde4e4 22%);color:#1c1c28}
+.dk{background:#1a2530;color:#f5d98a;border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px}
+.cd2{background:#fff;border-radius:14px;padding:8px;font-weight:800;color:#1c1c28}
+.p3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;font-weight:800;margin-top:10px}.p3>div{background:#fff;border-radius:14px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.12)}.p3 button{width:100%;margin-top:6px;padding:8px 2px;background:#3d8fe0}.p3 .g{background:#7cc13a}.p3 b{color:#e0701a;font-size:20px}
+.sp1{background:#42a5f5;margin:-16px -16px 8px;padding:16px;border-radius:24px 24px 0 0;color:#fff}.pr1{background:#f5a800;margin:-16px -16px 10px;padding:30px 16px 16px;border-radius:24px 24px 0 0}
+.lv{display:flex;align-items:center;gap:10px;margin:8px 0}.rw{flex:1;text-align:center}.rw button,.rw div{width:100%;background:var(--chip);color:var(--ink);padding:14px 4px;border-radius:12px;font-weight:800}.dm{width:34px;height:34px;background:#2b88e6;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.cl{margin:-16px;padding:16px;border-radius:24px;background:linear-gradient(#2a1458,#7a2a8c)}
+.wg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wc{border:1px solid var(--line);border-radius:12px;padding:10px}.wi{border-radius:8px;text-align:center;padding:8px;margin-bottom:6px}
+.bgb{width:100%;margin:6px 0;padding:14px;background:#efae63;color:#fff;font-size:16px}
+.rb{width:56px;height:56px;border-radius:50%;padding:0;font-size:24px}.row .rb{flex:none}
+.cb{position:absolute;z-index:3}.wg{position:absolute;left:1px;top:0;font-size:16px}
+.gg{grid-template-columns:repeat(5,1fr)!important}
+#board{aspect-ratio:1.02!important}
+.seat{border:0!important;overflow:visible!important;box-shadow:none!important;background:none!important;width:17.5%!important;margin:-8.75% 0 0 -8.75%!important}
+.seat .ph{position:absolute;inset:0;border-radius:8px;border:3px solid #fff;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.seat.vip .ph{border-color:var(--gold)}.seat.me .ph{border-color:#8be08f}.seat.front .ph{box-shadow:0 0 0 4px #fff35c,0 6px 16px rgba(0,0,0,.5)}
+.seat .nm{bottom:auto!important;top:100%;left:-15%!important;right:-15%!important;background:none!important;font-size:11px!important;color:#fff;text-shadow:0 1px 2px #000;padding:0!important}
+.seat .bd{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#e23b3b;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;z-index:2;font-style:normal}
+.seat .dc{position:absolute;left:-8px;top:-14px;font-size:22px;transform:rotate(-15deg);z-index:2}
+#bottle{top:48%!important}
+#msg{top:24%!important;font-size:20px!important;white-space:pre-line;line-height:1.1}
+#cdn{position:absolute;left:50%;top:47.5%;transform:translate(-50%,-50%);font-size:46px;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);z-index:9;pointer-events:none}
+#ctl{position:absolute!important;left:0;right:0;top:67%;z-index:9;background:none!important;padding:0!important;min-height:0!important;gap:10px}
+#ctl button{min-width:21%;padding:18px 0;font-size:16px;border-bottom:4px solid rgba(0,0,0,.25);box-shadow:0 2px 4px rgba(0,0,0,.3)}.no{background:#e0482f}.yes{background:#8cc63f}
+#arr{position:absolute;left:35%;width:30%;top:57.5%;display:none;z-index:6;pointer-events:none;--ac:#6cc12e}#arr.r{--ac:#e0392f}#arr svg{width:100%;display:block}#arr path{stroke:var(--ac)}#arr polygon{fill:var(--ac)}
+#arr span{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);font-size:20px;background:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+.cw{flex:1;min-height:120px;position:relative;display:flex;flex-direction:column}.cw #chat{flex:1;min-height:0}
+.mf{position:absolute;right:0;width:58px;height:50px;border-radius:25px 0 0 25px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;z-index:3}
+.ge{font-size:34px;line-height:1}.ar{color:#7cc13a;font-weight:900;font-size:24px}.av.l{width:40px;height:40px;font-size:18px}
+#bd2{display:flex;align-items:center;margin:6px 10px;background:#eef5e0;border-radius:10px;overflow:hidden;color:#222}#bd2 span{flex:1;padding:6px 10px;font-size:14px;line-height:1.2}#bd2 button{border-radius:0;background:#7bbf3a;width:60px;align-self:stretch;font-size:26px;padding:0}
+#arr2{position:absolute;left:35%;width:30%;top:57.5%;display:none;z-index:6;pointer-events:none;--ac:#6cc12e}#arr2.r{--ac:#e0392f}#arr2 svg{width:100%;display:block;transform:scaleX(-1)}#arr2 path{stroke:var(--ac)}#arr2 polygon{fill:var(--ac)}
+#arr2 span{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);font-size:20px;background:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+#arr{top:31%!important}#arr svg{transform:scaleY(-1)}#arr span{top:-8px;bottom:auto!important}
+#msg{top:14%!important;font-size:18px!important}
+#ctl{top:69%!important;gap:44px!important}#ctl button{padding:10px 0!important;font-size:15px!important;min-width:22%!important}
+.em{position:absolute;left:50%;top:-36px;font-size:34px;z-index:12;pointer-events:none;animation:pop 2.4s ease-out forwards}
+@keyframes pop{0%{transform:translateX(-50%) scale(.3);opacity:0}15%{transform:translateX(-50%) scale(1.3);opacity:1}85%{transform:translateX(-50%) scale(1);opacity:1}100%{transform:translateX(-50%) translateY(-24px);opacity:0}}
+html,body{height:auto;min-height:100%}
+#board{aspect-ratio:1!important}
+.seat{width:15%!important;margin:-7.5% 0 0 -7.5%!important}
+.seat.front .nm{top:calc(100% + 5px)!important}
+#msg{top:22%!important;font-size:17px!important}#cdn{top:50%!important}#bottle{top:50%!important}
+#arr{top:30%!important}#arr2{top:59%!important}
+#ctl{top:72%!important;gap:46px!important}#ctl button{padding:8px 0!important;font-size:14px!important;min-width:20%!important}
+.cw{min-height:230px!important}
+.gb{padding:0 2px!important}
+.mk{position:absolute;inset:0;pointer-events:none;overflow:hidden}.mk span{position:absolute;font-size:16px}
+.gbm{position:absolute;right:-8px;bottom:-6px;font-size:24px;z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.fx{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:fxa 2.8s ease-out forwards;background:radial-gradient(circle,rgba(255,255,255,.25),transparent 70%)}
+.fe{font-size:130px;line-height:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}.ft{color:#fff;font-weight:800;text-align:center;text-shadow:0 2px 6px #000}
+@keyframes fxa{0%{transform:scale(.2);opacity:0}15%{transform:scale(1.15);opacity:1}30%{transform:scale(1)}85%{opacity:1}100%{transform:scale(1.2);opacity:0}}
+.m.pg{background:linear-gradient(90deg,rgba(255,200,60,.28),transparent);border:1px solid rgba(240,162,31,.6);border-radius:12px;padding:4px}.m.pg .ge{font-size:64px}
+#toast{position:absolute;left:50%;top:50px;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;padding:6px 12px;border-radius:14px;font-size:13px;opacity:0;transition:opacity .3s;z-index:40;pointer-events:none;white-space:nowrap}
+select{flex:1;background:var(--chip);color:var(--ink);border:0;border-radius:10px;padding:8px;font:inherit}
+.rc{background:#e0482f!important;color:#fff!important;border-radius:50%!important}
+.an{display:inline-block}.bn{animation:bn .8s infinite}.sp{animation:sp 1.2s infinite linear}.sh{animation:shk .5s infinite}.pl{animation:pl .9s infinite}
+@keyframes bn{50%{transform:translateY(-8px)}}@keyframes sp{to{transform:rotate(360deg)}}@keyframes shk{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}@keyframes pl{50%{transform:scale(1.25)}}
+html,body{height:100%!important;overflow:hidden}
+#app{height:100dvh!important}
+.cw{min-height:0!important}#chat{min-height:0!important;gap:8px;padding:8px 10px!important}
+.seat{width:16.5%!important;margin:-8.25% 0 0 -8.25%!important}
+.seat .nm{cursor:pointer;padding:2px 4px!important}
+.seat.front .nm{top:calc(100% + 1px)!important}
+#msg{top:27%!important;white-space:nowrap!important;font-size:16px!important}
+#arr{top:33%!important}#arr2{top:59%!important}
+#ctl{top:71%!important;gap:10px!important}#ctl button{min-width:18%!important}
+#card{backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.b{background:linear-gradient(145deg,#ffb347,#f08a1f)!important;backdrop-filter:blur(6px)}
+.m{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.06);align-items:flex-start}
+.trl{font-size:11px;color:var(--mute);cursor:pointer;margin-top:3px;display:block}.trt{font-size:12px;color:var(--ink);opacity:.85;display:block;margin-top:3px}
+.fly2{animation:fo .5s forwards}@keyframes fo{to{opacity:0;transform:translateY(-20px)}}
+.rcp{max-width:34%;flex:none;background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rcp.on{background:#f4a43a;color:#fff}
+.gh,.gbm{position:absolute;z-index:3;pointer-events:none;width:0;height:0}.gh{left:6px;top:0}.gbm{right:6px;bottom:6px;left:auto;top:auto}
+.gi{position:absolute;font-size:26px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));transition:none}.gh .gi{left:-14px;top:-18px}.gbm .gi{left:-6px;top:-6px}.gi.fly{animation:gfly .9s ease-in forwards}
+@keyframes gfly{to{transform:translate(30px,-70px) rotate(40deg);opacity:0}}
+#pfx{position:fixed;left:0;right:0;bottom:0;height:50%;z-index:60;pointer-events:none;overflow:hidden}
+#pfx .pe{position:absolute;font-size:140px;line-height:1;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+.m-drive{left:0;bottom:18%;animation:drv 3.6s ease-in-out forwards}@keyframes drv{0%{transform:translateX(-40%)}100%{transform:translateX(330%)}}
+.m-rise{left:50%;bottom:0;margin-left:-70px;animation:ris 3.8s ease-out forwards}@keyframes ris{0%{transform:translateY(120%) scale(.6)}40%{transform:translateY(-10%) scale(1.1)}80%{transform:translateY(-30%)}100%{transform:translateY(-60%);opacity:0}}
+.m-pulse{left:50%;top:50%;margin:-70px 0 0 -70px;animation:pls 3.6s ease-out forwards}@keyframes pls{0%{transform:scale(.2);opacity:0}20%{transform:scale(1.3);opacity:1}40%{transform:scale(1)}60%{transform:scale(1.2)}85%{opacity:1}100%{transform:scale(1.4);opacity:0}}
+.m-fly{left:-20%;bottom:10%;animation:fl 3.6s ease-in-out forwards}@keyframes fl{0%{transform:translate(0,40px) rotate(-10deg)}50%{transform:translate(220px,-80px) rotate(5deg)}100%{transform:translate(520px,-160px) rotate(10deg)}}
+#pfx .pn{position:absolute;left:0;right:0;bottom:6%;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 6px #000;font-size:18px;animation:fio 3.6s forwards}@keyframes fio{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}
+#pfx .sp{position:absolute;font-size:22px;animation:tw 1.4s ease-in-out infinite}@keyframes tw{50%{transform:scale(1.6) rotate(20deg);opacity:.2}}
+.wfx{position:absolute;z-index:25;pointer-events:none;display:flex;font-size:90px;line-height:1;transform:translate(-50%,-50%);animation:wfl 3.8s ease-in forwards;filter:drop-shadow(0 4px 10px rgba(120,180,255,.8))}
+.wfx span{display:inline-block;animation:flp .45s ease-in-out infinite alternate}.wfx span:first-child{transform:scaleX(-1);transform-origin:right center;animation-name:flp}.wfx span:last-child{transform-origin:left center;animation-name:flq}
+@keyframes flp{to{transform:scaleX(-1) rotate(-20deg)}}@keyframes flq{to{transform:rotate(-20deg)}}@keyframes wfl{0%{opacity:0;margin-top:20px}12%{opacity:1;margin-top:0}70%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-130px}}
+.rt{margin:-16px;border-radius:24px;overflow:hidden;background:var(--bg)}.rth{background:linear-gradient(#6fb8fb,#a9d6fb);padding:14px;color:#fff}.tb2{display:flex;gap:8px;margin-right:44px}.tb2 button{background:rgba(255,255,255,.3);padding:6px 10px;font-size:20px}.tb2 .on{background:#fff}
+.rb{max-height:52vh;overflow:auto}.rr{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px 
