@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Шиша ўйини — JM Spin Online</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* =========================================
+           1. УМУМИЙ ДИЗАЙН ВА МАВЗУЛАР
+           ========================================= */
+        :root {
+            --bg-color: #101018;
+            --card-bg: #1b1b29;
+            --text-color: #ffffff;
+            --accent-color: #ff2e63;
+            --border-color: #2b2b40;
+            --gold: #ffd700;
+        }
+        body.light-theme {
+            --bg-color: #f2f4f8;
+            --card-bg: #ffffff;
+            --text-color: #161622;
+            --border-color: #d8dce6;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* =========================================
+           2. ЮҚОРИ ПАНЕЛ
+           ========================================= */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 10;
+        }
+        .hearts-box { display: flex; align-items: center; gap: 6px; font-weight: bold; font-size: 14px; }
+        .pill-btn {
+            background: linear-gradient(45deg, #ff2e63, #ff758c);
+            border: none; color: white; padding: 4px 9px;
+            border-radius: 12px; font-size: 11px; font-weight: bold; cursor: pointer;
+        }
+        .wheel-btn {
+            background: linear-gradient(45deg, #f39c12, #f1c40f);
+            color: #111;
+        }
+        .top-icons button {
+            background: none; border: none; color: var(--text-color);
+            font-size: 17px; margin-left: 6px; cursor: pointer;
+        }
+
+        /* =========================================
+           3. ЎЙИН СТОЛИ ВА 12 ТА ОНЛАЙН ЎРИНДИҚ
+           ========================================= */
+        .game-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            position: relative;
+        }
+        .table-header {
+            width: 100%; display: flex; justify-content: space-between;
+            font-size: 12px; opacity: 0.85;
+        }
+        .online-badge {
+            color: #2ecc71; font-weight: bold;
+        }
+        .table-circle {
+            width: 270px; height: 270px;
+            border-radius: 50%;
+            border: 2px dashed var(--border-color);
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+            margin: auto;
+        }
+        .player-seat {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            position: absolute;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            font-size: 10px; font-weight: bold;
+            transition: all 0.3s ease;
+            text-align: center;
+            padding: 2px;
+            overflow: hidden;
+        }
+        .player-seat.occupied {
+            border-color: #3498db;
+            background: #1f283d;
+        }
+        .player-seat.me {
+            border-color: #2ecc71;
+        }
+        .player-seat.active {
+            box-shadow: 0 0 18px #ff2e63;
+            transform: scale(1.18);
+            border-color: #ff2e63 !important;
+            z-index: 5;
+        }
+        /* Аватар рамкалари */
+        .frame-gold { border: 3px solid #ffd700 !important; box-shadow: 0 0 10px #ffd700; }
+        .frame-fire { border: 3px solid #ff4500 !important; box-shadow: 0 0 12px #ff4500; }
+        .frame-neon { border: 3px solid #00f2fe !important; box-shadow: 0 0 12px #00f2fe; }
+
+        .seat-avatar { font-size: 16px; line-height: 1.1; }
+        .seat-name {
+            max-width: 42px; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis; font-size: 9px;
+        }
+        .bottle {
+            font-size: 50px;
+            cursor: pointer;
+            transition: transform 3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            z-index: 4;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+        }
+        .controls {
+            display: flex; align-items: center; gap: 14px; margin-bottom: 4px;
+        }
+        .action-btn {
+            padding: 7px 16px; border-radius: 20px; border: none;
+            font-size: 15px; font-weight: bold; cursor: pointer; color: white;
+        }
+        .btn-no { background: #3d3d52; }
+        .btn-yes { background: #ff2e63; }
+
+        /* Марказий анимация (Ўпиш ва Совғалар учун) */
+        .center-anim {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 72px; z-index: 50; pointer-events: none;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s;
+            opacity: 0;
+        }
+        .center-anim.show {
+            transform: translate(-50%, -50%) scale(1.2);
+            opacity: 1;
+        }
+
+        /* =========================================
+           4. ЖОНЛИ ОНЛАЙН ЧАТ
+           ========================================= */
+        .chat-section {
+            height: 31vh;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex; flex-direction: column;
+        }
+        .chat-messages {
+            flex: 1; padding: 8px 10px; overflow-y: auto;
+            font-size: 12.5px; display: flex; flex-direction: column; gap: 5px;
+        }
+        .msg-item {
+            background: rgba(255,255,255,0.05);
+            padding: 5px 9px; border-radius: 10px;
+            word-break: break-word;
+        }
+        .msg-sys { color: #f1c40f; font-style: italic; }
+        .chat-input-bar {
+            display: flex; padding: 7px 8px; gap: 6px;
+            border-top: 1px solid var(--border-color);
+        }
+        .chat-input-bar input {
+            flex: 1; padding: 7px 12px; border-radius: 15px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color); color: var(--text-color);
+            font-size: 13px; outline: none;
+        }
+        .chat-input-bar button {
+            background: var(--accent-color); border: none; color: white;
+            padding: 0 12px; border-radius: 12px; cursor: pointer; font-size: 15px;
+        }
+
+        /* =========================================
+           5. МОДАЛ ОЙНАЛАР
+           ========================================= */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.82);
+            align-items: center; justify-content: center; z-index: 100;
+        }
+        .modal-box {
+            background: var(--card-bg); padding: 18px; border-radius: 16px;
+            width: 88%; max-width: 340px; text-align: center;
+            border: 1px solid var(--border-color);
+        }
+        .modal-box h2 { margin-bottom: 8px; font-size: 17px; }
+        .modal-box p { font-size: 12.5px; opacity: 0.85; margin-bottom: 14px; }
+        .modal-btn {
+            background: var(--accent-color); color: white; border: none;
+            padding: 10px; border-radius: 12px; cursor: pointer; width: 100%;
+            margin-top: 6px; font-weight: bold; font-size: 13px;
+        }
+        .grid-3 {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+        }
+        .card-item {
+            background: rgba(255,255,255,0.06); padding: 8px 4px; border-radius: 10px;
+            cursor: pointer; font-size: 11px; border: 1px solid transparent;
+        }
+        .card-item:active { border-color: var(--accent-color); }
+        .wheel-display {
+            font-size: 56px; margin: 15px 0; transition: transform 2s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. ЮҚОРИ ПАНЕЛ -->
+    <div class="top-bar">
+        <div class="hearts-box">
+            <span>❤ <span id="hearts-count">15 100</span></span>
+            <button class="pill-btn wheel-btn" onclick="openModal('wheel-modal')">🎡 Чарх</button>
+        </div>
+        <div style="font-size: 11px; font-weight: bold; color: #ff758c;">JM SPIN</div>
+        <div class="top-icons">
+            <button onclick="openModal('frames-modal')" title="Рамкалар">🖼</button>
+            <button onclick="openModal('admin-modal')" title="Админ">≡</button>
+            <button onclick="toggleTheme()" title="Мавзу">◐</button>
+            <button onclick="openModal('shield-modal')" title="Ҳимоя">🛡</button>
+        </div>
+    </div>
+
+    <!-- 2. ЎЙИН СТОЛИ -->
+    <div class="game-area">
+        <div class="table-header">
+            <span>Стол #1 | <span class="online-badge">● <span id="online-count">1</span>/12 онлайн</span></span>
+            <span id="my-name-badge" style="opacity:0.8;"></span>
+        </div>
+
+        <div class="table-circle" id="table-circle">
+            <div class="bottle" id="bottle" onclick="spinBottleOnline()">🍾</div>
+            <div class="center-anim" id="center-anim">💋</div>
+        </div>
+
+        <div class="controls">
+            <button class="action-btn btn-no" onclick="sendReactionOnline('💔', 'Рад этди')">💔 ✖</button>
+            <span id="game-status" style="font-size: 12px; text-align:center;">Шишани босинг!</span>
+            <button class="action-btn btn-yes" onclick="sendReactionOnline('💋', 'Ўпди')">💋 ✔</button>
+        </div>
+    </div>
+
+    <!-- 3. ЧАТ БЎЛИМИ -->
+    <div class="chat-section">
+        <div class="chat-messages" id="chat-box"></div>
+        <div class="chat-input-bar">
+            <button onclick="openModal('gifts-modal')">🎁</button>
+            <input type="text" id="chat-input" placeholder="Онлайн чатга ёзинг..." onkeypress="if(event.key==='Enter') sendChatOnline()">
+            <button onclick="sendChatOnline()">➤</button>
+        </div>
+    </div>
+
+    <!-- 4. МОДАЛ ОЙНАЛАР -->
+    <div class="modal-overlay" id="gifts-modal">
+        <div class="modal-box">
+            <h2>🎁 Столга совға юбориш</h2>
+            <div class="grid-3" id="gifts-list"></div>
+            <button class="modal-btn" style="background:#444;" onclick="closeModals()">Ёпиш</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="wheel-modal">
+        <div class="modal-box">
+            <h2>🎡 Омад Чархи</h2>
+            <p>Айлантиринг ва бепул юраклар ютинг!</p>
+            <div class="wheel-display" id="wheel-icon">🎡</div>
+            <div id="wheel-result" style="font-weight:bold; margin-bottom:10px; color:#f1c40f;"></div>
+            <button class="modal-btn wheel-btn" onclick="spinWheel()">Айлантириш (Бепул)</button>
+            <button class="modal-btn" style="background:#444;" onclick="closeModals()">Ёпиш</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="frames-modal">
+        <div class="modal-box">
+            <h2>🖼 Аватар Рамкалари</h2>
+            <div class="grid-3">
+                <div class="card-item" onclick="buyFrame('frame-gold', 500)">
+                    <div style="font-size:22px;">👑</div><div>Олтин</div><div style="color:#ff2e63;">❤ 500</div>
+                </div>
+                <div class="card-item" onclick="buyFrame('frame-fire', 1000)">
+                    <div style="font-size:22px;">🔥</div><div>Оловли</div><div style="color:#ff2e63;">❤ 1000</div>
+                </div>
+                <div class="card-item" onclick="buyFrame('frame-neon', 1500)">
+                    <div style="font-size:22px;">💎</div><div>Неон</div><div style="color:#ff2e63;">❤ 1500</div>
+                </div>
+            </div>
+            <button class="modal-btn" style="background:#444;" onclick="closeModals()">Ёпиш</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="shield-modal">
+        <div class="modal-box">
+            <h2>🛡 Махфийлик Ҳимояси Ёқилган</h2>
+            <p>Барча онлайн ўйинчилар алоқаси ҳимояланган.</p>
+            <button class="modal-btn" onclick="closeModals()">Қайтиш</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="block-modal">
+        <div class="modal-box">
+            <h2>🚫 Аккаунт вақтинча блокланган</h2>
+            <p>Админ ID #1 орқали очиш мумкин.</p>
+            <button class="modal-btn" onclick="closeModals()">Админ орқали очиш</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="admin-modal">
+        <div class="modal-box">
+            <h2>⚙ Админ Панел (ID #1)</h2>
+            <p>Онлайн стол ва тизим бошқаруви</p>
+            <button class="modal-btn" onclick="adminAddHearts()">+5 000 ❤ юрак қўшиш</button>
+            <button class="modal-btn" style="background:#e67e22;" onclick="clearRoomOnline()">Столни тозалаш (Restart)</button>
+            <button class="modal-btn" onclick="openModal('block-modal')">Блок ойнасини кўриш</button>
+            <button class="modal-btn" style="background:#444;" onclick="closeModals()">Ёпиш</button>
+        </div>
+    </div>
+
+    <!-- FIREBASE SDK (ОНЛАЙН РЕАЛ ВАҚТДАГИ БАЗА) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, set, onValue, push, remove, onDisconnect, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        // =========================================================
+        // 1. FIREBASE БАЗА МАНЗИЛИ (Сизнинг jmSpinGamme лойиҳангиз)
+        // =========================================================
+        const firebaseConfig = {
+            databaseURL: "https://jmspingamme-default-rtdb.firebaseio.com"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // =========================================================
+        // 2. TELEGRAM ФОЙДАЛАНУВЧИ МАЪЛУМОТЛАРИ
+        // =========================================================
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const tgUser = tg.initDataUnsafe?.user;
+        const userId = tgUser ? String(tgUser.id) : "guest_" + Math.floor(1000 + Math.random() * 9000);
+        const userName = tgUser ? (tgUser.first_name || "Ўйинчи") : "Меҳмон_" + userId.slice(-3);
+        const avatars = ["😎", "🦊", "🦁", "🐼", "🐯", "🦄", "👑", "🔥", "🦋", "🌸"];
+        const userAvatar = avatars[Math.abs(userId.split('').reduce((a,b)=>a+b.charCodeAt(0),0)) % avatars.length];
+
+        let state = {
+            hearts: 15100,
+            frame: "",
+            lastSpinTime: 0,
+            lastAnimTime: 0,
+            mySeatIndex: -1
+        };
+
+        const GIFTS = [
+            { icon: "🌹", name: "Атиргул", price: 50 },
+            { icon: "💍", name: "Узук", price: 500 },
+            { icon: "🏎", name: "Машина", price: 2000 },
+            { icon: "👑", name: "Тож", price: 5000 },
+            { icon: "🧸", name: "Айиқча", price: 150 },
+            { icon: "🍾", name: "Шампан", price: 300 }
+        ];
+
+        document.getElementById('my-name-badge').innerText = userName;
+
+        // =========================================================
+        // 3. 12 ТА ЎРИНДИҚНИ ЧИЗИШ ВА ОНЛАЙН УЛАНИШ
+        // =========================================================
+        function initSeatsUI() {
+            const circle = document.getElementById('table-circle');
+            const radius = 116;
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * 30 - 90) * (Math.PI / 180);
+                const x = 135 + radius * Math.cos(angle) - 24;
+                const y = 135 + radius * Math.sin(angle) - 24;
+
+                const seat = document.createElement('div');
+                seat.className = 'player-seat';
+                seat.id = 'seat-' + i;
+                seat.style.left = x + 'px';
+                seat.style.top = y + 'px';
+                seat.innerHTML = `<div class="seat-avatar" style="opacity:0.3;">+</div><div class="seat-name" style="opacity:0.4;">Бўш</div>`;
+                circle.appendChild(seat);
+            }
+        }
+        initSeatsUI();
+
+        const playersRef = ref(db, 'room1/players');
+        const myPlayerRef = ref(db, 'room1/players/' + userId);
+
+        // Ўйинчи чиқиб кетса, базадан ўчириш
+        onDisconnect(myPlayerRef).remove();
+
+        // Столдаги барча онлайн ўйинчиларни кузатиш
+        let currentPlayersMap = {};
+        onValue(playersRef, (snapshot) => {
+            const data = snapshot.val() || {};
+            currentPlayersMap = data;
+
+            // Агар ўзимиз ҳали ўтирмаган бўлсак, бўш жой топиб ўтирамиз
+            if (!data[userId]) {
+                const takenSeats = Object.values(data).map(p => p.seat);
+                let freeSeat = 0;
+                for (let i = 0; i < 12; i++) {
+                    if (!takenSeats.includes(i)) { freeSeat = i; break; }
+                }
+                state.mySeatIndex = freeSeat;
+                set(myPlayerRef, {
+                    id: userId,
+                    name: userName,
+                    avatar: userAvatar,
+                    seat: freeSeat,
+                    frame: state.frame,
+                    joinedAt: Date.now()
+                });
+                return;
+            }
+
+            // Барча 12 та ўриндиқни янгилаш
+            for (let i = 0; i < 12; i++) {
+                const seatEl = document.getElementById('seat-' + i);
+                seatEl.className = 'player-seat';
+                seatEl.innerHTML = `<div class="seat-avatar" style="opacity:0.3;">+</div><div class="seat-name" style="opacity:0.4;">Бўш</div>`;
+            }
+
+            const playersList = Object.values(data);
+            document.getElementById('online-count').innerText = playersList.length;
+
+            playersList.forEach(p => {
+                if (p.seat >= 0 && p.seat < 12) {
+                    const seatEl = document.getElementById('seat-' + p.seat);
+                    seatEl.classList.add('occupied');
+                    if (p.id === userId) seatEl.classList.add('me');
+                    if (p.frame) seatEl.classList.add(p.frame);
+                    seatEl.innerHTML = `
+                        <div class="seat-avatar">${p.avatar || '👤'}</div>
+                        <div class="seat-name">${p.id === userId ? 'СИЗ' : p.name}</div>
+                    `;
+                }
+            });
+        });
+
+        // =========================================================
+        // 4. ЖОНЛИ ШИША АЙЛАНИШИ (ҲАММАДА БИР ВАҚТДА)
+        // =========================================================
+        const spinRef = ref(db, 'room1/spin');
+
+        window.spinBottleOnline = function() {
+            const targetSeat = Math.floor(Math.random() * 12);
+            const extraSpins = (Math.floor(Math.random() * 4) + 5) * 360;
+            // Ҳар бир ўриндиқ 30 градусдан жойлашган
+            const finalAngle = extraSpins + (targetSeat * 30);
+
+            set(spinRef, {
+                angle: finalAngle,
+                targetSeat: targetSeat,
+                spinnerName: userName,
+                timestamp: Date.now()
+            });
+        };
+
+        onValue(spinRef, (snapshot) => {
+            const spinData = snapshot.val();
+            if (!spinData || spinData.timestamp === state.lastSpinTime) return;
+            state.lastSpinTime = spinData.timestamp;
+
+            const bottle = document.getElementById('bottle');
+            const status = document.getElementById('game-status');
+
+            document.querySelectorAll('.player-seat').forEach(s => s.classList.remove('active'));
+            bottle.style.transform = `rotate(${spinData.angle}deg)`;
+            status.innerText = `${spinData.spinnerName} айлантирди...`;
+
+            setTimeout(() => {
+                const targetEl = document.getElementById('seat-' + spinData.targetSeat);
+                if (targetEl) targetEl.classList.add('active');
+
+                const targetPlayer = Object.values(currentPlayersMap).find(p => p.seat === spinData.targetSeat);
+                const targetName = targetPlayer ? targetPlayer.name : `Ўриндиқ №${spinData.targetSeat + 1}`;
+                status.innerText = `Танланди: ${targetName}`;
+            }, 3000);
+        });
+
+        // =========================================================
+        // 5. ЖОНЛИ РЕАКЦИЯЛАР ВА СОВҒА АНИМАЦИЯЛАРИ
+        // =========================================================
+        const animRef = ref(db, 'room1/animation');
+
+        window.sendReactionOnline = function(emoji, text) {
+            set(animRef, { emoji: emoji, timestamp: Date.now() });
+            pushChatOnline(`${userName}: ${emoji} ${text}`, true);
+        };
+
+        onValue(animRef, (snapshot) => {
+            const animData = snapshot.val();
+            if (!animData || animData.timestamp === state.lastAnimTime) return;
+            state.lastAnimTime = animData.timestamp;
+
+            const el = document.getElementById('center-anim');
+            el.innerText = animData.emoji;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 1600);
+        });
+
+        // =========================================================
+        // 6. ОНЛАЙН ЧАТ ТИЗИМИ
+        // =========================================================
+        const chatRef = ref(db, 'room1/chat');
+
+        function pushChatOnline(text, isSys = false) {
+            push(chatRef, {
+                sender: isSys ? "Тизим" : userName,
+                text: text,
+                isSys: isSys,
+                time: Date.now()
+            });
+        }
+
+        window.sendChatOnline = function() {
+            const input = document.getElementById('chat-input');
+            const val = input.value.trim();
+            if (!val) return;
+            pushChatOnline(val, false);
+            input.value = "";
+        };
+
+        onValue(chatRef, (snapshot) => {
+            const data = snapshot.val();
+            const box = document.getElementById('chat-box');
+            box.innerHTML = `<div class="msg-item msg-sys"><b>JM Spin Online:</b> Хабарлар реал вақтда кўринади.</div>`;
+            if (!data) return;
+
+            const msgs = Object.values(data).slice(-35); // Охирги 35 та хабар
+            msgs.forEach(m => {
+                const div = document.createElement('div');
+                div.className = m.isSys ? 'msg-item msg-sys' : 'msg-item';
+                div.innerHTML = m.isSys ? m.text : `<b>${m.sender}:</b> ${m.text}`;
+                box.appendChild(div);
+            });
+            box.scrollTop = box.scrollHeight;
+        });
+
+        // =========================================================
+        // 7. СОВҒАЛАР, ОМАД ЧАРХИ, РАМКАЛАР ВА АДМИН
+        // =========================================================
+        function renderGifts() {
+            document.getElementById('gifts-list').innerHTML = GIFTS.map((g, i) => `
+                <div class="card-item" onclick="sendGiftOnline(${i})">
+                    <div style="font-size:22px;">${g.icon}</div>
+                    <div>${g.name}</div>
+                    <div style="color:#ff2e63;">❤ ${g.price}</div>
+                </div>
+            `).join('');
+        }
+        renderGifts();
+
+        window.sendGiftOnline = function(idx) {
+            const g = GIFTS[idx];
+            if (state.hearts < g.price) { alert("Юраклар етарли эмас!"); return; }
+            state.hearts -= g.price;
+            updateHeartsUI();
+            closeModals();
+            set(animRef, { emoji: g.icon, timestamp: Date.now() });
+            pushChatOnline(`🎁 ${userName} столга ${g.icon} ${g.name} совға қилди!`, true);
+        };
+
+        window.buyFrame = function(frameClass, price) {
+            if (state.hearts < price) { alert("Юраклар етарли эмас!"); return; }
+            state.hearts -= price;
+            state.frame = frameClass;
+            updateHeartsUI();
+            set(ref(db, 'room1/players/' + userId + '/frame'), frameClass);
+            closeModals();
+            pushChatOnline(`🖼 ${userName} янги аватар рамкасини тақди!`, true);
+        };
+
+        let wheelDeg = 0;
+        window.spinWheel = function() {
+            const prizes = [100, 250, 500, 1000, 50, 300];
+            const win = prizes[Math.floor(Math.random() * prizes.length)];
+            wheelDeg += 1080 + Math.floor(Math.random() * 360);
+            document.getElementById('wheel-icon').style.transform = `rotate(${wheelDeg}deg)`;
+            setTimeout(() => {
+                state.hearts += win;
+                updateHeartsUI();
+                document.getElementById('wheel-result').innerText = `Табриклаймиз! +${win} ❤ ютилди!`;
+            }, 2000);
+        };
+
+        window.updateHeartsUI = function() {
+            document.getElementById('hearts-count').innerText = state.hearts.toLocaleString();
+        };
+
+        window.toggleTheme = () => document.body.classList.toggle('light-theme');
+        window.openModal = (id) => { closeModals(); document.getElementById(id).style.display = 'flex'; };
+        window.closeModals = () => document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+        window.adminAddHearts = () => { state.hearts += 5000; updateHeartsUI(); closeModals(); };
+        window.clearRoomOnline = () => {
+            remove(ref(db, 'room1/chat'));
+            remove(ref(db, 'room1/players'));
+            closeModals();
+            location.reload();
+        };
+    </script>
+</body>
+</html>
