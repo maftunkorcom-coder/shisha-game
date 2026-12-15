@@ -1,0 +1,3823 @@
+<!DOCTYPE html>
+<html lang="uz" data-design="t2" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Шиша ўйини — JM Spin Telegram Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #11131d;
+  --card: #1b1e2e;
+  --card2: #24283d;
+  --ink: #f8fafc;
+  --mute: #94a3b8;
+  --line: #2d324a;
+  --chip: #252a3f;
+  --ok: #22c55e;
+  --no: #ef4444;
+  --gold: #f59e0b;
+  --table-bg: repeating-linear-gradient(90deg, #b87c38 0px, #b87c38 14px, #a96f2e 14px, #a96f2e 28px);
+  --table-glow: radial-gradient(circle at 50% 48%, rgba(255, 224, 150, 0.18), rgba(20, 10, 2, 0.45));
+}
+
+:root[data-theme="light"] {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --card2: #f8fafc;
+  --ink: #0f172a;
+  --mute: #64748b;
+  --line: #e2e8f0;
+  --chip: #eef2f6;
+}
+
+/* 16 Switchable Design & Table Themes */
+:root[data-design="t1"] {
+  --table-bg: repeating-linear-gradient(90deg, #b87c38 0px, #b87c38 14px, #a96f2e 14px, #a96f2e 28px);
+}
+:root[data-design="t2"] {
+  --table-bg: repeating-linear-gradient(90deg, #b87c38 0px, #b87c38 14px, #a96f2e 14px, #a96f2e 28px);
+  --bg: #11131d; --card: #1b1e2e; --card2: #24283d; --ink: #f8fafc; --mute: #94a3b8; --line: #2d324a; --chip: #252a3f;
+}
+:root[data-design="t3"] {
+  --table-bg: radial-gradient(circle at 50% 45%, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+  --bg: #090d16; --card: #121829; --card2: #1a2238; --ink: #e0e7ff; --mute: #818cf8; --line: #1e293b; --chip: #1e253d;
+}
+:root[data-design="t4"] {
+  --table-bg: radial-gradient(circle at 50% 45%, #db2777 0%, #9d174d 58%, #500724 100%);
+  --bg: #220614; --card: #340a1f; --card2: #470e2b; --ink: #ffe4e6; --mute: #fda4af; --line: #6b143b; --chip: #4c102c;
+}
+:root[data-design="t5"] {
+  --table-bg: radial-gradient(circle at 50% 45%, #991b1b 0%, #7f1d1d 55%, #450a0a 100%);
+  --bg: #1c0505; --card: #2c0a0a; --card2: #3d0f0f; --ink: #fee2e2; --mute: #fca5a5; --line: #5c1414; --chip: #420e0e;
+}
+:root[data-design="t6"] {
+  --table-bg: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+  --table-glow: radial-gradient(circle at 50% 48%, rgba(251, 191, 36, 0.25), rgba(148, 163, 184, 0.35));
+}
+:root[data-design="t7"] {
+  --table-bg: radial-gradient(circle at 50% 45%, #0284c7 0%, #0369a1 55%, #0c4a6e 100%);
+  --bg: #061826; --card: #0b253a; --card2: #10324d; --ink: #e0f2fe; --mute: #7dd3fc; --line: #164e63; --chip: #113854;
+}
+:root[data-design="t8"] {
+  --table-bg: radial-gradient(circle at 50% 45%, #059669 0%, #065f46 58%, #022c22 100%);
+  --bg: #041a14; --card: #092920; --card2: #0e382c; --ink: #d1fae5; --mute: #6ee7b7; --line: #114234; --chip: #0d362b;
+}
+:root[data-design="t9"] {
+  --table-bg: radial-gradient(circle at 50% 45%, #7e22ce 0%, #581c87 58%, #2e1065 100%);
+  --bg: #16072e; --card: #220c45; --card2: #2f115e; --ink: #f3e8ff; --mute: #d8b4fe; --line: #3b1773; --chip: #2f125c;
+}
+:root[data-design="t10"] {
+  --table-bg: linear-gradient(160deg, #d97706 0%, #b45309 55%, #78350f 100%);
+}
+:root[data-design="t11"] {
+  --table-bg: radial-gradient(circle at 50% 45%, #f472b6 0%, #be185d 65%, #831843 100%);
+}
+:root[data-design="t12"] {
+  --table-bg: radial-gradient(circle at 50% 45%, #38bdf8 0%, #1d4ed8 60%, #1e1b4b 100%);
+}
+:root[data-design="t13"] {
+  --table-bg: radial-gradient(circle at 50% 45%, #ea580c 0%, #b91c1c 58%, #450a0a 100%);
+}
+:root[data-design="t14"] {
+  --table-bg: radial-gradient(circle at 50% 45%, #06b6d4 0%, #0e7490 58%, #042f2e 100%);
+  --bg: #04151c; --card: #09222d; --card2: #0f303e; --ink: #ecfeff; --mute: #67e8f9; --line: #154e63; --chip: #0c2b38;
+}
+:root[data-design="t15"] {
+  --table-bg: linear-gradient(135deg, #fbbf24 0%, #f59e0b 48%, #92400e 100%);
+  --bg: #1a1205; --card: #291d09; --card2: #38270d; --ink: #fef3c7; --mute: #fcd34d; --line: #543b12; --chip: #33240c;
+}
+:root[data-design="t16"] {
+  --table-bg: linear-gradient(180deg, #f45d72 0%, #ec4899 48%, #d946ef 100%);
+  --table-glow: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.28), rgba(157, 23, 77, 0.32));
+  --bg: #fce7eb;
+  --card: #ffffff;
+  --card2: #fff1f2;
+  --ink: #1e293b;
+  --mute: #9f1239;
+  --line: #fda4af;
+  --chip: #ffe4e6;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #07080c;
+  color: var(--ink);
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#app {
+  width: 100%;
+  max-width: 480px;
+  height: 100dvh;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+}
+
+/* Top Table Area */
+#tableWrap {
+  position: relative;
+  background: var(--table-bg);
+  flex: 0 0 auto;
+  padding: 6px 6px 10px;
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.45);
+  transition: background 0.35s ease;
+}
+
+#tableWrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--table-glow);
+  pointer-events: none;
+}
+
+/* Header Controls */
+#topBar {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 3px;
+  margin-bottom: 2px;
+}
+
+.bon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(34, 24, 14, 0.85);
+  border: 1.5px solid rgba(253, 224, 71, 0.48);
+  border-radius: 99px;
+  padding: 4px 9px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+  white-space: nowrap;
+}
+
+.bon-pill .hrt {
+  font-size: 13px;
+  line-height: 1;
+  animation: pulseHrt 2s infinite ease-in-out;
+}
+
+@keyframes pulseHrt {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+.bon-pill .val {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+/* Floating Circle Close Button under Heart Pill */
+.table-close-fab {
+  position: absolute;
+  left: 14px;
+  top: 34px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  border: none;
+  color: #1e293b;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 35;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.table-close-fab:active {
+  transform: scale(0.92);
+}
+
+.top-btns {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.tbtn-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tbtn {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 2px solid #fde68a;
+  background: linear-gradient(145deg, #fb923c, #ea580c);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  padding: 0;
+}
+
+.tbtn.admin-shield {
+  background: linear-gradient(145deg, #38bdf8, #1d4ed8);
+  border-color: #e0f2fe;
+}
+
+.tbtn:active {
+  transform: scale(0.92);
+}
+
+.tbadge {
+  margin-top: 2px;
+  background: #ffffff;
+  color: #7c2d12;
+  font-size: 7.5px;
+  font-weight: 900;
+  padding: 0 4px;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.table-pill {
+  background: rgba(28, 20, 12, 0.85);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  padding: 2.5px 7px;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+/* Theme Banner Pill */
+#themeToastBanner {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 18, 28, 0.92);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 6px 16px;
+  border-radius: 11px;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+#themeToastBanner.on {
+  opacity: 1;
+}
+
+/* 12-Player Arena */
+#arena {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.03;
+  z-index: 5;
+}
+
+.seat {
+  position: absolute;
+  width: 18%;
+  aspect-ratio: 0.96;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: left 0.45s cubic-bezier(0.22, 1.25, 0.36, 1),
+              top 0.45s cubic-bezier(0.22, 1.25, 0.36, 1),
+              transform 0.45s cubic-bezier(0.22, 1.25, 0.36, 1);
+  z-index: 6;
+}
+
+/* Center Stage Duel Cards */
+.seat.duel-left {
+  left: 36.5% !important;
+  top: 49% !important;
+  transform: translate(-50%, -50%) scale(1.22);
+  z-index: 25;
+}
+
+.seat.duel-right {
+  left: 63.5% !important;
+  top: 49% !important;
+  transform: translate(-50%, -50%) scale(1.22);
+  z-index: 25;
+}
+
+.seat-card {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  border: 3px solid #38bdf8;
+  background: linear-gradient(155deg, #162e4d 0%, #0f172a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: clamp(20px, 5.6vw, 26px);
+  font-weight: 900;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.48);
+}
+
+.seat[data-g="f"] .seat-card {
+  border-color: #ec4899;
+  background: linear-gradient(155deg, #581c46 0%, #1e1028 100%);
+}
+
+.seat.is-me .seat-card {
+  border-color: #22c55e;
+  background: linear-gradient(155deg, #14532d 0%, #0f172a 100%);
+}
+
+.seat.duel-left .seat-card {
+  border-color: #4ade80;
+  box-shadow: 0 0 18px rgba(74, 222, 128, 0.65);
+}
+
+.seat.duel-right .seat-card {
+  border-color: #f472b6;
+  box-shadow: 0 0 18px rgba(244, 114, 182, 0.65);
+}
+
+.seat-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.seat-rate {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  background: linear-gradient(90deg, #ef4444, #dc2626);
+  color: #ffffff;
+  font-size: 8.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 99px;
+  border: 1.5px solid #ffffff;
+  z-index: 8;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.seat-name {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: -6%;
+  width: 112%;
+  background: linear-gradient(90deg, #0284c7, #2563eb);
+  border: 1px solid #7dd3fc;
+  color: #ffffff;
+  font-size: 8.5px;
+  font-weight: 800;
+  text-align: center;
+  padding: 1.5px 3px;
+  border-radius: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  z-index: 8;
+}
+
+.seat[data-g="f"] .seat-name {
+  background: linear-gradient(90deg, #9d174d, #db2777);
+  border-color: #f9a8d4;
+}
+
+/* Custom Avatar Frames */
+.fr-1 .seat-card { border: 3px solid #fbbf24 !important; box-shadow: 0 0 13px #fbbf24; }
+.fr-2 .seat-card { border: 3px solid #ec4899 !important; box-shadow: 0 0 13px #ec4899; }
+.fr-3 .seat-card { border: 3px solid #38bdf8 !important; box-shadow: 0 0 13px #38bdf8; }
+.fr-4 .seat-card { border: 3px dashed #f43f5e !important; box-shadow: 0 0 15px #fb7185; }
+.fr-5 .seat-card { border: 3px double #a855f7 !important; box-shadow: 0 0 15px #c084fc; }
+.fr-6 .seat-card { border: 3px solid #10b981 !important; box-shadow: 0 0 15px #34d399; }
+
+/* Status Text & Center Bottle */
+#statusText {
+  position: absolute;
+  top: 24%;
+  left: 12%;
+  right: 12%;
+  text-align: center;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 900;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  z-index: 28;
+  pointer-events: none;
+}
+
+#bottleWrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60px;
+  height: 140px;
+  margin-left: -30px;
+  margin-top: -70px;
+  z-index: 12;
+  cursor: pointer;
+  transition: transform 2.4s cubic-bezier(0.14, 0.76, 0.22, 1);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+}
+
+/* Curved Dotted Duel Arrows */
+#duelArrows {
+  position: absolute;
+  left: 25%;
+  top: 29%;
+  width: 50%;
+  height: 42%;
+  z-index: 27;
+  pointer-events: none;
+  display: none;
+}
+
+#duelArrows.on {
+  display: block;
+}
+
+.duel-badge-top, .duel-badge-bot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 17px;
+  font-weight: 900;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+  white-space: nowrap;
+}
+
+.duel-badge-top { top: -12px; }
+.duel-badge-bot { bottom: -14px; }
+
+#duelBtns {
+  position: absolute;
+  top: 70%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  z-index: 32;
+}
+
+#duelBtns:empty {
+  display: none;
+}
+
+.dbtn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.dbtn.kiss { background: linear-gradient(135deg, #22c55e, #16a34a); }
+.dbtn.pass { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+/* Floating Reactions & Gift Overlay */
+.float-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 36px;
+  pointer-events: none;
+  z-index: 45;
+  animation: floatUp 1.8s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  25% { opacity: 1; transform: translate(-50%, -70%) scale(1.25); }
+  100% { transform: translate(var(--dx, 0px), -170px) scale(1.1); opacity: 0; }
+}
+
+#giftOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 12, 22, 0.65);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  pointer-events: none;
+  text-align: center;
+  padding: 12px;
+}
+
+#giftOverlay.on {
+  display: flex;
+  animation: giftPop 0.35s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes giftPop {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Chat Section */
+#chatSection {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--chat-bg, var(--bg));
+  position: relative;
+  padding: 6px 8px 4px;
+  transition: background 0.3s ease;
+}
+
+#chatList {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 48px;
+}
+
+.chat-msg {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 7px 10px;
+}
+
+.chat-msg.highlight {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), var(--card));
+}
+
+.chat-msg.cs-love {
+  border-color: rgba(236, 72, 153, 0.55);
+  background: linear-gradient(90deg, rgba(236, 72, 153, 0.14), var(--card));
+}
+
+.chat-msg.cs-vip {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.14), var(--card));
+}
+
+.chat-msg.cs-emerald {
+  border-color: rgba(16, 185, 129, 0.6);
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), var(--card));
+}
+
+.chat-msg.cs-sunset {
+  border-color: rgba(249, 115, 22, 0.6);
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.16), var(--card));
+}
+
+.chat-av {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.chat-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chat-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chat-pill {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: #ffffff;
+  color: #0284c7;
+  cursor: pointer;
+}
+
+.chat-pill.fem {
+  color: #db2777;
+}
+
+.chat-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.chat-tr {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: none;
+  border-radius: 7px;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+
+/* Floating Gift & Music FABs */
+.side-fabs {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 15;
+}
+
+.fab-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Reaction & Input Bar */
+#reactBar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.rbtn {
+  flex: 1 0 auto;
+  min-width: 34px;
+  height: 32px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0 7px;
+}
+
+#inputBar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px 10px;
+  background: var(--bg);
+}
+
+#targetBtn {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#msgInput {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  color: var(--ink);
+  padding: 0 13px;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+}
+
+#sendBtn {
+  width: 44px;
+  height: 40px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #fb923c, #f97316);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(249, 115, 22, 0.45);
+}
+
+/* Modals */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.overlay.on {
+  display: flex;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 420px;
+  max-height: 92dvh;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.modal-box.profile-mode {
+  background: #ffffff;
+  color: #0f172a;
+  max-height: 95dvh;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 900;
+  font-size: 15px;
+}
+
+.modal-box.profile-mode .modal-head {
+  display: none;
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--chip);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 13px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.modal-box.profile-mode .modal-body {
+  padding: 0 0 14px;
+}
+
+/* Buy Hearts Pink Store Modal */
+.modal-box.hearts-mode {
+  background-color: #f45d72;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.16) 0 12px, transparent 13px),
+    radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.14) 0 16px, transparent 17px),
+    linear-gradient(180deg, #f45d72 0%, #f8a5b1 30%, #fce7eb 100%);
+  color: #1e293b;
+  border: 2px solid #fda4af;
+}
+
+.modal-box.hearts-mode .modal-head {
+  border-bottom: none;
+  color: #ffffff;
+  justify-content: center;
+  position: relative;
+  padding: 13px 16px 6px;
+  font-size: 17px;
+  text-shadow: 0 1px 4px rgba(159, 18, 57, 0.45);
+}
+
+.modal-box.hearts-mode .close-btn {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  background: #ffffff;
+  color: #e11d48;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+.bh-banner {
+  background: linear-gradient(90deg, #d946ef, #ec4899);
+  border-radius: 16px;
+  padding: 10px 12px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.35);
+}
+
+.bh-olish-btn {
+  background: #7c3aed;
+  color: #ffffff;
+  border: none;
+  border-radius: 99px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.bh-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bh-card {
+  background: radial-gradient(circle at 50% 55%, #fef9c3 0%, #ffffff 72%);
+  border-radius: 16px;
+  padding: 9px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  position: relative;
+  min-height: 126px;
+  box-shadow: 0 4px 10px rgba(136, 19, 55, 0.16);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.bh-card:active {
+  transform: scale(0.96);
+}
+
+.bh-ribbon {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 7px;
+  white-space: nowrap;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.bh-ribbon.purp {
+  background: #9333ea;
+}
+
+.bh-title {
+  font-size: 10px;
+  font-weight: 900;
+  color: #d97706;
+  line-height: 1.15;
+}
+
+.bh-hearts {
+  font-size: 14px;
+  font-weight: 900;
+  color: #ea580c;
+  margin-top: 3px;
+}
+
+.bh-bonus {
+  font-size: 9px;
+  font-weight: 900;
+  color: #d97706;
+}
+
+.bh-art {
+  font-size: 30px;
+  margin: 4px 0;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.18));
+}
+
+.bh-btn-blue {
+  width: 100%;
+  background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  padding: 5px 4px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bh-btn-green {
+  width: 100%;
+  background: linear-gradient(180deg, #84cc16, #65a30d);
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  padding: 5px 4px;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+/* Admin & Moder Contact Cards in Buy Hearts */
+.bh-staff-card {
+  background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+  border: 1.5px solid #fda4af;
+  border-radius: 16px;
+  padding: 10px 5px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  position: relative;
+  min-height: 126px;
+  box-shadow: 0 4px 10px rgba(136, 19, 55, 0.16);
+  cursor: pointer;
+}
+
+.bh-staff-badge {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #7e22ce;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.bh-staff-badge.mod {
+  background: #0284c7;
+}
+
+.bh-staff-sub {
+  font-size: 9px;
+  font-weight: 900;
+  color: #475569;
+  margin-top: 3px;
+}
+
+.bh-staff-av {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2.5px solid #f59e0b;
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin: 4px 0;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+
+.bh-staff-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bh-staff-tg {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #0284c7;
+  background: #e0f2fe;
+  padding: 2px 6px;
+  border-radius: 99px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Profile Hero & Cards */
+.prof-hero {
+  background: linear-gradient(180deg, #6b1d3f 0%, #3a1226 65%, #110c14 100%);
+  color: #ffffff;
+  padding: 18px 18px 14px;
+  border-radius: 0 0 24px 24px;
+  text-align: center;
+  position: relative;
+}
+
+.prof-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.prof-close-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  border: none;
+  color: #0f172a;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pill-tag {
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 900;
+  border: none;
+  cursor: pointer;
+}
+
+.pill-vip { background: #34d399; color: #064e3b; }
+.pill-top { background: #f59e0b; color: #ffffff; }
+.pill-mod { background: #38bdf8; color: #0c4a6e; }
+.pill-adm { background: linear-gradient(90deg, #ec4899, #f43f5e); color: #ffffff; border: 1.5px solid #fde047; }
+
+.prof-big-letter {
+  width: 148px;
+  height: 148px;
+  aspect-ratio: 1 / 1;
+  margin: 6px auto 8px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56px;
+  font-weight: 900;
+  color: #ffffff;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+}
+
+.prof-big-letter img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 16px;
+  display: block;
+}
+
+.prof-divider {
+  height: 1.5px;
+  background: #cbd5e1;
+  margin: 12px 0 10px;
+  border-radius: 99px;
+}
+
+.prof-inner {
+  padding: 12px 14px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sts-card {
+  background: #f0fdf4;
+  border: 1.5px solid #bbf7d0;
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sts-lbl {
+  font-size: 10px;
+  font-weight: 900;
+  color: #16a34a;
+}
+
+.stat-grid4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.stat-box {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.stat-box.active-col {
+  border-color: #38bdf8;
+  background: #f0f9ff;
+}
+
+.stat-box .ico {
+  font-size: 16px;
+}
+
+.stat-box .num {
+  font-size: 12px;
+  font-weight: 900;
+  color: #0f172a;
+  margin-top: 2px;
+}
+
+.stat-box .lbl {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.stat-box .rnk {
+  font-size: 9px;
+  font-weight: 800;
+  color: #0284c7;
+  margin-top: 3px;
+  line-height: 1.15;
+}
+
+.care-card {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+}
+
+.care-av {
+  width: 64px;
+  height: 64px;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #14532d, #0f172a);
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.care-av img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+
+.act-row5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.act-btn {
+  border: none;
+  border-radius: 99px;
+  padding: 7px 3px;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cust-row4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.btn {
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn.pri {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  border: none;
+  color: #fff;
+}
+
+.btn.ok {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  border: none;
+  color: #fff;
+}
+
+.btn.bad {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  border: none;
+  color: #fff;
+}
+
+.btn.adm {
+  background: linear-gradient(135deg, #ec4899, #be185d);
+  border: none;
+  color: #fff;
+}
+
+.inp {
+  width: 100%;
+  background: var(--chip);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.tile {
+  background: var(--chip);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 9px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tile.on {
+  border-color: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
+.swatch {
+  height: 30px;
+  border-radius: 9px;
+  margin-bottom: 5px;
+}
+
+.set-cat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--chip);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 10px 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--chip);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-weight: 700;
+}
+
+#toast {
+  position: fixed;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.95);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 800;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+#toast.on {
+  opacity: 1;
+}
+
+#banOverlay, #shieldOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 12, 22, 0.96);
+  color: #fff;
+  z-index: 160;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  gap: 12px;
+}
+
+#banOverlay.on, #shieldOverlay.on {
+  display: flex;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- TOP TABLE -->
+  <div id="tableWrap">
+    <div id="topBar">
+      <div class="bon-pill" onclick="openBonShop()" title="Бон ва VIP">
+        <span class="hrt">❤️</span>
+        <span class="val" id="bonVal">15 100</span>
+      </div>
+
+      <div class="top-btns">
+        <div class="tbtn-wrap">
+          <button class="tbtn" onclick="claimHourly()" title="Соатлик бонус">🎁</button>
+          <span class="tbadge" id="hourBadge">Олиш!</span>
+        </div>
+        <div class="tbtn-wrap">
+          <button class="tbtn" onclick="openTop()" style="font-size:10px" title="TOP рейтинг">#27</button>
+          <span class="tbadge">TOP</span>
+        </div>
+        <button class="tbtn" onclick="openMenu()" title="Меню">≡</button>
+        <button class="tbtn" onclick="openSettings(0)" title="Настройка">⚙</button>
+        <button class="tbtn" onclick="openThemeSectionsModal()" title="Мавзулар ва Темалар бўлими">◐</button>
+        <button class="tbtn admin-shield" id="topAdminBtn" onclick="onShieldClick()" title="Ҳимоя / Админ">🛡</button>
+        <div class="table-pill" onclick="openTables(0)">
+          <div>Стол <span id="tableNumLbl">4</span></div>
+          <div>👥 12/12</div>
+        </div>
+        <button class="tbtn" onclick="spinBottle()" title="Шишани айлантириш">↻</button>
+      </div>
+    </div>
+
+    <button class="table-close-fab" onclick="openTables(0)" title="Столдан чиқиш">✕</button>
+    <div id="themeToastBanner">Тунги мавзу</div>
+
+    <!-- 12 PLAYERS + BOTTLE + DUEL ARROWS -->
+    <div id="arena">
+      <div id="seatsLayer"></div>
+      <div id="statusText">Шишани босинг ёки кутинг</div>
+
+      <!-- Curved Dotted Duel Arrows -->
+      <div id="duelArrows">
+        <div class="duel-badge-top" id="duelTopBadge">💔 ✖</div>
+        <svg viewBox="0 0 200 160" width="100%" height="100%" style="overflow:visible">
+          <defs>
+            <marker id="arrowPink" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#f472b6" stroke="#ffffff" stroke-width="0.8" />
+            </marker>
+            <marker id="arrowGold" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#fde047" stroke="#ffffff" stroke-width="0.8" />
+            </marker>
+          </defs>
+          <path d="M 35 30 Q 100 -10 162 28" fill="none" stroke="#f472b6" stroke-width="3" stroke-dasharray="5,5" marker-end="url(#arrowPink)" />
+          <path d="M 165 130 Q 100 170 38 132" fill="none" stroke="#86efac" stroke-width="3" stroke-dasharray="5,5" marker-end="url(#arrowGold)" />
+        </svg>
+        <div class="duel-badge-bot" id="duelBotBadge">💋 ✔</div>
+      </div>
+
+      <div id="bottleWrap" onclick="spinBottle()">
+        <svg viewBox="0 0 80 185" width="100%" height="100%">
+          <defs>
+            <linearGradient id="botGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#064e3b"/>
+              <stop offset="45%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#042f2e"/>
+            </linearGradient>
+          </defs>
+          <polygon points="40,2 53,22 27,22" fill="#f472b6"/>
+          <rect x="31" y="20" width="18" height="28" rx="4" fill="#065f46"/>
+          <rect x="30" y="18" width="20" height="7" rx="3" fill="#fbbf24"/>
+          <path d="M31 48 C18 62, 16 78, 16 96 L16 164 C16 174, 24 180, 40 180 C56 180, 64 174, 64 164 L64 96 C64 78, 62 62, 49 48 Z" fill="url(#botGrad)" stroke="#6ee7b7" stroke-width="2"/>
+          <rect x="22" y="102" width="36" height="32" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+          <text x="40" y="123" text-anchor="middle" font-size="14" font-weight="900" fill="#78350f">JM</text>
+        </svg>
+      </div>
+
+      <div id="duelBtns"></div>
+    </div>
+
+    <div id="giftOverlay"></div>
+  </div>
+
+  <!-- CHAT SECTION -->
+  <div id="chatSection">
+    <div id="chatList"></div>
+    <div class="side-fabs">
+      <button class="fab-btn" onclick="openGifts('premium')" title="Совғалар">🎁</button>
+      <button class="fab-btn" onclick="openMusic()" title="Мусиқа">🎧</button>
+    </div>
+  </div>
+
+  <!-- REACTION BAR -->
+  <div id="reactBar"></div>
+
+  <!-- INPUT BAR -->
+  <div id="inputBar">
+    <button id="targetBtn" onclick="cycleTarget()">Ҳаммага</button>
+    <input id="msgInput" type="text" placeholder="Хабар ёзинг..." maxlength="180">
+    <button id="sendBtn" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-head">
+      <span id="modalTitle">Сарлавҳа</span>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- BAN OVERLAY -->
+<div id="banOverlay">
+  <div style="font-size:52px">🚫</div>
+  <h2 style="margin:0;font-size:20px">Аккаунт вақтинча блокланган</h2>
+  <p id="banReasonText" style="margin:0;color:#fca5a5;font-size:13px"></p>
+  <p id="banUntilText" style="margin:0;color:#94a3b8;font-size:12px"></p>
+  <button class="btn pri" onclick="adminLiftBan()">Админ ID #1 орқали очиш</button>
+</div>
+
+<!-- ANTI-SCREENSHOT SHIELD -->
+<div id="shieldOverlay">
+  <div style="font-size:50px">🛡️</div>
+  <h2 style="margin:0">Махфийлик Ҳимояси Ёқилган</h2>
+  <p style="margin:0;color:#94a3b8;font-size:13px">Стол ва профил маълумотлари ҳимояланган.</p>
+  <button class="btn pri" onclick="toggleShield(false)">Қайтиш</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const STORAGE_KEY = "jm_spin_game_state_v4";
+
+const SEAT_COORDS = [
+  { x: 14, y: 15 }, { x: 38, y: 14 }, { x: 62, y: 14 }, { x: 86, y: 15 },
+  { x: 10, y: 41 }, { x: 90, y: 41 },
+  { x: 10, y: 63 }, { x: 90, y: 63 },
+  { x: 14, y: 86 }, { x: 38, y: 87 }, { x: 62, y: 87 }, { x: 86, y: 86 }
+];
+
+const DESIGNS_13 = [
+  { id: "t1", name: "Классик Ёғоч", sw: "linear-gradient(135deg,#b87c38,#78350f)" },
+  { id: "t2", name: "Тунги Неон", sw: "linear-gradient(135deg,#1e293b,#0f172a)" },
+  { id: "t3", name: "Космос Тун", sw: "linear-gradient(135deg,#1e1b4b,#020617)" },
+  { id: "t4", name: "Пушти Романс", sw: "linear-gradient(135deg,#db2777,#500724)" },
+  { id: "t5", name: "Қизил Рубин", sw: "linear-gradient(135deg,#991b1b,#450a0a)" },
+  { id: "t6", name: "Кундузги Оқ", sw: "linear-gradient(135deg,#f8fafc,#cbd5e1)" },
+  { id: "t7", name: "Мовий Океан", sw: "linear-gradient(135deg,#0284c7,#0c4a6e)" },
+  { id: "t8", name: "Зумрад Яшил", sw: "linear-gradient(135deg,#059669,#022c22)" },
+  { id: "t9", name: "Бинафша Неон", sw: "linear-gradient(135deg,#7e22ce,#2e1065)" },
+  { id: "t10", name: "Олтин Қум", sw: "linear-gradient(135deg,#d97706,#78350f)" },
+  { id: "t11", name: "Фуксия Кеча", sw: "linear-gradient(135deg,#f472b6,#831843)" },
+  { id: "t12", name: "Сапфир Тун", sw: "linear-gradient(135deg,#38bdf8,#1e1b4b)" },
+  { id: "t13", name: "Оловли Куз", sw: "linear-gradient(135deg,#ea580c,#450a0a)" },
+  { id: "t14", name: "Фируза Тўлқин", sw: "linear-gradient(135deg,#06b6d4,#042f2e)" },
+  { id: "t15", name: "Император Олтин", sw: "linear-gradient(135deg,#fbbf24,#92400e)" },
+  { id: "t16", name: "Маржон Пушти (Hearts)", sw: "linear-gradient(180deg,#f45d72 0%,#d946ef 55%,#fce7eb 100%)" }
+];
+
+const DEFAULT_GIFTS = [
+  { id: "g1", cat: "premium", n: "Қизил Атиргул", e: "🌹", p: 50, k: 60, freq: [523, 659, 784] },
+  { id: "g2", cat: "premium", n: "Олтин Тож", e: "👑", p: 300, k: 400, freq: [587, 740, 880, 1174] },
+  { id: "g3", cat: "premium", n: "Бриллиант Узук", e: "💍", p: 1000, k: 1500, freq: [659, 830, 987, 1318] },
+  { id: "g4", cat: "premium", n: "Спорткар VIP", e: "🏎️", p: 2500, k: 4000, freq: [440, 554, 659, 880] },
+  { id: "g5", cat: "tiktok", n: "ТикТок Шер", e: "🦁", p: 3000, k: 5000, freq: [392, 493, 587, 784] },
+  { id: "g6", cat: "tiktok", n: "Коинот Ракетаси", e: "🚀", p: 1500, k: 2200, freq: [523, 659, 784, 1046] },
+  { id: "g7", cat: "tiktok", n: "Оловли Феникс", e: "🦅", p: 2000, k: 3000, freq: [493, 622, 740, 987] },
+  { id: "g8", cat: "tiktok", n: "Галактика", e: "🌌", p: 5000, k: 8500, freq: [523, 659, 784, 987, 1318] }
+];
+
+const MUSIC_LIST = [
+  { title: "Тунги Самарқанд", artist: "JM Lounge", dur: "03:18" },
+  { title: "Юрак Садоси", artist: "Севара & Co", dur: "02:54" },
+  { title: "Кечки Романтика", artist: "Deep Oud", dur: "03:42" },
+  { title: "VIP Party Mix", artist: "DJ Tashkent", dur: "04:05" }
+];
+
+const DEFAULT_STAFF_CONTACTS = [
+  { id: "adm1", role: "ADMIN", label: "Rasmiy sotuvchi", name: "Админ 1", tg: "jm_admin1", photo: "" },
+  { id: "adm2", role: "ADMIN", label: "Rasmiy sotuvchi", name: "Админ 2", tg: "jm_admin2", photo: "" },
+  { id: "adm3", role: "ADMIN", label: "Rasmiy sotuvchi", name: "Админ 3", tg: "jm_admin3", photo: "" },
+  { id: "mod1", role: "MODER", label: "Rasmiy moder", name: "Модер 1", tg: "jm_moder1", photo: "" },
+  { id: "mod2", role: "MODER", label: "Rasmiy moder", name: "Модер 2", tg: "jm_moder2", photo: "" }
+];
+
+let state = {
+  currentUserUid: 1,
+  bonBalance: 15100,
+  tableNum: 4,
+  designTheme: "t2",
+  themeMode: "dark",
+  translateUz: true,
+  lang: "uz",
+  targetId: null,
+  bottleAngle: 0,
+  spinning: false,
+  duel: null,
+  hourlyClaimed: false,
+  friends: [3, 4],
+  prefs: {
+    sound: true,
+    musicMelodies: true,
+    musicVolume: 80,
+    musicMute: false,
+    giftVolume: 85,
+    giftMute: false,
+    chatBg: "",
+    kissLocked: false,
+    kissLockPaid: false,
+    customKissCap: null,
+    vibrate: true,
+    alertKiss: true,
+    alertGift: true,
+    alertCare: true,
+    alertSms: true,
+    hideAge: false,
+    privateOnlyFriends: false,
+    autoSpin: false
+  },
+  reports: [],
+  bannedList: [],
+  ban: { active: false, reason: "", until: "" },
+  heartPrices: { p7000: 5000, p3125: 2500, p1200: 1000, p500: 500, p250: 250, p50: 50 },
+  packLabels: {
+    prem: "PREMIUM PASS",
+    vip: "VIP STATUS",
+    friend: "Get ❤️20 for a friend",
+    compl: "Get ❤️ for compliments",
+    p7000: "❤️7000",
+    p3125: "❤️3125",
+    p1200: "❤️1200",
+    p500: "❤️ 500",
+    p250: "❤️ 250",
+    p50: "❤️ 50"
+  },
+  packHeartsGrant: {
+    p7000: 7000,
+    p3125: 3125,
+    p1200: 1200,
+    p500: 500,
+    p250: 250,
+    p50: 50
+  },
+  currencyRates: {
+    baseCurrency: "UZS",
+    uzsPerStar: 250,
+    rubPerStar: 1.8,
+    usdPerStar: 0.02
+  },
+  packImages: {
+    prem: "",
+    vip: "",
+    friend: "",
+    compl: "",
+    p7000: "",
+    p3125: "",
+    p1200: "",
+    p500: "",
+    p250: "",
+    p50: ""
+  },
+  activeReward: {
+    targetHours: 1,
+    rewardBon: 600,
+    playedSeconds: 0,
+    claimed: false
+  },
+  staffContacts: JSON.parse(JSON.stringify(DEFAULT_STAFF_CONTACTS)),
+  gifts: JSON.parse(JSON.stringify(DEFAULT_GIFTS)),
+  players: [
+    { id: 1, uid: 1, name: "Сиз", age: 23, g: "m", city: "Тошкент", roleTitle: "Бош Админ", status: "Шиша ўйинида бахт тилайман! ✨", rating: 268452, kiss: 268452, music: 184200, smile: 129500, care: 940, careRank: 1, partner: "Малика", vip: true, topBadge: true, moder: false, frame: 6, photo: "", chatStyle: "highlight", heroBg: "linear-gradient(180deg, #14532d 0%, #0f172a 100%)" },
+    { id: 2, uid: 102, name: "Азиза", age: 21, g: "f", city: "Самарқанд", roleTitle: "VIP", status: "Яхши кайфият ҳаммага 🌸", rating: 184211, kiss: 184211, music: 142000, smile: 98400, care: 512, careRank: 5, partner: "Жасур", vip: true, topBadge: true, moder: false, frame: 2, photo: "", chatStyle: "", heroBg: "linear-gradient(180deg, #6b1d3f 0%, #3a1226 65%, #110c14 100%)" },
+    { id: 3, uid: 204, name: "Жасур", age: 24, g: "m", city: "Бухоро", roleTitle: "", status: "Дўстлар билан дам оламиз 🔥", rating: 162400, kiss: 162400, music: 115000, smile: 84200, care: 430, careRank: 6, partner: "Азиза", vip: false, topBadge: true, moder: false, frame: 3, photo: "", chatStyle: "", heroBg: "linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%)" },
+    { id: 4, uid: 451, name: "Малика", age: 21, g: "f", city: "Тошкент", roleTitle: "", status: "Совғаларга хурсанд бўламан 🌹", rating: 223502, kiss: 223501, music: 246900, smile: 149400, care: 682, careRank: 7, partner: "Отабек", vip: true, topBadge: true, moder: false, frame: 4, photo: "", chatStyle: "cs-love", heroBg: "linear-gradient(180deg, #6b1d3f 0%, #3a1226 65%, #110c14 100%)" },
+    { id: 5, uid: 308, name: "Бекзод", age: 26, g: "m", city: "Андижон", roleTitle: "", status: "Омад ёр бўлсин!", rating: 138900, kiss: 138900, music: 96400, smile: 71200, care: 310, careRank: 9, partner: "Феруза", vip: false, topBadge: false, moder: false, frame: 0, photo: "", chatStyle: "", heroBg: "linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%)" },
+    { id: 6, uid: 312, name: "Сайёра", age: 22, g: "f", city: "Фарғона", roleTitle: "", status: "Мусиқа тинглашни ёқтираман 🎶", rating: 154220, kiss: 154220, music: 188400, smile: 92100, care: 495, careRank: 5, partner: "Санжар", vip: true, topBadge: true, moder: false, frame: 2, photo: "", chatStyle: "", heroBg: "linear-gradient(180deg, #6b1d3f 0%, #3a1226 65%, #110c14 100%)" },
+    { id: 7, uid: 319, name: "Феруза", age: 22, g: "f", city: "Наманган", roleTitle: "Модер", status: "Ҳаммага салом 💫", rating: 168900, kiss: 168900, music: 132000, smile: 105000, care: 520, careRank: 4, partner: "Бекзод", vip: false, topBadge: true, moder: true, frame: 0, photo: "", chatStyle: "", heroBg: "linear-gradient(180deg, #6b1d3f 0%, #3a1226 65%, #110c14 100%)" },
+    { id: 8, uid: 410, name: "Дилноза", age: 19, g: "f", city: "Тошкент", roleTitle: "", status: "Бугун кайфият аъло ✨", rating: 205801, kiss: 205801, music: 174300, smile: 131200, care: 615, careRank: 3, partner: "Сиз", vip: true, topBadge: true, moder: false, frame: 1, photo: "", chatStyle: "", heroBg: "linear-gradient(180deg, #6b1d3f 0%, #3a1226 65%, #110c14 100%)" },
+    { id: 9, uid: 415, name: "Санжар", age: 25, g: "m", city: "Хоразм", roleTitle: "", status: "Шиша айлансин!", rating: 159401, kiss: 159401, music: 121000, smile: 89400, care: 440, careRank: 6, partner: "Сайёра", vip: false, topBadge: true, moder: false, frame: 3, photo: "", chatStyle: "", heroBg: "linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%)" },
+    { id: 10, uid: 422, name: "Отабек", age: 25, g: "m", city: "Қарши", roleTitle: "", status: "Маликага ухаж ❤️", rating: 147310, kiss: 147310, music: 112500, smile: 81900, care: 682, careRank: 2, partner: "Малика", vip: true, topBadge: false, moder: false, frame: 6, photo: "", chatStyle: "", heroBg: "linear-gradient(180deg, #14532d 0%, #0f172a 100%)" },
+    { id: 11, uid: 430, name: "Гулнора", age: 21, g: "f", city: "Нукус", roleTitle: "", status: "Янги танишувлар 🌸", rating: 179600, kiss: 179600, music: 151000, smile: 114000, care: 540, careRank: 4, partner: "Шахзод", vip: false, topBadge: true, moder: false, frame: 2, photo: "", chatStyle: "", heroBg: "linear-gradient(180deg, #6b1d3f 0%, #3a1226 65%, #110c14 100%)" },
+    { id: 12, uid: 445, name: "Шахзод", age: 27, g: "m", city: "Термиз", roleTitle: "", status: "TOP #1 сари олға 🏆", rating: 191250, kiss: 191250, music: 164800, smile: 119300, care: 590, careRank: 3, partner: "Гулнора", vip: true, topBadge: true, moder: false, frame: 3, photo: "", chatStyle: "", heroBg: "linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%)" }
+  ],
+  messages: [
+    { id: "m1", pId: 8, text: "Бугун кайфият аъло ✨", style: "" },
+    { id: "m2", pId: 9, text: "💋 Азиза билан ўпишди!", style: "" },
+    { id: "m3", pId: 1, text: "💋 Малика билан ўпишди!", style: "" },
+    { id: "m4", pId: 1, text: "💋 Дилноза билан ўпишди!", style: "" }
+  ]
+};
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      currentUserUid: state.currentUserUid,
+      bonBalance: state.bonBalance,
+      tableNum: state.tableNum,
+      designTheme: state.designTheme,
+      themeMode: state.themeMode,
+      translateUz: state.translateUz,
+      lang: state.lang,
+      hourlyClaimed: state.hourlyClaimed,
+      friends: state.friends,
+      prefs: state.prefs,
+      reports: state.reports,
+      bannedList: state.bannedList,
+      ban: state.ban,
+      heartPrices: state.heartPrices,
+      activeReward: state.activeReward,
+      staffContacts: state.staffContacts,
+      gifts: state.gifts,
+      players: state.players,
+      messages: state.messages.slice(-45)
+    }));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d && typeof d === "object") {
+      Object.assign(state, d);
+      if (!Array.isArray(state.staffContacts) || state.staffContacts.length !== 5) {
+        state.staffContacts = JSON.parse(JSON.stringify(DEFAULT_STAFF_CONTACTS));
+      }
+      if (!state.heartPrices) {
+        state.heartPrices = { p7000: 5000, p3125: 2500, p1200: 1000, p500: 500, p250: 250, p50: 50 };
+      }
+      if (!state.packLabels || typeof state.packLabels !== "object") {
+        state.packLabels = {
+          prem: "PREMIUM PASS",
+          vip: "VIP STATUS",
+          friend: "Get ❤️20 for a friend",
+          compl: "Get ❤️ for compliments",
+          p7000: "❤️7000",
+          p3125: "❤️3125",
+          p1200: "❤️1200",
+          p500: "❤️ 500",
+          p250: "❤️ 250",
+          p50: "❤️ 50"
+        };
+      }
+      if (!state.packHeartsGrant || typeof state.packHeartsGrant !== "object") {
+        state.packHeartsGrant = { p7000: 7000, p3125: 3125, p1200: 1200, p500: 500, p250: 250, p50: 50 };
+      }
+      if (!state.currencyRates || typeof state.currencyRates !== "object") {
+        state.currencyRates = { baseCurrency: "UZS", uzsPerStar: 250, rubPerStar: 1.8, usdPerStar: 0.02 };
+      }
+      if (!state.packImages || typeof state.packImages !== "object") {
+        state.packImages = { prem: "", vip: "", friend: "", compl: "", p7000: "", p3125: "", p1200: "", p500: "", p250: "", p50: "" };
+      }
+      if (!state.activeReward || typeof state.activeReward !== "object") {
+        state.activeReward = { targetHours: 1, rewardBon: 600, playedSeconds: 0, claimed: false };
+      }
+      if (!Array.isArray(state.reports)) state.reports = [];
+      if (!Array.isArray(state.bannedList)) state.bannedList = [];
+      if (typeof state.prefs.musicVolume !== "number") state.prefs.musicVolume = 80;
+      if (typeof state.prefs.musicMute !== "boolean") state.prefs.musicMute = false;
+      if (typeof state.prefs.giftVolume !== "number") state.prefs.giftVolume = 85;
+      if (typeof state.prefs.giftMute !== "boolean") state.prefs.giftMute = false;
+      if (typeof state.prefs.chatBg !== "string") state.prefs.chatBg = "";
+      if (typeof state.prefs.kissLocked !== "boolean") state.prefs.kissLocked = false;
+      if (typeof state.prefs.kissLockPaid !== "boolean") state.prefs.kissLockPaid = false;
+    }
+  } catch (e) {}
+}
+
+function fmt(n) {
+  return Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}
+
+function getMe() {
+  return state.players.find(p => p.uid === state.currentUserUid) || state.players[0];
+}
+
+function isAdmin() {
+  return Number(state.currentUserUid) === 1;
+}
+
+function getPlayerById(id) {
+  return state.players.find(p => p.id === id) || state.players[0];
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("on"), 2300);
+}
+
+function showThemeBanner(label) {
+  const el = document.getElementById("themeToastBanner");
+  el.textContent = label;
+  el.classList.add("on");
+  clearTimeout(window._themeTimer);
+  window._themeTimer = setTimeout(() => el.classList.remove("on"), 1800);
+}
+
+/* Web Audio Sound Synthesizer */
+let audioCtx = null;
+function playTone(freq, dur = 0.14, type = "sine", vol = 0.08, channel = "sfx") {
+  if (!state.prefs.sound) return;
+  let scale = 1;
+  if (channel === "music") {
+    if (state.prefs.musicMute || Number(state.prefs.musicVolume) <= 0) return;
+    scale = Math.max(0, Math.min(1, Number(state.prefs.musicVolume) / 100));
+  } else if (channel === "gift") {
+    if (state.prefs.giftMute || Number(state.prefs.giftVolume) <= 0) return;
+    scale = Math.max(0, Math.min(1, Number(state.prefs.giftVolume) / 100));
+  }
+  const finalVol = vol * scale;
+  if (finalVol <= 0.0002) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(finalVol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function playGiftMelody(notes = [523, 659, 784, 1046], channel = "gift") {
+  if (!state.prefs.musicMelodies) return;
+  notes.forEach((f, idx) => {
+    setTimeout(() => playTone(f, 0.22, "triangle", 0.11, channel), idx * 110);
+  });
+}
+
+function applyChatBackground() {
+  const sec = document.getElementById("chatSection");
+  if (!sec) return;
+  if (state.prefs.chatBg) {
+    sec.style.setProperty("--chat-bg", state.prefs.chatBg);
+  } else {
+    sec.style.removeProperty("--chat-bg");
+  }
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-design", state.designTheme);
+  document.documentElement.setAttribute("data-theme", state.themeMode);
+  applyChatBackground();
+}
+
+function cycleThemeQuick() {
+  const idx = DESIGNS_13.findIndex(d => d.id === state.designTheme);
+  const next = DESIGNS_13[(idx + 1) % DESIGNS_13.length];
+  state.designTheme = next.id;
+  state.themeMode = (next.id === "t6" || next.id === "t16") ? "light" : "dark";
+  applyTheme();
+  saveState();
+  showThemeBanner(next.name);
+}
+
+function openThemeSectionsModal(tab = "all") {
+  const isLight = state.themeMode === "light";
+  const filtered = DESIGNS_13.filter((d, i) => {
+    if (tab === "dark") return d.id !== "t6" && d.id !== "t16";
+    if (tab === "light") return d.id === "t6" || d.id === "t16" || i === 0 || i === 9 || i === 14;
+    if (tab === "neon") return ["t2", "t3", "t7", "t9", "t12", "t14", "t16"].includes(d.id);
+    return true;
+  });
+
+  const cards = filtered.map((d) => {
+    const num = DESIGNS_13.findIndex(x => x.id === d.id) + 1;
+    const active = state.designTheme === d.id;
+    return `
+      <div class="tile ${active ? 'on' : ''}" onclick="applyThemeFromModal('${d.id}', '${tab}')">
+        <div class="swatch" style="background:${d.sw}"></div>
+        <div style="font-size:10.5px;font-weight:900">${num}. ${d.name}</div>
+        ${active ? `<div style="font-size:9px;color:#34d399;font-weight:900;margin-top:2px">✓ Танланган</div>` : ""}
+      </div>
+    `;
+  }).join("");
+
+  openModal("◐ Темалар ва Мавзу Бўлимлари (16 та)", `
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
+        <button class="btn ${tab==='all'?'pri':''}" style="padding:7px 4px;font-size:11px" onclick="openThemeSectionsModal('all')">Ҳамма (16)</button>
+        <button class="btn ${tab==='dark'?'pri':''}" style="padding:7px 4px;font-size:11px" onclick="openThemeSectionsModal('dark')">Тунги</button>
+        <button class="btn ${tab==='light'?'pri':''}" style="padding:7px 4px;font-size:11px" onclick="openThemeSectionsModal('light')">Кундузги</button>
+        <button class="btn ${tab==='neon'?'pri':''}" style="padding:7px 4px;font-size:11px" onclick="openThemeSectionsModal('neon')">Неон</button>
+      </div>
+
+      <div class="toggle-row">
+        <span>🌓 Кундузги / Тунги режим</span>
+        <button class="btn" style="padding:5px 10px;font-size:11px" onclick="toggleDayNightFromModal('${tab}')">${isLight ? '☀ Кундуз' : '🌙 Тунги'}</button>
+      </div>
+
+      <div class="grid2">
+        <button class="btn ok" onclick="cycleThemeQuick();openThemeSectionsModal('${tab}')">⚡ Кейинги тема</button>
+        <button class="btn" onclick="setDesign('t2');openThemeSectionsModal('${tab}')">↺ Стандарт тема</button>
+      </div>
+
+      <div class="grid2">${cards}</div>
+    </div>
+  `);
+}
+
+function applyThemeFromModal(dId, tab) {
+  state.designTheme = dId;
+  state.themeMode = (dId === "t6" || dId === "t16") ? "light" : "dark";
+  applyTheme();
+  saveState();
+  const found = DESIGNS_13.find(x => x.id === dId);
+  if (found) showThemeBanner(found.name);
+  openThemeSectionsModal(tab);
+}
+
+function toggleDayNightFromModal(tab) {
+  state.themeMode = state.themeMode === "light" ? "dark" : "light";
+  if (state.themeMode === "light") state.designTheme = "t6";
+  else if (state.designTheme === "t6") state.designTheme = "t2";
+  applyTheme();
+  saveState();
+  showThemeBanner(state.themeMode === "light" ? "Кундузги режим" : "Тунги режим");
+  openThemeSectionsModal(tab);
+}
+
+function renderTopBar() {
+  document.getElementById("bonVal").textContent = fmt(state.bonBalance);
+  document.getElementById("tableNumLbl").textContent = state.tableNum;
+  document.getElementById("hourBadge").textContent = state.hourlyClaimed ? "1 soat" : "Олиш!";
+  const shieldBtn = document.getElementById("topAdminBtn");
+  shieldBtn.title = isAdmin() ? "Админ Панел (ID #1)" : "Махфийлик Ҳимояси";
+}
+
+function onShieldClick() {
+  if (isAdmin()) {
+    openAdminPanel();
+  } else {
+    toggleShield(true);
+  }
+}
+
+function renderSeats() {
+  const layer = document.getElementById("seatsLayer");
+  layer.innerHTML = state.players.map((p, i) => {
+    const pos = SEAT_COORDS[i] || { x: 50, y: 50 };
+    const isMe = p.uid === state.currentUserUid;
+    let duelCls = "";
+    if (state.duel) {
+      if (state.duel.a.id === p.id) duelCls = "duel-left";
+      else if (state.duel.b.id === p.id) duelCls = "duel-right";
+    }
+    const frameCls = p.frame ? `fr-${p.frame}` : "";
+    const ageSuffix = state.prefs.hideAge ? "" : `, ${p.age}`;
+    return `
+      <div class="seat ${isMe ? 'is-me' : ''} ${duelCls} ${frameCls}" data-g="${p.g}"
+           style="left:${pos.x}%;top:${pos.y}%" onclick="openProfile(${p.id})">
+        <div class="seat-rate">${p.rating}</div>
+        <div class="seat-card">
+          ${p.photo ? `<img src="${p.photo}" alt="${p.name}" onerror="this.remove()">` : p.name.charAt(0).toUpperCase()}
+        </div>
+        <div class="seat-name">${isMe ? '★ ' : ''}${p.name}${ageSuffix}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderChat() {
+  const list = document.getElementById("chatList");
+  list.innerHTML = state.messages.map(m => {
+    const p = getPlayerById(m.pId);
+    const avBg = p.uid === state.currentUserUid ? "#14532d" : (p.g === "f" ? "#881337" : "#1e3a8a");
+    return `
+      <div class="chat-msg ${m.style || p.chatStyle || ''}">
+        <div class="chat-av" style="background:${avBg}" onclick="openProfile(${p.id})">
+          ${p.photo ? `<img src="${p.photo}" onerror="this.remove()">` : p.name.charAt(0).toUpperCase()}
+        </div>
+        <div class="chat-body">
+          <div class="chat-top">
+            <span class="chat-pill ${p.g === 'f' ? 'fem' : ''}" onclick="openProfile(${p.id})">${p.name}</span>
+            <span class="chat-text">${m.text}</span>
+          </div>
+          ${state.translateUz ? `<button class="chat-tr" onclick="toast('Таржима (UZ): ${m.text.replace(/'/g, '')}')">🌐 Таржима (UZ)</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+  list.scrollTop = list.scrollHeight;
+}
+
+function pushChat(pId, text, style = "") {
+  state.messages.push({ id: "m" + Date.now() + Math.random(), pId, text, style });
+  if (state.messages.length > 60) state.messages.shift();
+  renderChat();
+}
+
+function renderReactBar() {
+  const reacts = ["💋", "❤️", "🔥", "😍", "😂", "👏", "🌹"];
+  const bar = document.getElementById("reactBar");
+  bar.innerHTML = reacts.map(r => `<button class="rbtn" onclick="sendReaction('${r}')">${r}</button>`).join("") +
+    `<button class="rbtn" style="font-size:11px;color:#38bdf8" onclick="toggleTranslate()">🌐 Таржима</button>`;
+}
+
+function toggleTranslate() {
+  state.translateUz = !state.translateUz;
+  renderChat();
+  saveState();
+  toast(state.translateUz ? "Авто-таржима (UZ) ёқилди" : "Авто-таржима ўчирилди");
+}
+
+function sendReaction(emoji) {
+  spawnFloating(emoji);
+  playTone(620, 0.11, "sine", 0.07);
+  const me = getMe();
+  me.smile += 1;
+  pushChat(me.id, `${emoji} реакция юборди`, me.chatStyle || "");
+  saveState();
+}
+
+function spawnFloating(emoji) {
+  const arena = document.getElementById("arena");
+  const el = document.createElement("div");
+  el.className = "float-item";
+  el.textContent = emoji;
+  el.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 140)}px`);
+  arena.appendChild(el);
+  setTimeout(() => el.remove(), 1850);
+}
+
+function showGiftOverlay(emoji, title, sub) {
+  const ov = document.getElementById("giftOverlay");
+  ov.innerHTML = `
+    <div style="font-size:66px">${emoji}</div>
+    <div style="font-size:17px;font-weight:900;color:#fde047;margin-top:4px">${title}</div>
+    <div style="font-size:12.5px;color:#fff;margin-top:2px">${sub}</div>
+  `;
+  ov.classList.add("on");
+  clearTimeout(window._giftOvTimer);
+  window._giftOvTimer = setTimeout(() => ov.classList.remove("on"), 2100);
+}
+
+/* Bottle Spin & Center Stage Duel */
+function spinBottle() {
+  if (state.spinning) return;
+  state.spinning = true;
+  state.duel = null;
+  document.getElementById("duelArrows").classList.remove("on");
+  document.getElementById("duelBtns").innerHTML = "";
+  renderSeats();
+
+  const statusEl = document.getElementById("statusText");
+  statusEl.textContent = "Шиша айланмоқда... 🍾";
+
+  const idxA = Math.floor(Math.random() * state.players.length);
+  let idxB = Math.floor(Math.random() * state.players.length);
+  while (idxB === idxA) idxB = Math.floor(Math.random() * state.players.length);
+
+  const playerA = state.players[idxA];
+  const playerB = state.players[idxB];
+
+  const extraTurns = 1080 + Math.floor(Math.random() * 360);
+  state.bottleAngle += extraTurns;
+  document.getElementById("bottleWrap").style.transform = `rotate(${state.bottleAngle}deg)`;
+
+  for (let i = 0; i < 10; i++) {
+    setTimeout(() => playTone(320 + i * 25, 0.06, "triangle", 0.05), i * 190);
+  }
+
+  setTimeout(() => {
+    state.spinning = false;
+    state.duel = { a: playerA, b: playerB };
+    renderSeats();
+
+    document.getElementById("duelArrows").classList.add("on");
+    document.getElementById("duelTopBadge").textContent = "💔 ✖";
+    document.getElementById("duelBotBadge").textContent = "💋 ✔";
+    statusEl.textContent = `${playerA.name} ва ${playerB.name} ўртада!`;
+
+    const involvesMe = playerA.uid === state.currentUserUid || playerB.uid === state.currentUserUid;
+    if (involvesMe) {
+      document.getElementById("duelBtns").innerHTML = `
+        <button class="dbtn kiss" onclick="resolveDuel(true)">💋 Ўпиш</button>
+        <button class="dbtn pass" onclick="resolveDuel(false)">💔 Рад этиш</button>
+      `;
+    } else {
+      setTimeout(() => {
+        if (state.duel) resolveDuel(Math.random() > 0.25);
+      }, 1500);
+    }
+  }, 2450);
+}
+
+function resolveDuel(accepted) {
+  if (!state.duel) return;
+  const { a, b } = state.duel;
+  const statusEl = document.getElementById("statusText");
+  document.getElementById("duelBtns").innerHTML = "";
+
+  if (accepted) {
+    const me = getMe();
+    const canAddKiss = (pl) => {
+      if (pl.uid === me.uid && state.prefs.kissLocked) return false;
+      return true;
+    };
+    if (canAddKiss(a)) a.kiss += 1;
+    if (canAddKiss(b)) b.kiss += 1;
+    a.rating += 25;
+    b.rating += 25;
+    if (a.uid === state.currentUserUid || b.uid === state.currentUserUid) {
+      state.bonBalance += 25;
+      renderTopBar();
+    }
+    statusEl.textContent = "Ўпишди! 💋 +25";
+    spawnFloating("💋");
+    playGiftMelody([523, 659, 784], "gift");
+    pushChat(a.id, `💋 ${b.name} билан ўпишди!`, "highlight");
+  } else {
+    statusEl.textContent = "Рад этилди 💔";
+    spawnFloating("💔");
+    playTone(220, 0.25, "sawtooth", 0.06);
+    pushChat(a.id, `💔 ${b.name} билан ўпишишни рад этди`);
+  }
+
+  saveState();
+  setTimeout(() => {
+    state.duel = null;
+    document.getElementById("duelArrows").classList.remove("on");
+    statusEl.textContent = "Шишани босинг ёки кутинг";
+    renderSeats();
+    if (state.prefs.autoSpin) setTimeout(spinBottle, 1200);
+  }, 1900);
+}
+
+/* Chat Target & Sending */
+function cycleTarget() {
+  const list = [null, ...state.players.map(p => p.id)];
+  const idx = list.indexOf(state.targetId);
+  state.targetId = list[(idx + 1) % list.length];
+  updateTargetBtn();
+}
+
+function updateTargetBtn() {
+  const btn = document.getElementById("targetBtn");
+  if (!state.targetId) {
+    btn.textContent = "Ҳаммага";
+  } else {
+    const p = getPlayerById(state.targetId);
+    btn.textContent = `➔ ${p.name}`;
+  }
+}
+
+function sendChat() {
+  const inp = document.getElementById("msgInput");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const me = getMe();
+  const prefix = state.targetId ? `@${getPlayerById(state.targetId).name}, ` : "";
+  pushChat(me.id, prefix + txt, me.chatStyle || "");
+  inp.value = "";
+  saveState();
+}
+
+/* Modals Helper */
+function openModal(title, bodyHtml, isProfile = false) {
+  const box = document.getElementById("modalBox");
+  box.classList.toggle("profile-mode", isProfile);
+  box.classList.remove("hearts-mode");
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = bodyHtml;
+  document.getElementById("modalOverlay").classList.add("on");
+}
+
+function closeModal() {
+  document.getElementById("modalOverlay").classList.remove("on");
+}
+
+function claimHourly() {
+  if (state.hourlyClaimed) {
+    toast("Кейинги бонусгача 1 соат бор ⏳");
+    return;
+  }
+  state.hourlyClaimed = true;
+  state.bonBalance += 250;
+  renderTopBar();
+  saveState();
+  playGiftMelody();
+  toast("Соатлик бонус: +250 ❤️ Бон олинди!");
+}
+
+function openTgContact(tgUsername, displayName) {
+  const clean = String(tgUsername || "").replace(/^@+/, "");
+  if (!clean) {
+    toast(`${displayName} учун Telegram личка киритилмаган`);
+    return;
+  }
+  const url = `https://t.me/${clean}`;
+  toast(`Telegram очилмоқда: @${clean}`);
+  try {
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+      window.Telegram.WebApp.openTelegramLink(url);
+    } else {
+      window.open(url, "_blank");
+    }
+  } catch (e) {
+    window.open(url, "_blank");
+  }
+}
+
+function openBonShop() {
+  const me = getMe();
+  const staffHtml = (state.staffContacts || []).map(s => {
+    const isMod = s.role === "MODER";
+    const tgClean = String(s.tg || "").replace(/^@+/, "");
+    return `
+      <div class="bh-staff-card" onclick="openTgContact('${tgClean}', '${s.name}')">
+        <div class="bh-staff-badge ${isMod ? 'mod' : ''}">${s.role}</div>
+        <div class="bh-staff-sub">${s.label || (isMod ? 'Rasmiy moder' : 'Rasmiy sotuvchi')}</div>
+        <div class="bh-staff-av">
+          ${s.photo ? `<img src="${s.photo}" onerror="this.remove()">` : s.name.charAt(0).toUpperCase()}
+        </div>
+        <div style="font-size:10.5px;font-weight:900;color:#1e293b;margin-top:3px">${s.name}</div>
+        <div class="bh-staff-tg">@${tgClean || 'tg_admin'}</div>
+      </div>
+    `;
+  }).join("");
+
+  const p = state.heartPrices || { p7000: 5000, p3125: 2500, p1200: 1000, p500: 500, p250: 250, p50: 50 };
+  const pl = state.packLabels || {
+    prem: "PREMIUM PASS",
+    vip: "VIP STATUS",
+    friend: "Get ❤️20 for a friend",
+    compl: "Get ❤️ for compliments",
+    p7000: "❤️7000",
+    p3125: "❤️3125",
+    p1200: "❤️1200",
+    p500: "❤️ 500",
+    p250: "❤️ 250",
+    p50: "❤️ 50"
+  };
+  const hg = state.packHeartsGrant || { p7000: 7000, p3125: 3125, p1200: 1200, p500: 500, p250: 250, p50: 50 };
+  const imgs = state.packImages || {};
+  const renderPackArt = (key, fallbackEmoji) => {
+    if (imgs[key]) {
+      return `<img src="${imgs[key]}" alt="${key}" style="width:42px;height:42px;object-fit:cover;border-radius:10px;margin:4px 0;border:1.5px solid #fde68a" onerror="this.outerHTML='<div class=\\'bh-art\\'>${fallbackEmoji}</div>'">`;
+    }
+    return `<div class="bh-art">${fallbackEmoji}</div>`;
+  };
+  const ar = state.activeReward || { targetHours: 1, rewardBon: 600, playedSeconds: 0, claimed: false };
+  const targetSec = Math.max(1, Number(ar.targetHours || 1)) * 3600;
+  const sec = Number(ar.playedSeconds || 0);
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const pad = n => String(n).padStart(2, "0");
+  const timerStr = `${pad(h)}:${pad(m)}:${pad(s)} / ${pad(Math.floor(targetSec / 3600))}:00:00`;
+  const ready = sec >= targetSec && !ar.claimed;
+
+  openModal("Buy hearts", `
+    <div style="text-align:center;font-size:12px;font-weight:900;color:#881337;background:rgba(255,255,255,0.82);padding:5px 10px;border-radius:99px">
+      Балансингиз: ❤️ ${fmt(state.bonBalance)} Бон ${me.vip ? "• 👑 VIP Фаол" : ""}
+    </div>
+
+    <div class="bh-banner">
+      <div style="display:flex;align-items:center;gap:9px">
+        <span style="font-size:26px">⏰</span>
+        <div>
+          <div style="font-size:12.5px;font-weight:900;line-height:1.2">Aktiv o'yinchilar uchun</div>
+          <div style="font-size:10.5px;opacity:0.95;margin-top:2px">O'yna, aktiv bo'l va <b id="arBonLbl">${fmt(ar.rewardBon)}</b> ❤️ bepul yut!</div>
+          <div style="font-size:10.5px;font-weight:900;color:#fef08a;margin-top:2px">⏱ Онлайн вақт: <span id="arTimerLive">${timerStr}</span></div>
+        </div>
+      </div>
+      <button id="arClaimBtn" class="bh-olish-btn" style="${ready ? 'background:#16a34a' : ''}" onclick="claimActive600()">${ar.claimed ? 'Olingan ✓' : 'Olish ›'}</button>
+    </div>
+
+    <div class="bh-grid">
+      <div class="bh-card" onclick="promptBuyWithAdmin('${pl.prem.replace(/'/g, '')}', '${pl.prem.replace(/'/g, '')}', 1500, 0, 'prem')">
+        <div class="bh-title">${pl.prem}</div>
+        ${renderPackArt('prem', '🎟️')}
+        <button class="bh-btn-blue">Details</button>
+      </div>
+
+      <div class="bh-card" onclick="promptBuyWithAdmin('${pl.vip.replace(/'/g, '')}', '${pl.vip.replace(/'/g, '')}', 1000, 0, 'vip')">
+        <div class="bh-title" style="font-size:12px">${pl.vip}</div>
+        ${renderPackArt('vip', '👑')}
+        <button class="bh-btn-blue">Details</button>
+      </div>
+
+      <div class="bh-card" onclick="inviteFriendBonus()">
+        <div class="bh-title" style="color:#334155">${pl.friend}</div>
+        ${renderPackArt('friend', '🖼️')}
+        <button class="bh-btn-blue">Details</button>
+      </div>
+
+      <div class="bh-card" onclick="complimentBonus()">
+        <div class="bh-title" style="color:#334155">${pl.compl}</div>
+        ${renderPackArt('compl', '💌')}
+        <button class="bh-btn-blue">Details</button>
+      </div>
+
+      <div class="bh-card" onclick="promptBuyWithAdmin('${pl.p7000.replace(/'/g, '')} (40% BONUS)', '${pl.p7000.replace(/'/g, '')}', ${p.p7000}, ${hg.p7000}, 'p7000')">
+        <div class="bh-ribbon">Best offer</div>
+        <div>
+          <div class="bh-hearts">${pl.p7000}</div>
+          <div class="bh-bonus">40% BONUS</div>
+        </div>
+        ${renderPackArt('p7000', '🧰')}
+        <button class="bh-btn-green">⭐ ${p.p7000}</button>
+      </div>
+
+      <div class="bh-card" onclick="promptBuyWithAdmin('${pl.p3125.replace(/'/g, '')} (25% BONUS)', '${pl.p3125.replace(/'/g, '')}', ${p.p3125}, ${hg.p3125}, 'p3125')">
+        <div>
+          <div class="bh-hearts">${pl.p3125}</div>
+          <div class="bh-bonus">25% BONUS</div>
+        </div>
+        ${renderPackArt('p3125', '🛢️')}
+        <button class="bh-btn-green">⭐ ${p.p3125}</button>
+      </div>
+
+      <div class="bh-card" onclick="promptBuyWithAdmin('${pl.p1200.replace(/'/g, '')} (20% BONUS)', '${pl.p1200.replace(/'/g, '')}', ${p.p1200}, ${hg.p1200}, 'p1200')">
+        <div class="bh-ribbon purp">Best pick</div>
+        <div>
+          <div class="bh-hearts">${pl.p1200}</div>
+          <div class="bh-bonus">20% BONUS</div>
+        </div>
+        ${renderPackArt('p1200', '🍯')}
+        <button class="bh-btn-green">⭐ ${p.p1200}</button>
+      </div>
+
+      <div class="bh-card" onclick="promptBuyWithAdmin('${pl.p500.replace(/'/g, '')} Бон', '${pl.p500.replace(/'/g, '')}', ${p.p500}, ${hg.p500}, 'p500')">
+        <div class="bh-hearts">${pl.p500}</div>
+        ${renderPackArt('p500', '💰')}
+        <button class="bh-btn-green">⭐ ${p.p500}</button>
+      </div>
+
+      <div class="bh-card" onclick="promptBuyWithAdmin('${pl.p250.replace(/'/g, '')} Бон', '${pl.p250.replace(/'/g, '')}', ${p.p250}, ${hg.p250}, 'p250')">
+        <div class="bh-hearts">${pl.p250}</div>
+        ${renderPackArt('p250', '📦')}
+        <button class="bh-btn-green">⭐ ${p.p250}</button>
+      </div>
+
+      <div class="bh-card" onclick="promptBuyWithAdmin('${pl.p50.replace(/'/g, '')} Бон', '${pl.p50.replace(/'/g, '')}', ${p.p50}, ${hg.p50}, 'p50')">
+        <div class="bh-hearts">${pl.p50}</div>
+        ${renderPackArt('p50', '💕')}
+        <button class="bh-btn-green">⭐ ${p.p50}</button>
+      </div>
+
+      ${staffHtml}
+    </div>
+
+    ${isAdmin() ? `<button class="btn adm" style="margin-top:6px" onclick="openAdminStaffEditor()">⚙ Нархлар, Валюта, Расм, Соат Бонуси, 3 Админ ва 2 Модер (ID #1)</button>` : ""}
+  `);
+  document.getElementById("modalBox").classList.add("hearts-mode");
+}
+
+function calcCurrencyBreakdown(priceVal) {
+  const r = state.currencyRates || { baseCurrency: "UZS", uzsPerStar: 250, rubPerStar: 1.8, usdPerStar: 0.02 };
+  const base = r.baseCurrency || "UZS";
+  const uzsPer = Number(r.uzsPerStar) || 250;
+  const rubPer = Number(r.rubPerStar) || 1.8;
+  const usdPer = Number(r.usdPerStar) || 0.02;
+  const v = Number(priceVal) || 0;
+
+  let uzs = 0, rub = 0, usd = 0;
+  if (base === "UZS") {
+    uzs = v;
+    rub = v * (rubPer / uzsPer);
+    usd = v * (usdPer / uzsPer);
+  } else if (base === "RUB") {
+    rub = v;
+    uzs = v * (uzsPer / rubPer);
+    usd = v * (usdPer / rubPer);
+  } else if (base === "USD") {
+    usd = v;
+    uzs = v * (uzsPer / usdPer);
+    rub = v * (rubPer / usdPer);
+  } else {
+    uzs = v * uzsPer;
+    rub = v * rubPer;
+    usd = v * usdPer;
+  }
+
+  return {
+    base,
+    uzsText: `${fmt(Math.round(uzs))} сўм`,
+    rubText: `${rub.toFixed(2)} ₽`,
+    usdText: `$${usd.toFixed(2)}`
+  };
+}
+
+function promptBuyWithAdmin(packTitle, shortPack, starsOrCost, heartsGrant = 0, packKey = "") {
+  const firstAdmin = (state.staffContacts && state.staffContacts[0]) || { name: "Админ 1", tg: "jm_admin1" };
+  const tgClean = String(firstAdmin.tg || "jm_admin1").replace(/^@+/, "");
+  const c = calcCurrencyBreakdown(starsOrCost);
+  const msgText = encodeURIComponent(`Assalomu alaykum! ${packTitle} (⭐ ${starsOrCost} | ${c.uzsText} | ${c.rubText} | ${c.usdText}) olmoqchiman. ID #${state.currentUserUid}`);
+  const contactUrl = `https://t.me/${tgClean}?text=${msgText}`;
+  const customImg = (state.packImages && packKey && state.packImages[packKey]) ? state.packImages[packKey] : "";
+
+  openModal("📩 Админга мурожаат қилиш", `
+    <div style="background:var(--chip);padding:12px;border-radius:14px;border:1px solid var(--line);text-align:center">
+      ${customImg ? `<img src="${customImg}" style="width:64px;height:64px;object-fit:cover;border-radius:14px;margin:0 auto 6px;display:block" onerror="this.remove()">` : ""}
+      <div style="font-size:15px;font-weight:900;color:#fbbf24">${packTitle}</div>
+      <div style="font-size:13px;font-weight:800;margin-top:4px">Нархи: ⭐ ${fmt(starsOrCost)} (${c.base})</div>
+      <div style="margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;font-size:11px;font-weight:900">
+        <div style="background:var(--card);padding:6px;border-radius:10px;color:#34d399">${c.uzsText}</div>
+        <div style="background:var(--card);padding:6px;border-radius:10px;color:#38bdf8">${c.rubText}</div>
+        <div style="background:var(--card);padding:6px;border-radius:10px;color:#fde047">${c.usdText}</div>
+      </div>
+      <div style="font-size:11.5px;color:var(--mute);margin-top:8px">
+        Харид ёки тўловни расмийлаштириш учун админга мурожаат қилинг:
+      </div>
+    </div>
+
+    <a href="${contactUrl}" target="_blank" rel="noopener noreferrer" class="btn adm" style="text-align:center;text-decoration:none;padding:11px;font-size:13px">
+      📨 Админга мурожаат қилиш (@${tgClean})
+    </a>
+
+    ${heartsGrant > 0 ? `<button class="btn ok" onclick="buyHeartPack(${heartsGrant}, ${starsOrCost}, '${shortPack}')">⚡ Тест / Дарҳол +${fmt(heartsGrant)} ❤️ Бон қўшиш</button>` : ""}
+    <button class="btn" onclick="openBonShop()">◀ Орқага (Buy hearts)</button>
+  `);
+}
+
+function claimActive600() {
+  const ar = state.activeReward || { targetHours: 1, rewardBon: 600, playedSeconds: 0, claimed: false };
+  const targetSec = Math.max(1, Number(ar.targetHours || 1)) * 3600;
+  if (ar.claimed) {
+    toast("Ушбу соатлик мукофот аллақачон олинган ✓");
+    return;
+  }
+  if ((ar.playedSeconds || 0) < targetSec) {
+    const qolgan = Math.max(1, Math.ceil((targetSec - (ar.playedSeconds || 0)) / 60));
+    toast(`Онлайнда ўйнанг! Яна ${qolgan} дақиқа қолди ⏳`);
+    return;
+  }
+  ar.claimed = true;
+  const bonus = Number(ar.rewardBon || 600);
+  state.bonBalance += bonus;
+  renderTopBar();
+  saveState();
+  playGiftMelody();
+  if (document.getElementById("modalOverlay").classList.contains("on") && document.getElementById("modalBox").classList.contains("hearts-mode")) {
+    openBonShop();
+  }
+  toast(`Фаол ўйинчи мукофоти: +${fmt(bonus)} ❤️ Бон олинди!`);
+}
+
+function inviteFriendBonus() {
+  state.bonBalance += 20;
+  renderTopBar();
+  saveState();
+  openBonShop();
+  toast("Дўст таклифи учун +20 ❤️ Бон қўшилди!");
+}
+
+function complimentBonus() {
+  state.bonBalance += 35;
+  renderTopBar();
+  saveState();
+  openBonShop();
+  toast("Комплимент учун +35 ❤️ Бон қўшилди!");
+}
+
+function buyHeartPack(hearts, stars, label) {
+  state.bonBalance += hearts;
+  renderTopBar();
+  saveState();
+  playGiftMelody();
+  openBonShop();
+  toast(`${label}: +${fmt(hearts)} ❤️ Бон қўшилди! (${stars ? '⭐ ' + stars : 'VIP'})`);
+}
+
+function openAdminStaffEditor() {
+  if (!isAdmin()) { toast("Фақат Админ ID #1 созлай олади"); return; }
+  const hp = state.heartPrices || { p7000: 5000, p3125: 2500, p1200: 1000, p500: 500, p250: 250, p50: 50 };
+  const pl = state.packLabels || {
+    prem: "PREMIUM PASS",
+    vip: "VIP STATUS",
+    friend: "Get ❤️20 for a friend",
+    compl: "Get ❤️ for compliments",
+    p7000: "❤️7000",
+    p3125: "❤️3125",
+    p1200: "❤️1200",
+    p500: "❤️ 500",
+    p250: "❤️ 250",
+    p50: "❤️ 50"
+  };
+  const hg = state.packHeartsGrant || { p7000: 7000, p3125: 3125, p1200: 1200, p500: 500, p250: 250, p50: 50 };
+  const cr = state.currencyRates || { baseCurrency: "UZS", uzsPerStar: 250, rubPerStar: 1.8, usdPerStar: 0.02 };
+  const imgs = state.packImages || {};
+  const ar = state.activeReward || { targetHours: 1, rewardBon: 600, playedSeconds: 0, claimed: false };
+
+  const packImgFields = [
+    ["prem", "PREMIUM PASS"], ["vip", "VIP STATUS"], ["friend", "Get 20 for friend"], ["compl", "Compliments"],
+    ["p7000", "❤️7000"], ["p3125", "❤️3125"], ["p1200", "❤️1200"], ["p500", "❤️500"], ["p250", "❤️250"], ["p50", "❤️50"]
+  ].map(([k, lbl]) => `
+    <div style="background:var(--card);padding:6px;border-radius:10px;border:1px solid var(--line)">
+      <div style="font-size:10px;font-weight:800;margin-bottom:4px">${lbl}</div>
+      <input id="imgUrl_${k}" class="inp" style="padding:5px 7px;font-size:10.5px" value="${imgs[k] || ""}" placeholder="Расм URL ёки галерея">
+      <input type="file" accept="image/*" style="margin-top:4px;font-size:9.5px;width:100%" onchange="handleGalleryUpload(this, 'imgUrl_${k}')">
+    </div>
+  `).join("");
+
+  const rows = (state.staffContacts || []).map((s, idx) => `
+    <div style="background:var(--chip);padding:9px;border-radius:12px;border:1px solid var(--line)">
+      <div style="font-weight:900;font-size:11.5px;margin-bottom:6px;color:#38bdf8">${idx + 1}. ${s.role} (${s.name})</div>
+      <div class="grid2">
+        <div><label style="font-size:9.5px">Исми</label><input id="stName_${idx}" class="inp" value="${s.name}"></div>
+        <div><label style="font-size:9.5px">Унвон / Лавозим</label><input id="stLabel_${idx}" class="inp" value="${s.label || (s.role === 'MODER' ? 'Rasmiy moder' : 'Rasmiy sotuvchi')}"></div>
+        <div><label style="font-size:9.5px">Telegram (@username)</label><input id="stTg_${idx}" class="inp" value="${s.tg || ""}" placeholder="username"></div>
+        <div><label style="font-size:9.5px">Расм URL ёки галерея</label><input id="stPhoto_${idx}" class="inp" value="${s.photo || ""}" placeholder="https://..."></div>
+      </div>
+      <input type="file" accept="image/*" style="margin-top:5px;font-size:10px;width:100%" onchange="handleGalleryUpload(this, 'stPhoto_${idx}')">
+    </div>
+  `).join("");
+
+  openModal("🛡️ Нархлар, Валюта, Расм, Соат Бонуси, 3 Админ ва 2 Модер", `
+    <div style="background:var(--chip);padding:9px;border-radius:12px;border:1px solid var(--line)">
+      <div style="font-weight:900;font-size:11.5px;margin-bottom:6px;color:#34d399">⏰ Фаол ўйинчилар соат ва бон мукофоти</div>
+      <div class="grid3">
+        <div>
+          <label style="font-size:9.5px">Нечи соат (1–24)</label>
+          <input id="arHoursInp" type="number" min="1" max="24" class="inp" value="${ar.targetHours || 1}">
+        </div>
+        <div>
+          <label style="font-size:9.5px">Мукофот Бон</label>
+          <input id="arBonInp" type="number" min="1" class="inp" value="${ar.rewardBon || 600}">
+        </div>
+        <div>
+          <label style="font-size:9.5px">Ўйналган (мин)</label>
+          <input id="arPlayedMinInp" type="number" min="0" class="inp" value="${Math.floor((ar.playedSeconds || 0) / 60)}">
+        </div>
+      </div>
+      <button class="btn ok" style="margin-top:6px;width:100%" onclick="resetActiveRewardCycle()">🔄 Қайта санашни бошлаш (Olish тугмасини фаоллаштириш)</button>
+    </div>
+
+    <div style="background:var(--chip);padding:9px;border-radius:12px;border:1px solid var(--line)">
+      <div style="font-weight:900;font-size:11.5px;margin-bottom:6px;color:#38bdf8">💱 Валюта ва Курслар (Сўм / Рубль / Доллар)</div>
+      <div style="margin-bottom:6px">
+        <label style="font-size:9.5px">Киритилган нарх қайси валютада ҳисоблансин?</label>
+        <select id="curBaseInp" class="inp" onchange="refreshCurrencyPreview()">
+          <option value="UZS" ${cr.baseCurrency==='UZS'?'selected':''}>Сўм (UZS)</option>
+          <option value="RUB" ${cr.baseCurrency==='RUB'?'selected':''}>Рубль (RUB)</option>
+          <option value="USD" ${cr.baseCurrency==='USD'?'selected':''}>Доллар (USD)</option>
+          <option value="STARS" ${cr.baseCurrency==='STARS'?'selected':''}>Юлдуз / Пакет бирлиги (Курсга кўра)</option>
+        </select>
+      </div>
+      <div class="grid3">
+        <div><label style="font-size:9.5px">1 бирлик = сўм</label><input id="curUzsInp" type="number" step="any" class="inp" value="${cr.uzsPerStar}" oninput="refreshCurrencyPreview()"></div>
+        <div><label style="font-size:9.5px">1 бирлик = рубль</label><input id="curRubInp" type="number" step="any" class="inp" value="${cr.rubPerStar}" oninput="refreshCurrencyPreview()"></div>
+        <div><label style="font-size:9.5px">1 бирлик = доллар</label><input id="curUsdInp" type="number" step="any" class="inp" value="${cr.usdPerStar}" oninput="refreshCurrencyPreview()"></div>
+      </div>
+      <div id="curLiveCalcBox" style="margin-top:7px;background:var(--card);padding:7px 9px;border-radius:10px;font-size:11px;font-weight:800;color:#fde047"></div>
+    </div>
+
+    <div style="background:var(--chip);padding:9px;border-radius:12px;border:1px solid var(--line)">
+      <div style="font-weight:900;font-size:11.5px;margin-bottom:6px;color:#fbbf24">⭐ Пакетлар номи, Бон ва нархлари</div>
+      <div class="grid2" style="margin-bottom:7px">
+        <div><label style="font-size:9.5px">1-бўлим номи</label><input id="plPrem" class="inp" value="${pl.prem}"></div>
+        <div><label style="font-size:9.5px">2-бўлим номи</label><input id="plVip" class="inp" value="${pl.vip}"></div>
+        <div><label style="font-size:9.5px">3-бўлим номи</label><input id="plFriend" class="inp" value="${pl.friend}"></div>
+        <div><label style="font-size:9.5px">4-бўлим номи</label><input id="plCompl" class="inp" value="${pl.compl}"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        ${[
+          ["p7000", "Пакет 1", pl.p7000, hg.p7000, hp.p7000],
+          ["p3125", "Пакет 2", pl.p3125, hg.p3125, hp.p3125],
+          ["p1200", "Пакет 3", pl.p1200, hg.p1200, hp.p1200],
+          ["p500", "Пакет 4", pl.p500, hg.p500, hp.p500],
+          ["p250", "Пакет 5", pl.p250, hg.p250, hp.p250],
+          ["p50", "Пакет 6", pl.p50, hg.p50, hp.p50]
+        ].map(([k, titleLbl, lblVal, grantVal, priceVal]) => `
+          <div style="background:var(--card);padding:6px 8px;border-radius:10px;border:1px solid var(--line)">
+            <div style="font-size:10px;font-weight:800;margin-bottom:4px;color:#fde047">${titleLbl}</div>
+            <div class="grid3">
+              <div><label style="font-size:9px">Номи / Юрак</label><input id="pl_${k}" class="inp" style="padding:5px 7px;font-size:11px" value="${lblVal}"></div>
+              <div><label style="font-size:9px">Бериладиган Бон</label><input id="hg_${k}" type="number" class="inp" style="padding:5px 7px;font-size:11px" value="${grantVal}"></div>
+              <div><label style="font-size:9px">Нархи</label><input id="hp_${k}" type="number" class="inp" style="padding:5px 7px;font-size:11px" value="${priceVal}" ${k==='p7000'?'oninput="refreshCurrencyPreview()"':''}></div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <div style="background:var(--chip);padding:9px;border-radius:12px;border:1px solid var(--line)">
+      <div style="font-weight:900;font-size:11.5px;margin-bottom:6px;color:#f472b6">🖼️ Ҳар бир бўлимга расм қўйиш (Галерея ёки URL)</div>
+      <div class="grid2">${packImgFields}</div>
+    </div>
+
+    ${rows}
+    <button class="btn ok" onclick="saveAdminStaffContacts()">💾 Барча созламаларни сақлаш</button>
+    <button class="btn" onclick="openBonShop()">◀ Орқага (Buy hearts)</button>
+  `);
+  refreshCurrencyPreview();
+}
+
+function handleGalleryUpload(fileInput, targetInputId) {
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const inp = document.getElementById(targetInputId);
+    if (inp && ev.target && ev.target.result) {
+      inp.value = ev.target.result;
+      toast("Галереядан расм танланди ✓");
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function refreshCurrencyPreview() {
+  const box = document.getElementById("curLiveCalcBox");
+  if (!box) return;
+  const baseEl = document.getElementById("curBaseInp");
+  const uzsEl = document.getElementById("curUzsInp");
+  const rubEl = document.getElementById("curRubInp");
+  const usdEl = document.getElementById("curUsdInp");
+  const p7000El = document.getElementById("hp_p7000");
+
+  const prevRates = state.currencyRates;
+  state.currencyRates = {
+    baseCurrency: baseEl ? baseEl.value : "UZS",
+    uzsPerStar: Number(uzsEl && uzsEl.value) || 250,
+    rubPerStar: Number(rubEl && rubEl.value) || 1.8,
+    usdPerStar: Number(usdEl && usdEl.value) || 0.02
+  };
+  const sampleVal = Number(p7000El && p7000El.value) || 5000;
+  const res = calcCurrencyBreakdown(sampleVal);
+  state.currencyRates = prevRates;
+
+  box.innerHTML = `Намуна (${fmt(sampleVal)}): <b>${res.uzsText}</b> • <b>${res.rubText}</b> • <b>${res.usdText}</b>`;
+}
+
+function resetActiveRewardCycle() {
+  if (!isAdmin()) return;
+  state.activeReward.playedSeconds = 0;
+  state.activeReward.claimed = false;
+  saveState();
+  openAdminStaffEditor();
+  toast("Фаол ўйинчилар соати 00:00:00 дан қайта бошланди ✅");
+}
+
+function saveAdminStaffContacts() {
+  if (!isAdmin()) { toast("Фақат Админ ID #1 сақлай олади"); return; }
+  const hInp = document.getElementById("arHoursInp");
+  const bInp = document.getElementById("arBonInp");
+  const mInp = document.getElementById("arPlayedMinInp");
+  if (hInp && bInp && mInp) {
+    const prevTarget = Number(state.activeReward.targetHours || 1);
+    const nextTarget = Math.max(1, Math.min(24, Number(hInp.value) || 1));
+    const nextBon = Math.max(1, Number(bInp.value) || 600);
+    const nextMin = Math.max(0, Number(mInp.value) || 0);
+    state.activeReward.targetHours = nextTarget;
+    state.activeReward.rewardBon = nextBon;
+    state.activeReward.playedSeconds = nextMin * 60;
+    if (nextTarget !== prevTarget) state.activeReward.claimed = false;
+  }
+
+  state.currencyRates = {
+    baseCurrency: document.getElementById("curBaseInp").value || "UZS",
+    uzsPerStar: Number(document.getElementById("curUzsInp").value) || 250,
+    rubPerStar: Number(document.getElementById("curRubInp").value) || 1.8,
+    usdPerStar: Number(document.getElementById("curUsdInp").value) || 0.02
+  };
+
+  state.packImages = {
+    prem: document.getElementById("imgUrl_prem").value.trim(),
+    vip: document.getElementById("imgUrl_vip").value.trim(),
+    friend: document.getElementById("imgUrl_friend").value.trim(),
+    compl: document.getElementById("imgUrl_compl").value.trim(),
+    p7000: document.getElementById("imgUrl_p7000").value.trim(),
+    p3125: document.getElementById("imgUrl_p3125").value.trim(),
+    p1200: document.getElementById("imgUrl_p1200").value.trim(),
+    p500: document.getElementById("imgUrl_p500").value.trim(),
+    p250: document.getElementById("imgUrl_p250").value.trim(),
+    p50: document.getElementById("imgUrl_p50").value.trim()
+  };
+
+  state.packLabels = {
+    prem: document.getElementById("plPrem").value.trim() || "PREMIUM PASS",
+    vip: document.getElementById("plVip").value.trim() || "VIP STATUS",
+    friend: document.getElementById("plFriend").value.trim() || "Get ❤️20 for a friend",
+    compl: document.getElementById("plCompl").value.trim() || "Get ❤️ for compliments",
+    p7000: document.getElementById("pl_p7000").value.trim() || "❤️7000",
+    p3125: document.getElementById("pl_p3125").value.trim() || "❤️3125",
+    p1200: document.getElementById("pl_p1200").value.trim() || "❤️1200",
+    p500: document.getElementById("pl_p500").value.trim() || "❤️ 500",
+    p250: document.getElementById("pl_p250").value.trim() || "❤️ 250",
+    p50: document.getElementById("pl_p50").value.trim() || "❤️ 50"
+  };
+
+  state.packHeartsGrant = {
+    p7000: Number(document.getElementById("hg_p7000").value) || 0,
+    p3125: Number(document.getElementById("hg_p3125").value) || 0,
+    p1200: Number(document.getElementById("hg_p1200").value) || 0,
+    p500: Number(document.getElementById("hg_p500").value) || 0,
+    p250: Number(document.getElementById("hg_p250").value) || 0,
+    p50: Number(document.getElementById("hg_p50").value) || 0
+  };
+
+  state.heartPrices = {
+    p7000: Number(document.getElementById("hp_p7000").value) || 5000,
+    p3125: Number(document.getElementById("hp_p3125").value) || 2500,
+    p1200: Number(document.getElementById("hp_p1200").value) || 1000,
+    p500: Number(document.getElementById("hp_p500").value) || 500,
+    p250: Number(document.getElementById("hp_p250").value) || 250,
+    p50: Number(document.getElementById("hp_p50").value) || 50
+  };
+
+  state.staffContacts.forEach((s, idx) => {
+    s.name = document.getElementById(`stName_${idx}`).value.trim() || s.name;
+    s.label = document.getElementById(`stLabel_${idx}`).value.trim() || s.label;
+    s.tg = document.getElementById(`stTg_${idx}`).value.trim().replace(/^@+/, "");
+    s.photo = document.getElementById(`stPhoto_${idx}`).value.trim();
+  });
+
+  saveState();
+  openBonShop();
+  toast("Пакет номлари, Бон, Нархлар, Валюта, Расм, Соат ва Личкалар сақланди ✅");
+}
+
+function buyVip() {
+  const me = getMe();
+  if (me.vip) { toast("Сизда аллақачон VIP мавжуд 👑"); return; }
+  if (state.bonBalance < 1000) { toast("VIP учун 1 000 Бон керак"); return; }
+  state.bonBalance -= 1000;
+  me.vip = true;
+  renderTopBar();
+  renderSeats();
+  saveState();
+  openBonShop();
+  toast("VIP статус фаоллаштирилди! 👑");
+}
+
+function openGifts(cat = "premium") {
+  const filtered = state.gifts.filter(g => g.cat === cat);
+  const cards = filtered.map(g => `
+    <div class="tile" onclick="sendGift('${g.id}')">
+      <div style="font-size:28px">${g.e}</div>
+      <div style="font-weight:900;font-size:11px;margin-top:3px">${g.n}</div>
+      <div style="font-size:10px;color:#ef4444;font-weight:800">❤️ ${fmt(g.p)} Бон</div>
+    </div>
+  `).join("");
+
+  openModal("🎁 Совғалар (Премиум / ТикТок Батл)", `
+    <div class="grid2">
+      <button class="btn ${cat==='premium'?'pri':''}" onclick="openGifts('premium')">💎 Премиум</button>
+      <button class="btn ${cat==='tiktok'?'pri':''}" onclick="openGifts('tiktok')">⚔️ ТикТок Батл</button>
+    </div>
+    <div class="grid2">${cards}</div>
+  `);
+}
+
+function sendGift(giftId) {
+  const g = state.gifts.find(x => x.id === giftId);
+  if (!g) return;
+  if (state.bonBalance < g.p) { toast("Бон балансингиз етарли эмас!"); return; }
+  const target = state.targetId ? getPlayerById(state.targetId) : state.players[3];
+  const me = getMe();
+  state.bonBalance -= g.p;
+  const isMyLockedProfile = target.uid === me.uid && state.prefs.kissLocked;
+  if (!isMyLockedProfile) {
+    target.rating += g.k;
+    if (g.e === "💋" || g.n.toLowerCase().includes("ўпиш")) {
+      target.kiss += g.k;
+    }
+  }
+  target.care += 1;
+
+  const lockNote = isMyLockedProfile ? " (🔒 Профил ўпишлари қулфланган — қўшилмади)" : ` (+${g.k} рейтинг)`;
+  pushChat(me.id, `${g.e} ${target.name}га «${g.n}» совға қилди!${lockNote}`, "highlight");
+  showGiftOverlay(g.e, `${me.name} ➔ ${target.name}`, `${g.n}${lockNote}`);
+  playGiftMelody(g.freq || [523, 659, 784, 1046], "gift");
+  renderTopBar();
+  renderSeats();
+  saveState();
+  closeModal();
+}
+
+function openMusic() {
+  const rows = MUSIC_LIST.map(m => `
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--chip);padding:9px 11px;border-radius:12px">
+      <div>
+        <div style="font-weight:900">${m.title}</div>
+        <div style="font-size:11px;color:var(--mute)">${m.artist} • ${m.dur}</div>
+      </div>
+      <button class="btn pri" onclick="playMusic('${m.title}','${m.artist}')">▶ Қўйиш</button>
+    </div>
+  `).join("");
+  openModal("🎧 Мусиқа ва Радио", rows);
+}
+
+function playMusic(title, artist) {
+  const me = getMe();
+  me.music += 1;
+  pushChat(me.id, `🎧 «${title}» — ${artist} қўшиғини чалмоқда`, me.chatStyle || "");
+  playGiftMelody([523, 659, 784, 1046], "music");
+  saveState();
+  closeModal();
+}
+
+function openTop() {
+  const sorted = [...state.players].sort((a, b) => b.rating - a.rating);
+  const rows = sorted.map((p, idx) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--chip);padding:8px 11px;border-radius:12px;cursor:pointer" onclick="openProfile(${p.id})">
+      <div><b>#${idx + 1}</b> ${p.name}, ${p.age} <span style="font-size:10px;color:var(--mute)">(ID #${p.uid})</span></div>
+      <div style="font-weight:900;color:#ef4444">❤️ ${fmt(p.rating)}</div>
+    </div>
+  `).join("");
+  openModal("🏆 TOP Ўйинчилар Рейтинги", rows);
+}
+
+function openTables(page = 0) {
+  const maxPage = 199;
+  const pIdx = Math.max(0, Math.min(maxPage, page));
+  const start = pIdx * 10 + 1;
+  let btns = "";
+  for (let i = start; i < start + 10; i++) {
+    btns += `<button class="btn ${i === state.tableNum ? 'pri' : ''}" onclick="switchTable(${i})">Стол #${i}</button>`;
+  }
+  openModal(`🪑 Столлар (${start} – ${start + 9} / 2000)`, `
+    <div class="grid2">${btns}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+      <button class="btn" onclick="openTables(${pIdx - 1})">◀ Олдинги 10</button>
+      <span style="font-size:11px;font-weight:800">Саҳифа ${pIdx + 1}/200</span>
+      <button class="btn" onclick="openTables(${pIdx + 1})">Кейинги 10 ▶</button>
+    </div>
+    <div style="display:flex;gap:6px">
+      <input id="customTableInp" type="number" min="1" max="2000" class="inp" placeholder="Стол рақами (1–2000)">
+      <button class="btn pri" onclick="switchTable(Number(document.getElementById('customTableInp').value))">Ўтиш</button>
+    </div>
+  `);
+}
+
+function switchTable(n) {
+  if (!n || n < 1 || n > 2000) { toast("1 дан 2000 гача стол танланг"); return; }
+  state.tableNum = n;
+  renderTopBar();
+  saveState();
+  closeModal();
+  toast(`Стол #${n} га ўтдингиз`);
+}
+
+function openMenu() {
+  const me = getMe();
+  openModal("≡ Асосий Меню", `
+    <button class="btn" style="text-align:left" onclick="openProfile(${me.id})">👤 Менинг профилим (ID #${me.uid})</button>
+    <button class="btn" style="text-align:left" onclick="openTop()">🏆 TOP рейтинг (#27)</button>
+    <button class="btn" style="text-align:left" onclick="openGifts('premium')">🎁 Совғалар дўкони</button>
+    <button class="btn" style="text-align:left" onclick="openMusic()">🎧 Мусиқа плеер</button>
+    <button class="btn" style="text-align:left" onclick="openTables(0)">🪑 Столлар (1–2000)</button>
+    <button class="btn" style="text-align:left" onclick="openSettings(0)">⚙️ Настройка (17 бўлим)</button>
+    ${isAdmin() ? `<button class="btn adm" style="text-align:left" onclick="openAdminPanel()">🛡️ Админ Панел (Фақат ID #1)</button>` : ""}
+  `);
+}
+
+/* 17-Category Settings */
+function openSettings(sec = 0) {
+  if (sec === 1) {
+    const cards = DESIGNS_13.map((d, i) => `
+      <div class="tile ${state.designTheme === d.id ? 'on' : ''}" onclick="setDesign('${d.id}')">
+        <div class="swatch" style="background:${d.sw}"></div>
+        <div style="font-size:10.5px;font-weight:900">${i + 1}. ${d.name}</div>
+      </div>
+    `).join("");
+    openModal("🎨 1. 16 та Дизайн ва Мавзулар", `
+      <div class="grid2">${cards}</div>
+      <button class="btn" onclick="openSettings(0)">◀ Настройка менюсига қайтиш</button>
+    `);
+    return;
+  }
+
+  if (sec === 2) {
+    const me = getMe();
+    openModal("👤 2. Профил ва Кўриниш", `
+      <button class="btn" onclick="cycleFrame(${me.id})">🖼️ Аватар рамкасини алмаштириш (Жорий: #${me.frame})</button>
+      <button class="btn" onclick="openNickQuick(${me.id})">✏️ Ник, ёш ва СТС таҳрирлаш</button>
+      <button class="btn" onclick="cycleChatStyle(${me.id})">💬 Чат хабар услубини ўзгартириш</button>
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 3) {
+    openModal("🔊 3. Овоз ва Мусиқа", `
+      <div class="toggle-row"><span>Ўйин овоз эффектлари</span><input type="checkbox" ${state.prefs.sound ? "checked" : ""} onchange="togglePref('sound', this.checked)"></div>
+      <div class="toggle-row"><span>Совға мусиқалари</span><input type="checkbox" ${state.prefs.musicMelodies ? "checked" : ""} onchange="togglePref('musicMelodies', this.checked)"></div>
+      <div class="toggle-row"><span>Вибрация</span><input type="checkbox" ${state.prefs.vibrate ? "checked" : ""} onchange="togglePref('vibrate', this.checked)"></div>
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 4) {
+    openModal("🔔 4. Билдиришномалар", `
+      <div class="toggle-row"><span>💋 Ўпиш таклифлари</span><input type="checkbox" ${state.prefs.alertKiss ? "checked" : ""} onchange="togglePref('alertKiss', this.checked)"></div>
+      <div class="toggle-row"><span>🎁 Совға хабарлари</span><input type="checkbox" ${state.prefs.alertGift ? "checked" : ""} onchange="togglePref('alertGift', this.checked)"></div>
+      <div class="toggle-row"><span>💐 Ухаж билдиришномаси</span><input type="checkbox" ${state.prefs.alertCare ? "checked" : ""} onchange="togglePref('alertCare', this.checked)"></div>
+      <div class="toggle-row"><span>✉️ Шахсий SMS</span><input type="checkbox" ${state.prefs.alertSms ? "checked" : ""} onchange="togglePref('alertSms', this.checked)"></div>
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 5) {
+    openModal("🔒 5. Махфийлик ва Хавфсизлик", `
+      <div class="toggle-row"><span>Ёшни столда яшириш</span><input type="checkbox" ${state.prefs.hideAge ? "checked" : ""} onchange="togglePref('hideAge', this.checked);renderSeats()"></div>
+      <div class="toggle-row"><span>Фақат дўстлардан хабар</span><input type="checkbox" ${state.prefs.privateOnlyFriends ? "checked" : ""} onchange="togglePref('privateOnlyFriends', this.checked)"></div>
+      <button class="btn pri" onclick="toggleShield(true);closeModal()">🛡️ Анти-скриншот ҳимоясини ёқиш</button>
+      <div style="background:var(--chip);padding:9px;border-radius:11px;margin-top:4px">
+        <div style="font-size:11px;color:var(--mute);margin-bottom:5px">Жорий аккаунт режими: <b>ID #${state.currentUserUid}</b></div>
+        <div class="grid2">
+          <button class="btn ${state.currentUserUid===1?'adm':''}" onclick="switchDemoUid(1)">👑 ID #1 (Админ)</button>
+          <button class="btn ${state.currentUserUid===405?'pri':''}" onclick="switchDemoUid(405)">👤 ID #405 (Оддий)</button>
+        </div>
+      </div>
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 6) {
+    openModal("🌐 6. Тил ва Таржима", `
+      <div class="grid3">
+        <button class="btn ${state.lang==='uz'?'pri':''}" onclick="state.lang='uz';saveState();openSettings(6)">🇺🇿 Ўзбекча</button>
+        <button class="btn ${state.lang==='ru'?'pri':''}" onclick="state.lang='ru';saveState();openSettings(6)">🇷🇺 Русский</button>
+        <button class="btn ${state.lang==='en'?'pri':''}" onclick="state.lang='en';saveState();openSettings(6)">🇬🇧 English</button>
+      </div>
+      <div class="toggle-row"><span>Чатда авто-таржима (UZ)</span><input type="checkbox" ${state.translateUz ? "checked" : ""} onchange="state.translateUz=this.checked;renderChat();saveState()"></div>
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 7) {
+    openModal("🍾 7. Столлар ва Ўйин қоидалари", `
+      <div class="toggle-row"><span>Автоматик шиша айланиши</span><input type="checkbox" ${state.prefs.autoSpin ? "checked" : ""} onchange="togglePref('autoSpin', this.checked)"></div>
+      <button class="btn pri" onclick="openTables(0)">🪑 Стол танлаш (1–2000)</button>
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 8) {
+    openModal("👑 8. Бонуслар ва VIP статус", `
+      <button class="btn ok" onclick="claimHourly()">🎁 Соатлик бонусни олиш (+250 Бон)</button>
+      <button class="btn adm" onclick="openBonShop()">❤️ Бон ва VIP дўконини очиш</button>
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 9) {
+    openModal("📘 9. Қўллаб-қувватлаш ва Қоидалар", `
+      <div style="background:var(--chip);padding:10px;border-radius:12px;line-height:1.45">
+        <b>Шиша ўйини қоидалари:</b><br>
+        1. Марказдаги JM шишани босинг.<br>
+        2. Икки ўйинчи ўрта даврага чиқади.<br>
+        3. 💋 Ўпиш орқали рейтинг ва Бон тўпланг, совғалар юборинг ва TOP #1 га чиқинг!
+      </div>
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 10) {
+    const vol = state.prefs.musicMute ? 0 : Number(state.prefs.musicVolume ?? 80);
+    openModal("🎵 10. Мусиқа овози ва Беззвук", `
+      <div class="toggle-row">
+        <span>🔇 Мусиқани беззвук қилиш</span>
+        <input type="checkbox" ${state.prefs.musicMute ? "checked" : ""} onchange="state.prefs.musicMute=this.checked;saveState();openSettings(10)">
+      </div>
+      <div style="background:var(--chip);padding:10px;border-radius:12px">
+        <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px">
+          <span>Мусиқа баландлиги</span>
+          <span>${vol}%</span>
+        </div>
+        <input type="range" min="0" max="100" value="${vol}" style="width:100%" oninput="state.prefs.musicVolume=Number(this.value);state.prefs.musicMute=(Number(this.value)===0);saveState()" onchange="openSettings(10)">
+        <div class="grid3" style="margin-top:8px">
+          <button class="btn" onclick="changeChannelVol('music', -15)">🔉 Пасайтириш</button>
+          <button class="btn ${state.prefs.musicMute?'bad':''}" onclick="state.prefs.musicMute=!state.prefs.musicMute;saveState();openSettings(10)">${state.prefs.musicMute?'🔊 Ёқиш':'🔇 Беззвук'}</button>
+          <button class="btn" onclick="changeChannelVol('music', 15)">🔊 Кўтариш</button>
+        </div>
+      </div>
+      <button class="btn pri" onclick="playGiftMelody([523,659,784,1046],'music')">▶ Мусиқа овозини синаш</button>
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 11) {
+    const gVol = state.prefs.giftMute ? 0 : Number(state.prefs.giftVolume ?? 85);
+    openModal("🎁 11. Совғалар овозини созлаш", `
+      <div class="toggle-row">
+        <span>🔇 Совғалар овозини ўчириш (Беззвук)</span>
+        <input type="checkbox" ${state.prefs.giftMute ? "checked" : ""} onchange="state.prefs.giftMute=this.checked;saveState();openSettings(11)">
+      </div>
+      <div style="background:var(--chip);padding:10px;border-radius:12px">
+        <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px">
+          <span>Совға эффекти овози</span>
+          <span>${gVol}%</span>
+        </div>
+        <input type="range" min="0" max="100" value="${gVol}" style="width:100%" oninput="state.prefs.giftVolume=Number(this.value);state.prefs.giftMute=(Number(this.value)===0);saveState()" onchange="openSettings(11)">
+        <div class="grid3" style="margin-top:8px">
+          <button class="btn" onclick="changeChannelVol('gift', -15)">🔉 Пасайтириш</button>
+          <button class="btn ${state.prefs.giftMute?'bad':''}" onclick="state.prefs.giftMute=!state.prefs.giftMute;saveState();openSettings(11)">${state.prefs.giftMute?'🔊 Ёқиш':'🔇 Ўчириш'}</button>
+          <button class="btn" onclick="changeChannelVol('gift', 15)">🔊 Кўтариш</button>
+        </div>
+      </div>
+      <button class="btn pri" onclick="playGiftMelody([659,830,987,1318],'gift')">▶ Совға овозини синаш</button>
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 12) {
+    const bgs = [
+      { name: "Стандарт (Тема)", val: "" },
+      { name: "Тунги Кўк Градиент", val: "linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%)" },
+      { name: "Романтик Бордо", val: "linear-gradient(180deg, #2a0818 0%, #4c0519 100%)" },
+      { name: "Зумрад Ўрмон", val: "linear-gradient(180deg, #041e18 0%, #064e3b 100%)" },
+      { name: "Олтин Қора", val: "linear-gradient(180deg, #181207 0%, #3b2608 100%)" },
+      { name: "Мовий Океан", val: "linear-gradient(180deg, #071929 0%, #0c4a6e 100%)" }
+    ];
+    openModal("🖼️ 12. Чат фонини танлаш", `
+      <div class="grid2">
+        ${bgs.map(b => `
+          <div class="tile ${(state.prefs.chatBg || '') === b.val ? 'on' : ''}" onclick="state.prefs.chatBg='${b.val}';applyChatBackground();saveState();openSettings(12)">
+            <div class="swatch" style="background:${b.val || 'var(--bg)'};border:1px solid var(--line)"></div>
+            <div style="font-size:10.5px;font-weight:900">${b.name}</div>
+          </div>
+        `).join("")}
+      </div>
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 13) {
+    const me = getMe();
+    const styles = [
+      { id: "", name: "Оддий классик" },
+      { id: "highlight", name: "Олтин VIP рамка" },
+      { id: "cs-love", name: "Романтик Пушти" },
+      { id: "cs-vip", name: "Мовий Неон" },
+      { id: "cs-emerald", name: "Зумрад Яшил" },
+      { id: "cs-sunset", name: "Оловли Шафақ" }
+    ];
+    openModal("💬 13. Чат стили", `
+      <div class="grid2">
+        ${styles.map(st => `
+          <button class="btn ${(me.chatStyle || '') === st.id ? 'pri' : ''}" onclick="setMyChatStyle('${st.id}')">${st.name}</button>
+        `).join("")}
+      </div>
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 14) {
+    const options = state.players.filter(p => p.uid !== state.currentUserUid)
+      .map(p => `<option value="${p.id}">${p.name} (ID #${p.uid})</option>`).join("");
+    const myReports = (state.reports || []).slice(-5).reverse().map(r => `
+      <div style="background:var(--chip);padding:7px 9px;border-radius:10px;font-size:11px">
+        <b>${r.targetName} (ID #${r.targetUid})</b>: ${r.reason}
+        <div style="font-size:9.5px;color:var(--mute)">${r.time}</div>
+      </div>
+    `).join("");
+    openModal("🚨 14. Админга жалоба (Шикоят юбориш)", `
+      <label style="font-size:11px">Қайси сайт аъзоси устидан жалоба?</label>
+      <select id="repTargetSel" class="inp">${options}</select>
+      <label style="font-size:11px">Сабабини ёзинг</label>
+      <input id="repReasonInp" class="inp" placeholder="Масалан: Ҳақорат қилди, спам ёки қоидабузарлик...">
+      <button class="btn bad" onclick="submitPlayerReport()">📨 Админга жалоба юбориш</button>
+      ${myReports ? `<div style="font-weight:800;font-size:11px;margin-top:4px">Юборилган жалобалар:</div>${myReports}` : ""}
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 15) {
+    const me = getMe();
+    const realKiss = Number(me.kiss || 0);
+    const shownKiss = (state.prefs.customKissCap !== null && state.prefs.customKissCap !== undefined)
+      ? Math.min(realKiss, Number(state.prefs.customKissCap))
+      : realKiss;
+    openModal("🔐 15. Профил ўпишларини қулфлаш ва чегаралаш", `
+      <div style="background:var(--chip);padding:10px;border-radius:12px;line-height:1.4">
+        <b>Ҳолати:</b> ${state.prefs.kissLockPaid ? "👑 Фаол (Пуллик қулф очилган)" : "🔒 Пуллик функция (500 ❤️ Бон)"}<br>
+        <span style="font-size:11px;color:var(--mute)">Совға сифатида ўпишлар отилганда профилингизга қўшилмайди ва профилда ўзингиз хоҳлаган пастроқ ўпишлар сонини кўрсата оласиз.</span>
+      </div>
+
+      ${!state.prefs.kissLockPaid ? `
+        <button class="btn adm" onclick="unlockKissLockFeature()">💳 Қулфлаш бўлимини фаоллаштириш (500 ❤️ Бон)</button>
+      ` : `
+        <div class="toggle-row">
+          <span>🔒 Совға ўпишлари профилга қўшилмасин</span>
+          <input type="checkbox" ${state.prefs.kissLocked ? "checked" : ""} onchange="state.prefs.kissLocked=this.checked;saveState();openSettings(15)">
+        </div>
+        <div style="background:var(--chip);padding:10px;border-radius:12px">
+          <div style="font-size:11px;margin-bottom:5px">Ҳақиқий ўпишлар: <b>${fmt(realKiss)}</b> • Профилда кўринади: <b>${fmt(shownKiss)}</b></div>
+          <label style="font-size:10.5px">Профилда кўринадиган пастроқ сонни киритинг (0 – ${realKiss}):</label>
+          <div style="display:flex;gap:6px;margin-top:4px">
+            <input id="customKissInp" type="number" min="0" max="${realKiss}" class="inp" value="${shownKiss}">
+            <button class="btn pri" onclick="saveCustomKissCap()">Қўйиш</button>
+          </div>
+          <button class="btn" style="margin-top:6px;width:100%" onclick="state.prefs.customKissCap=null;saveState();openSettings(15);toast('Асл ўпишлар сони тикланди')">↺ Асл сонини кўрсатиш</button>
+        </div>
+      `}
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  if (sec === 16) {
+    if (!isAdmin()) {
+      openModal("🛡️ 16. Админ Панел", `
+        <div style="background:var(--chip);padding:12px;border-radius:12px;text-align:center">
+          Бу бўлим фақат <b>Бош Админ (ID #1)</b> учун очиқ.
+        </div>
+        <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+      `);
+      return;
+    }
+    openAdminPanel();
+    return;
+  }
+
+  if (sec === 17) {
+    if (!isAdmin()) {
+      openModal("🚫 17. Бан олган ўйинчилар рўйхати", `
+        <div style="background:var(--chip);padding:12px;border-radius:12px;text-align:center">
+          Бан олган ўйинчилар рўйхати фақат <b>Админ (ID #1)</b> учун кўринади.
+        </div>
+        <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+      `);
+      return;
+    }
+    const list = state.bannedList || [];
+    const items = list.length ? list.map((b, idx) => `
+      <div style="background:var(--chip);padding:9px 11px;border-radius:12px;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <div style="font-weight:900;color:#fca5a5">${b.name} (ID #${b.uid})</div>
+          <div style="font-size:11px">Сабаб: ${b.reason}</div>
+          <div style="font-size:10px;color:var(--mute)">Муддат: ${b.until}</div>
+        </div>
+        <button class="btn ok" style="padding:5px 9px;font-size:11px" onclick="unbanFromList(${idx})">Бандан ечиш</button>
+      </div>
+    `).join("") : `<div style="background:var(--chip);padding:12px;border-radius:12px;text-align:center;color:var(--mute)">Ҳозирча бан олган ўйинчилар йўқ ✅</div>`;
+
+    openModal("🚫 17. Бан олган ўйинчилар рўйхати (Админ)", `
+      ${items}
+      <button class="btn" onclick="openSettings(0)">◀ Орқага</button>
+    `);
+    return;
+  }
+
+  const cats = [
+    { n: 10, title: "🎵 1. Мусиқа (Овоз / Беззвук)", badge: state.prefs.musicMute ? "Беззвук" : `${state.prefs.musicVolume ?? 80}%` },
+    { n: 11, title: "🎁 2. Совғалар овози (Ўчириш / Пасайтириш)", badge: state.prefs.giftMute ? "Ўчиқ" : `${state.prefs.giftVolume ?? 85}%` },
+    { n: 12, title: "🖼️ 3. Чат фони", badge: "Фон" },
+    { n: 13, title: "💬 4. Чат стили", badge: "Услуб" },
+    { n: 14, title: "🚨 5. Админга жалоба қилиш", badge: "Шикоят" },
+    { n: 15, title: "🔐 6. Профил ўпишларини қулфлаш", badge: state.prefs.kissLocked ? "Қулфланган" : "Очиқ" },
+    { n: 16, title: "🛡️ 7. Админ панел", badge: isAdmin() ? "ID #1" : "Админ" },
+    { n: 17, title: "🚫 8. Бан олган ўйинчилар рўйхати", badge: `${(state.bannedList || []).length} та` },
+    { n: 1, title: "🎨 9. 16 та Дизайн ва Мавзулар", badge: "16 та" },
+    { n: 2, title: "👤 10. Профил ва Кўриниш", badge: "Рамка/Ник" },
+    { n: 3, title: "🔊 11. Умумий овоз ва Вибрация", badge: "Аудио" },
+    { n: 4, title: "🔔 12. Билдиришномалар", badge: "Хабарлар" },
+    { n: 5, title: "🔒 13. Махфийлик ва Хавфсизлик", badge: "Ҳимоя" },
+    { n: 6, title: "🌐 14. Тил ва Таржима", badge: "UZ/RU/EN" },
+    { n: 7, title: "🍾 15. Столлар ва Ўйин қоидалари", badge: "1–2000" },
+    { n: 8, title: "👑 16. Бонуслар ва VIP статус", badge: "VIP" },
+    { n: 9, title: "📘 17. Қўллаб-қувватлаш ва Қоидалар", badge: "Ёрдам" }
+  ];
+
+  openModal("⚙️ Настройка (17 Бўлим)", cats.map(c => `
+    <div class="set-cat" onclick="openSettings(${c.n})">
+      <span>${c.title}</span>
+      <span style="font-size:10.5px;background:var(--card);padding:2px 8px;border-radius:99px;border:1px solid var(--line)">${c.badge} ›</span>
+    </div>
+  `).join(""));
+}
+
+function changeChannelVol(channel, delta) {
+  if (channel === "music") {
+    const next = Math.max(0, Math.min(100, (state.prefs.musicMute ? 0 : Number(state.prefs.musicVolume ?? 80)) + delta));
+    state.prefs.musicVolume = next;
+    state.prefs.musicMute = next === 0;
+    saveState();
+    openSettings(10);
+  } else {
+    const next = Math.max(0, Math.min(100, (state.prefs.giftMute ? 0 : Number(state.prefs.giftVolume ?? 85)) + delta));
+    state.prefs.giftVolume = next;
+    state.prefs.giftMute = next === 0;
+    saveState();
+    openSettings(11);
+  }
+}
+
+function setMyChatStyle(styleId) {
+  const me = getMe();
+  me.chatStyle = styleId;
+  renderChat();
+  saveState();
+  openSettings(13);
+  toast("Чат стили янгиланди ✓");
+}
+
+function submitPlayerReport() {
+  const sel = document.getElementById("repTargetSel");
+  const inp = document.getElementById("repReasonInp");
+  if (!sel || !inp) return;
+  const reason = inp.value.trim();
+  if (!reason) { toast("Жалоба сабабини ёзинг"); return; }
+  const target = getPlayerById(Number(sel.value));
+  const me = getMe();
+  const entry = {
+    id: "rep_" + Date.now(),
+    fromName: me.name,
+    fromUid: me.uid,
+    targetId: target.id,
+    targetName: target.name,
+    targetUid: target.uid,
+    reason,
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  };
+  state.reports.push(entry);
+  pushChat(1, `🚨 [ЖАЛОБА]: ${me.name} (ID #${me.uid}) ➔ ${target.name} (ID #${target.uid}): ${reason}`, "highlight");
+  saveState();
+  openSettings(14);
+  toast("Жалоба админга юборилди ✅");
+}
+
+function unlockKissLockFeature() {
+  if (state.bonBalance < 500) {
+    toast("Ушбу бўлимни очиш учун 500 ❤️ Бон керак");
+    return;
+  }
+  state.bonBalance -= 500;
+  state.prefs.kissLockPaid = true;
+  state.prefs.kissLocked = true;
+  renderTopBar();
+  saveState();
+  openSettings(15);
+  toast("Профил ўпишларини қулфлаш бўлими очилди 🔐");
+}
+
+function saveCustomKissCap() {
+  const me = getMe();
+  const realKiss = Number(me.kiss || 0);
+  const inp = document.getElementById("customKissInp");
+  if (!inp) return;
+  const val = Math.max(0, Math.min(realKiss, Number(inp.value) || 0));
+  state.prefs.customKissCap = val;
+  saveState();
+  openSettings(15);
+  toast(`Профилда ўпишлар сони ${fmt(val)} қилиб қўйилди ✓`);
+}
+
+function unbanFromList(idx) {
+  if (!isAdmin()) return;
+  const removed = state.bannedList.splice(idx, 1)[0];
+  if (removed && removed.uid === state.currentUserUid) {
+    state.ban.active = false;
+    checkBan();
+  }
+  saveState();
+  openSettings(17);
+  if (removed) toast(`${removed.name} бандан чиқарилди ✅`);
+}
+
+function togglePref(key, val) {
+  state.prefs[key] = val;
+  saveState();
+}
+
+function switchDemoUid(uid) {
+  state.currentUserUid = uid;
+  renderTopBar();
+  renderSeats();
+  renderChat();
+  saveState();
+  openSettings(5);
+  toast(uid === 1 ? "Админ ID #1 фаоллаштирилди 🛡️" : "Оддий ўйинчи ID #405 режими");
+}
+
+function setDesign(dId) {
+  state.designTheme = dId;
+  state.themeMode = (dId === "t6" || dId === "t16") ? "light" : "dark";
+  applyTheme();
+  saveState();
+  openSettings(1);
+  const found = DESIGNS_13.find(x => x.id === dId);
+  if (found) showThemeBanner(found.name);
+}
+
+/* Player Profile Modal */
+function openProfile(pId) {
+  const p = getPlayerById(pId);
+  const isMe = p.uid === state.currentUserUid;
+  const partnerPlayer = p.partner ? state.players.find(x => x.name === p.partner) : null;
+  const adminBtnHtml = isAdmin()
+    ? `<button class="pill-tag pill-adm" onclick="openAdminProfileEditor(${p.id})">⚙ Админ</button>`
+    : `<span></span>`;
+
+  const heroStyle = p.heroBg || "linear-gradient(180deg, #6b1d3f 0%, #3a1226 65%, #110c14 100%)";
+
+  openModal("", `
+    <div class="prof-hero" style="background:${heroStyle}">
+      <div class="prof-top-row">
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="prof-close-circle" onclick="closeModal()">✕</button>
+          ${p.vip ? `<span class="pill-tag pill-vip">VIP</span>` : ""}
+          ${p.topBadge !== false ? `<span class="pill-tag pill-top">TOP</span>` : ""}
+          ${p.moder ? `<span class="pill-tag pill-mod">Модер</span>` : ""}
+        </div>
+        ${adminBtnHtml}
+      </div>
+
+      <div class="prof-big-letter">
+        ${p.photo ? `<img src="${p.photo}" onerror="this.remove()">` : p.name.charAt(0).toUpperCase()}
+      </div>
+
+      <div style="font-size:21px;font-weight:900;margin-top:4px">${p.name}</div>
+      <div style="font-size:12px;opacity:0.85;margin-top:2px">${p.age} ёш • ID #${p.uid}${p.city ? ` • ${p.city}` : ""}${p.roleTitle ? ` • ${p.roleTitle}` : ""}</div>
+      <div class="prof-divider"></div>
+    </div>
+
+    <div class="prof-inner">
+      <div class="sts-card">
+        <div>
+          <div class="sts-lbl">СТС</div>
+          <div style="font-weight:800;font-size:13px;color:#0f172a">${p.status || "Совғаларга хурсанд бўламан 🌹"}</div>
+        </div>
+        ${(isMe || isAdmin()) ? `<button class="btn" style="background:#e2e8f0;color:#0f172a;border:none;padding:5px 9px;font-size:11px" onclick="openNickQuick(${p.id})">✏️</button>` : ""}
+      </div>
+
+      <div class="stat-grid4">
+        <div class="stat-box">
+          <div class="ico">💋</div>
+          <div class="num">${fmt(isMe && state.prefs.customKissCap !== null && state.prefs.customKissCap !== undefined ? Math.min(Number(p.kiss || 0), Number(state.prefs.customKissCap)) : p.kiss)}</div>
+          <div class="lbl">Упич ${isMe && state.prefs.kissLocked ? '🔒' : ''}</div>
+          <div class="rnk">#2 рейтинг<br>• TOP</div>
+        </div>
+        <div class="stat-box">
+          <div class="ico">♫</div>
+          <div class="num">${fmt(p.music)}</div>
+          <div class="lbl">Музика</div>
+          <div class="rnk" style="color:#9333ea">#2 рейтинг<br>• TOP</div>
+        </div>
+        <div class="stat-box">
+          <div class="ico">😊</div>
+          <div class="num">${fmt(p.smile)}</div>
+          <div class="lbl">Смайл</div>
+          <div class="rnk" style="color:#16a34a">#2 рейтинг<br>• TOP</div>
+        </div>
+        <div class="stat-box active-col">
+          <div class="ico">💐</div>
+          <div class="num">${fmt(p.care)}</div>
+          <div class="lbl">Ухаж</div>
+          <div class="rnk" style="color:#ef4444">#4 рейтинг<br>• TOP</div>
+        </div>
+      </div>
+
+      <div class="care-card">
+        <div class="care-av">${partnerPlayer ? partnerPlayer.name.charAt(0) : (p.partner ? p.partner.charAt(0) : "О")}</div>
+        <div style="flex:1">
+          <div style="font-size:13px;color:#475569">Ухаживает <b style="color:#0f172a;font-size:14.5px">${p.partner || "Отабек"}</b></div>
+          <div style="font-size:13.5px;font-weight:900;color:#0f172a;margin:3px 0 6px">❤️ ${fmt(p.care)} <span style="color:#94a3b8;font-weight:700;font-size:12px">${p.careRank || 7} в рейтинге</span></div>
+          <button style="background:#e0f2fe;color:#0f172a;border:none;border-radius:99px;padding:6px 14px;font-size:12px;font-weight:900;cursor:pointer" onclick="carePlayer(${p.id})">Ухаживать ❤️ ${fmt(p.care + 1)}</button>
+        </div>
+      </div>
+
+      <div class="act-row5">
+        <button class="act-btn" style="background:#ec4899" onclick="closeModal()">🪑 Стол</button>
+        <button class="act-btn" style="background:#f97316" onclick="openGifts('tiktok')">⚔️ Батл</button>
+        <button class="act-btn" style="background:#10b981" onclick="toggleFriend(${p.id})">${state.friends.includes(p.id) ? '✓ Друзя' : '+ Друзя'}</button>
+        <button class="act-btn" style="background:#a855f7" onclick="openMusic()">♫ Музика</button>
+        <button class="act-btn" style="background:#0ea5e9" onclick="state.targetId=${p.id};updateTargetBtn();closeModal();toast('SMS учун танланди')">✉ SMS</button>
+      </div>
+
+      ${(isMe || isAdmin()) ? `
+      <div class="cust-row4">
+        <button class="btn" style="background:#f59e0b;color:#fff;border:none;font-size:10.5px;padding:7px 4px;border-radius:99px" onclick="cycleFrame(${p.id})">🖼 Рамка</button>
+        <button class="btn" style="background:#14b8a6;color:#fff;border:none;font-size:10.5px;padding:7px 4px;border-radius:99px" onclick="openPhotoPicker(${p.id})">📷 Расм</button>
+        <button class="btn" style="background:#6366f1;color:#fff;border:none;font-size:10.5px;padding:7px 4px;border-radius:99px" onclick="openNickQuick(${p.id})">✏ Ник</button>
+        <button class="btn" style="background:#f43f5e;color:#fff;border:none;font-size:10.5px;padding:7px 4px;border-radius:99px" onclick="cycleChatStyle(${p.id})">💬 Чат стили</button>
+      </div>
+      ` : ""}
+    </div>
+  `, true);
+}
+
+function toggleFriend(pId) {
+  const idx = state.friends.indexOf(pId);
+  if (idx >= 0) {
+    state.friends.splice(idx, 1);
+    toast("Дўстлардан чиқарилди");
+  } else {
+    state.friends.push(pId);
+    toast("Дўстларга қўшилди ✓");
+  }
+  saveState();
+  openProfile(pId);
+}
+
+function carePlayer(pId) {
+  if (state.bonBalance < 50) { toast("Ухаж учун 50 Бон керак"); return; }
+  const p = getPlayerById(pId);
+  const me = getMe();
+  state.bonBalance -= 50;
+  p.care += 1;
+  p.partner = me.name;
+  pushChat(me.id, `💐 ${p.name}га ухаж билдирди!`, "highlight");
+  playGiftMelody();
+  renderTopBar();
+  saveState();
+  openProfile(pId);
+}
+
+function cycleFrame(pId) {
+  const p = getPlayerById(pId);
+  p.frame = ((p.frame || 0) + 1) % 7;
+  renderSeats();
+  saveState();
+  toast(`Рамка #${p.frame} ўрнатилди`);
+}
+
+function cycleChatStyle(pId) {
+  const styles = ["", "highlight", "cs-love", "cs-vip"];
+  const names = ["Оддий", "Олтин VIP", "Романтик Пушти", "Мовий Неон"];
+  const p = getPlayerById(pId);
+  const nextIdx = (styles.indexOf(p.chatStyle || "") + 1) % styles.length;
+  p.chatStyle = styles[nextIdx];
+  renderChat();
+  saveState();
+  toast(`Чат стили: ${names[nextIdx]}`);
+}
+
+function openPhotoPicker(pId) {
+  const p = getPlayerById(pId);
+  openModal("📷 Аватар расм манзили", `
+    <input id="photoUrlInp" class="inp" value="${p.photo || ""}" placeholder="https://... расм URL манзили (бўш қолдирса ҳарф)">
+    <button class="btn pri" onclick="savePhotoUrl(${p.id})">Сақлаш</button>
+  `);
+}
+
+function savePhotoUrl(pId) {
+  const p = getPlayerById(pId);
+  p.photo = document.getElementById("photoUrlInp").value.trim();
+  renderSeats();
+  renderChat();
+  saveState();
+  openProfile(pId);
+  toast("Аватар расми янгиланди");
+}
+
+function openNickQuick(pId) {
+  const p = getPlayerById(pId);
+  if (p.uid !== state.currentUserUid && !isAdmin()) {
+    toast("Фақат ўз профилингизни таҳрирлай оласиз");
+    return;
+  }
+  openModal("✏️ Ник, Ёш ва СТС таҳрирлаш", `
+    <label style="font-size:11px">Ник</label>
+    <input id="quickNickInp" class="inp" value="${p.name}" maxlength="18">
+    <label style="font-size:11px">Ёш</label>
+    <input id="quickAgeInp" type="number" min="16" max="80" class="inp" value="${p.age}">
+    <label style="font-size:11px">СТС Статус</label>
+    <input id="quickStsInp" class="inp" value="${p.status || ""}" maxlength="60">
+    <button class="btn pri" onclick="saveQuickNick(${p.id})">Сақлаш</button>
+  `);
+}
+
+function saveQuickNick(pId) {
+  const p = getPlayerById(pId);
+  const val = document.getElementById("quickNickInp").value.trim();
+  if (val) p.name = val;
+  p.age = Number(document.getElementById("quickAgeInp").value) || p.age;
+  p.status = document.getElementById("quickStsInp").value.trim();
+  renderSeats();
+  renderChat();
+  saveState();
+  openProfile(pId);
+  toast("Профил маълумотлари сақланди");
+}
+
+/* COMPLETE ADMIN PROFILE EDITOR FOR ID #1 */
+function openAdminProfileEditor(pId) {
+  if (!isAdmin()) {
+    toast("Рухсат йўқ! Фақат Админ ID #1 учун.");
+    return;
+  }
+  const p = getPlayerById(pId);
+  openModal(`⚙ Админ Таҳрир: ${p.name} (ID #${p.uid})`, `
+    <div class="grid2">
+      <div><label style="font-size:10px">Ник</label><input id="edName" class="inp" value="${p.name}"></div>
+      <div><label style="font-size:10px">ID рақам</label><input id="edUid" type="number" class="inp" value="${p.uid}"></div>
+      <div><label style="font-size:10px">Ёши</label><input id="edAge" type="number" class="inp" value="${p.age}"></div>
+      <div><label style="font-size:10px">Шаҳар</label><input id="edCity" class="inp" value="${p.city}"></div>
+    </div>
+
+    <div class="grid2">
+      <div><label style="font-size:10px">Мансаб (Роль)</label><input id="edRole" class="inp" value="${p.roleTitle || ""}" placeholder="VIP / Админ / Модер"></div>
+      <div><label style="font-size:10px">Рамка (0–6)</label><input id="edFrame" type="number" min="0" max="6" class="inp" value="${p.frame || 0}"></div>
+    </div>
+
+    <div><label style="font-size:10px">СТС Статус матни</label><input id="edStatus" class="inp" value="${p.status || ""}"></div>
+    <div><label style="font-size:10px">Аватар расм URL</label><input id="edPhoto" class="inp" value="${p.photo || ""}" placeholder="https://..."></div>
+
+    <div>
+      <label style="font-size:10px">Профил фон градиенти</label>
+      <select id="edHeroBg" class="inp">
+        <option value="linear-gradient(180deg, #6b1d3f 0%, #3a1226 65%, #110c14 100%)" ${p.heroBg?.includes('#6b1d3f')?'selected':''}>Романтик Бордо</option>
+        <option value="linear-gradient(180deg, #14532d 0%, #0f172a 100%)" ${p.heroBg?.includes('#14532d')?'selected':''}>Зумрад Яшил</option>
+        <option value="linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%)" ${p.heroBg?.includes('#1e3a8a')?'selected':''}>Тунги Кўк</option>
+        <option value="linear-gradient(180deg, #78350f 0%, #0f172a 100%)" ${p.heroBg?.includes('#78350f')?'selected':''}>Олтин VIP</option>
+      </select>
+    </div>
+
+    <div class="grid3" style="background:var(--chip);padding:8px;border-radius:10px">
+      <label style="font-size:11px;display:flex;align-items:center;gap:4px"><input id="edVip" type="checkbox" ${p.vip ? "checked" : ""}> VIP</label>
+      <label style="font-size:11px;display:flex;align-items:center;gap:4px"><input id="edTopBadge" type="checkbox" ${p.topBadge !== false ? "checked" : ""}> TOP</label>
+      <label style="font-size:11px;display:flex;align-items:center;gap:4px"><input id="edModer" type="checkbox" ${p.moder ? "checked" : ""}> Модер</label>
+    </div>
+
+    <div style="font-weight:900;font-size:11.5px">💐 Ухаживает блокини таҳрирлаш</div>
+    <div class="grid3">
+      <div><label style="font-size:10px">Исми</label><input id="edPartner" class="inp" value="${p.partner || ""}"></div>
+      <div><label style="font-size:10px">Сони</label><input id="edCare" type="number" class="inp" value="${p.care}"></div>
+      <div><label style="font-size:10px">Рейтинг #</label><input id="edCareRank" type="number" class="inp" value="${p.careRank || 7}"></div>
+    </div>
+
+    <div style="font-weight:900;font-size:11.5px">📊 4 та Статистика ва Стол рейтинги</div>
+    <div class="grid2">
+      <div><label style="font-size:10px">💋 Упич</label><input id="edKiss" type="number" class="inp" value="${p.kiss}"></div>
+      <div><label style="font-size:10px">🎵 Музика</label><input id="edMusic" type="number" class="inp" value="${p.music}"></div>
+      <div><label style="font-size:10px">😊 Смайл</label><input id="edSmile" type="number" class="inp" value="${p.smile}"></div>
+      <div><label style="font-size:10px">⭐ Стол рейтинги</label><input id="edRating" type="number" class="inp" value="${p.rating}"></div>
+    </div>
+
+    <button class="btn adm" onclick="saveAdminProfile(${p.id})">💾 Ҳамма ўзгаришларни сақлаш</button>
+
+    <hr style="border:none;border-top:1px solid var(--line);margin:4px 0">
+    <div style="font-weight:900;color:#ef4444">🚫 Аккаунтни бан қилиш</div>
+    <input id="edBanReason" class="inp" placeholder="Бан сабаби">
+    <input id="edBanDate" class="inp" value="2026-12-31 23:59" placeholder="Тугаш санаси">
+    <button class="btn bad" onclick="applyAdminBan(${p.id})">Бан қилиш</button>
+  `);
+}
+
+function saveAdminProfile(pId) {
+  if (!isAdmin()) return;
+  const p = getPlayerById(pId);
+  p.name = document.getElementById("edName").value.trim() || p.name;
+  p.uid = Number(document.getElementById("edUid").value) || p.uid;
+  p.age = Number(document.getElementById("edAge").value) || p.age;
+  p.city = document.getElementById("edCity").value.trim() || p.city;
+  p.roleTitle = document.getElementById("edRole").value.trim();
+  p.frame = Math.max(0, Math.min(6, Number(document.getElementById("edFrame").value) || 0));
+  p.status = document.getElementById("edStatus").value.trim();
+  p.photo = document.getElementById("edPhoto").value.trim();
+  p.heroBg = document.getElementById("edHeroBg").value;
+  p.vip = document.getElementById("edVip").checked;
+  p.topBadge = document.getElementById("edTopBadge").checked;
+  p.moder = document.getElementById("edModer").checked;
+  p.partner = document.getElementById("edPartner").value.trim();
+  p.care = Number(document.getElementById("edCare").value) || 0;
+  p.careRank = Number(document.getElementById("edCareRank").value) || 7;
+  p.kiss = Number(document.getElementById("edKiss").value) || 0;
+  p.music = Number(document.getElementById("edMusic").value) || 0;
+  p.smile = Number(document.getElementById("edSmile").value) || 0;
+  p.rating = Number(document.getElementById("edRating").value) || p.rating;
+
+  renderSeats();
+  renderChat();
+  saveState();
+  openProfile(p.id);
+  toast("Барча профил маълумотлари сақланди ✅");
+}
+
+function applyAdminBan(pId) {
+  if (!isAdmin()) return;
+  const p = getPlayerById(pId);
+  const reason = document.getElementById("edBanReason").value.trim() || "Администратор қарори билан блокланди";
+  const until = document.getElementById("edBanDate").value.trim() || "2026-12-31 23:59";
+  state.bannedList = (state.bannedList || []).filter(x => x.uid !== p.uid);
+  state.bannedList.push({ id: p.id, uid: p.uid, name: p.name, reason, until });
+  if (p.uid === state.currentUserUid) {
+    state.ban = { active: true, reason, until };
+    checkBan();
+  }
+  pushChat(1, `🚫 [АДМИН]: ${p.name} (ID #${p.uid}) бан қилинди. Сабаб: ${reason}`, "highlight");
+  saveState();
+  closeModal();
+  toast(`${p.name} бан қилинди`);
+}
+
+function adminLiftBan() {
+  if (!isAdmin()) { toast("Фақат Админ ID #1 банни еча олади"); return; }
+  state.ban.active = false;
+  state.bannedList = (state.bannedList || []).filter(x => x.uid !== state.currentUserUid);
+  saveState();
+  checkBan();
+  toast("Бан бекор қилинди");
+}
+
+function checkBan() {
+  const ov = document.getElementById("banOverlay");
+  if (state.ban && state.ban.active) {
+    document.getElementById("banReasonText").textContent = "Сабаб: " + state.ban.reason;
+    document.getElementById("banUntilText").textContent = "Муддати: " + state.ban.until;
+    ov.classList.add("on");
+  } else {
+    ov.classList.remove("on");
+  }
+}
+
+function openAdminPanel() {
+  if (!isAdmin()) { toast("Рухсат йўқ! Фақат ID #1 учун."); return; }
+  openModal("🛡️ Бош Админ Панел (ID #1)", `
+    <div style="font-weight:900">📢 Барча столларга умумий [АДМИН] SMS</div>
+    <input id="globalSmsInp" class="inp" placeholder="Хабар матнини ёзинг...">
+    <button class="btn pri" onclick="sendGlobalSms()">Юбориш (Барча 2000 столга)</button>
+
+    <div style="font-weight:900;margin-top:4px">❤️ Бон бошқаруви (Онлайн тарқатиш)</div>
+    <div class="grid3">
+      <button class="btn ok" onclick="distributeBon(100)">+100 ❤️ Бон</button>
+      <button class="btn ok" onclick="distributeBon(500)">+500 ❤️ Бон</button>
+      <button class="btn bad" onclick="distributeBon(-500)">-500 ❤️ Бон</button>
+    </div>
+
+    <button class="btn adm" onclick="openAdminStaffEditor()">👥 Нархлар, 3 та Админ ва 2 та Модер личкасини созлаш</button>
+    <button class="btn bad" onclick="openSettings(17)">🚫 Бан олган ўйинчилар рўйхати (${(state.bannedList || []).length} та)</button>
+
+    <div style="font-weight:900;margin-top:4px">🎁 Совға нархларини созлаш</div>
+    <div style="display:flex;flex-direction:column;gap:5px">
+      ${state.gifts.map((g, i) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;background:var(--chip);padding:5px 8px;border-radius:9px">
+          <span>${g.e} ${g.n}</span>
+          <input type="number" class="inp" style="width:90px;padding:4px 6px" value="${g.p}" onchange="updateGiftPrice(${i}, this.value)">
+        </div>
+      `).join("")}
+    </div>
+
+    <div style="font-weight:900;margin-top:4px">👥 Ўйинчиларни таҳрирлаш</div>
+    <div style="max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:5px">
+      ${state.players.map(p => `
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--chip);padding:6px 10px;border-radius:10px">
+          <span><b>${p.name}</b> (ID #${p.uid})</span>
+          <button class="btn adm" style="padding:4px 9px;font-size:11px" onclick="openAdminProfileEditor(${p.id})">Таҳрир</button>
+        </div>
+      `).join("")}
+    </div>
+  `);
+}
+
+function updateGiftPrice(idx, val) {
+  if (!isAdmin()) return;
+  const num = Number(val);
+  if (num > 0) { state.gifts[idx].p = num; saveState(); toast("Совға нархи янгиланди"); }
+}
+
+function sendGlobalSms() {
+  if (!isAdmin()) return;
+  const txt = document.getElementById("globalSmsInp").value.trim();
+  if (!txt) return;
+  pushChat(1, `📢 [АДМИН]: ${txt}`, "highlight");
+  saveState();
+  closeModal();
+  toast("Умумий хабар юборилди!");
+}
+
+function distributeBon(val) {
+  if (!isAdmin()) return;
+  state.bonBalance = Math.max(0, state.bonBalance + val);
+  if (val > 0) {
+    state.players.forEach(p => { p.rating += val; });
+    pushChat(1, `🎉 [АДМИН]: Барча онлайн ўйинчиларга +${val} ❤️ бон тарқатилди!`, "highlight");
+  } else {
+    pushChat(1, `⚖️ [АДМИН]: Балансдан ${val} ❤️ бон тузатилди.`, "highlight");
+  }
+  renderTopBar();
+  renderSeats();
+  saveState();
+  toast(`${val > 0 ? '+' : ''}${val} ❤️ Бон бажарилди!`);
+}
+
+function toggleShield(show) {
+  document.getElementById("shieldOverlay").classList.toggle("on", !!show);
+}
+
+window.addEventListener("load", () => {
+  loadState();
+  try {
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+  } catch (e) {}
+
+  applyTheme();
+  renderTopBar();
+  renderSeats();
+  renderChat();
+  renderReactBar();
+  updateTargetBtn();
+  checkBan();
+
+  if (!window._activeTimerInterval) {
+    window._activeTimerInterval = setInterval(() => {
+      if (!state.activeReward) return;
+      if (!state.ban || !state.ban.active) {
+        state.activeReward.playedSeconds = Number(state.activeReward.playedSeconds || 0) + 1;
+      }
+      const ar = state.activeReward;
+      const targetSec = Math.max(1, Number(ar.targetHours || 1)) * 3600;
+      const sec = Number(ar.playedSeconds || 0);
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = n => String(n).padStart(2, "0");
+      const liveEl = document.getElementById("arTimerLive");
+      if (liveEl) {
+        liveEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)} / ${pad(Math.floor(targetSec / 3600))}:00:00`;
+      }
+      const claimBtn = document.getElementById("arClaimBtn");
+      if (claimBtn && !ar.claimed && sec >= targetSec) {
+        claimBtn.style.background = "#16a34a";
+      }
+      if (sec % 15 === 0) saveState();
+    }, 1000);
+  }
+
+  document.getElementById("msgInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") sendChat();
+  });
+
+  if (!window._liveTableLoop) {
+    window._liveTableLoop = setInterval(() => {
+      if (state.spinning || state.duel) return;
+      if (document.getElementById("modalOverlay").classList.contains("on")) return;
+      const bots = state.players.filter(p => p.uid !== state.currentUserUid);
+      const actor = bots[Math.floor(Math.random() * bots.length)] || state.players[1];
+      const peer = state.players[Math.floor(Math.random() * state.players.length)];
+      const roll = Math.random();
+      if (roll < 0.45) {
+        const phrases = [
+          "Салом ҳаммага! 😊",
+          "Ким шиша айлантиради? 🍾",
+          "Зўр ўйин бўляпти 🔥",
+          "Кайфият аъло ✨",
+          `${peer.name}, салом! 👋`
+        ];
+        pushChat(actor.id, phrases[Math.floor(Math.random() * phrases.length)], actor.chatStyle || "");
+        saveState();
+      } else if (roll < 0.78) {
+        spinBottle();
+      } else {
+        const g = state.gifts[Math.floor(Math.random() * state.gifts.length)];
+        const target = state.players.find(x => x.id !== actor.id) || state.players[0];
+        target.rating += g.k;
+        pushChat(actor.id, `${g.e} ${target.name}га «${g.n}» совға қилди! (+${g.k} рейтинг)`, "highlight");
+        renderSeats();
+        saveState();
+      }
+    }, 6500);
+  }
+});
+</script>
+</body>
+</html>
