@@ -1,7 +1,7 @@
-const SUPABASE_URL = "https://aenlfqeuafzprpmpxyvq.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "Sb_publishable_k4DcsUU3r34QAt3WMzVWmg_U4S4Lqxn";
+const SUPABASE_URL = "https://aenifgeuafprpnpxyxq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_k40cclU3r34QAt3Wn9Amg_U454Luxn";
 
-const sb = window.supabase
+const sb = (window.supabase && typeof window.supabase.createClient === "function")
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
       auth: {
         persistSession: true,
@@ -88,6 +88,7 @@ async function ensurePlayerSession(profileInput = {}) {
       })
       .select()
       .single();
+
     wallet = newWallet;
   }
 
@@ -97,7 +98,7 @@ async function ensurePlayerSession(profileInput = {}) {
 window.JM_CONFIG = {
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY,
-  APP_TITLE: "Шошма Шева — JM Spin",
+  APP_TITLE: "Бўса Кеча - JM Spin",
   START_BON: 15000,
   START_ID: 400,
   ADMIN_ID: 1,
@@ -105,10 +106,10 @@ window.JM_CONFIG = {
   SEATS_PER_TABLE: 12,
 
   BOTTLES: [
-    { id: "b1", name: "Классик Яшил JM", label: "JM", price: 0, tipColor: "#4ade80", bodyColor: "#16a34a", capColor: "#facc15" },
-    { id: "b2", name: "Олтин Император", label: "GOLD", price: 400, tipColor: "#fde047", bodyColor: "#ca8a04", capColor: "#fef08a" },
+    { id: "b1", name: "Классик Яшил JM", label: "JM", price: 0, tipColor: "#4ade80", bodyColor: "#16a34a", capColor: "#f8fafc" },
+    { id: "b2", name: "Олтин Император", label: "GOLD", price: 450, tipColor: "#fde047", bodyColor: "#ca8a04", capColor: "#fef08a" },
     { id: "b3", name: "Қизил Рубин", label: "RUBY", price: 700, tipColor: "#fb7185", bodyColor: "#e11d48", capColor: "#ffe4e6" },
-    { id: "b4", name: "Кобальт Кўк", label: "BLUE", price: 1100, tipColor: "#38bdf8", bodyColor: "#0284c7", capColor: "#e0f2fe" }
+    { id: "b4", name: "Кобалт Кўк", label: "BLUE", price: 1100, tipColor: "#38bdf8", bodyColor: "#0284c7", capColor: "#e0f2fe" }
   ],
 
   FRAMES: [
@@ -124,25 +125,25 @@ window.JM_CONFIG = {
   CHAT_BACKGROUNDS: [
     { id: "bg0", name: "Стандарт", price: 0, value: "" },
     { id: "bg1", name: "Тунги Космос", price: 200, value: "linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%)" },
-    { id: "bg2", name: "Романтик Бордо", price: 350, value: "linear-gradient(180deg, #2a0818 0%, #4c0519 100%)" },
-    { id: "bg3", name: "Зумрад Ўрмон", price: 500, value: "linear-gradient(180deg, #041e18 0%, #064e3b 100%)" }
+    { id: "bg2", name: "Романтик Бордо", price: 350, value: "linear-gradient(180deg, #4c0519 0%, #881337 100%)" },
+    { id: "bg3", name: "Зумрад Ўрмон", price: 500, value: "linear-gradient(180deg, #042f2e 0%, #065f46 100%)" }
   ],
 
   SMILES: [
-    { id: "s1", emoji: "😀", name: "Унли", price: 0 },
-    { id: "s2", emoji: "❤️", name: "Ўрак", price: 0 },
+    { id: "s1", emoji: "😀", name: "Учқун", price: 0 },
+    { id: "s2", emoji: "❤️", name: "Юрак", price: 0 },
     { id: "s3", emoji: "🔥", name: "Олов", price: 0 },
-    { id: "s4", emoji: "🥰", name: "Севги", price: 0 },
+    { id: "s4", emoji: "😘", name: "Севги", price: 0 },
     { id: "s5", emoji: "😂", name: "Кулгу", price: 0 },
-    { id: "s6", emoji: "👍", name: "Олқиш", price: 0 },
+    { id: "s6", emoji: "👑", name: "Қирол", price: 0 },
     { id: "s7", emoji: "🌹", name: "Атиргул", price: 0 }
   ],
 
   GIFTS: [
     { id: "g1", cat: "premium", name: "Қизил Атиргул", icon: "🌹", img: "", price: 50, rating: 60, freq: [523, 659, 784] },
-    { id: "g2", cat: "premium", name: "Олтин Тож", icon: "👑", img: "", price: 350, rating: 400, freq: [587, 740, 880] },
-    { id: "g3", cat: "premium", name: "Бриллиант Узук", icon: "💍", img: "", price: 1000, rating: 1500, freq: [659, 830, 987] },
-    { id: "g4", cat: "tiktok", name: "TikTok Ўқ", icon: "🎯", img: "", price: 3000, rating: 5000, freq: [392, 493, 587] },
+    { id: "g2", cat: "premium", name: "Олтин Тож", icon: "👑", img: "", price: 350, rating: 500, freq: [587, 740, 880] },
+    { id: "g3", cat: "premium", name: "Бриллиант Узук", icon: "💎", img: "", price: 1000, rating: 1500, freq: [659, 830, 987] },
+    { id: "g4", cat: "tiktok", name: "TikTok Ўқ", icon: "🏹", img: "", price: 3000, rating: 5000, freq: [392, 493, 587] },
     { id: "g5", cat: "tiktok", name: "Коинот Ракетаси", icon: "🚀", img: "", price: 1500, rating: 2200, freq: [523, 659, 784] }
   ],
 
@@ -158,4 +159,3 @@ window.JM_CONFIG = {
 
   NICE_ID_PRICE: 2000
 };
-     
