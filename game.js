@@ -1,5 +1,18 @@
 (function () {
-  const CFG = window.JM_CONFIG;
+  const CFG = window.JM_CONFIG || {
+    START_BON: 15000,
+    START_ID: 400,
+    SEATS_PER_TABLE: 12,
+    TOTAL_TABLES: 2000,
+    WHEEL_SPIN_COST: 100,
+    NICE_ID_PRICE: 2000,
+    BOTTLES: [{ id: "b1", name: "Классик", label: "JM", price: 0, tipColor: "#38bdf8", bodyColor: "#0284c7", capColor: "#e2e8f0" }],
+    FRAMES: [{ id: 0, name: "Оддий", price: 0, cssClass: "" }],
+    CHAT_BACKGROUNDS: [{ id: "bg0", name: "Стандарт", price: 0, value: "" }],
+    SMILES: [{ id: "s1", emoji: "❤️", name: "Юрак", price: 0 }, { id: "s2", emoji: "😂", name: "Кулгу", price: 0 }],
+    GIFTS: [{ id: "g1", name: "Атиргул", icon: "🌹", price: 100, rating: 150 }],
+    WHEEL_ITEMS: [{ label: "+500 Бон", type: "bon", value: 500, color: "#22c55e" }, { label: "Бўш", type: "empty", value: 0, color: "#64748b" }]
+  };
   const STATE_KEY = "jm_spin_modular_v1";
 
   const SEAT_COORDS = [
@@ -21,6 +34,7 @@
 
   function toast(msg) {
     const el = document.getElementById("toast");
+    if (!el) return;
     el.textContent = msg;
     el.classList.add("on");
     clearTimeout(window._tTimer);
@@ -41,14 +55,14 @@
     bottleAngle: 0,
     spinning: false,
     catalog: {
-      bottles: JSON.parse(JSON.stringify(CFG.BOTTLES)),
-      frames: JSON.parse(JSON.stringify(CFG.FRAMES)),
-      chatBgs: JSON.parse(JSON.stringify(CFG.CHAT_BACKGROUNDS)),
-      smiles: JSON.parse(JSON.stringify(CFG.SMILES)),
-      gifts: JSON.parse(JSON.stringify(CFG.GIFTS)),
-      wheelItems: JSON.parse(JSON.stringify(CFG.WHEEL_ITEMS)),
-      wheelCost: CFG.WHEEL_SPIN_COST,
-      niceIdPrice: CFG.NICE_ID_PRICE
+      bottles: JSON.parse(JSON.stringify(CFG.BOTTLES || [])),
+      frames: JSON.parse(JSON.stringify(CFG.FRAMES || [])),
+      chatBgs: JSON.parse(JSON.stringify(CFG.CHAT_BACKGROUNDS || [])),
+      smiles: JSON.parse(JSON.stringify(CFG.SMILES || [])),
+      gifts: JSON.parse(JSON.stringify(CFG.GIFTS || [])),
+      wheelItems: JSON.parse(JSON.stringify(CFG.WHEEL_ITEMS || [])),
+      wheelCost: CFG.WHEEL_SPIN_COST || 100,
+      niceIdPrice: CFG.NICE_ID_PRICE || 2000
     },
     seats: [],
     chatMessages: []
@@ -56,6 +70,7 @@
 
   function saveState() {
     try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+    syncWalletToSupabase();
   }
 
   function loadState() {
@@ -65,9 +80,62 @@
     } catch (e) {}
   }
 
+  async function syncWalletToSupabase() {
+    if (typeof sb === "undefined" || !sb || !state.user?.authId) return;
+    try {
+      await sb.from("wallets").update({ hearts: Number(state.bon || 0) }).eq("user_id", state.user.authId);
+    } catch (e) {}
+  }
+
+  async function syncProfileToSupabase() {
+    if (typeof sb === "undefined" || !sb || !state.user?.authId) return;
+    try {
+      await sb.from("profiles").update({
+        nickname: state.user.name,
+        avatar_url: state.user.photo || ""
+      }).eq("user_id", state.user.authId);
+    } catch (e) {}
+  }
+
+  function applySupabaseSession(res) {
+    if (!res || !res.profile) return;
+    const p = res.profile;
+    const w = res.wallet;
+    const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    const fallbackUid = Number(localStorage.getItem("jm_last_uid") || (CFG.START_ID - 1)) + 1;
+    const uid = Number(p.player_id || fallbackUid);
+
+    if (w && typeof w.hearts === "number") {
+      state.bon = w.hearts;
+    }
+
+    const nick = p.nickname || tgUser?.first_name || "";
+    if (nick) {
+      state.registered = true;
+      state.user = {
+        ...(state.user || {}),
+        authId: res.user?.id || state.user?.authId,
+        uid,
+        tgId: tgUser?.id || state.user?.tgId || ("web_" + Date.now()),
+        name: nick,
+        age: Number(state.user?.age || 22),
+        g: state.user?.g === "f" ? "f" : "m",
+        photo: p.avatar_url || tgUser?.photo_url || state.user?.photo || "",
+        frame: Number(state.user?.frame ?? 0),
+        kiss: Number(state.user?.kiss ?? 0),
+        woo: Number(state.user?.woo ?? 0),
+        smile: Number(state.user?.smile ?? 0),
+        music: Number(state.user?.music ?? 0),
+        rating: Number(state.user?.rating ?? 0)
+      };
+      state.seats = [state.user];
+    }
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
   function checkRegistration() {
     const ov = document.getElementById("registerOverlay");
-    if (!state.registered || !state.user) {
+    if (!state.registered || !state.user || !state.user.name) {
       ov.classList.add("on");
       return false;
     }
@@ -75,7 +143,7 @@
     return true;
   }
 
-  function submitRegistration() {
+  async function submitRegistration() {
     const name = document.getElementById("regName").value.trim();
     const age = Number(document.getElementById("regAge").value) || 20;
     const gender = document.getElementById("regGender").value === "f" ? "f" : "m";
@@ -104,9 +172,21 @@
     };
     state.seats = [state.user];
     saveState();
+
+    if (typeof ensurePlayerSession === "function") {
+      try {
+        const res = await ensurePlayerSession({
+          nickname: name,
+          avatar_url: state.user.photo
+        });
+        applySupabaseSession(res);
+        await syncProfileToSupabase();
+      } catch (e) {}
+    }
+
     checkRegistration();
     renderAll();
-    toast(`Хуш келибсиз, ${name}! Сизнинг ID #${nextUid}`);
+    toast(`Хуш келибсиз, ${name}! Сизнинг ID #${state.user.uid}`);
   }
 
   function renderTopBar() {
@@ -431,6 +511,7 @@
   }
 
   window._pickFrame = function (fId) {
+    const f = state.catalog.frames.find(x =>  window._pickFrame = function (fId) {
     const f = state.catalog.frames.find(x => x.id === fId);
     if (!f) return;
     if (!state.ownedFrames.includes(f.id) && f.price > 0) {
@@ -651,7 +732,7 @@
     renderSmilesBar();
   }
 
-  window.addEventListener("load", () => {
+  window.addEventListener("load", async () => {
     loadState();
     try {
       window.Telegram?.WebApp?.ready();
@@ -679,8 +760,18 @@
       document.getElementById("shieldOverlay").classList.remove("on");
     };
 
+    if (typeof ensurePlayerSession === "function") {
+      try {
+        const res = await ensurePlayerSession(
+          state.user?.name ? { nickname: state.user.name, avatar_url: state.user.photo } : {}
+        );
+        applySupabaseSession(res);
+      } catch (e) {}
+    }
+
     if (checkRegistration()) {
       renderAll();
     }
   });
 })();
+                     
