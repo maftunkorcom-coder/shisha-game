@@ -22,6 +22,10 @@
     { x: 14, y: 86 }, { x: 38, y: 87 }, { x: 62, y: 87 }, { x: 86, y: 86 }
   ];
 
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
   function esc(str) {
     return String(str || "").replace(/[&<>"']/g, m => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -33,7 +37,7 @@
   }
 
   function toast(msg) {
-    const el = document.getElementById("toast");
+    const el = byId("toast");
     if (!el) return;
     el.textContent = msg;
     el.classList.add("on");
@@ -76,7 +80,18 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(STATE_KEY);
-      if (raw) Object.assign(state, JSON.parse(raw));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          state = {
+            ...state,
+            ...parsed,
+            catalog: { ...state.catalog, ...(parsed.catalog || {}) },
+            seats: Array.isArray(parsed.seats) ? parsed.seats : [],
+            chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : []
+          };
+        }
+      }
     } catch (e) {}
   }
 
@@ -134,19 +149,22 @@
   }
 
   function checkRegistration() {
-    const ov = document.getElementById("registerOverlay");
+    const ov = byId("registerOverlay");
     if (!state.registered || !state.user || !state.user.name) {
-      ov.classList.add("on");
+      if (ov) ov.classList.add("on");
       return false;
     }
-    ov.classList.remove("on");
+    if (ov) ov.classList.remove("on");
     return true;
   }
 
   async function submitRegistration() {
-    const name = document.getElementById("regName").value.trim();
-    const age = Number(document.getElementById("regAge").value) || 20;
-    const gender = document.getElementById("regGender").value === "f" ? "f" : "m";
+    const nameEl = byId("regName");
+    const ageEl = byId("regAge");
+    const genderEl = byId("regGender");
+    const name = (nameEl?.value || "").trim();
+    const age = Number(ageEl?.value) || 20;
+    const gender = genderEl?.value === "f" ? "f" : "m";
     if (name.length < 2) {
       toast("Исм камида 2 та ҳарфдан иборат бўлиши керак");
       return;
@@ -190,12 +208,14 @@
   }
 
   function renderTopBar() {
-    document.getElementById("bonVal").textContent = fmt(state.bon);
-    document.getElementById("tableNumLbl").textContent = state.tableNum;
-    document.getElementById("tableCountLbl").textContent = `${state.seats.length}/${CFG.SEATS_PER_TABLE}`;
+    if (byId("bonVal")) byId("bonVal").textContent = fmt(state.bon);
+    if (byId("tableNumLbl")) byId("tableNumLbl").textContent = state.tableNum;
+    if (byId("tableCountLbl")) byId("tableCountLbl").textContent = `${state.seats.length}/${CFG.SEATS_PER_TABLE}`;
   }
 
   function renderRibbon() {
+    const bar = byId("ribbonBar");
+    if (!bar) return;
     const items = [
       { label: "🎡 Барабан", fn: openWheelModal },
       { label: "🏆 Рейтинг", fn: openRatingModal },
@@ -205,7 +225,6 @@
       { label: "🆔 Чиройли ID", fn: openNiceIdModal },
       { label: "🪑 Столлар", fn: () => openTablesModal(0) }
     ];
-    const bar = document.getElementById("ribbonBar");
     bar.innerHTML = items.map((it, idx) => `<button class="rib-chip" data-ridx="${idx}">${it.label}</button>`).join("");
     bar.querySelectorAll(".rib-chip").forEach((btn, idx) => {
       btn.onclick = items[idx].fn;
@@ -213,7 +232,8 @@
   }
 
   function renderSeats() {
-    const layer = document.getElementById("seatsLayer");
+    const layer = byId("seatsLayer");
+    if (!layer) return;
     let html = "";
     for (let i = 0; i < CFG.SEATS_PER_TABLE; i++) {
       const pos = SEAT_COORDS[i];
@@ -227,13 +247,14 @@
       } else {
         const frameObj = state.catalog.frames.find(f => f.id === p.frame);
         const frameCls = frameObj ? frameObj.cssClass : "";
+        const pName = String(p.name || "Ўйинчи");
         html += `
-          <div class="seat ${frameCls}" data-g="${esc(p.g)}" style="left:${pos.x}%;top:${pos.y}%">
+          <div class="seat ${esc(frameCls)}" data-g="${esc(p.g)}" style="left:${pos.x}%;top:${pos.y}%">
             <div class="seat-rate">${fmt(p.rating)}</div>
             <div class="seat-card">
-              ${p.photo ? `<img src="${esc(p.photo)}" onerror="this.remove()">` : esc(p.name.charAt(0).toUpperCase())}
+              ${p.photo ? `<img src="${esc(p.photo)}" onerror="this.remove()">` : esc(pName.charAt(0).toUpperCase())}
             </div>
-            <div class="seat-name">${esc(p.name)}, ${p.age}</div>
+            <div class="seat-name">${esc(pName)}, ${Number(p.age || 20)}</div>
           </div>`;
       }
     }
@@ -241,8 +262,10 @@
   }
 
   function renderBottle() {
+    const wrap = byId("bottleWrap");
+    if (!wrap) return;
     const b = state.catalog.bottles.find(x => x.id === state.selectedBottleId) || state.catalog.bottles[0];
-    const wrap = document.getElementById("bottleWrap");
+    if (!b) return;
     wrap.innerHTML = `
       <svg viewBox="0 0 80 185" width="100%" height="100%">
         <polygon points="40,2 53,22 27,22" fill="${esc(b.tipColor)}"/>
@@ -258,16 +281,18 @@
     if (!checkRegistration() || state.spinning) return;
     state.spinning = true;
     state.bottleAngle += 1080 + Math.floor(Math.random() * 360);
-    document.getElementById("bottleWrap").style.transform = `rotate(${state.bottleAngle}deg)`;
-    document.getElementById("statusText").textContent = "Шиша айланмоқда... 🍾";
+    const wrap = byId("bottleWrap");
+    if (wrap) wrap.style.transform = `rotate(${state.bottleAngle}deg)`;
+    if (byId("statusText")) byId("statusText").textContent = "Шиша айланмоқда... 🍾";
     setTimeout(() => {
       state.spinning = false;
-      document.getElementById("statusText").textContent = "Шишани босинг ёки кутинг";
+      if (byId("statusText")) byId("statusText").textContent = "Шишани босинг ёки кутинг";
     }, 2450);
   }
 
   function applyChatBackground() {
-    const sec = document.getElementById("chatSection");
+    const sec = byId("chatSection");
+    if (!sec) return;
     if (!state.activeChatBg) {
       sec.style.removeProperty("--chat-bg");
       sec.style.backgroundImage = "";
@@ -294,26 +319,30 @@
   }
 
   function renderChat() {
-    const list = document.getElementById("chatList");
+    const list = byId("chatList");
+    if (!list) return;
     const allowed = state.chatMessages.filter(m => ["chat", "gift", "music"].includes(m.type));
     if (!allowed.length) {
       list.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:11.5px;margin-top:16px">Чатда фақат хабар ёзган, совға юборган ва мусиқа қўйганлар кўринади.</div>`;
       return;
     }
-    list.innerHTML = allowed.map(m => `
-      <div class="chat-msg">
-        <div class="chat-av" style="background:${m.g === 'f' ? '#881337' : '#1e3a8a'}">${esc(m.name.charAt(0).toUpperCase())}</div>
-        <div style="flex:1;min-width:0">
-          <span class="chat-pill ${m.g === 'f' ? 'fem' : ''}">${esc(m.name)}</span>
-          <span class="chat-text"> ${esc(m.text)}</span>
-        </div>
-      </div>
-    `).join("");
+    list.innerHTML = allowed.map(m => {
+      const mName = String(m.name || "У");
+      return `
+        <div class="chat-msg">
+          <div class="chat-av" style="background:${m.g === 'f' ? '#881337' : '#1e3a8a'}">${esc(mName.charAt(0).toUpperCase())}</div>
+          <div style="flex:1;min-width:0">
+            <span class="chat-pill ${m.g === 'f' ? 'fem' : ''}">${esc(mName)}</span>
+            <span class="chat-text"> ${esc(m.text)}</span>
+          </div>
+        </div>`;
+    }).join("");
     list.scrollTop = list.scrollHeight;
   }
 
   function renderSmilesBar() {
-    const bar = document.getElementById("reactBar");
+    const bar = byId("reactBar");
+    if (!bar) return;
     bar.innerHTML = state.catalog.smiles.map(s =>
       `<button class="rbtn" onclick="window._sendSmile('${esc(s.emoji)}')">${esc(s.emoji)}</button>`
     ).join("");
@@ -321,14 +350,16 @@
 
   window._sendSmile = function (emoji) {
     if (!checkRegistration()) return;
-    const inp = document.getElementById("msgInput");
+    const inp = byId("msgInput");
+    if (!inp) return;
     inp.value += emoji;
     inp.focus();
   };
 
   function sendChat() {
     if (!checkRegistration()) return;
-    const inp = document.getElementById("msgInput");
+    const inp = byId("msgInput");
+    if (!inp) return;
     const txt = inp.value.trim();
     if (!txt) return;
     pushActivityChat("chat", state.user.name, state.user.g, txt);
@@ -336,13 +367,13 @@
   }
 
   function openModal(title, html) {
-    document.getElementById("modalTitle").textContent = title;
-    document.getElementById("modalBody").innerHTML = html;
-    document.getElementById("modalOverlay").classList.add("on");
+    if (byId("modalTitle")) byId("modalTitle").textContent = title;
+    if (byId("modalBody")) byId("modalBody").innerHTML = html;
+    if (byId("modalOverlay")) byId("modalOverlay").classList.add("on");
   }
 
   function closeModal() {
-    document.getElementById("modalOverlay").classList.remove("on");
+    if (byId("modalOverlay")) byId("modalOverlay").classList.remove("on");
   }
 
   function openWheelModal() {
@@ -427,9 +458,10 @@
   }
 
   window._searchYoutubeMusic = async function () {
-    const q = document.getElementById("ytSearchInp").value.trim();
+    const q = (byId("ytSearchInp")?.value || "").trim();
     if (!q) return;
-    const box = document.getElementById("ytResultsBox");
+    const box = byId("ytResultsBox");
+    if (!box) return;
     box.innerHTML = `<div>Қидирилмоқда... ⏳</div>`;
     try {
       const res = await fetch(`https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(q)}&filter=music_songs`);
@@ -460,19 +492,25 @@
 
   window._playYoutubeInGame = function (videoId, title) {
     if (!videoId) return;
-    document.getElementById("ytPlayerWrap").innerHTML = `
-      <iframe width="100%" height="180" style="border-radius:12px;border:none;margin-top:6px"
-        src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1"
-        allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    const wrap = byId("ytPlayerWrap");
+    if (wrap) {
+      wrap.innerHTML = `
+        <iframe width="100%" height="180" style="border-radius:12px;border:none;margin-top:6px"
+          src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1"
+          allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    }
     state.user.music += 1;
     pushActivityChat("music", state.user.name, state.user.g, `🎵 YouTube мусиқа қўйди: «${title}»`);
   };
 
   window._playYoutubeSearchEmbed = function (query) {
-    document.getElementById("ytPlayerWrap").innerHTML = `
-      <iframe width="100%" height="180" style="border-radius:12px;border:none;margin-top:6px"
-        src="https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(query)}&autoplay=1"
-        allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    const wrap = byId("ytPlayerWrap");
+    if (wrap) {
+      wrap.innerHTML = `
+        <iframe width="100%" height="180" style="border-radius:12px;border:none;margin-top:6px"
+          src="https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(query)}&autoplay=1"
+          allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    }
     state.user.music += 1;
     pushActivityChat("music", state.user.name, state.user.g, `🎵 YouTube мусиқа қўйди: «${query}»`);
   };
@@ -492,7 +530,7 @@
 
     const bgsHtml = state.catalog.chatBgs.map(bg => {
       const owned = state.ownedChatBgs.includes(bg.id) || bg.price === 0;
-      const active = state.activeChatBg === bg.value;
+      const a      const active = state.activeChatBg === bg.value;
       return `
         <div class="tile ${active ? 'on' : ''}" onclick="window._pickChatBg('${bg.id}')">
           <div style="font-weight:900">${esc(bg.name)}</div>
@@ -511,7 +549,6 @@
   }
 
   window._pickFrame = function (fId) {
-    const f = state.catalog.frames.find(x =>  window._pickFrame = function (fId) {
     const f = state.catalog.frames.find(x => x.id === fId);
     if (!f) return;
     if (!state.ownedFrames.includes(f.id) && f.price > 0) {
@@ -549,16 +586,7 @@
         <div style="font-size:10.5px;color:#fbbf24">❤️ ${fmt(g.price)} Бон</div>
       </div>
     `).join("");
-    openModal("🎁 Совғалар", `<div class="grid2">${html}</div>`);
-  }
-
-  window._sendGiftItem = function (gId) {
-    const g = state.catalog.gifts.find(x => x.id === gId);
-    if (!g) return;
-    if (state.bon < g.price) { toast("Бон етарли эмас!"); return; }
-    state.bon -= g.price;
-    state.user.rating += Number(g.rating || 0);
-    pushActivityChat("gift", state.user.name, state.user.g, `${g.icon} «${g.name}» совға юборди! (+${g.rating} рейтинг)`);
+    openModal("🎁 Совғалар", `<div class="grid2">${html}</div>`); }  window._sendGiftItem = function (gId) { const g = state.catalog.gifts.find(x => x.id === gId); if (!g) return; if (state.bon < g.price) { toast("Бон етарли эмас!"); return; } state.bon -= g.price; state.user.rating += Number(g.rating \vert{}\vert{} 0); pushActivityChat("gift", state.user.name, state.user.g, `${g.icon} «${g.name}» совға юборди! (+${g.rating} рейтинг)`);
     renderTopBar();
     renderSeats();
     saveState();
@@ -607,9 +635,7 @@
     const start = page * 10 + 1;
     let btns = "";
     for (let i = start; i < start + 10; i++) {
-      btns += `<button class="btn ${i === state.tableNum ? 'pri' : ''}" onclick="window._goTable(${i})">Стол #${i}</button>`;
-    }
-    openModal(`🪑 Столлар (${start}–${start + 9} / ${CFG.TOTAL_TABLES})`, `
+      btns += `<button class="btn ${i === state.tableNum ? 'pri' : ''}" onclick="window._goTable(${i})">Стол #${i}</button>`; } openModal(`🪑 Столлар (${start}–${start + 9} /${CFG.TOTAL_TABLES})`, `
       <div class="grid2">${btns}</div>
       <div class="grid2">
         <button class="btn" onclick="window._openTablesPage(${Math.max(0, page - 1)})">◀ Олдинги</button>
@@ -656,8 +682,8 @@
         <input type="file" accept="image/*" style="font-size:11px;margin-bottom:5px" onchange="window._admUploadFile(this, 'admGiftImg')">
         <div class="grid2">
           <input id="admGiftPrice" type="number" class="inp" value="500" placeholder="Нархи (Бон)">
-          <input id="admGiftRate" type="number" class="inp" value="700" placeholder="Рейтинг">
-        </div>
+          <input id="admGiftRate" type="number" class="inp" value="700" placeholder="Рей
+                                             </div>
         <button class="btn ok" style="margin-top:6px;width:100%" onclick="window._admAddGift()">+ Совға қўшиш</button>
       </div>
 
@@ -677,15 +703,15 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = e => {
-      document.getElementById(targetId).value = e.target.result;
+      if (byId(targetId)) byId(targetId).value = e.target.result;
       toast("Расм юкланди ✓");
     };
     reader.readAsDataURL(file);
   };
 
   window._admAddSmile = function () {
-    const emoji = document.getElementById("admSmileEmoji").value.trim();
-    const name = document.getElementById("admSmileName").value.trim() || "Смайл";
+    const emoji = (byId("admSmileEmoji")?.value || "").trim();
+    const name = (byId("admSmileName")?.value || "").trim() || "Смайл";
     if (!emoji) return;
     state.catalog.smiles.push({ id: "s_" + Date.now(), emoji, name, price: 0 });
     renderSmilesBar();
@@ -694,9 +720,9 @@
   };
 
   window._admAddChatBg = function () {
-    const name = document.getElementById("admBgName").value.trim() || "Янги фон";
-    const value = document.getElementById("admBgVal").value.trim();
-    const price = Number(document.getElementById("admBgPrice").value) || 0;
+    const name = (byId("admBgName")?.value || "").trim() || "Янги фон";
+    const value = (byId("admBgVal")?.value || "").trim();
+    const price = Number(byId("admBgPrice")?.value) || 0;
     if (!value) { toast("Расм ёки ранг киритинг"); return; }
     state.catalog.chatBgs.push({ id: "bg_" + Date.now(), name, price, value });
     saveState();
@@ -704,11 +730,11 @@
   };
 
   window._admAddGift = function () {
-    const name = document.getElementById("admGiftName").value.trim();
-    const icon = document.getElementById("admGiftIcon").value.trim() || "🎁";
-    const img = document.getElementById("admGiftImg").value.trim();
-    const price = Number(document.getElementById("admGiftPrice").value) || 100;
-    const rating = Number(document.getElementById("admGiftRate").value) || 150;
+    const name = (byId("admGiftName")?.value || "").trim();
+    const icon = (byId("admGiftIcon")?.value || "").trim() || "🎁";
+    const img = (byId("admGiftImg")?.value || "").trim();
+    const price = Number(byId("admGiftPrice")?.value) || 100;
+    const rating = Number(byId("admGiftRate")?.value) || 150;
     if (!name) { toast("Совға номини ёзинг"); return; }
     state.catalog.gifts.push({ id: "g_" + Date.now(), cat: "premium", name, icon, img, price, rating, freq: [523, 659, 784] });
     saveState();
@@ -716,8 +742,8 @@
   };
 
   window._admSavePrices = function () {
-    state.catalog.wheelCost = Number(document.getElementById("admWheelCost").value) || 100;
-    state.catalog.niceIdPrice = Number(document.getElementById("admNiceIdPrice").value) || 2000;
+    state.catalog.wheelCost = Number(byId("admWheelCost")?.value) || 100;
+    state.catalog.niceIdPrice = Number(byId("admNiceIdPrice")?.value) || 2000;
     saveState();
     toast("Нархлар янгиланди ✅");
   };
@@ -739,25 +765,25 @@
       window.Telegram?.WebApp?.expand();
     } catch (e) {}
 
-    document.getElementById("regSubmitBtn").onclick = submitRegistration;
-    document.getElementById("modalCloseBtn").onclick = closeModal;
-    document.getElementById("modalOverlay").onclick = e => { if (e.target.id === "modalOverlay") closeModal(); };
-    document.getElementById("bottleWrap").onclick = spinBottle;
-    document.getElementById("sendBtn").onclick = sendChat;
-    document.getElementById("msgInput").onkeydown = e => { if (e.key === "Enter") sendChat(); };
+    if (byId("regSubmitBtn")) byId("regSubmitBtn").onclick = submitRegistration;
+    if (byId("modalCloseBtn")) byId("modalCloseBtn").onclick = closeModal;
+    if (byId("modalOverlay")) byId("modalOverlay").onclick = e => { if (e.target.id === "modalOverlay") closeModal(); };
+    if (byId("bottleWrap")) byId("bottleWrap").onclick = spinBottle;
+    if (byId("sendBtn")) byId("sendBtn").onclick = sendChat;
+    if (byId("msgInput")) byId("msgInput").onkeydown = e => { if (e.key === "Enter") sendChat(); };
 
-    document.getElementById("btnWheel").onclick = openWheelModal;
-    document.getElementById("btnRating").onclick = openRatingModal;
-    document.getElementById("btnBottles").onclick = openBottlesModal;
-    document.getElementById("btnNiceId").onclick = openNiceIdModal;
-    document.getElementById("btnTables").onclick = () => openTablesModal(0);
-    document.getElementById("fabGifts").onclick = openGiftsModal;
-    document.getElementById("fabMusic").onclick = openYoutubeMusicModal;
-    document.getElementById("fabCustomize").onclick = openCustomizeModal;
+    if (byId("btnWheel")) byId("btnWheel").onclick = openWheelModal;
+    if (byId("btnRating")) byId("btnRating").onclick = openRatingModal;
+    if (byId("btnBottles")) byId("btnBottles").onclick = openBottlesModal;
+    if (byId("btnNiceId")) byId("btnNiceId").onclick = openNiceIdModal;
+    if (byId("btnTables")) byId("btnTables").onclick = () => openTablesModal(0);
+    if (byId("fabGifts")) byId("fabGifts").onclick = openGiftsModal;
+    if (byId("fabMusic")) byId("fabMusic").onclick = openYoutubeMusicModal;
+    if (byId("fabCustomize")) byId("fabCustomize").onclick = openCustomizeModal;
 
-    document.getElementById("btnAdminOrShield").onclick = openAdminModal;
-    document.getElementById("shieldCloseBtn").onclick = () => {
-      document.getElementById("shieldOverlay").classList.remove("on");
+    if (byId("btnAdminOrShield")) byId("btnAdminOrShield").onclick = openAdminModal;
+    if (byId("shieldCloseBtn")) byId("shieldCloseBtn").onclick = () => {
+      byId("shieldOverlay")?.classList.remove("on");
     };
 
     if (typeof ensurePlayerSession === "function") {
@@ -774,4 +800,4 @@
     }
   });
 })();
-                     
+    
