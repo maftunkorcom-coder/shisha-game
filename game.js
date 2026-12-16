@@ -7,7 +7,7 @@
     WHEEL_SPIN_COST: 100,
     NICE_ID_PRICE: 2000,
     BOTTLES: [
-      { id: "b1", name: "Классик Яшил JM", label: "JM", price: 0, tipColor: "#4ade80", bodyColor: "#16a34a", capColor: "#f8fafc" }
+      { id: "b1", name: "Классик Яшил JM", label: "JM", price: 0, tipColor: "#ef4444", bodyColor: "#15803d", capColor: "#f8fafc" }
     ],
     FRAMES: [
       { id: 0, name: "Рамкасиз", price: 0, cssClass: "" }
@@ -29,11 +29,176 @@
   const STATE_KEY = "jm_spin_modular_v1";
 
   const SEAT_COORDS = [
-    { x: 14, y: 15 }, { x: 38, y: 14 }, { x: 62, y: 14 }, { x: 86, y: 15 },
-    { x: 10, y: 41 }, { x: 90, y: 41 },
-    { x: 10, y: 63 }, { x: 90, y: 63 },
-    { x: 14, y: 86 }, { x: 38, y: 87 }, { x: 62, y: 87 }, { x: 86, y: 86 }
+    { x: 18, y: 16 }, { x: 39, y: 13 }, { x: 61, y: 13 }, { x: 82, y: 16 },
+    { x: 12, y: 40 }, { x: 88, y: 40 },
+    { x: 12, y: 64 }, { x: 88, y: 64 },
+    { x: 18, y: 86 }, { x: 39, y: 88 }, { x: 61, y: 88 }, { x: 82, y: 86 }
   ];
+
+  function injectTableStyles() {
+    if (document.getElementById("jm-table-polish-style")) return;
+    const style = document.createElement("style");
+    style.id = "jm-table-polish-style";
+    style.textContent = `
+      #seatsLayer {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 360px;
+      }
+      .jm-seat {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        z-index: 4;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        user-select: none;
+      }
+      .jm-seat-empty {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: rgba(15, 23, 42, 0.35);
+        border: 1.5px dashed rgba(255, 255, 255, 0.55);
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 20px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(2px);
+      }
+      .jm-seat-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+      }
+      .jm-seat-avatar, .jm-seat-avatar-ph {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        border: 2px solid #fbbf24;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+        object-fit: cover;
+        background: #1e293b;
+        color: #fff;
+        font-weight: 700;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .jm-seat-name {
+        background: rgba(15, 23, 42, 0.82);
+        color: #f8fafc;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 999px;
+        max-width: 76px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #bottleWrap, #bottle {
+        position: absolute !important;
+        left: 50% !important;
+        top: 50% !important;
+        z-index: 6;
+        transform-origin: center center;
+        transition: transform 1.8s cubic-bezier(0.18, 0.88, 0.25, 1);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .jm-bottle-body {
+        position: relative;
+        width: 34px;
+        height: 116px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42));
+      }
+      .jm-bottle-cap {
+        width: 14px;
+        height: 12px;
+        border-radius: 4px 4px 2px 2px;
+        border: 1px solid rgba(255, 255, 255, 0.6);
+      }
+      .jm-bottle-neck {
+        width: 12px;
+        height: 22px;
+        background: linear-gradient(90deg, rgba(255,255,255,0.45), rgba(255,255,255,0.12));
+        border-left: 1px solid rgba(255,255,255,0.4);
+        border-right: 1px solid rgba(255,255,255,0.3);
+      }
+      .jm-bottle-glass {
+        position: relative;
+        flex: 1;
+        width: 100%;
+        border-radius: 14px 14px 18px 18px;
+        border: 1.5px solid rgba(255, 255, 255, 0.55);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .jm-bottle-shine {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        width: 6px;
+        height: 76%;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.35);
+        pointer-events: none;
+      }
+      .jm-bottle-label {
+        position: relative;
+        z-index: 2;
+        background: rgba(255, 255, 255, 0.92);
+        color: #0f172a;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 5px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+      }
+      .jm-bottle-arrow {
+        position: absolute;
+        top: -16px;
+        width: 0;
+        height: 0;
+        border-left: 7px solid transparent;
+        border-right: 7px solid transparent;
+        border-bottom: 10px solid #fbbf24;
+      }
+      #chatMessages {
+        max-height: 150px;
+        overflow-y: auto;
+        padding: 6px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .jm-chat-msg {
+        background: rgba(30, 41, 59, 0.78);
+        color: #f1f5f9;
+        padding: 5px 9px;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 1.35;
+      }
+    `;
+    document.head.appendChild(style);
+  }
 
   function byId(id) {
     return document.getElementById(id);
@@ -221,27 +386,29 @@
     layer.innerHTML = "";
 
     const totalSeats = CFG.SEATS_PER_TABLE || 12;
+    const players = Array.isArray(state.seats) ? state.seats.filter(Boolean) : [];
+    const mainPlayer = players[0] || (state.user && state.user.name ? state.user : null);
+
     for (let i = 0; i < totalSeats; i++) {
       const pos = SEAT_COORDS[i] || { x: 50, y: 50 };
-      const player = Array.isArray(state.seats) ? state.seats[i] : null;
+      const player = i === 0 ? mainPlayer : (players[i] || null);
       const seat = document.createElement("div");
-      seat.className = "seat" + (player ? " occupied" : " empty");
+      seat.className = "jm-seat " + (player ? "occupied" : "empty");
       seat.style.left = pos.x + "%";
       seat.style.top = pos.y + "%";
-      seat.style.transform = "translate(-50%, -50%)";
 
       if (player) {
         const avatarHtml = player.photo
-          ? `<img src="${esc(player.photo)}" alt="${esc(player.name)}" class="seat-avatar">`
-          : `<div class="seat-avatar-placeholder">${esc((player.name || "U").slice(0, 1).toUpperCase())}</div>`;
+          ? `<img src="${esc(player.photo)}" alt="${esc(player.name)}" class="jm-seat-avatar">`
+          : `<div class="jm-seat-avatar-ph">${esc((player.name || "U").slice(0, 1).toUpperCase())}</div>`;
         seat.innerHTML = `
-          <div class="seat-card">
+          <div class="jm-seat-card">
             ${avatarHtml}
-            <div class="seat-name">${esc(player.name || "Ўйинчи")}</div>
+            <div class="jm-seat-name">${esc(player.name || "Ўйинчи")}</div>
           </div>
         `;
       } else {
-        seat.innerHTML = `<div class="seat-empty-box">+</div>`;
+        seat.innerHTML = `<div class="jm-seat-empty">+</div>`;
       }
 
       layer.appendChild(seat);
@@ -255,17 +422,21 @@
     const bottles = state.catalog?.bottles || [];
     const currentBottle = bottles.find((b) => b.id === state.selectedBottleId) || bottles[0] || {
       label: "JM",
-      tipColor: "#4ade80",
-      bodyColor: "#16a34a",
+      bodyColor: "#15803d",
       capColor: "#f8fafc"
     };
 
-    bottleEl.style.transform = `translate(-50%, -50%) rotate(${Number(state.bottleAngle || 0)}deg)`;
+    const angle = Number(state.bottleAngle || 0);
+    bottleEl.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
     bottleEl.innerHTML = `
-      <div class="bottle-shape" style="background:${esc(currentBottle.bodyColor)};border-color:${esc(currentBottle.tipColor)};">
-        <div class="bottle-cap" style="background:${esc(currentBottle.capColor)};"></div>
-        <div class="bottle-label">${esc(currentBottle.label || "JM")}</div>
-        <div class="bottle-tip" style="background:${esc(currentBottle.tipColor)};"></div>
+      <div class="jm-bottle-body">
+        <div class="jm-bottle-arrow"></div>
+        <div class="jm-bottle-cap" style="background:${esc(currentBottle.capColor || "#f8fafc")};"></div>
+        <div class="jm-bottle-neck"></div>
+        <div class="jm-bottle-glass" style="background:linear-gradient(180deg, rgba(255,255,255,0.18) 0%, ${esc(currentBottle.bodyColor || "#15803d")} 35%, ${esc(currentBottle.bodyColor || "#15803d")} 100%);">
+          <div class="jm-bottle-shine"></div>
+          <div class="jm-bottle-label">${esc(currentBottle.label || "JM")}</div>
+        </div>
       </div>
     `;
   }
@@ -279,7 +450,7 @@
     setTimeout(() => {
       state.spinning = false;
       saveState();
-    }, 1800);
+    }, 1850);
   }
 
   function renderHeaderAndHud() {
@@ -295,7 +466,7 @@
     if (!box) return;
     const msgs = Array.isArray(state.chatMessages) ? state.chatMessages.slice(-5) : [];
     box.innerHTML = msgs.map((m) => `
-      <div class="chat-msg">
+      <div class="jm-chat-msg">
         <strong>${esc(m.sender || "Ўйинчи")}:</strong> <span>${esc(m.text || "")}</span>
       </div>
     `).join("");
@@ -330,6 +501,7 @@
 
     if (byId("regSubmitBtn")) byId("regSubmitBtn").onclick = submitRegistration;
     if (byId("bottleWrap")) byId("bottleWrap").onclick = spinBottle;
+    if (byId("bottle")) byId("bottle").onclick = spinBottle;
     if (byId("sendBtn")) byId("sendBtn").onclick = sendChat;
     if (byId("msgInput")) {
       byId("msgInput").onkeydown = (e) => {
@@ -345,6 +517,7 @@
     document.body.appendChild(box);
   });
 
+  injectTableStyles();
   loadState();
   bindEvents();
 
@@ -364,4 +537,4 @@
     renderAll();
   }
 })();
-                           
+            
