@@ -1,0 +1,83 @@
+/* styles/stage.css */
+.table-stage {
+  position: relative;
+  width: 310px;
+  height: 310px;
+  margin: 10px auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(236,72,153,0.16) 0%, rgba(15,23,42,0.85) 68%);
+  border: 2px solid rgba(244, 114, 182, 0.35);
+  box-shadow: 0 0 35px rgba(236, 72, 153, 0.18), inset 0 0 25px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bottle-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+#bottle {
+  transition: transform 2.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center center;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.65));
+}
+.pulse-ring {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 114, 182, 0.35);
+  animation: pulseRing 2.4s infinite ease-out;
+  pointer-events: none;
+}
+@keyframes pulseRing {
+  0% { transform: scale(0.85); opacity: 0.7; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+.seat-slot {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  z-index: 6;
+}
+.seat-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.4);
+  background: #1e293b;
+  object-fit: cover;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.seat-avatar.winner-ring {
+  border-color: #facc15;
+  box-shadow: 0 0 14px #facc15;
+  transform: scale(1.12);
+}
+.seat-name {
+  font-size: 9px;
+  max-width: 58px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(0,0,0,0.65);
+  padding: 1px 5px;
+  border-radius: 99px;
+  margin-top: -5px;
+}
+.klip-corner-dock, .klip-overlay-card {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 12;
+  border-radius: 10px;
+}
