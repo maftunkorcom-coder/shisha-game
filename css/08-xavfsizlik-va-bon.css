@@ -1,0 +1,285 @@
+/* === Telegram xavfsizlik overlaylari va 12 elementli Bon stillari === */
+        /* === XAVFSIZLIK VA BON BO'LIMI STILLARI (v19) === */
+        body {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        input, textarea, select, [contenteditable="true"], .allow-copy {
+            -webkit-user-select: text;
+            user-select: text;
+            -webkit-touch-callout: default;
+        }
+        @media print {
+            body > *:not(#tg-security-shield) { display: none !important; }
+            #tg-security-shield { display: flex !important; background: #000 !important; }
+        }
+        #tg-watermark-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9990;
+            background-repeat: repeat;
+            opacity: 1;
+        }
+        #tg-security-shield, #tg-only-gate {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: #000000;
+            color: #ffffff;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            gap: 12px;
+        }
+        .sec-shield-title { font-size: 19px; font-weight: 800; letter-spacing: 0.2px; }
+        .sec-shield-sub {
+            font-size: 13px;
+            color: #9ca3af;
+            max-width: 295px;
+            line-height: 1.5;
+        }
+        .sec-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 99950;
+            background: rgba(0, 0, 0, 0.78);
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .sec-modal-backdrop.open { display: flex; }
+        .sec-modal-card {
+            width: 100%;
+            max-width: 356px;
+            background: linear-gradient(160deg, #161f33, #0f172a);
+            border: 1px solid rgba(245, 190, 72, 0.45);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+            color: #f8fafc;
+        }
+        .sec-modal-title { font-size: 15px; font-weight: 800; margin: 0 0 8px; }
+        .sec-modal-body { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; margin-bottom: 12px; }
+        .sec-id-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 11px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        .sec-modal-actions { display: flex; gap: 8px; }
+        #toast-box { z-index: 99960 !important; }
+
+        /* Bon bo'limi (12 ta element) */
+        .bon-wrap { display: flex; flex-direction: column; gap: 9px; font-size: 12px; }
+        .bon-status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 8px 10px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            font-size: 11px;
+        }
+        .bon-sec-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            color: #bbf7d0;
+            min-width: 0;
+        }
+        .bon-sec-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+            flex-shrink: 0;
+        }
+        .bon-sec-dot.warn {
+            background: #f5be48;
+            box-shadow: 0 0 8px rgba(245, 190, 72, 0.8);
+        }
+        .bon-vip-pill {
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            background: rgba(168, 85, 247, 0.18);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            color: #e9d5ff;
+            white-space: nowrap;
+        }
+        .bon-clock-warn {
+            padding: 8px 10px;
+            border-radius: 11px;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            background: rgba(239, 68, 68, 0.14);
+            color: #fecaca;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+        .bon-icon-box {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .bon-icon-gold { background: linear-gradient(135deg, rgba(245,190,72,0.24), rgba(217,151,30,0.12)); border: 1px solid rgba(245,190,72,0.42); color: #f5be48; }
+        .bon-icon-green { background: linear-gradient(135deg, rgba(34,197,94,0.24), rgba(21,128,61,0.12)); border: 1px solid rgba(34,197,94,0.4); color: #4ade80; }
+        .bon-icon-blue { background: linear-gradient(135deg, rgba(59,130,246,0.24), rgba(29,78,216,0.12)); border: 1px solid rgba(59,130,246,0.42); color: #60a5fa; }
+        .bon-icon-purple { background: linear-gradient(135deg, rgba(168,85,247,0.24), rgba(107,33,168,0.14)); border: 1px solid rgba(168,85,247,0.45); color: #c084fc; }
+        .bon-timer-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(17, 24, 39, 0.96));
+            border: 1px solid rgba(245, 190, 72, 0.42);
+            border-radius: 14px;
+            padding: 10px;
+        }
+        .bon-timer-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+        .bon-timer-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .bon-clock-val { font-variant-numeric: tabular-nums; font-size: 14.5px; font-weight: 800; color: #f5be48; white-space: nowrap; }
+        .bon-progress-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.09); overflow: hidden; margin-bottom: 8px; }
+        .bon-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #d9971e, #f6c453); transition: width 0.3s linear; }
+        .bon-btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-height: 36px;
+            transition: transform 0.12s ease, opacity 0.15s ease;
+        }
+        .bon-btn:active { transform: scale(0.97); }
+        .bon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .bon-btn-gold { background: linear-gradient(135deg, #f6c453, #d69316); color: #1b1303; }
+        .bon-btn-green { background: linear-gradient(135deg, #22c55e, #15803d); color: #052010; }
+        .bon-btn-purple { background: linear-gradient(135deg, #a855f7, #7e22ce); color: #ffffff; }
+        .bon-btn-rose { background: linear-gradient(135deg, #f43f5e, #e11d48); color: #ffffff; }
+        .bon-btn-ghost { background: rgba(255,255,255,0.08); color: #f1f5f9; border: 1px solid rgba(255,255,255,0.14); }
+        .bon-pkg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+        .bon-pkg-card {
+            background: rgba(22, 31, 48, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 13px;
+            padding: 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            text-align: left;
+            color: inherit;
+            cursor: pointer;
+            transition: border-color 0.15s ease, transform 0.12s ease;
+        }
+        .bon-pkg-card:active { transform: scale(0.98); }
+        .bon-pkg-card:hover { border-color: rgba(245, 190, 72, 0.45); }
+        .bon-pkg-card.featured {
+            grid-column: span 2;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, rgba(245,190,72,0.16), rgba(22,31,48,0.96));
+            border-color: rgba(245, 190, 72, 0.45);
+        }
+        .bon-badge-green {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            color: #4ade80;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            white-space: nowrap;
+        }
+        .bon-two-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+        .bon-event-card {
+            border-radius: 13px;
+            padding: 9px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(22, 31, 48, 0.92);
+        }
+        .bon-event-card.friday { background: linear-gradient(160deg, rgba(34,197,94,0.14), rgba(22,31,48,0.94)); border-color: rgba(34,197,94,0.32); }
+        .bon-event-card.league { background: linear-gradient(160deg, rgba(59,130,246,0.14), rgba(22,31,48,0.94)); border-color: rgba(59,130,246,0.32); }
+        .bon-vip-card {
+            border-radius: 13px;
+            padding: 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            background: linear-gradient(155deg, rgba(168,85,247,0.18), rgba(22,31,48,0.95));
+            border: 1px solid rgba(168,85,247,0.38);
+        }
+        .bon-staff-card {
+            background: rgba(28, 39, 60, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 13px;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: #f8fafc;
+            cursor: pointer;
+            transition: border-color 0.15s ease, transform 0.12s ease;
+        }
+        .bon-staff-card:active { transform: scale(0.98); }
+        .bon-staff-card:hover { border-color: rgba(245, 190, 72, 0.4); }
+        .bon-staff-label { font-size: 11.5px; font-weight: 800; text-align: center; color: #f1f5f9; }
+        .bon-title-sm { font-size: 12px; font-weight: 800; color: #f8fafc; line-height: 1.2; }
+        .bon-sub-sm { font-size: 10px; color: #94a3b8; line-height: 1.25; }
+        .bon-amount-lg { font-size: 13.5px; font-weight: 800; color: #f8fafc; line-height: 1.15; }
+        .klip-overlay-card.hidden,
+        .klip-corner-dock.hidden,
+        .klip-x1-stage.hidden,
+        .klip-cassette-box.hidden {
+            display: none !important;
+        }
+        /* G'olib o'yinchi halqasi */
+        @keyframes winnerRingPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 3px #facc15, 0 0 18px 4px rgba(250, 204, 21, 0.85);
+            }
+            50% {
+                box-shadow: 0 0 0 5px #f472b6, 0 0 28px 8px rgba(244, 114, 182, 0.9);
+            }
+        }
+        .seat-avatar.winner-ring {
+            animation: winnerRingPulse 0.9s ease-in-out infinite;
+            z-index: 12;
+        }
+        body.lite-mode .seat-avatar.winner-ring {
+            animation: none !important;
+            box-shadow: 0 0 0 3px #facc15, 0 0 16px rgba(250, 204, 21, 0.8);
+        }
+        /* Profil sarlavhasi (modal-name) text-sm o'lchamini saqlash */
+        #modal-name.nick-frame-none {
+            font-size: 14px;
+            padding: 2px 10px;
+        }

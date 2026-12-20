@@ -1,0 +1,279 @@
+/* === Banner ramka, 28 rasm ramka va 28+10 nik ramka stillari === */
+        /* === BANNER RAMKA TUGMASI VA USTUVORLIK (HASHAMATLI TASHQI RAMKA) === */
+        @keyframes bannerRamkaPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.8), 0 0 14px rgba(56, 189, 248, 0.65); }
+            50% { box-shadow: 0 0 0 5px rgba(244, 114, 182, 0), 0 0 22px rgba(251, 191, 36, 0.95); }
+        }
+        @keyframes frameBorderSpin {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .profile-banner-frame-wrap {
+            position: relative;
+            padding: 5px;
+            margin: 8px 8px 4px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #10b981, #fbbf24, #8b5cf6, #ec4899, #10b981);
+            background-size: 300% 300%;
+            animation: frameBorderSpin 6s ease infinite;
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.45), 0 0 16px rgba(251, 191, 36, 0.35);
+            flex-shrink: 0;
+        }
+        .profile-banner-frame-wrap::before {
+            content: "✦";
+            position: absolute;
+            top: -7px;
+            left: 14px;
+            font-size: 12px;
+            color: #fef08a;
+            text-shadow: 0 0 10px #facc15;
+            z-index: 8;
+            pointer-events: none;
+        }
+        .profile-banner-frame-wrap::after {
+            content: "✦";
+            position: absolute;
+            bottom: -7px;
+            right: 14px;
+            font-size: 12px;
+            color: #67e8f9;
+            text-shadow: 0 0 10px #22d3ee;
+            z-index: 8;
+            pointer-events: none;
+        }
+        .profile-banner-frame-wrap.bframe-vip-only {
+            padding: 5.5px;
+            background: linear-gradient(135deg, #0284c7, #38bdf8, #fde047, #6366f1, #0284c7);
+            background-size: 300% 300%;
+            box-shadow: 0 0 28px rgba(56, 189, 248, 0.85), 0 0 14px rgba(250, 204, 21, 0.65);
+        }
+        .profile-banner-frame-wrap.bframe-top-only {
+            padding: 5.5px;
+            background: linear-gradient(135deg, #e11d48, #f97316, #facc15, #ec4899, #e11d48);
+            background-size: 300% 300%;
+            box-shadow: 0 0 28px rgba(244, 63, 94, 0.85), 0 0 14px rgba(251, 146, 60, 0.7);
+        }
+        .profile-banner-frame-wrap.bframe-vip-top {
+            padding: 6px;
+            background: linear-gradient(135deg, #fde047, #e11d48, #a855f7, #22d3ee, #f59e0b, #fde047);
+            background-size: 320% 320%;
+            box-shadow: 0 0 34px rgba(250, 204, 21, 0.95), 0 0 24px rgba(236, 72, 153, 0.85);
+        }
+        .profile-banner-frame-wrap.bframe-neon {
+            background: linear-gradient(135deg, #ec4899, #06b6d4, #a855f7, #ec4899);
+            background-size: 300% 300%;
+            box-shadow: 0 0 28px rgba(236, 72, 153, 0.85), 0 0 16px rgba(6, 182, 212, 0.75);
+        }
+        .profile-banner-frame-wrap.bframe-fire {
+            background: linear-gradient(135deg, #dc2626, #f97316, #facc15, #dc2626);
+            background-size: 300% 300%;
+            box-shadow: 0 0 28px rgba(249, 115, 22, 0.9), 0 0 16px rgba(239, 68, 68, 0.75);
+        }
+        .profile-banner-frame-wrap.bframe-gold {
+            background: linear-gradient(135deg, #fef08a, #d97706, #fde047, #92400e, #fef08a);
+            background-size: 300% 300%;
+            box-shadow: 0 0 30px rgba(250, 204, 21, 0.9), 0 0 14px rgba(217, 119, 6, 0.75);
+        }
+        .profile-banner-frame-wrap.bframe-ice {
+            background: linear-gradient(135deg, #e0f2fe, #0284c7, #67e8f9, #3b82f6, #e0f2fe);
+            background-size: 300% 300%;
+            box-shadow: 0 0 28px rgba(103, 232, 249, 0.88), 0 0 16px rgba(37, 99, 235, 0.75);
+        }
+        .profile-banner-frame-wrap.bframe-rose {
+            background: linear-gradient(135deg, #fda4af, #db2777, #f472b6, #9d174d, #fda4af);
+            background-size: 300% 300%;
+            box-shadow: 0 0 28px rgba(244, 114, 182, 0.88), 0 0 16px rgba(219, 39, 119, 0.75);
+        }
+        .profile-banner-frame-wrap .profile-header-banner {
+            border-radius: 17px;
+            border-bottom: none;
+            min-height: 256px;
+        }
+        .banner-list-thumb {
+            width: 58px;
+            height: 40px;
+            border-radius: 10px;
+            padding: 3px;
+            background-size: 280% 280%;
+            animation: frameBorderSpin 5s ease infinite;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .banner-list-thumb-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 7px;
+            background: linear-gradient(135deg, #2b134d, #0f172a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+        .banner-center-preview-wrap {
+            width: 100%;
+            padding: 7px;
+            border-radius: 20px;
+            background-size: 300% 300%;
+            animation: frameBorderSpin 5s ease infinite;
+            position: relative;
+        }
+        .banner-center-preview-inner {
+            position: relative;
+            width: 100%;
+            height: 148px;
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: #120b24;
+        }
+        .banner-ramka-btn {
+            position: relative;
+            z-index: 6;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            color: #fff;
+            background: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
+            border: 1.5px solid rgba(255, 255, 255, 0.75);
+            animation: bannerRamkaPulse 2.1s infinite;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        /* === 28 TA TO'RTBURCHAK RASIM RAMKALARI (FAQAT ATROFINI BEZOVCHI) === */
+        [class*="pframe-"] {
+            position: relative !important;
+            border-radius: 6px !important;
+            overflow: visible !important;
+            padding: 2px;
+            background-clip: padding-box;
+        }
+        [class*="pframe-"]::before {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: 9px;
+            border: 1.5px solid var(--trim-c, rgba(255,255,255,0.45));
+            pointer-events: none;
+            z-index: 0;
+        }
+        [class*="pframe-"]::after {
+            display: none !important;
+        }
+        [class*="pframe-"] > * { position: relative; z-index: 1; }
+
+.pframe-1 { --trim-c:#fef08a; border: 2.5px solid #facc15 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #fef08a; }
+.pframe-2 { --trim-c:#a5f3fc; border: 2.5px dashed #22d3ee !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #a5f3fc; }
+.pframe-3 { --trim-c:#bae6fd; border: 2.5px double #38bdf8 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #bae6fd; }
+.pframe-4 { --trim-c:#fecdd3; border: 2.5px solid #fb7185 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #fecdd3; }
+.pframe-5 { --trim-c:#fed7aa; border: 2.5px dashed #f97316 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #fed7aa; }
+.pframe-6 { --trim-c:#ecfccb; border: 2.5px groove #84cc16 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #ecfccb; }
+.pframe-7 { --trim-c:#a7f3d0; border: 2.5px solid #10b981 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #a7f3d0; }
+.pframe-8 { --trim-c:#fbcfe8; border: 2.5px double #f472b6 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #fbcfe8; }
+.pframe-9 { --trim-c:#fda4af; border: 2.5px ridge #e11d48 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #fda4af; }
+.pframe-10 { --trim-c:#e0f2fe; border: 2.5px solid #7dd3fc !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #e0f2fe; }
+.pframe-11 { --trim-c:#fef9c3; border: 2.5px double #fde047 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #fef9c3; }
+.pframe-12 { --trim-c:#fae8ff; border: 2.5px dashed #c026d3 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #fae8ff; }
+.pframe-13 { --trim-c:#e2e8f0; border: 2.5px groove #94a3b8 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #e2e8f0; }
+.pframe-14 { --trim-c:#bfdbfe; border: 2.5px solid #2563eb !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #bfdbfe; }
+.pframe-15 { --trim-c:#fbcfe8; border: 2.5px dotted #ec4899 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #fbcfe8; }
+.pframe-16 { --trim-c:#fde68a; border: 2.5px ridge #d97706 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #fde68a; }
+.pframe-17 { --trim-c:#e9d5ff; border: 2.5px solid #a855f7 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #e9d5ff; }
+.pframe-18 { --trim-c:#fef3c7; border: 2.5px double #fbbf24 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #fef3c7; }
+.pframe-19 { --trim-c:#fef08a; border: 2.5px groove #eab308 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #fef08a; }
+.pframe-20 { --trim-c:#ffe4e6; border: 2.5px double #f43f5e !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #ffe4e6; }
+.pframe-21 { --trim-c:#cffafe; border: 2.5px dashed #06b6d4 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #cffafe; }
+.pframe-22 { --trim-c:#ddd6fe; border: 2.5px ridge #8b5cf6 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #ddd6fe; }
+.pframe-23 { --trim-c:#99f6e4; border: 2.5px solid #14b8a6 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #99f6e4; }
+.pframe-24 { --trim-c:#ffedd5; border: 2.5px double #f97316 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #ffedd5; }
+.pframe-25 { --trim-c:#bae6fd; border: 2.5px groove #0ea5e9 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #bae6fd; }
+.pframe-26 { --trim-c:#f5d0fe; border: 2.5px dashed #e879f9 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #f5d0fe; }
+.pframe-27 { --trim-c:#fecaca; border: 2.5px ridge #ef4444 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #fecaca; }
+.pframe-28 { --trim-c:#ffffff; border: 2.5px double #fde047 !important; box-shadow: 0 0 0 2px rgba(15,23,42,0.85), 0 0 0 3.5px #ffffff; }
+
+        /* === NIK RAMKALARI: 28 TA ZARBLI + 10 TA ODDIY (PREMIUMSIZ) === */
+        @keyframes nickBeam {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        [class*="pnick-"] {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 9.5px;
+            line-height: 1.15;
+            position: relative;
+        }
+        /* Chat ichida nik ramkalar ixcham va har doim aniq ko'rinadigan */
+        #chat-list [class*="pnick-"],
+        #chat-list .nick-modest,
+        #chat-list .nick-frame-none,
+        #chat-list [class*="nick-frame-"] {
+            font-size: 9.5px !important;
+            padding: 1.5px 6px !important;
+            line-height: 1.15 !important;
+            max-width: 145px !important;
+            color: #ffffff !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            background-clip: padding-box !important;
+        }
+        [class*="pnick-"]:not([class*="pnick-plain-"]) {
+            background-size: 220% 220%;
+            animation: nickBeam 3.2s ease infinite;
+        }
+    
+.pnick-1 { background-image: linear-gradient(115deg, #090d16 0%, #facc15 48%, #f97316 100%); border: 1.5px solid #fef08a; color: #ffffff; box-shadow: 0 0 10px #facc1580; }
+.pnick-2 { background-image: linear-gradient(115deg, #090d16 0%, #22d3ee 48%, #6366f1 100%); border: 1.5px dashed #a5f3fc; color: #ffffff; box-shadow: 0 0 10px #22d3ee80; }
+.pnick-3 { background-image: linear-gradient(115deg, #090d16 0%, #38bdf8 48%, #e879f9 100%); border: 1.5px double #e0f2fe; color: #ffffff; box-shadow: 0 0 10px #38bdf880; }
+.pnick-4 { background-image: linear-gradient(115deg, #090d16 0%, #fb7185 48%, #f43f5e 100%); border: 1.5px solid #fecdd3; color: #ffffff; box-shadow: 0 0 10px #fb718580; }
+.pnick-5 { background-image: linear-gradient(115deg, #090d16 0%, #f97316 48%, #ef4444 100%); border: 1.5px dashed #fed7aa; color: #ffffff; box-shadow: 0 0 10px #f9731680; }
+.pnick-6 { background-image: linear-gradient(115deg, #090d16 0%, #84cc16 48%, #14b8a6 100%); border: 1.5px groove #ecfccb; color: #ffffff; box-shadow: 0 0 10px #84cc1680; }
+.pnick-7 { background-image: linear-gradient(115deg, #090d16 0%, #10b981 48%, #06b6d4 100%); border: 1.5px solid #a7f3d0; color: #ffffff; box-shadow: 0 0 10px #10b98180; }
+.pnick-8 { background-image: linear-gradient(115deg, #090d16 0%, #f472b6 48%, #c084fc 100%); border: 1.5px double #fbcfe8; color: #ffffff; box-shadow: 0 0 10px #f472b680; }
+.pnick-9 { background-image: linear-gradient(115deg, #090d16 0%, #e11d48 48%, #fbbf24 100%); border: 1.5px ridge #fda4af; color: #ffffff; box-shadow: 0 0 10px #e11d4880; }
+.pnick-10 { background-image: linear-gradient(115deg, #090d16 0%, #7dd3fc 48%, #818cf8 100%); border: 1.5px solid #f0f9ff; color: #ffffff; box-shadow: 0 0 10px #7dd3fc80; }
+.pnick-11 { background-image: linear-gradient(115deg, #090d16 0%, #fde047 48%, #a855f7 100%); border: 1.5px double #fef9c3; color: #ffffff; box-shadow: 0 0 10px #fde04780; }
+.pnick-12 { background-image: linear-gradient(115deg, #090d16 0%, #c026d3 48%, #fb7185 100%); border: 1.5px dashed #fae8ff; color: #ffffff; box-shadow: 0 0 10px #c026d380; }
+.pnick-13 { background-image: linear-gradient(115deg, #090d16 0%, #94a3b8 48%, #38bdf8 100%); border: 1.5px groove #f8fafc; color: #ffffff; box-shadow: 0 0 10px #94a3b880; }
+.pnick-14 { background-image: linear-gradient(115deg, #090d16 0%, #2563eb 48%, #22d3ee 100%); border: 1.5px solid #bfdbfe; color: #ffffff; box-shadow: 0 0 10px #2563eb80; }
+.pnick-15 { background-image: linear-gradient(115deg, #090d16 0%, #ec4899 48%, #facc15 100%); border: 1.5px dotted #fbcfe8; color: #ffffff; box-shadow: 0 0 10px #ec489980; }
+.pnick-16 { background-image: linear-gradient(115deg, #090d16 0%, #d97706 48%, #ef4444 100%); border: 1.5px ridge #fde68a; color: #ffffff; box-shadow: 0 0 10px #d9770680; }
+.pnick-17 { background-image: linear-gradient(115deg, #090d16 0%, #a855f7 48%, #22d3ee 100%); border: 1.5px solid #e9d5ff; color: #ffffff; box-shadow: 0 0 10px #a855f780; }
+.pnick-18 { background-image: linear-gradient(115deg, #090d16 0%, #fbbf24 48%, #fb7185 100%); border: 1.5px double #fef3c7; color: #ffffff; box-shadow: 0 0 10px #fbbf2480; }
+.pnick-19 { background-image: linear-gradient(115deg, #090d16 0%, #eab308 48%, #10b981 100%); border: 1.5px groove #fef08a; color: #ffffff; box-shadow: 0 0 10px #eab30880; }
+.pnick-20 { background-image: linear-gradient(115deg, #090d16 0%, #f43f5e 48%, #38bdf8 100%); border: 1.5px double #ffe4e6; color: #ffffff; box-shadow: 0 0 10px #f43f5e80; }
+.pnick-21 { background-image: linear-gradient(115deg, #090d16 0%, #06b6d4 48%, #facc15 100%); border: 1.5px dashed #cffafe; color: #ffffff; box-shadow: 0 0 10px #06b6d480; }
+.pnick-22 { background-image: linear-gradient(115deg, #090d16 0%, #8b5cf6 48%, #f43f5e 100%); border: 1.5px ridge #ddd6fe; color: #ffffff; box-shadow: 0 0 10px #8b5cf680; }
+.pnick-23 { background-image: linear-gradient(115deg, #090d16 0%, #14b8a6 48%, #eab308 100%); border: 1.5px solid #99f6e4; color: #ffffff; box-shadow: 0 0 10px #14b8a680; }
+.pnick-24 { background-image: linear-gradient(115deg, #090d16 0%, #f97316 48%, #a855f7 100%); border: 1.5px double #ffedd5; color: #ffffff; box-shadow: 0 0 10px #f9731680; }
+.pnick-25 { background-image: linear-gradient(115deg, #090d16 0%, #0ea5e9 48%, #10b981 100%); border: 1.5px groove #bae6fd; color: #ffffff; box-shadow: 0 0 10px #0ea5e980; }
+.pnick-26 { background-image: linear-gradient(115deg, #090d16 0%, #e879f9 48%, #facc15 100%); border: 1.5px dashed #f5d0fe; color: #ffffff; box-shadow: 0 0 10px #e879f980; }
+.pnick-27 { background-image: linear-gradient(115deg, #090d16 0%, #ef4444 48%, #06b6d4 100%); border: 1.5px ridge #fecaca; color: #ffffff; box-shadow: 0 0 10px #ef444480; }
+.pnick-28 { background-image: linear-gradient(115deg, #090d16 0%, #fde047 48%, #ec4899 100%); border: 1.5px double #ffffff; color: #ffffff; box-shadow: 0 0 10px #fde04780; }
+.pnick-plain-1 { background: rgba(30,41,59,0.85); border: 1px solid rgba(148,163,184,0.65); color: #e2e8f0; }
+.pnick-plain-2 { background: rgba(15,23,42,0.85); border: 1px solid rgba(56,189,248,0.65); color: #bae6fd; }
+.pnick-plain-3 { background: rgba(24,24,27,0.85); border: 1px solid rgba(250,204,21,0.6); color: #fef08a; }
+.pnick-plain-4 { background: rgba(30,27,75,0.85); border: 1px solid rgba(167,139,250,0.65); color: #ddd6fe; }
+.pnick-plain-5 { background: rgba(6,78,59,0.8); border: 1px solid rgba(52,211,153,0.6); color: #a7f3d0; }
+.pnick-plain-6 { background: rgba(76,5,25,0.8); border: 1px solid rgba(251,113,133,0.6); color: #fecdd3; }
+.pnick-plain-7 { background: rgba(120,53,15,0.8); border: 1px solid rgba(251,146,60,0.6); color: #fed7aa; }
+.pnick-plain-8 { background: rgba(17,24,39,0.85); border: 1px dashed rgba(156,163,175,0.7); color: #f3f4f6; }
+.pnick-plain-9 { background: rgba(19,78,74,0.8); border: 1px solid rgba(45,212,191,0.6); color: #99f6e4; }
+.pnick-plain-10 { background: rgba(49,46,129,0.8); border: 1px solid rgba(129,140,248,0.65); color: #c7d2fe; }
+    
