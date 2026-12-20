@@ -11,8 +11,8 @@ window.ONLINE_CONFIG = {
 
     // Supabase -> Settings -> API Keys dan olingan Project URL va anon/publishable kalit!
     // MUHIM: service_role (secret) kalitini HECH QACHON bu yerga qo'ymang!
-    SUPABASE_URL: "",
-    SUPABASE_ANON_KEY: "",
+    SUPABASE_URL: "https://aenlfqeuafzprpmpxyvq.supabase.co/rest/v1/",
+    SUPABASE_ANON_KEY: "sb_publishable_k4DcsUU3r34QAt3WMzVWmg_U4S4Lqxn",
 
     // Admin (ID 1) sozlamalari (@ belgisiz!)
     ADMIN_TG_USERNAME: "Jm_1415",
