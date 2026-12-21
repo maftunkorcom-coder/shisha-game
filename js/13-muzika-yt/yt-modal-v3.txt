@@ -1,0 +1,1097 @@
+"use strict";
+// === YouTube musiqa modali (V3) ===
+// HTML/CSS va events.js bilan 100% mos
+// Qidiruv tartibi:
+//   1) YouTube link / 11-belgili video ID (oEmbed / noembed)
+//   2) Sozlangan proxy URL (GAME_CONFIG.ytProxySearchUrl yoki localStorage)
+//   3) Vercel /api/yt-search (bir xil domenda mavjud bo'lsa avtomatik ishlaydi)
+//   4) YouTube Data API v3 kaliti (GAME_CONFIG.ytApiKey yoki Admin tugmasi orqali)
+//   5) Ko'p serverli Piped / Invidious zaxira qidiruvi (kalitsiz sinab ko'rish)
+//   6) Lokal katalog, sevimlilar, tarix va stolda qo'yilgan qo'shiqlar keshi
+
+const YT_RECENT_KEY = "shisha_v18_yt_recent";
+const YT_POPULAR_KEY = "shisha_v18_yt_popular";
+const YT_FAVS_KEY = "shisha_v18_yt_favorites";
+const YT_CATALOG_KEY = "shisha_v18_yt_catalog";
+const YT_API_KEY_STORAGE = "shisha_yt_api_key";
+const YT_PROXY_URL_STORAGE = "shisha_yt_proxy_url";
+
+// Kalitsiz ishlashi mumkin bo'lgan ommaviy mirrorlar (ishlamasa avtomatik keyingisiga o'tadi)
+const YT_PIPED_MIRRORS = [
+    "https://pipedapi.kavin.rocks",
+    "https://api.piped.private.coffee",
+    "https://pipedapi.adminforge.de"
+];
+const YT_INVIDIOUS_MIRRORS = [
+    "https://inv.nadeko.net",
+    "https://invidious.nerdvpn.de",
+    "https://invidious.jing.rocks",
+    "https://yt.artemislena.eu"
+];
+
+let _ytTab = "popular";
+let _ytItems = [];
+let _ytNextToken = "";
+let _ytLoading = false;
+let _ytReqSeq = 0;
+let _ytSearchTimer = null;
+let _ytActiveAbort = null;
+let _ytSelectedItem = null;
+let _ytLockUntilCache = 0;
+let _ytLockTimer = null;
+let _ytSameOriginApiDead = false;
+let _ytLastSearchMeta = { source: "", errorCode: "", errorMsg: "" };
+const _ytSearchCache = new Map();
+
+function _ytState() {
+    if (typeof GAME_STATE !== "undefined" && GAME_STATE) return GAME_STATE;
+    if (!window.GAME_STATE) {
+        window.GAME_STATE = {
+            activeTable: 1,
+            isAdmin: false,
+            currentUser: { name: "O'yinchi", hearts: 0 }
+        };
+    }
+    return window.GAME_STATE;
+}
+
+function _ytConfig() {
+    if (typeof GAME_CONFIG !== "undefined" && GAME_CONFIG) return GAME_CONFIG;
+    return window.GAME_CONFIG || {};
+}
+
+function _ytEsc(str) {
+    if (typeof escapeHtml === "function") return escapeHtml(String(str == null ? "" : str));
+    return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function _ytSafeHttp(u) {
+    if (typeof isSafeHttpUrl === "function") {
+        try { return Boolean(isSafeHttpUrl(u)); } catch (_) {}
+    }
+    return /^https?:\/\/[^\s<>"']+$/i.test(String(u || "").trim());
+}
+
+function _ytToast(msg) {
+    try {
+        if (typeof showToast === "function") showToast(msg);
+    } catch (_) {}
+}
+
+function _ytStorageGet(key) {
+    try { return String(localStorage.getItem(key) || "").trim(); } catch (_) { return ""; }
+}
+
+function _ytStorageSet(key, val) {
+    try {
+        if (val) localStorage.setItem(key, String(val));
+        else localStorage.removeItem(key);
+    } catch (_) {}
+}
+
+function _ytOpenExternal(url) {
+    const clean = String(url || "").trim();
+    if (!/^https:\/\/[^\s<>"']+$/i.test(clean)) return;
+    try {
+        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === "function") {
+            window.Telegram.WebApp.openLink(clean);
+            return;
+        }
+    } catch (_) {}
+    try {
+        window.open(clean, "_blank", "noopener,noreferrer");
+    } catch (_) {}
+}
+
+function _ytExtractId(raw) {
+    if (typeof extractYtVideoId === "function") {
+        try {
+            const id = extractYtVideoId(raw);
+            if (id) return id;
+        } catch (_) {}
+    }
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    const m = s.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/|music\.youtube\.com\/watch\?(?:[^#\s]*&)?v=)([A-Za-z0-9_-]{11})(?=[&#?/\s]|$)/i);
+    if (m && m[1]) return m[1];
+    return "";
+}
+
+function _ytIsUrlLike(raw) {
+    return /https?:\/\/|youtu\.be|youtube\.com/i.test(String(raw || ""));
+}
+
+function _ytFormatSec(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+}
+
+function _ytParseIsoDuration(iso) {
+    const m = String(iso || "").match(/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
+    if (!m) return "YT";
+    const total =
+        Number(m[1] || 0) * 86400 +
+        Number(m[2] || 0) * 3600 +
+        Number(m[3] || 0) * 60 +
+        Number(m[4] || 0);
+    return total > 0 ? _ytFormatSec(total) : "YT";
+}
+
+function _ytDurationToSec(dur) {
+    if (typeof dur === "number" && Number.isFinite(dur) && dur > 0) return Math.floor(dur);
+    const s = String(dur || "").trim();
+    if (!s || !/^\d{1,2}(:\d{2}){1,2}$/.test(s)) return 0;
+    const parts = s.split(":").map(Number);
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    return 0;
+}
+
+function _ytNormalizeItem(it) {
+    if (!it || typeof it !== "object") return null;
+    if (it.type && it.type !== "stream" && it.type !== "video") return null;
+
+    let rawId = it.id;
+    if (rawId && typeof rawId === "object") rawId = rawId.videoId || "";
+    if (!rawId && it.videoId) rawId = it.videoId;
+    if (!rawId && it.url) rawId = it.url;
+    const id = _ytExtractId(rawId);
+    if (!id) return null;
+
+    const rawTitle = (it.title || (it.snippet && it.snippet.title) || `YouTube video (${id})`).toString().trim();
+    const author = (it.author || it.uploaderName || (it.snippet && it.snippet.channelTitle) || "").toString().trim();
+    let dur = "";
+    if (typeof it.duration === "string" && it.duration.trim()) {
+        dur = it.duration.trim();
+    } else if (typeof it.duration === "number" && it.duration > 0) {
+        dur = _ytFormatSec(it.duration);
+    } else if (typeof it.lengthSeconds === "number" && it.lengthSeconds > 0) {
+        dur = _ytFormatSec(it.lengthSeconds);
+    } else if (it.contentDetails && it.contentDetails.duration) {
+        dur = _ytParseIsoDuration(it.contentDetails.duration);
+    } else {
+        dur = "YT";
+    }
+    return {
+        id,
+        title: rawTitle || `YouTube video (${id})`,
+        author,
+        duration: dur
+    };
+}
+
+function getYtCost() {
+    const raw = _ytConfig().ytCostHearts;
+    if (raw === undefined || raw === null || raw === "") return 9;
+    const n = Number(raw);
+    return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 9;
+}
+
+function getYtCooldownSec() {
+    const raw = _ytConfig().ytCooldownSec;
+    if (raw === undefined || raw === null || raw === "") return 60;
+    const n = Number(raw);
+    return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 60;
+}
+
+function _ytBasePopularTracks() {
+    if (typeof YT_POPULAR_TRACKS !== "undefined" && Array.isArray(YT_POPULAR_TRACKS)) {
+        return YT_POPULAR_TRACKS;
+    }
+    if (Array.isArray(window.YT_POPULAR_TRACKS)) return window.YT_POPULAR_TRACKS;
+    return [];
+}
+
+function _ytMergeUnique(lists) {
+    const merged = [];
+    const seen = new Set();
+    lists.forEach(arr => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(raw => {
+            const it = _ytNormalizeItem(raw);
+            if (it && !seen.has(it.id)) {
+                seen.add(it.id);
+                merged.push(it);
+            }
+        });
+    });
+    return merged;
+}
+
+function _ytGetConfiguredApiKey() {
+    const cfg = _ytConfig();
+    const candidates = [
+        cfg.ytApiKey,
+        cfg.youtubeApiKey,
+        window.YT_API_KEY,
+        _ytStorageGet(YT_API_KEY_STORAGE)
+    ];
+    for (let i = 0; i < candidates.length; i++) {
+        const val = String(candidates[i] || "").trim();
+        if (val.length >= 20) return val;
+    }
+    return "";
+}
+
+function _ytGetConfiguredProxyUrl() {
+    const cfg = _ytConfig();
+    const candidates = [
+        cfg.ytProxySearchUrl,
+        window.YT_SEARCH_PROXY_URL,
+        _ytStorageGet(YT_PROXY_URL_STORAGE)
+    ];
+    for (let i = 0; i < candidates.length; i++) {
+        const val = String(candidates[i] || "").trim();
+        if (_ytSafeHttp(val)) return val;
+    }
+    return "";
+}
+
+function getYtLockKey() {
+    const tbl = String(_ytState().activeTable || 1).trim();
+    return `shisha_v18_table_${tbl}_yt_lock`;
+}
+
+function refreshYtLockCache() {
+    try {
+        _ytLockUntilCache = Number(localStorage.getItem(getYtLockKey()) || 0) || 0;
+    } catch (_) {
+        _ytLockUntilCache = 0;
+    }
+}
+
+function getYtRemainingMs() {
+    if (Boolean(_ytState().isAdmin)) return 0;
+    return Math.max(0, _ytLockUntilCache - Date.now());
+}
+
+function stopYtLockTimer() {
+    if (_ytLockTimer) {
+        clearInterval(_ytLockTimer);
+        _ytLockTimer = null;
+    }
+}
+
+function startYtLockTimerIfNeeded() {
+    stopYtLockTimer();
+    const bd = document.getElementById("smBackdrop");
+    const cb = document.getElementById("smCBackdrop");
+    const isOpen = (bd && bd.classList.contains("open")) || (cb && cb.classList.contains("open"));
+    if (!isOpen) return;
+    syncYtLockUI();
+    if (getYtRemainingMs() > 0) {
+        _ytLockTimer = setInterval(() => {
+            syncYtLockUI();
+            if (getYtRemainingMs() <= 0) stopYtLockTimer();
+        }, 1000);
+    }
+}
+
+function syncYtLockUI() {
+    const remMs = getYtRemainingMs();
+    const sec = Math.ceil(remMs / 1000);
+    const badge = document.getElementById("smLockBadge");
+    const putBtn = document.getElementById("smPut");
+    const cost = getYtCost();
+    const isAdm = Boolean(_ytState().isAdmin);
+
+    if (remMs > 0 && !isAdm) {
+        if (badge) { badge.classList.add("on"); badge.textContent = `⏳ ${sec}s`; }
+        if (putBtn) { putBtn.disabled = true; putBtn.textContent = `${sec} s kuting`; }
+    } else {
+        if (badge) badge.classList.remove("on");
+        if (putBtn) {
+            putBtn.disabled = false;
+            putBtn.textContent = (isAdm || cost === 0) ? "Qo'yish" : `Qo'yish (${cost} ♥️)`;
+        }
+    }
+}
+
+function ytReadArr(key) {
+    try {
+        const v = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(v) ? v : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function ytWriteArr(key, val) {
+    try {
+        localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+}
+
+function ytSaveCatalogItem(item) {
+    const norm = _ytNormalizeItem(item);
+    if (!norm) return;
+    const cat = _ytMergeUnique([[norm], ytReadArr(YT_CATALOG_KEY)]);
+    ytWriteArr(YT_CATALOG_KEY, cat.slice(0, 150));
+}
+
+function ytIsFavorite(id) {
+    const clean = _ytExtractId(id);
+    if (!clean) return false;
+    return ytReadArr(YT_FAVS_KEY).some(x => x && _ytExtractId(x.id) === clean);
+}
+
+function toggleYtFavorite(id) {
+    const cleanId = _ytExtractId(id);
+    if (!cleanId) return;
+    const pool = _ytMergeUnique([
+        _ytItems,
+        _ytBasePopularTracks(),
+        ytReadArr(YT_POPULAR_KEY),
+        ytReadArr(YT_CATALOG_KEY),
+        ytReadArr(YT_RECENT_KEY),
+        ytReadArr(YT_FAVS_KEY)
+    ]);
+    const item = pool.find(x => x && x.id === cleanId);
+    if (!item) return;
+
+    let favs = _ytMergeUnique([ytReadArr(YT_FAVS_KEY)]);
+    const exists = favs.some(x => x && x.id === cleanId);
+    if (exists) {
+        favs = favs.filter(x => x && x.id !== cleanId);
+        _ytToast("Sevimlilardan olib tashlandi");
+    } else {
+        favs.unshift(item);
+        _ytToast("★ Sevimlilarga qo'shildi");
+    }
+    ytWriteArr(YT_FAVS_KEY, favs.slice(0, 80));
+
+    if (_ytTab === "favorites") {
+        _ytItems = favs;
+        const emptyEl = document.getElementById("smEmpty");
+        if (emptyEl) {
+            emptyEl.style.display = _ytItems.length ? "none" : "block";
+            emptyEl.textContent = "Sevimlilar ro'yxati bo'sh.";
+        }
+    }
+    renderYtGrid();
+}
+
+function ytThumb(id) {
+    const clean = _ytExtractId(id);
+    return clean ? `https://i.ytimg.com/vi/${clean}/mqdefault.jpg` : "";
+}
+
+async function _ytFetchJson(url, timeoutMs, outerSignal) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const onOuterAbort = () => { if (ctrl) ctrl.abort(); };
+    if (outerSignal && ctrl) {
+        if (outerSignal.aborted) throw new Error("ABORTED");
+        outerSignal.addEventListener("abort", onOuterAbort, { once: true });
+    }
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+        const res = await fetch(url, {
+            signal: ctrl ? ctrl.signal : undefined,
+            headers: { Accept: "application/json" }
+        });
+        const text = await res.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch (_) {}
+        return { ok: res.ok, status: res.status, data };
+    } finally {
+        if (timer) clearTimeout(timer);
+        if (outerSignal) outerSignal.removeEventListener("abort", onOuterAbort);
+    }
+}
+
+async function _ytFetchOEmbed(videoId, outerSignal) {
+    const clean = _ytExtractId(videoId);
+    if (!clean) return null;
+    const watchUrl = "https://www.youtube.com/watch?v=" + clean;
+    const endpoints = [
+        `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`,
+        `https://noembed.com/embed?url=${encodeURIComponent(watchUrl)}`
+    ];
+    for (let i = 0; i < endpoints.length; i++) {
+        try {
+            const r = await _ytFetchJson(endpoints[i], 4000, outerSignal);
+            if (r.ok && r.data && r.data.title && !r.data.error) {
+                return {
+                    id: clean,
+                    title: String(r.data.title).trim(),
+                    author: String(r.data.author_name || "").trim(),
+                    duration: "YT"
+                };
+            }
+        } catch (_) {}
+    }
+    return null;
+}
+
+async function _ytProxyFetch(proxyUrl, query, token, outerSignal) {
+    const sep = proxyUrl.includes("?") ? "&" : "?";
+    const url = `${proxyUrl}${sep}q=${encodeURIComponent(query)}&limit=15${token ? `&pageToken=${encodeURIComponent(token)}` : ""}`;
+    const r = await _ytFetchJson(url, 7000, outerSignal);
+    if (!r.ok) {
+        const err = new Error((r.data && r.data.error) || `HTTP_${r.status}`);
+        err.status = r.status;
+        err.code = (r.data && r.data.code) || "";
+        throw err;
+    }
+    const data = r.data;
+    const rawList = Array.isArray(data)
+        ? data
+        : (data && Array.isArray(data.items) ? data.items : (data && Array.isArray(data.videos) ? data.videos : []));
+    return {
+        items: _ytMergeUnique([rawList]),
+        nextPageToken: (data && (data.nextPageToken || data.nextpage)) ? String(data.nextPageToken || data.nextpage) : ""
+    };
+}
+
+async function _ytDataApiV3Fetch(apiKey, query, token, outerSignal) {
+    const params = [
+        "part=snippet",
+        "type=video",
+        "videoEmbeddable=true",
+        "maxResults=15",
+        `q=${encodeURIComponent(query)}`,
+        `key=${encodeURIComponent(apiKey)}`
+    ];
+    if (token) params.push(`pageToken=${encodeURIComponent(token)}`);
+    const searchUrl = "https://www.googleapis.com/youtube/v3/search?" + params.join("&");
+    const r = await _ytFetchJson(searchUrl, 7000, outerSignal);
+    if (!r.ok || !r.data) {
+        const apiErr = r.data && r.data.error && Array.isArray(r.data.error.errors) && r.data.error.errors[0];
+        const reason = (apiErr && apiErr.reason) || `HTTP_${r.status}`;
+        const err = new Error((r.data && r.data.error && r.data.error.message) || reason);
+        err.code = reason;
+        throw err;
+    }
+
+    const baseItems = _ytMergeUnique([r.data.items || []]);
+    // Davomiylik (contentDetails) olish — qo'shimcha 1 birlik quota sarflaydi
+    if (baseItems.length) {
+        try {
+            const ids = baseItems.map(x => x.id).join(",");
+            const dUrl = `https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${encodeURIComponent(ids)}&key=${encodeURIComponent(apiKey)}`;
+            const dr = await _ytFetchJson(dUrl, 4500, outerSignal);
+            if (dr.ok && dr.data && Array.isArray(dr.data.items)) {
+                const durMap = new Map();
+                dr.data.items.forEach(v => {
+                    if (v && v.id && v.contentDetails && v.contentDetails.duration) {
+                        durMap.set(v.id, _ytParseIsoDuration(v.contentDetails.duration));
+                    }
+                });
+                baseItems.forEach(it => {
+                    if (durMap.has(it.id)) it.duration = durMap.get(it.id);
+                });
+            }
+        } catch (_) {}
+    }
+
+    return {
+        items: baseItems,
+        nextPageToken: r.data.nextPageToken ? String(r.data.nextPageToken) : ""
+    };
+}
+
+async function _ytMirrorSearchSingle(endpoint, kind, query, outerSignal) {
+    const url = kind === "piped"
+        ? `${endpoint}/search?q=${encodeURIComponent(query)}&filter=videos`
+        : `${endpoint}/api/v1/search?q=${encodeURIComponent(query)}&type=video`;
+    const r = await _ytFetchJson(url, 4200, outerSignal);
+    if (!r.ok || !r.data) throw new Error("MIRROR_FAIL");
+    const rawList = Array.isArray(r.data)
+        ? r.data
+        : (Array.isArray(r.data.items) ? r.data.items : []);
+    const items = _ytMergeUnique([rawList]);
+    if (!items.length) throw new Error("MIRROR_EMPTY");
+    return { items: items.slice(0, 18), nextPageToken: "" };
+}
+
+async function _ytPublicMirrorsSearch(query, outerSignal) {
+    const jobs = [];
+    YT_PIPED_MIRRORS.forEach(base => {
+        jobs.push(_ytMirrorSearchSingle(base, "piped", query, outerSignal));
+    });
+    YT_INVIDIOUS_MIRRORS.forEach(base => {
+        jobs.push(_ytMirrorSearchSingle(base, "invidious", query, outerSignal));
+    });
+    if (typeof Promise.any === "function") {
+        return await Promise.any(jobs);
+    }
+    // Eski WebView uchun sequential fallback
+    for (let i = 0; i < jobs.length; i++) {
+        try {
+            const res = await jobs[i];
+            if (res && res.items && res.items.length) return res;
+        } catch (_) {}
+    }
+    throw new Error("ALL_MIRRORS_FAILED");
+}
+
+function _ytLocalSearch(query) {
+    const low = String(query || "").trim().toLowerCase();
+    const pool = _ytMergeUnique([
+        _ytBasePopularTracks(),
+        ytReadArr(YT_POPULAR_KEY),
+        ytReadArr(YT_CATALOG_KEY),
+        ytReadArr(YT_FAVS_KEY),
+        ytReadArr(YT_RECENT_KEY)
+    ]);
+    if (!low) return pool;
+    const words = low.split(/\s+/).filter(Boolean);
+    return pool.filter(t => {
+        const hay = `${t.title || ""} ${t.author || ""}`.toLowerCase();
+        return words.every(w => hay.includes(w));
+    });
+}
+
+function _ytCacheResults(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    const merged = _ytMergeUnique([items, ytReadArr(YT_CATALOG_KEY)]);
+    ytWriteArr(YT_CATALOG_KEY, merged.slice(0, 150));
+}
+
+async function ytGlobalSearch(query, token = "", outerSignal = null) {
+    const q = String(query || "").trim();
+    _ytLastSearchMeta = { source: "", errorCode: "", errorMsg: "" };
+
+    if (!q) {
+        _ytLastSearchMeta.source = "local";
+        return { items: _ytLocalSearch(""), nextPageToken: "" };
+    }
+
+    // 1) Foydalanuvchi YouTube havola yoki 11-belgili ID tashlagan bo'lsa — darhol o'qiymiz
+    const extractedId = _ytExtractId(q);
+    if (extractedId && (_ytIsUrlLike(q) || /^[A-Za-z0-9_-]{11}$/.test(q))) {
+        const meta = await _ytFetchOEmbed(extractedId, outerSignal);
+        const directItem = meta || {
+            id: extractedId,
+            title: `YouTube video (${extractedId})`,
+            author: "",
+            duration: "YT"
+        };
+        _ytLastSearchMeta.source = "link";
+        if (_ytIsUrlLike(q)) {
+            ytSaveCatalogItem(directItem);
+            return { items: [directItem], nextPageToken: "" };
+        }
+        const localHits = _ytLocalSearch(q);
+        if (meta) {
+            ytSaveCatalogItem(directItem);
+            return { items: _ytMergeUnique([[directItem], localHits]), nextPageToken: "" };
+        }
+        if (localHits.length) return { items: _ytMergeUnique([localHits, [directItem]]), nextPageToken: "" };
+        return { items: [directItem], nextPageToken: "" };
+    }
+
+    // Qidiruv keshi (15 daqiqa) — quota va internetni tejaydi
+    const cacheKey = `${q.toLowerCase()}|${token}`;
+    const cached = _ytSearchCache.get(cacheKey);
+    if (cached && (Date.now() - cached.ts) < 15 * 60 * 1000) {
+        _ytLastSearchMeta.source = cached.source || "cache";
+        return { items: cached.items, nextPageToken: cached.nextPageToken || "" };
+    }
+
+    // 2) Sozlangan tashqi Proxy Search URL (eng ishonchli variant)
+    const proxyUrl = _ytGetConfiguredProxyUrl();
+    if (proxyUrl) {
+        try {
+            const proxyRes = await _ytProxyFetch(proxyUrl, q, token, outerSignal);
+            _ytLastSearchMeta.source = "proxy";
+            _ytSearchCache.set(cacheKey, { ...proxyRes, ts: Date.now(), source: "proxy" });
+            _ytCacheResults(proxyRes.items);
+            return proxyRes;
+        } catch (err) {
+            if (outerSignal && outerSignal.aborted) throw err;
+            _ytLastSearchMeta.errorCode = err.code || "PROXY_ERR";
+            _ytLastSearchMeta.errorMsg = "Proxy qidiruv serveri javob bermadi";
+        }
+    }
+
+    // 3) Bir xil domendagi Vercel serverless endpoint (/api/yt-search)
+    if (!_ytSameOriginApiDead && window.location && /^https?:$/i.test(window.location.protocol)) {
+        try {
+            const sameOriginRes = await _ytProxyFetch("/api/yt-search", q, token, outerSignal);
+            _ytLastSearchMeta.source = "vercel-api";
+            _ytSearchCache.set(cacheKey, { ...sameOriginRes, ts: Date.now(), source: "vercel-api" });
+            _ytCacheResults(sameOriginRes.items);
+            return sameOriginRes;
+        } catch (err) {
+            if (outerSignal && outerSignal.aborted) throw err;
+            if (err && (err.status === 404 || err.status === 405 || err.status === 501)) {
+                _ytSameOriginApiDead = true;
+            } else if (err && err.code) {
+                _ytLastSearchMeta.errorCode = err.code;
+                _ytLastSearchMeta.errorMsg = err.message || "";
+            }
+        }
+    }
+
+    // 4) YouTube Data API v3 kaliti (config yoki Admin panel orqali kiritilgan)
+    const apiKey = _ytGetConfiguredApiKey();
+    if (apiKey) {
+        try {
+            const v3Res = await _ytDataApiV3Fetch(apiKey, q, token, outerSignal);
+            _ytLastSearchMeta.source = "youtube-v3";
+            _ytSearchCache.set(cacheKey, { ...v3Res, ts: Date.now(), source: "youtube-v3" });
+            _ytCacheResults(v3Res.items);
+            return v3Res;
+        } catch (err) {
+            if (outerSignal && outerSignal.aborted) throw err;
+            const code = String(err.code || "");
+            _ytLastSearchMeta.errorCode = code || "API_ERR";
+            if (/quota/i.test(code)) {
+                _ytLastSearchMeta.errorMsg = "YouTube API kunlik limiti tugagan";
+            } else if (/keyInvalid|badRequest/i.test(code)) {
+                _ytLastSearchMeta.errorMsg = "YouTube API kaliti noto'g'ri";
+            } else if (/accessNotConfigured|forbidden/i.test(code)) {
+                _ytLastSearchMeta.errorMsg = "API kalitda YouTube Data API v3 yoqilmagan yoki domen cheklangan";
+            } else {
+                _ytLastSearchMeta.errorMsg = "YouTube API bilan bog'lanishda xatolik";
+            }
+        }
+    }
+
+    // 5) Kalitsiz zaxira qidiruv (ommaviy Piped / Invidious mirrorlar)
+    if (!token) {
+        try {
+            const mirrorRes = await _ytPublicMirrorsSearch(q, outerSignal);
+            _ytLastSearchMeta.source = "mirror";
+            _ytSearchCache.set(cacheKey, { ...mirrorRes, ts: Date.now(), source: "mirror" });
+            _ytCacheResults(mirrorRes.items);
+            return mirrorRes;
+        } catch (err) {
+            if (outerSignal && outerSignal.aborted) throw err;
+            if (!_ytLastSearchMeta.errorCode) {
+                _ytLastSearchMeta.errorCode = "NO_LIVE_SEARCH";
+                _ytLastSearchMeta.errorMsg = "Ochiq qidiruv serverlari hozir javob bermayapti";
+            }
+        }
+    }
+
+    // 6) Lokal katalog, sevimlilar va oldin qo'yilgan qo'shiqlar
+    const localItems = _ytLocalSearch(q);
+    _ytLastSearchMeta.source = localItems.length ? "local" : "none";
+    return { items: localItems, nextPageToken: "" };
+}
+
+function _promptAdminYtApiSetup() {
+    if (!Boolean(_ytState().isAdmin)) return;
+    const current = _ytGetConfiguredApiKey();
+    const entered = window.prompt(
+        "YouTube Data API v3 kalitini kiriting (bo'sh qoldirib OK bossangiz o'chiriladi):\n\nEslatma: barcha o'yinchilarda ishlashi uchun Vercel'da api/yt-search.js + YT_API_KEY qo'yish tavsiya etiladi.",
+        current
+    );
+    if (entered === null) return;
+    const clean = entered.trim();
+    _ytStorageSet(YT_API_KEY_STORAGE, clean);
+    _ytSearchCache.clear();
+    _ytToast(clean ? "YouTube API kaliti saqlandi" : "YouTube API kaliti o'chirildi");
+    loadYtItems(true);
+}
+
+function _bindYtSearchExtras() {
+    const qEl = document.getElementById("smQuery");
+    if (!qEl) return;
+    qEl.placeholder = "Qo'shiq nomi yoki YouTube link...";
+    if (qEl._ytExtrasBound) return;
+    qEl._ytExtrasBound = true;
+
+    qEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            clearTimeout(_ytSearchTimer);
+            loadYtItems(true);
+            try { qEl.blur(); } catch (_) {}
+        }
+    });
+    qEl.addEventListener("paste", () => {
+        setTimeout(() => {
+            const clr = document.getElementById("smClear");
+            if (clr) clr.classList.toggle("on", Boolean(qEl.value.trim()));
+            if (_ytExtractId(qEl.value)) {
+                clearTimeout(_ytSearchTimer);
+                loadYtItems(true);
+            }
+        }, 40);
+    });
+    // HTML'da oninput ulanmagan bo'lsa ham yozgan zahoti ishlashi uchun
+    if (!qEl.hasAttribute("oninput")) {
+        qEl.addEventListener("input", () => onYtSearchInput());
+    }
+}
+
+function openYtMusicModal(initialTab = "popular") {
+    const bd = document.getElementById("smBackdrop");
+    if (bd) bd.classList.add("open");
+    _bindYtSearchExtras();
+    refreshYtLockCache();
+    switchYtTab(initialTab);
+    startYtLockTimerIfNeeded();
+}
+
+function closeYtMusicModal() {
+    if (_ytActiveAbort) {
+        try { _ytActiveAbort.abort(); } catch (_) {}
+        _ytActiveAbort = null;
+    }
+    const bd = document.getElementById("smBackdrop");
+    if (bd) bd.classList.remove("open");
+    const cb = document.getElementById("smCBackdrop");
+    if (!cb || !cb.classList.contains("open")) stopYtLockTimer();
+}
+
+function switchYtTab(tabName) {
+    const safeTab = ["popular", "favorites", "history", "search"].includes(tabName) ? tabName : "popular";
+    _ytTab = safeTab;
+    document.querySelectorAll(".sm-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.ytTab === safeTab);
+    });
+    const headingMap = {
+        popular: "Ommabop kliplar",
+        favorites: "Sevimli musiqalar",
+        history: "Yaqinda qo'yilganlar",
+        search: "YouTube musiqa qidirish"
+    };
+    const headEl = document.getElementById("smHeading");
+    if (headEl) headEl.textContent = headingMap[safeTab] || "Musiqa";
+    const searchBox = document.getElementById("smSearchBox");
+    if (searchBox) searchBox.style.display = safeTab === "search" ? "flex" : "none";
+    const qEl = document.getElementById("smQuery");
+    if (qEl && safeTab !== "search") qEl.value = "";
+    const clr = document.getElementById("smClear");
+    if (clr) clr.classList.toggle("on", Boolean(qEl && qEl.value.trim()));
+    _bindYtSearchExtras();
+    loadYtItems(true);
+    if (safeTab === "search" && qEl) setTimeout(() => { try { qEl.focus(); } catch (_) {} }, 60);
+}
+
+function _renderYtEmptyWithHelper(emptyEl, queryText) {
+    if (!emptyEl) return;
+    emptyEl.style.display = "block";
+
+    if (_ytTab === "favorites") {
+        emptyEl.innerHTML = '<div style="color:#475569;line-height:1.45;">Sevimlilar ro\'yxati bo\'sh. Klip ustidagi ★ tugmasini bosing.</div>';
+        return;
+    }
+    if (_ytTab === "history") {
+        emptyEl.innerHTML = '<div style="color:#475569;line-height:1.45;">Hali qo\'yilgan musiqa yo\'q.</div>';
+        return;
+    }
+    if (_ytTab === "search" && queryText) {
+        const searchUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(queryText);
+        const errHint = _ytLastSearchMeta && _ytLastSearchMeta.errorMsg
+            ? `<div style="margin-bottom:6px;color:#b91c1c;font-weight:700;font-size:12px;">⚠ ${_ytEsc(_ytLastSearchMeta.errorMsg)}</div>`
+            : "";
+        const isAdm = Boolean(_ytState().isAdmin);
+        const admBtn = isAdm
+            ? '<button type="button" id="smAdminApiBtn" style="border:1px solid #334155;background:#1e293b;color:#fff;border-radius:8px;padding:7px 11px;font-size:11.5px;font-weight:700;cursor:pointer;">🔑 API kalit ulash</button>'
+            : "";
+        emptyEl.innerHTML = [
+            '<div style="color:#334155;line-height:1.45;font-size:12.5px;padding:4px 6px;">',
+            errHint,
+            '<div><b>«' + _ytEsc(queryText) + '»</b> bo\'yicha hozircha natija chiqmadi.</div>',
+            '<div style="margin-top:4px;font-size:11.5px;color:#64748b;">Istalgan <b>YouTube linkini</b> (youtu.be/... yoki watch?v=...) shu yerga tashlasangiz, darhol ochilib butun stolda eshitiladi!</div>',
+            '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">',
+            '<button type="button" id="smOpenYtSearchBtn" style="border:0;background:#e11d48;color:#fff;border-radius:8px;padding:7px 12px;font-size:11.5px;font-weight:700;cursor:pointer;">YouTube\'dan topish ↗</button>',
+            admBtn,
+            '</div></div>'
+        ].join("");
+        const btn = document.getElementById("smOpenYtSearchBtn");
+        if (btn) {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                _ytOpenExternal(searchUrl);
+            });
+        }
+        const aBtn = document.getElementById("smAdminApiBtn");
+        if (aBtn) {
+            aBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                _promptAdminYtApiSetup();
+            });
+        }
+        return;
+    }
+
+    emptyEl.innerHTML = _ytTab === "search"
+        ? '<div style="color:#475569;line-height:1.45;font-size:12.5px;">Qo\'shiq nomini yozing yoki istalgan <b>YouTube linkini</b> (https://youtu.be/...) yuqoriga joylashtiring.</div>'
+        : '<div style="color:#475569;line-height:1.45;font-size:12.5px;">Hozircha ommabop kliplar bo\'sh. «🔍 Qidiruv» bo\'limida qo\'shiq nomi yoki YouTube linkini kiriting.</div>';
+}
+
+async function loadYtItems(reset = true) {
+    if (_ytActiveAbort) {
+        try { _ytActiveAbort.abort(); } catch (_) {}
+        _ytActiveAbort = null;
+    }
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    _ytActiveAbort = ctrl;
+
+    const reqId = ++_ytReqSeq;
+    const queryEl = document.getElementById("smQuery");
+    const q = (_ytTab === "search" && queryEl) ? queryEl.value.trim() : "";
+    const grid = document.getElementById("smGrid");
+    const emptyEl = document.getElementById("smEmpty");
+    const moreBtn = document.getElementById("smMore");
+
+    if (reset) {
+        _ytItems = [];
+        _ytNextToken = "";
+        if (grid) grid.innerHTML = "";
+    }
+    _ytLoading = true;
+    if (emptyEl) {
+        emptyEl.style.display = "block";
+        emptyEl.innerHTML = '<div style="color:#475569;font-size:13px;">⏳ Qidirilmoqda...</div>';
+    }
+    if (moreBtn) moreBtn.style.display = "none";
+
+    try {
+        let nextToken = "";
+        let resultItems = [];
+
+        if (_ytTab === "search") {
+            const data = await ytGlobalSearch(q, reset ? "" : _ytNextToken, ctrl ? ctrl.signal : null);
+            resultItems = reset ? (data.items || []) : _ytMergeUnique([_ytItems, data.items || []]);
+            nextToken = data.nextPageToken || "";
+        } else if (_ytTab === "popular") {
+            resultItems = _ytMergeUnique([_ytBasePopularTracks(), ytReadArr(YT_POPULAR_KEY), ytReadArr(YT_CATALOG_KEY)]);
+        } else if (_ytTab === "favorites") {
+            resultItems = _ytMergeUnique([ytReadArr(YT_FAVS_KEY)]);
+        } else {
+            resultItems = _ytMergeUnique([ytReadArr(YT_RECENT_KEY)]);
+        }
+
+        if (reqId !== _ytReqSeq) return;
+
+        _ytItems = resultItems;
+        _ytNextToken = nextToken;
+        renderYtGrid();
+
+        if (emptyEl) {
+            if (_ytItems.length) {
+                emptyEl.style.display = "none";
+            } else {
+                _renderYtEmptyWithHelper(emptyEl, q);
+            }
+        }
+        if (moreBtn) moreBtn.style.display = _ytNextToken ? "block" : "none";
+    } catch (err) {
+        if (reqId !== _ytReqSeq) return;
+        if (err && err.name === "AbortError") return;
+        if (emptyEl) _renderYtEmptyWithHelper(emptyEl, q);
+    } finally {
+        if (reqId === _ytReqSeq) {
+            _ytLoading = false;
+            _ytActiveAbort = null;
+        }
+    }
+}
+
+function renderYtGrid() {
+    const grid = document.getElementById("smGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    const favSet = new Set(
+        ytReadArr(YT_FAVS_KEY).map(x => x && _ytExtractId(x.id)).filter(Boolean)
+    );
+    const frag = document.createDocumentFragment();
+    _ytItems.forEach((it, idx) => {
+        if (!it || !it.id) return;
+        const cleanId = _ytExtractId(it.id);
+        if (!cleanId) return;
+        const isFav = favSet.has(cleanId);
+        const card = document.createElement("div");
+        card.setAttribute("role", "button");
+        card.tabIndex = 0;
+        card.className = "sm-card";
+        card.dataset.action = "yt-pick";
+        card.dataset.idx = String(idx);
+        card.innerHTML = `
+            <div class="sm-thumb">
+                <img src="${_ytEsc(ytThumb(cleanId))}" alt="" loading="lazy" decoding="async" />
+                <button type="button" class="sm-star${isFav ? " on" : ""}" data-action="yt-fav" data-id="${_ytEsc(cleanId)}" data-stop-prop="1" aria-label="Sevimlilarga">${isFav ? "★" : "☆"}</button>
+                <span class="sm-dur">${_ytEsc(it.duration || "YT")}</span>
+            </div>
+            <div class="sm-ctitle">${_ytEsc(it.title || "")}</div>
+        `;
+        frag.appendChild(card);
+    });
+    grid.appendChild(frag);
+}
+
+function onYtSearchInput() {
+    const s = document.getElementById("smQuery");
+    const clr = document.getElementById("smClear");
+    const val = s ? s.value.trim() : "";
+    if (clr) clr.classList.toggle("on", Boolean(val));
+    clearTimeout(_ytSearchTimer);
+    if (!val) {
+        loadYtItems(true);
+        return;
+    }
+    const delay = _ytIsUrlLike(val) || /^[A-Za-z0-9_-]{11}$/.test(val) ? 80 : 450;
+    _ytSearchTimer = setTimeout(() => loadYtItems(true), delay);
+}
+
+function clearYtSearch() {
+    const s = document.getElementById("smQuery");
+    if (s) s.value = "";
+    const clr = document.getElementById("smClear");
+    if (clr) clr.classList.remove("on");
+    clearTimeout(_ytSearchTimer);
+    loadYtItems(true);
+}
+
+function openYtConfirm(item) {
+    const norm = _ytNormalizeItem(item);
+    if (!norm) {
+        _ytToast("Noto'g'ri YouTube video havolasi");
+        return;
+    }
+    _ytSelectedItem = norm;
+    const cost = getYtCost();
+    const isAdm = Boolean(_ytState().isAdmin);
+    const tImg = document.getElementById("smCImg");
+    const tTxt = document.getElementById("smCText");
+    if (tImg) tImg.src = ytThumb(norm.id);
+    if (tTxt) {
+        const priceLabel = (isAdm || cost === 0) ? "Bepul" : `${cost} ♥️ evaziga`;
+        tTxt.textContent = `${norm.title} • ${norm.duration || "YT"} — ${priceLabel} ushbu klipni stoldagi hammaga qo'yishni xohlaysizmi?`;
+    }
+    const cb = document.getElementById("smCBackdrop");
+    if (cb) cb.classList.add("open");
+    refreshYtLockCache();
+    startYtLockTimerIfNeeded();
+}
+
+function closeYtConfirm() {
+    const cb = document.getElementById("smCBackdrop");
+    if (cb) cb.classList.remove("open");
+    const bd = document.getElementById("smBackdrop");
+    if (!bd || !bd.classList.contains("open")) stopYtLockTimer();
+}
+
+function confirmPutYtMusic() {
+    if (!_ytSelectedItem) return;
+    const item = _ytNormalizeItem(_ytSelectedItem);
+    if (!item) {
+        _ytSelectedItem = null;
+        _ytToast("Noto'g'ri YouTube video ID");
+        closeYtConfirm();
+        return;
+    }
+
+    const st = _ytState();
+    const isAdm = Boolean(st.isAdmin);
+    refreshYtLockCache();
+    if (!isAdm && getYtRemainingMs() > 0) {
+        syncYtLockUI();
+        return;
+    }
+
+    const me = st.currentUser || (st.currentUser = { name: "O'yinchi", hearts: 0 });
+    const cost = getYtCost();
+    const curHearts = Number(me.hearts) || 0;
+
+    if (!isAdm && cost > 0 && curHearts < cost) {
+        _ytToast(`Yetarli ♥️ yo'q (kerak: ${cost} ♥️)`);
+        return;
+    }
+
+    // Ikki marta yechib ketmasligi uchun darhol tozalaymiz
+    _ytSelectedItem = null;
+
+    if (!isAdm && cost > 0) {
+        me.hearts = curHearts - cost;
+    }
+
+    if (!isAdm) {
+        const cdSec = getYtCooldownSec();
+        _ytLockUntilCache = Date.now() + cdSec * 1000;
+        try {
+            localStorage.setItem(getYtLockKey(), String(_ytLockUntilCache));
+        } catch (_) {}
+    }
+
+    if (me.stsMetrics) {
+        me.stsMetrics.music = (Number(me.stsMetrics.music) || 0) + 1;
+    }
+
+    // Tarix va umumiy lokal katalogga saqlash
+    const recent = _ytMergeUnique([[item], ytReadArr(YT_RECENT_KEY)]);
+    ytWriteArr(YT_RECENT_KEY, recent.slice(0, 40));
+    ytSaveCatalogItem(item);
+
+    const durSec = _ytDurationToSec(item.duration);
+    st.activeMusicVideoId = item.id;
+    st.activeMusicTrack = item.title;
+    st.activeMusicOwner = me.name || "O'yinchi";
+    st.activeMusicDurationSec = durSec;
+
+    try { if (typeof syncBalanceUI === "function") syncBalanceUI(); } catch (_) {}
+    try { if (typeof scheduleSaveState === "function") scheduleSaveState(); } catch (_) {}
+
+    // Real YouTube klipni butun stolga qo'yish (4-argument videoId, 5-argument sinxron parametrlari)
+    if (typeof triggerKlipBroadcast === "function") {
+        triggerKlipBroadcast(item.title, me.name || "O'yinchi", "video", item.id, {
+            startedAt: Date.now(),
+            durationSec: durSec,
+            author: item.author || ""
+        });
+    }
+
+    const costTxt = (isAdm || cost === 0) ? "bepul" : `-${cost} ♥️`;
+    try {
+        if (typeof addChatMessage === "function") {
+            addChatMessage({
+                text: `▶ ${me.name || "O'yinchi"} musiqa qo'ydi: "${item.title}" (${costTxt})`,
+                isSystem: true
+            });
+        }
+    } catch (_) {}
+
+    closeYtConfirm();
+    closeYtMusicModal();
+    _ytToast(`🎶 Klip qo'yildi (${costTxt})`);
+}
+
+// Global eksport
+window.getYtCost = getYtCost;
+window.getYtCooldownSec = getYtCooldownSec;
+window.getYtLockKey = getYtLockKey;
+window.refreshYtLockCache = refreshYtLockCache;
+window.getYtRemainingMs = getYtRemainingMs;
+window.stopYtLockTimer = stopYtLockTimer;
+window.startYtLockTimerIfNeeded = startYtLockTimerIfNeeded;
+window.syncYtLockUI = syncYtLockUI;
+window.ytReadArr = ytReadArr;
+window.ytWriteArr = ytWriteArr;
+window.ytSaveCatalogItem = ytSaveCatalogItem;
+window.ytIsFavorite = ytIsFavorite;
+window.toggleYtFavorite = toggleYtFavorite;
+window.ytThumb = ytThumb;
+window.ytGlobalSearch = ytGlobalSearch;
+window.openYtMusicModal = openYtMusicModal;
+window.closeYtMusicModal = closeYtMusicModal;
+window.switchYtTab = switchYtTab;
+window.loadYtItems = loadYtItems;
+window.renderYtGrid = renderYtGrid;
+window.onYtSearchInput = onYtSearchInput;
+window.clearYtSearch = clearYtSearch;
+window.openYtConfirm = openYtConfirm;
+window.closeYtConfirm = closeYtConfirm;
+window.confirmPutYtMusic = confirmPutYtMusic;
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", _bindYtSearchExtras);
+} else {
+    _bindYtSearchExtras();
+}
