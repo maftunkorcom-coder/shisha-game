@@ -1,353 +1,293 @@
 "use strict";
-// === Rasm/nik/banner ramka helperlari va syncAllFramesEverywhere ===
+// === YAGONA RAMKALAR TIZIMI: 5 bo'lim x 22 zamonaviy ramka (110 ta) ===
+// Nik, Stol, Banner, Uxaj (kichik), Uxaj Katta (outer box)
 
-const _RAMKA_THIRTY_DAYS_MS = (typeof THIRTY_DAYS_MS !== "undefined" && Number(THIRTY_DAYS_MS) > 0)
-    ? Number(THIRTY_DAYS_MS)
-    : 30 * 24 * 60 * 60 * 1000;
-
-const _FALLBACK_TABLE_FRAMES = [
-    { key: "none", name: "Oddiy Skromniy", cat: "skromniy", price: 0, tag: "🌿", cls: "frame-modest-box" }
+const _RMK_PRICES_STORAGE = "shisha_frame_prices_v1";
+const _RMK_DAY_MS = 24 * 60 * 60 * 1000;
+const _RMK_BASE_THEMES = [
+  { slug: "neon_pink",    name: "Neon Pushti",      badge: "💖", tag: "Neon",    p7: 120, p30: 350 },
+  { slug: "gold_empire",  name: "Oltin Imperiya",   badge: "👑", tag: "VIP",     p7: 250, p30: 750 },
+  { slug: "cyber_cyan",   name: "Kiber Sian",       badge: "⚡", tag: "Cyber",   p7: 140, p30: 420 },
+  { slug: "ruby_dragon",  name: "Yoqut Ajdar",      badge: "🐉", tag: "Fire",    p7: 200, p30: 600 },
+  { slug: "emerald_lux",  name: "Zumrad Luks",      badge: "💎", tag: "Lux",     p7: 160, p30: 480 },
+  { slug: "amethyst",     name: "Ametist Toj",      badge: "🔮", tag: "Royal",   p7: 180, p30: 540 },
+  { slug: "ice_diamond",  name: "Muz Olmos",        badge: "❄️", tag: "Ice",     p7: 170, p30: 510 },
+  { slug: "aurora_x",     name: "Aurora X",         badge: "🌌", tag: "Anim",    p7: 300, p30: 900 },
+  { slug: "obsidian_gld", name: "Obsidian Oltin",   badge: "🖤", tag: "Dark",    p7: 220, p30: 660 },
+  { slug: "sakura_bloom", name: "Sakura Guli",      badge: "🌸", tag: "Cute",    p7: 130, p30: 390 },
+  { slug: "fire_phoenix", name: "Olovli Feniks",    badge: "🔥", tag: "Fire",    p7: 240, p30: 720 },
+  { slug: "galaxy_star",  name: "Galaktika Yulduz", badge: "🌠", tag: "Anim",    p7: 280, p30: 840 },
+  { slug: "matrix_code",  name: "Matritsa Yashil",  badge: "🧩", tag: "Cyber",   p7: 150, p30: 450 },
+  { slug: "royal_rose",   name: "Qirollik Atirgul", badge: "🌹", tag: "Royal",   p7: 190, p30: 570 },
+  { slug: "thunder_bolt", name: "Chaqmoq Volt",     badge: "🌩️", tag: "Cyber",   p7: 210, p30: 630 },
+  { slug: "pearl_white",  name: "Marvarid Oq",      badge: "🤍", tag: "Lux",     p7: 160, p30: 480 },
+  { slug: "sunset_vip",   name: "Quyosh Botishi",   badge: "🌅", tag: "VIP",     p7: 200, p30: 600 },
+  { slug: "jade_dragon",  name: "Yashma Ajdar",     badge: "🐲", tag: "Rare",    p7: 210, p30: 630 },
+  { slug: "cosmic_gold",  name: "Kosmik Oltin",     badge: "✨", tag: "Legend",  p7: 320, p30: 960 },
+  { slug: "silver_elite", name: "Kumush Elita",     badge: "🥈", tag: "Classic", p7: 110, p30: 330 },
+  { slug: "toxic_neon",   name: "Toksik Neon",      badge: "☢️", tag: "Neon",    p7: 160, p30: 480 },
+  { slug: "velvet_crown", name: "Baxmal Toj",       badge: "🎭", tag: "Legend",  p7: 260, p30: 780 }
 ];
-const _FALLBACK_NICK_FRAMES = [
-    { key: "none", name: "Oddiy Skromniy", cat: "skromniy", price: 0, badge: "", cssClass: "nick-modest" }
+
+const UNIFIED_FRAME_CATS = [
+    { id: "nik",        label: "Nik",        title: "Nik ramkalari",        icon: "🏷️", field: "nickFrame",      expField: "nickFrameExpiresAt",      ownedField: "ownedNickFrames",      prefix: "nf-" },
+    { id: "stol",       label: "Stol",       title: "Stol ramkalari",       icon: "🪑", field: "tableFrame",     expField: "tableFrameExpiresAt",     ownedField: "ownedTableFrames",     prefix: "tf-" },
+    { id: "banner",     label: "Banner",     title: "Banner ramkalari",     icon: "🖼️", field: "bannerFrameKey", expField: "bannerFrameExpiresAt",    ownedField: "ownedBannerFrames",    prefix: "bf-" },
+    { id: "uxaj",       label: "Uxaj",       title: "Uxaj ramkalari",       icon: "💞", field: "uxajFrame",      expField: "uxajFrameExpiresAt",      ownedField: "ownedUxajFrames",      prefix: "uf-" },
+    { id: "uxaj_outer", label: "Uxaj Katta", title: "Uxaj katta ramkalari", icon: "✨", field: "uxajOuterFrame", expField: "uxajOuterFrameExpiresAt", ownedField: "ownedUxajOuterFrames", prefix: "uof-" }
 ];
-const _FALLBACK_BANNER_FRAMES = [
-    { key: "default_lux", name: "Zumrad-Tilla", price: 0, days: 30, cls: "bframe-default-lux", desc: "Asosiy hashamatli ramka" }
-];
-
-function _getTableFramesList() {
-    return (typeof TABLE_FRAMES !== "undefined" && Array.isArray(TABLE_FRAMES) && TABLE_FRAMES.length)
-        ? TABLE_FRAMES
-        : _FALLBACK_TABLE_FRAMES;
-}
-
-function _getNickFramesList() {
-    return (typeof NICK_FRAMES !== "undefined" && Array.isArray(NICK_FRAMES) && NICK_FRAMES.length)
-        ? NICK_FRAMES
-        : _FALLBACK_NICK_FRAMES;
-}
-
-function _getBannerFramesList() {
-    return (typeof BANNER_FRAMES !== "undefined" && Array.isArray(BANNER_FRAMES) && BANNER_FRAMES.length)
-        ? BANNER_FRAMES
-        : _FALLBACK_BANNER_FRAMES;
-}
 
 function _ramkaEsc(v) {
     if (typeof escapeHtml === "function") return escapeHtml(v);
-    return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
-
 function _ramkaToast(msg) {
     if (typeof showToast === "function") showToast(msg);
+    else console.info("[Ramka]", msg);
 }
-
 function _ramkaSave() {
+    try {
+        if (typeof _pfSaveLocalBackup === "function" && typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser) {
+            _pfSaveLocalBackup(GAME_STATE.currentUser);
+        }
+    } catch (_) {}
     if (typeof scheduleSaveState === "function") scheduleSaveState();
 }
 
+function _loadCustomFramePrices() {
+    try {
+        const raw = localStorage.getItem(_RMK_PRICES_STORAGE);
+        if (raw) return JSON.parse(raw) || {};
+    } catch (_) {}
+    return {};
+}
+
+function _saveCustomFramePrices(map) {
+    try {
+        localStorage.setItem(_RMK_PRICES_STORAGE, JSON.stringify(map || {}));
+    } catch (_) {}
+    try {
+        if (typeof GAME_CONFIG !== "undefined" && GAME_CONFIG) {
+            GAME_CONFIG.framePrices = map || {};
+        }
+    } catch (_) {}
+}
+
+function getUnifiedCatMeta(catId) {
+    return UNIFIED_FRAME_CATS.find(c => c.id === catId) || UNIFIED_FRAME_CATS[0];
+}
+
+function getUnifiedFramePrice(catId, key, days) {
+    const custom = _loadCustomFramePrices();
+    const k = `${catId}:${key}`;
+    const isMonth = Number(days) >= 30;
+    if (custom[k]) {
+        const v = Number(isMonth ? custom[k].p30 : custom[k].p7);
+        if (Number.isFinite(v) && v >= 0) return v;
+    }
+    const base = _RMK_BASE_THEMES.find(t => t.slug === key);
+    if (!base) return 0;
+    return isMonth ? base.p30 : base.p7;
+}
+
+function setUnifiedFramePrice(catId, key, p7, p30) {
+    const custom = _loadCustomFramePrices();
+    const k = `${catId}:${key}`;
+    custom[k] = {
+        p7: Math.max(0, Math.floor(Number(p7) || 0)),
+        p30: Math.max(0, Math.floor(Number(p30) || 0))
+    };
+    _saveCustomFramePrices(custom);
+    return custom[k];
+}
+
+function setUnifiedCategoryDefaultPrices(catId, p7, p30) {
+    const custom = _loadCustomFramePrices();
+    const v7 = Math.max(0, Math.floor(Number(p7) || 0));
+    const v30 = Math.max(0, Math.floor(Number(p30) || 0));
+    _RMK_BASE_THEMES.forEach(t => {
+        custom[`${catId}:${t.slug}`] = { p7: v7, p30: v30 };
+    });
+    _saveCustomFramePrices(custom);
+}
+
+function getUnifiedFramesByCat(catId) {
+    const meta = getUnifiedCatMeta(catId);
+    const noneItem = {
+        key: "none",
+        name: "Oddiy (Standart)",
+        badge: "⚪",
+        tag: "Bepul",
+        css: meta.prefix + "none",
+        p7: 0,
+        p30: 0
+    };
+    const items = _RMK_BASE_THEMES.map(t => ({
+        key: t.slug,
+        name: t.name,
+        badge: t.badge,
+        tag: t.tag,
+        css: meta.prefix + t.slug,
+        p7: getUnifiedFramePrice(catId, t.slug, 7),
+        p30: getUnifiedFramePrice(catId, t.slug, 30)
+    }));
+    return [noneItem, ...items];
+}
+
+function _stripPrefixClasses(el, prefix) {
+    if (!el || !el.classList) return;
+    Array.from(el.classList).forEach(cls => {
+        if (cls.startsWith(prefix)) el.classList.remove(cls);
+    });
+}
+
+function _getTableFramesList() { return getUnifiedFramesByCat("stol"); }
+function _getNickFramesList() { return getUnifiedFramesByCat("nik"); }
+function _getBannerFramesList() { return getUnifiedFramesByCat("banner"); }
+
 function getTableFrameByKey(key) {
-    const list = _getTableFramesList();
+    const list = getUnifiedFramesByCat("stol");
     return list.find(f => f.key === key) || list[0];
 }
-
 function getNickFrameByKey(key) {
-    const list = _getNickFramesList();
-    if (key === "neon") return list.find(f => f.cssClass === "nick-frame-neon") || list[1] || list[0];
-    if (key === "gold") return list.find(f => f.cssClass === "nick-frame-gold") || list[13] || list[0];
+    const list = getUnifiedFramesByCat("nik");
+    return list.find(f => f.key === key) || list[0];
+}
+function getUxajFrameByKey(key) {
+    const list = getUnifiedFramesByCat("uxaj");
+    return list.find(f => f.key === key) || list[0];
+}
+function getUxajOuterFrameByKey(key) {
+    const list = getUnifiedFramesByCat("uxaj_outer");
+    return list.find(f => f.key === key) || list[0];
+}
+function resolveBannerFrame(key) {
+    const list = getUnifiedFramesByCat("banner");
     return list.find(f => f.key === key) || list[0];
 }
 
-function getNickFrameCssClass(frameKey) {
-    if (frameKey === "neon") return "nick-frame-neon";
-    if (frameKey === "gold") return "nick-frame-gold";
-    const list = _getNickFramesList();
-    const found = list.find(f => f.key === frameKey);
-    return found ? found.cssClass : "nick-modest";
+function getNickFrameCssClass(key) {
+    if (!key || key === "none") return "nf-none";
+    return key.startsWith("nf-") ? key : ("nf-" + key);
+}
+
+function syncFrameExpiry(rec, catId) {
+    if (!rec) return "none";
+    const meta = getUnifiedCatMeta(catId);
+    const key = rec[meta.field] || "none";
+    const exp = Number(rec[meta.expField]) || 0;
+    if (key && key !== "none" && exp > 0 && Date.now() > exp) {
+        rec[meta.field] = "none";
+        rec[meta.expField] = 0;
+        return "none";
+    }
+    return key;
 }
 
 function syncNickFrameExpiry(rec) {
-    if (!rec) return "none";
-    if (rec.nickFrame && rec.nickFrame !== "none") {
-        if (!rec.nickFrameExpiresAt) {
-            rec.nickFrameExpiresAt = Date.now() + _RAMKA_THIRTY_DAYS_MS;
-        } else if (Date.now() >= Number(rec.nickFrameExpiresAt)) {
-            rec.nickFrame = "none";
-            rec.nickFrameExpiresAt = 0;
-            _ramkaToast(`⏳ ${rec.name || "O'yinchi"} ning 1 oylik nik ramkasi tugadi.`);
-            _ramkaSave();
-        }
-    } else {
-        rec.nickFrame = "none";
-        rec.nickFrameExpiresAt = 0;
-    }
-    return rec.nickFrame;
+    return syncFrameExpiry(rec, "nik");
 }
 
 function formatRemainingFrameDays(expiresAt) {
-    const diff = Math.max(0, Number(expiresAt || 0) - Date.now());
-    const days = Math.max(1, Math.ceil(diff / 86400000));
-    return `${days} kun qoldi (30 kunlik)`;
+    const exp = Number(expiresAt) || 0;
+    if (exp <= 0) return "";
+    const diff = exp - Date.now();
+    if (diff <= 0) return "Muddati tugagan";
+    const days = Math.ceil(diff / _RMK_DAY_MS);
+    return `${days} kun qoldi`;
 }
 
-function getPlayerNickHtml(rec, extraCls = "") {
-    const activeNickKey = syncNickFrameExpiry(rec);
-    const nObj = getNickFrameByKey(activeNickKey);
-    const cls = getNickFrameCssClass(activeNickKey);
-    const badge = (nObj && nObj.badge) ? `${_ramkaEsc(nObj.badge)} ` : "";
-    const nm = rec && rec.name ? rec.name : "Player";
-    return `<span class="${_ramkaEsc(cls)} ${_ramkaEsc(extraCls)}">${badge}${_ramkaEsc(nm)}</span>`;
+function getPlayerNickHtml(name, nickKey, extraCls) {
+    const active = nickKey || "none";
+    const obj = getNickFrameByKey(active);
+    const css = (active && active !== "none") ? obj.css : "nf-none";
+    const badge = (active && active !== "none" && obj.badge) ? (obj.badge + " ") : "";
+    return `<span class="${css} ${extraCls || ""}">${_ramkaEsc(badge + (name || ""))}</span>`;
 }
 
-function resolveBannerFrame(rec) {
-    const list = _getBannerFramesList();
-    const isVip = Boolean(rec && rec.vip);
-    const isTop = Boolean(rec && (rec.top || Number(rec.rank || 999) === 1));
-    const findB = k => list.find(f => f.key === k);
+function applyNickFrameClass(el, key) {
+    if (!el) return;
+    _stripPrefixClasses(el, "nf-");
+    _stripPrefixClasses(el, "pnick-");
+    _stripPrefixClasses(el, "nick-");
+    el.classList.add(key && key !== "none" ? ("nf-" + key) : "nf-none");
+}
 
-    if (isVip && isTop) {
-        const f = findB("vip_top") || { key: "vip_top", name: "VIP + TOP Imperator", cls: "bframe-vip-top" };
-        return { ...f, exclusive: "both", label: "👑🔥 VIP + TOP Ramka" };
-    }
-    if (isVip) {
-        const f = findB("vip_only") || { key: "vip_only", name: "VIP Qirollik", cls: "bframe-vip-only" };
-        return { ...f, exclusive: "vip", label: "👑 VIP Ramka" };
-    }
-    if (isTop) {
-        const f = findB("top_only") || { key: "top_only", name: "TOP Chempion", cls: "bframe-top-only" };
-        return { ...f, exclusive: "top", label: "🔥 TOP Ramka" };
-    }
-
-    const now = Date.now();
-    if (rec && rec.bannerFrameKey && !["none", "default_lux"].includes(rec.bannerFrameKey)) {
-        if (rec.bannerFrameExpiresAt && now > Number(rec.bannerFrameExpiresAt)) {
-            rec.bannerFrameKey = "default_lux";
-            rec.bannerFrameExpiresAt = 0;
-            _ramkaSave();
-        } else {
-            const found = list.find(f => f.key === rec.bannerFrameKey && !f.exclusive);
-            if (found) {
-                const daysLeft = rec.bannerFrameExpiresAt
-                    ? Math.max(1, Math.ceil((Number(rec.bannerFrameExpiresAt) - now) / 86400000))
-                    : (Number(found.days) || 30);
-                return { ...found, label: `💎 ${found.name} (${daysLeft}k)` };
-            }
-        }
-    }
-    const base = findB("default_lux") || { key: "default_lux", name: "Zumrad-Tilla", cls: "bframe-default-lux" };
-    return { ...base, exclusive: null, label: "✨ Hashamatli Banner" };
+function applyTableFrameClass(el, key) {
+    if (!el) return;
+    _stripPrefixClasses(el, "tf-");
+    _stripPrefixClasses(el, "sq-frame-");
+    _stripPrefixClasses(el, "frame-");
+    el.classList.add(key && key !== "none" ? ("tf-" + key) : "tf-none");
 }
 
 function applyBannerFrameUI(rec) {
-    const wrapEl = document.getElementById("profile-banner-frame-wrap");
-    const tagEl = document.getElementById("modal-banner-frame-tag");
-    if (!wrapEl) return;
-    _getBannerFramesList().forEach(f => {
-        if (f && f.cls) wrapEl.classList.remove(f.cls);
-    });
-    ["bframe-vip-top", "bframe-vip-only", "bframe-top-only", "bframe-default-lux"].forEach(c => wrapEl.classList.remove(c));
-    const active = resolveBannerFrame(rec);
-    if (active && active.cls) wrapEl.classList.add(active.cls);
-    if (tagEl) tagEl.textContent = active.label;
-}
-
-function applyNickFrameClass(el, frameKey) {
-    if (!el) return;
-    [...el.classList]
-        .filter(c => c.startsWith("nick-") || c.startsWith("pnick-"))
-        .forEach(c => el.classList.remove(c));
-    el.classList.add(getNickFrameCssClass(frameKey));
-}
-
-function syncAllFramesEverywhere() {
-    try {
-        if (typeof renderPlayers === "function") renderPlayers();
-        if (typeof renderChat === "function") renderChat();
-        const profModal = document.getElementById("profile-modal");
-        if (profModal && !profModal.classList.contains("hidden") && typeof GAME_STATE !== "undefined" && GAME_STATE.activeProfileName) {
-            const rec = typeof getProfileRecord === "function" ? getProfileRecord(GAME_STATE.activeProfileName) : null;
-            if (rec) {
-                const nameEl = document.getElementById("modal-name");
-                if (nameEl) {
-                    const activeNickKey = syncNickFrameExpiry(rec);
-                    const nObj = getNickFrameByKey(activeNickKey);
-                    nameEl.textContent = (nObj && nObj.badge ? nObj.badge + " " : "") + rec.name;
-                    applyNickFrameClass(nameEl, activeNickKey);
-                }
-                applyBannerFrameUI(rec);
-            }
-        }
-        const featModal = document.getElementById("feature-modal");
-        const featTitle = document.getElementById("feature-modal-title");
-        if (featModal && !featModal.classList.contains("hidden") && featTitle && featTitle.textContent.includes("Lenta")) {
-            if (typeof openNavModal === "function") openNavModal("lenta");
-        }
-    } catch (err) {
-        console.warn("syncAllFramesEverywhere warning:", err);
-    }
-}
-
-// === 4-BURCHAKLI ZAMONAVIY STOL/NIK RAMKALARI VA UXAJ RAMKALARI ===
-const EXTRA_SQUARE_TABLE_FRAMES = [
-    { key: "sq_neon_cyber", name: "Kiber Neon", cat: "bagatiy", price: 120, tag: "💠", cls: "sq-frame-neon-cyber" },
-    { key: "sq_gold_empire", name: "Oltin Imperiya", cat: "bagatiy", price: 250, tag: "👑", cls: "sq-frame-gold-empire" },
-    { key: "sq_ruby_dragon", name: "Rubin Ajdar", cat: "para", price: 180, tag: "🐉", cls: "sq-frame-ruby-dragon" },
-    { key: "sq_emerald_shield", name: "Zumrad Qalqon", cat: "skromniy", price: 90, tag: "🛡️", cls: "sq-frame-emerald-shield" },
-    { key: "sq_amethyst_crown", name: "Ametist Toj", cat: "bagatiy", price: 200, tag: "🔮", cls: "sq-frame-amethyst-crown" },
-    { key: "sq_ice_diamond", name: "Muz Olmos", cat: "skromniy", price: 140, tag: "💎", cls: "sq-frame-ice-diamond" },
-    { key: "sq_aurora_x", name: "Aurora X", cat: "para", price: 320, tag: "🌌", cls: "sq-frame-aurora-x" },
-    { key: "sq_obsidian_gold", name: "Obsidian Tilla", cat: "bagatiy", price: 280, tag: "⚡", cls: "sq-frame-obsidian-gold" }
-];
-
-const EXTRA_SQUARE_NICK_FRAMES = [
-    { key: "nsq_cyber", name: "Kiber Neon", cat: "bagatiy", price: 120, badge: "💠", cssClass: "pnick-sq-cyber" },
-    { key: "nsq_gold", name: "Oltin Imperiya", cat: "bagatiy", price: 250, badge: "👑", cssClass: "pnick-sq-gold" },
-    { key: "nsq_ruby", name: "Rubin Ajdar", cat: "para", price: 180, badge: "🐉", cssClass: "pnick-sq-ruby" },
-    { key: "nsq_emerald", name: "Zumrad Qalqon", cat: "skromniy", price: 90, badge: "🛡️", cssClass: "pnick-sq-emerald" },
-    { key: "nsq_amethyst", name: "Ametist Toj", cat: "bagatiy", price: 200, badge: "🔮", cssClass: "pnick-sq-amethyst" },
-    { key: "nsq_ice", name: "Muz Olmos", cat: "skromniy", price: 140, badge: "💎", cssClass: "pnick-sq-ice" },
-    { key: "nsq_aurora", name: "Aurora X", cat: "para", price: 320, badge: "🌌", cssClass: "pnick-sq-aurora" },
-    { key: "nsq_obsidian", name: "Obsidian Tilla", cat: "bagatiy", price: 280, badge: "⚡", cssClass: "pnick-sq-obsidian" }
-];
-
-const UXAJ_FRAMES = [
-    { key: "none", name: "Oddiy Uxaj", price: 0, icon: "🤍", cls: "uxaj-frame-none" },
-    { key: "love_neon", name: "Love Neon", price: 80, icon: "💗", cls: "uxaj-frame-love-neon" },
-    { key: "gold_ring", name: "Oltin Uzuk", price: 150, icon: "💍", cls: "uxaj-frame-gold-ring" },
-    { key: "ruby_heart", name: "Rubin Yurak", price: 190, icon: "❤️‍🔥", cls: "uxaj-frame-ruby-heart" },
-    { key: "cyber_pulse", name: "Kiber Puls", price: 140, icon: "💠", cls: "uxaj-frame-cyber-pulse" },
-    { key: "royal_diamond", name: "Qirollik Olmos", price: 300, icon: "👑", cls: "uxaj-frame-royal-diamond" },
-    { key: "emerald_lux", name: "Zumrad Lux", price: 120, icon: "💚", cls: "uxaj-frame-emerald-lux" }
-];
-
-(function mergeSquareFramesIntoCatalogs() {
-    try {
-        if (typeof TABLE_FRAMES !== "undefined" && Array.isArray(TABLE_FRAMES)) {
-            EXTRA_SQUARE_TABLE_FRAMES.forEach(f => {
-                if (!TABLE_FRAMES.some(x => x && x.key === f.key)) TABLE_FRAMES.push(f);
-            });
-        }
-        if (typeof NICK_FRAMES !== "undefined" && Array.isArray(NICK_FRAMES)) {
-            EXTRA_SQUARE_NICK_FRAMES.forEach(f => {
-                if (!NICK_FRAMES.some(x => x && x.key === f.key)) NICK_FRAMES.push(f);
-            });
-        }
-    } catch (_) {}
-})();
-
-function getUxajFrameByKey(key) {
-    return UXAJ_FRAMES.find(f => f.key === key) || UXAJ_FRAMES[0];
+    const key = syncFrameExpiry(rec, "banner");
+    const bannerEl = document.querySelector(".profile-banner-frame-wrap") || document.getElementById("modal-banner-wrap") || document.querySelector(".profile-header-banner");
+    if (!bannerEl) return;
+    _stripPrefixClasses(bannerEl, "bf-");
+    bannerEl.classList.add(key && key !== "none" ? ("bf-" + key) : "bf-none");
 }
 
 function applyUxajFrameClass(el, key) {
     if (!el) return;
-    UXAJ_FRAMES.forEach(f => el.classList.remove(f.cls));
-    const active = getUxajFrameByKey(key);
-    el.classList.add(active.cls);
+    _stripPrefixClasses(el, "uf-");
+    _stripPrefixClasses(el, "uxaj-frame-");
+    el.classList.add(key && key !== "none" ? ("uf-" + key) : "uf-none");
+}
+
+function applyUxajOuterFrameClass(el, key) {
+    if (!el) return;
+    _stripPrefixClasses(el, "uof-");
+    _stripPrefixClasses(el, "uxaj-frame-");
+    _stripPrefixClasses(el, "uf-");
+    el.classList.add(key && key !== "none" ? ("uof-" + key) : "uof-none");
+}
+
+function syncAllFramesEverywhere(rec) {
+    const me = rec || (typeof GAME_STATE !== "undefined" ? GAME_STATE.currentUser : null);
+    if (!me) return;
+    try { applyBannerFrameUI(me); } catch (_) {}
+    try {
+        const nameEl = document.getElementById("modal-name");
+        if (nameEl && typeof GAME_STATE !== "undefined" && GAME_STATE.activeProfileName === me.name) {
+            applyNickFrameClass(nameEl, syncFrameExpiry(me, "nik"));
+        }
+    } catch (_) {}
+    try {
+        const miniAv = document.getElementById("modal-mini-avatar");
+        if (miniAv) {
+            applyUxajFrameClass(miniAv, syncFrameExpiry(me, "uxaj"));
+            const outerBox = miniAv.parentElement;
+            if (outerBox) {
+                outerBox.classList.add("uxaj-outer-box");
+                applyUxajOuterFrameClass(outerBox, syncFrameExpiry(me, "uxaj_outer"));
+            }
+        }
+    } catch (_) {}
+    try { if (typeof renderTable === "function") renderTable(); } catch (_) {}
+    try { if (typeof renderChat === "function") renderChat(); } catch (_) {}
+    try { if (typeof renderOnlineStrip === "function") renderOnlineStrip(); } catch (_) {}
 }
 
 function openUxajFrameShop() {
-    const rec = typeof getProfileRecord === "function" ? getProfileRecord() : null;
-    if (!rec) return;
-    const modal = document.getElementById("feature-modal");
-    const title = document.getElementById("feature-modal-title");
-    const body = document.getElementById("feature-modal-body");
-    if (!modal || !title || !body) return;
-
-    const currentKey = rec.uxajFrame || "none";
-    const owned = Array.isArray(rec.ownedUxajFrames) ? rec.ownedUxajFrames : ["none"];
-    title.textContent = "💞 Uxaj Ramkalari";
-    body.innerHTML = `<div class="space-y-2.5">
-        <div class="text-[11px] text-slate-300 text-center">Uxaj kartangiz uchun zamonaviy ramka tanlang. Saqlangan holat qayta kirganda o'chmaydi.</div>
-        <div class="frame-shop-grid">
-            ${UXAJ_FRAMES.map(f => {
-                const isEquipped = f.key === currentKey;
-                const isOwned = f.price === 0 || owned.includes(f.key);
-                const btnText = isEquipped ? "✓ Tanlangan" : (isOwned ? "Taqish" : `${f.price} ♥️ Sotib olish`);
-                return `<div class="frame-shop-card ${isEquipped ? "is-equipped" : ""}">
-                    <div class="frame-shop-preview-sq ${f.cls}">${f.icon}</div>
-                    <div class="text-[11px] font-extrabold text-white truncate w-full">${_ramkaEsc(f.name)}</div>
-                    <button type="button" data-action="buy-uxaj-frame" data-key="${_ramkaEsc(f.key)}" class="w-full py-1.5 rounded-lg text-[10px] font-extrabold ${isEquipped ? "bg-emerald-600/80 text-white" : "bg-gradient-to-r from-pink-500 to-purple-600 text-white"}">${btnText}</button>
-                </div>`;
-            }).join("")}
-        </div>
-    </div>`;
-    modal.classList.remove("hidden");
+    if (typeof openBannerFrameShop === "function") openBannerFrameShop("uxaj");
 }
-
-function buyUxajFrame(key) {
-    const rec = typeof getProfileRecord === "function" ? getProfileRecord() : null;
-    if (!rec) return;
-    const st = typeof GAME_STATE !== "undefined" ? GAME_STATE : {};
-    const me = st.currentUser || rec;
-    const frame = getUxajFrameByKey(key);
-    if (!frame) return;
-
-    if (!Array.isArray(rec.ownedUxajFrames)) rec.ownedUxajFrames = ["none"];
-    const isOwned = frame.price === 0 || rec.ownedUxajFrames.includes(frame.key);
-
-    if (!isOwned) {
-        if (!st.isAdmin && (Number(me.hearts) || 0) < frame.price) {
-            _ramkaToast(`Yetarli ♥️ yo'q (kerak: ${frame.price} ♥️)`);
-            return;
-        }
-        if (!st.isAdmin) me.hearts = (Number(me.hearts) || 0) - frame.price;
-        rec.ownedUxajFrames.push(frame.key);
-        if (typeof syncBalanceUI === "function") syncBalanceUI();
-    }
-
-    rec.uxajFrame = frame.key;
-    if (typeof _pfSyncAcrossRefs === "function") _pfSyncAcrossRefs(rec, rec.name);
-    if (typeof renderUxajAndLockBoxes === "function") renderUxajAndLockBoxes(rec);
-    _ramkaSave();
-    if (typeof _pfSyncProfileCloud === "function") _pfSyncProfileCloud(rec, rec.name);
-    _ramkaToast(`✅ "${frame.name}" Uxaj ramkasi o'rnatildi!`);
-    openUxajFrameShop();
-}
-
-// --- STOL / NIK RAMKA: faqat ustiga bosganda oyna ochilib, ko'rib tanlab sotib olish ---
 function openSquareFrameShopModal(kind) {
-    const isNick = kind === "nick";
-    const list = isNick ? _getNickFramesList() : _getTableFramesList();
-    const rec = typeof getProfileRecord === "function" ? getProfileRecord() : null;
-    if (!rec) return;
-    const modal = document.getElementById("feature-modal");
-    const title = document.getElementById("feature-modal-title");
-    const body = document.getElementById("feature-modal-body");
-    if (!modal || !title || !body) return;
-
-    const currentKey = isNick ? (rec.nickFrame || "none") : (rec.tableFrame || "none");
-    title.textContent = isNick ? "🏷️ Nik Ramkalari (4 burchak)" : "🖼️ Stol Ramkalari (4 burchak)";
-    body.innerHTML = `<div class="space-y-2.5">
-        <div class="text-[11px] text-slate-300 text-center">Ramkani ko'rib tanlang va sotib oling — o'zgarishlar qayta kirganda o'chmaydi.</div>
-        <div class="frame-shop-grid">
-            ${list.map(f => {
-                const eq = f.key === currentKey;
-                const priceLbl = f.price > 0 ? `${f.price} ♥️` : "Bepul";
-                const preview = isNick
-                    ? `<div class="${_ramkaEsc(f.cssClass || "nick-modest")} text-[10px] px-2 py-1">${_ramkaEsc(f.badge || "")} ${_ramkaEsc(rec.name.slice(0, 8))}</div>`
-                    : `<div class="frame-shop-preview-sq ${_ramkaEsc(f.cls || "")}">${_ramkaEsc(f.tag || "🖼️")}</div>`;
-                const act = isNick ? "preview-nick-frame" : "preview-table-frame";
-                return `<div class="frame-shop-card ${eq ? "is-equipped" : ""}">
-                    ${preview}
-                    <div class="text-[10.5px] font-extrabold text-white truncate w-full">${_ramkaEsc(f.name)}</div>
-                    <div class="text-[9.5px] font-bold text-amber-200">${eq ? "✓ Taqilgan" : priceLbl}</div>
-                    <button type="button" data-action="${act}" data-key="${_ramkaEsc(f.key)}" class="w-full py-1 rounded-lg text-[10px] font-extrabold bg-gradient-to-r from-cyan-500 to-purple-600 text-white">Ko'rish / Olish</button>
-                </div>`;
-            }).join("")}
-        </div>
-    </div>`;
-    modal.classList.remove("hidden");
+    if (typeof openBannerFrameShop === "function") openBannerFrameShop(kind === "nick" ? "nik" : "stol");
+}
+function buyUxajFrame(key, days) {
+    if (typeof buyUnifiedFrame === "function") buyUnifiedFrame("uxaj", key, days || 30);
 }
 
-window.UXAJ_FRAMES = UXAJ_FRAMES;
-window.getUxajFrameByKey = getUxajFrameByKey;
-window.applyUxajFrameClass = applyUxajFrameClass;
-window.openUxajFrameShop = openUxajFrameShop;
-window.buyUxajFrame = buyUxajFrame;
-window.openSquareFrameShopModal = openSquareFrameShopModal;
+if (typeof window !== "undefined") {
+    window.UNIFIED_FRAME_CATS = UNIFIED_FRAME_CATS;
+    window.getUnifiedCatMeta = getUnifiedCatMeta;
+    window.getUnifiedFramesByCat = getUnifiedFramesByCat;
+    window.getUnifiedFramePrice = getUnifiedFramePrice;
+    window.setUnifiedFramePrice = setUnifiedFramePrice;
+    window.setUnifiedCategoryDefaultPrices = setUnifiedCategoryDefaultPrices;
+    window.applyTableFrameClass = applyTableFrameClass;
+    window.applyUxajOuterFrameClass = applyUxajOuterFrameClass;
+    window.syncFrameExpiry = syncFrameExpiry;
+}
