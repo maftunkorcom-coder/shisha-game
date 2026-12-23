@@ -167,7 +167,8 @@ function resolveBannerFrame(key) {
 }
 
 function getNickFrameCssClass(key) {
-    if (!key || key === "none") return "nf-none";
+    if (key && typeof key === "object") key = key.nickFrame || key.key || "none";
+    if (!key || typeof key !== "string" || key === "none") return "nf-none";
     return key.startsWith("nf-") ? key : ("nf-" + key);
 }
 
@@ -197,12 +198,35 @@ function formatRemainingFrameDays(expiresAt) {
     return `${days} kun qoldi`;
 }
 
-function getPlayerNickHtml(name, nickKey, extraCls) {
-    const active = nickKey || "none";
-    const obj = getNickFrameByKey(active);
-    const css = (active && active !== "none") ? obj.css : "nf-none";
-    const badge = (active && active !== "none" && obj.badge) ? (obj.badge + " ") : "";
-    return `<span class="${css} ${extraCls || ""}">${_ramkaEsc(badge + (name || ""))}</span>`;
+function getPlayerNickHtml(nameOrObj, nickKey, extraCls) {
+    let realName = "";
+    let activeKey = "none";
+    let clsExtra = typeof extraCls === "string" ? extraCls : "";
+
+    if (nameOrObj && typeof nameOrObj === "object") {
+        realName = String(nameOrObj.name || nameOrObj.displayName || nameOrObj.nick || nameOrObj.username || "O'yinchi");
+        const fromObj = nameOrObj.nickFrame || nameOrObj.nickFrameKey || (nameOrObj.frame && nameOrObj.frame.nick) || "none";
+        activeKey = (typeof nickKey === "string" && nickKey.trim()) ? nickKey : fromObj;
+        if (typeof nickKey === "string" && !clsExtra && (nickKey.includes(" ") || nickKey.startsWith("text-") || nickKey.startsWith("px-"))) {
+            clsExtra = nickKey;
+            activeKey = fromObj;
+        }
+    } else {
+        realName = String(nameOrObj ?? "");
+        if (nickKey && typeof nickKey === "object") {
+            activeKey = nickKey.nickFrame || nickKey.key || "none";
+        } else {
+            activeKey = nickKey || "none";
+        }
+    }
+
+    if (typeof activeKey !== "string") activeKey = "none";
+    const cleanKey = activeKey.startsWith("nf-") ? activeKey.slice(3) : activeKey;
+    const obj = getNickFrameByKey(cleanKey);
+    const isCustom = Boolean(cleanKey && cleanKey !== "none" && obj && obj.key !== "none");
+    const css = isCustom ? obj.css : "nf-none";
+    const badge = (isCustom && obj.badge) ? (obj.badge + " ") : "";
+    return `<span class="${css} ${clsExtra}">${_ramkaEsc(badge + realName)}</span>`;
 }
 
 function applyNickFrameClass(el, key) {
@@ -244,6 +268,7 @@ function applyUxajOuterFrameClass(el, key) {
     el.classList.add(key && key !== "none" ? ("uof-" + key) : "uof-none");
 }
 
+let _rmkSyncTimer = null;
 function syncAllFramesEverywhere(rec) {
     const me = rec || (typeof GAME_STATE !== "undefined" ? GAME_STATE.currentUser : null);
     if (!me) return;
@@ -265,9 +290,13 @@ function syncAllFramesEverywhere(rec) {
             }
         }
     } catch (_) {}
-    try { if (typeof renderTable === "function") renderTable(); } catch (_) {}
-    try { if (typeof renderChat === "function") renderChat(); } catch (_) {}
-    try { if (typeof renderOnlineStrip === "function") renderOnlineStrip(); } catch (_) {}
+    if (_rmkSyncTimer) clearTimeout(_rmkSyncTimer);
+    _rmkSyncTimer = setTimeout(() => {
+        _rmkSyncTimer = null;
+        try { if (typeof renderTable === "function") renderTable(); } catch (_) {}
+        try { if (typeof renderChat === "function") renderChat(); } catch (_) {}
+        try { if (typeof renderOnlineStrip === "function") renderOnlineStrip(); } catch (_) {}
+    }, 120);
 }
 
 function openUxajFrameShop() {
