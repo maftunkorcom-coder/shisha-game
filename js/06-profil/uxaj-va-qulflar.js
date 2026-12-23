@@ -424,29 +424,20 @@ function renderUxajAndLockBoxes(rec) {
         lblKiss.textContent = rec.kissBlocked ? "OCHISH" : `${kPrice} ♥️`;
     }
     if (miniAv && typeof applyUxajFrameClass === "function") {
-        const fKey = rec && rec.uxajFrame ? rec.uxajFrame : "none";
-        applyUxajFrameClass(miniAv, fKey);
+        const uKey = (typeof syncFrameExpiry === "function") ? syncFrameExpiry(rec, "uxaj") : (rec && rec.uxajFrame ? rec.uxajFrame : "none");
+        applyUxajFrameClass(miniAv, uKey);
         const outerBox = miniAv.parentElement;
         if (outerBox) {
             outerBox.classList.add("uxaj-outer-box");
-            applyUxajFrameClass(outerBox, fKey);
+            const oKey = (typeof syncFrameExpiry === "function") ? syncFrameExpiry(rec, "uxaj_outer") : (rec && rec.uxajOuterFrame ? rec.uxajOuterFrame : "none");
+            if (typeof applyUxajOuterFrameClass === "function") applyUxajOuterFrameClass(outerBox, oKey);
         }
     }
     if (btnUxaj && btnUxaj.parentElement) {
         btnUxaj.parentElement.classList.add("uxaj-side-actions");
     }
-    if (btnUxaj && btnUxaj.parentElement && !document.getElementById("btn-uxaj-frame-shop")) {
-        const fBtn = document.createElement("button");
-        fBtn.id = "btn-uxaj-frame-shop";
-        fBtn.type = "button";
-        fBtn.className = "h-7 px-1 rounded-xl border border-pink-400/50 bg-pink-500/20 hover:bg-pink-500/35 text-pink-100 text-[8.5px] font-extrabold flex items-center justify-center gap-0.5 active:scale-95 transition";
-        fBtn.innerHTML = "<span>💎</span><span>Ramka</span>";
-        fBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (typeof openUxajFrameShop === "function") openUxajFrameShop();
-        });
-        btnUxaj.parentElement.appendChild(fBtn);
-    }
+    const oldSideBtn = document.getElementById("btn-uxaj-frame-shop");
+    if (oldSideBtn) oldSideBtn.remove();
 }
 
 function toggleUxajLock() {
