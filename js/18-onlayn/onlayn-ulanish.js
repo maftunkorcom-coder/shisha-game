@@ -180,8 +180,9 @@
         const u = String(url || "").trim();
         if (!u) return "";
         if (/^https:\/\/[^\s<>"']+$/i.test(u) && u.length <= 1000) return u;
-        if (!forPresence && /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(u) && u.length <= 250000) {
-            return u;
+        if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(u)) {
+            if (!forPresence && u.length <= 250000) return u;
+            if (forPresence && u.length <= 120000) return u;
         }
         return "";
     }
@@ -290,6 +291,8 @@
             tableFrame: String(row.table_frame || row.tableFrame || "none"),
             nickFrame: String(row.nick_frame || row.nickFrame || "none"),
             bannerFrameKey: String(row.banner_frame_key || "default_lux"),
+            uxajFrame: String(row.uxaj_frame || row.uxajFrame || "none"),
+            ownedUxajFrames: Array.isArray(row.ownedUxajFrames) ? row.ownedUxajFrames : ["none"],
             likes555: Number(row.likes555) || 0,
             gifts: Number(row.gifts) || 0,
             wins: Number(row.wins) || 0,
@@ -440,6 +443,8 @@
             nextP.uxajHolder = prev.uxajHolder != null ? prev.uxajHolder : nextP.uxajHolder;
             nextP.uxajEmpty = prev.uxajEmpty !== undefined ? prev.uxajEmpty : nextP.uxajEmpty;
             nextP.uxajLocked = Boolean(prev.uxajLocked || nextP.uxajLocked);
+            if (prev.uxajFrame && prev.uxajFrame !== "none" && (!nextP.uxajFrame || nextP.uxajFrame === "none")) nextP.uxajFrame = prev.uxajFrame;
+            if (Array.isArray(prev.ownedUxajFrames) && prev.ownedUxajFrames.length > 1) nextP.ownedUxajFrames = Array.from(new Set([...(nextP.ownedUxajFrames || ["none"]), ...prev.ownedUxajFrames]));
             nextP.kissBlocked = Boolean(prev.kissBlocked || nextP.kissBlocked);
             if (!nextP.customAvatar && prev.customAvatar && !String(prev.customAvatar).startsWith("https://placehold.co")) {
                 nextP.customAvatar = prev.customAvatar;
@@ -857,12 +862,13 @@
                         age: mapped.age,
                         country: mapped.country,
                         city: mapped.city,
-                        customAvatar: mapped.customAvatar,
+                        customAvatar: (mapped.customAvatar && _safeAvatar(mapped.customAvatar, false)) ? mapped.customAvatar : (GAME_STATE.currentUser.customAvatar || ""),
                         quote: mapped.quote,
                         bio: mapped.bio,
-                        tableFrame: mapped.tableFrame,
-                        nickFrame: mapped.nickFrame,
-                        bannerFrameKey: mapped.bannerFrameKey
+                        tableFrame: (mapped.tableFrame && mapped.tableFrame !== "none") ? mapped.tableFrame : (GAME_STATE.currentUser.tableFrame || "none"),
+                        nickFrame: (mapped.nickFrame && mapped.nickFrame !== "none") ? mapped.nickFrame : (GAME_STATE.currentUser.nickFrame || "none"),
+                        bannerFrameKey: (mapped.bannerFrameKey && mapped.bannerFrameKey !== "default_lux") ? mapped.bannerFrameKey : (GAME_STATE.currentUser.bannerFrameKey || "default_lux"),
+                        uxajFrame: (mapped.uxajFrame && mapped.uxajFrame !== "none") ? mapped.uxajFrame : (GAME_STATE.currentUser.uxajFrame || "none")
                     });
                 }
                 await _trackPresence();
@@ -1102,7 +1108,22 @@
             const displayName = _tgUser
                 ? ([_tgUser.first_name, _tgUser.last_name].filter(Boolean).join(" ").trim() || _tgUser.username || ("User " + tgId.slice(-4)))
                 : _getGuestDisplayName();
-            const avatarUrl = (_tgUser && _safeAvatar(_tgUser.photo_url, false)) ? _tgUser.photo_url : "";
+            const _savedCustomAv = (() => {
+                const cur = (window.GAME_STATE && GAME_STATE.currentUser && GAME_STATE.currentUser.customAvatar) || "";
+                if (cur && !String(cur).startsWith("https://placehold.co") && _safeAvatar(cur, false)) return cur;
+                try {
+                    const keys = Object.keys(localStorage).filter(k => k.includes("shisha") || k.includes("profile") || k.includes("backup"));
+                    for (const k of keys) {
+                        const raw = localStorage.getItem(k);
+                        if (!raw || raw[0] !== "{") continue;
+                        const obj = JSON.parse(raw);
+                        const cand = (obj && (obj.customAvatar || (obj.currentUser && obj.currentUser.customAvatar))) || "";
+                        if (cand && !String(cand).startsWith("https://placehold.co") && _safeAvatar(cand, false)) return cand;
+                    }
+                } catch (_) {}
+                return "";
+            })();
+            const avatarUrl = _savedCustomAv || ((_tgUser && _safeAvatar(_tgUser.photo_url, false)) ? _tgUser.photo_url : "");
             const preferredGender = (window.GAME_STATE && GAME_STATE.currentUser && window.GAME_STATE.currentUser.gender)
                 ? String(window.GAME_STATE.currentUser.gender)
                 : "Erkak";
