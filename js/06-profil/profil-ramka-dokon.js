@@ -1,362 +1,312 @@
 "use strict";
-// === Banner, stol va nik ramka do'konlari va preview ===
+// === YAGONA RAMKA DO'KONI: Banner tugmasida ochiladi ===
+// 5 bo'lim: Nik / Stol / Banner / Uxaj / Uxaj Katta + Admin narx boshqaruvi
+// Har bir ramkani tanlab ko'rish (live preview), 7 kunlik / 1 oylik sotib olish
 
-function _getSafeTableCats() {
-    return (typeof TABLE_FRAME_CATS !== "undefined" && Array.isArray(TABLE_FRAME_CATS) && TABLE_FRAME_CATS.length)
-        ? TABLE_FRAME_CATS
-        : ["all", "skromniy", "bagatiy", "para"];
+let _rmkActiveCat = "nik";
+let _rmkPreviewKey = null;
+
+function _rmkGetMe() {
+    if (typeof _pfGetCurrentUser === "function") return _pfGetCurrentUser();
+    return (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser) ? GAME_STATE.currentUser : { name: "O'yinchi", hearts: 0 };
+}
+function _rmkGetState() {
+    if (typeof _pfGetState === "function") return _pfGetState();
+    return (typeof GAME_STATE !== "undefined" && GAME_STATE) ? GAME_STATE : {};
+}
+function _rmkEsc(v) {
+    if (typeof _ramkaEsc === "function") return _ramkaEsc(v);
+    return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function _rmkToast(msg) {
+    if (typeof _ramkaToast === "function") _ramkaToast(msg);
+    else if (typeof showToast === "function") showToast(msg);
 }
 
-function _getSafeNickCats() {
-    return (typeof NICK_FRAME_CATS !== "undefined" && Array.isArray(NICK_FRAME_CATS) && NICK_FRAME_CATS.length)
-        ? NICK_FRAME_CATS
-        : ["all", "skromniy", "bagatiy", "para"];
+// Pastki eski "Ramka" va "Nik Ramka" tugmalarini yashirish (bitta banner tugmasi qoladi)
+function _hideDuplicateBottomFrameTabs() {
+    const wrap = document.getElementById("profile-top-tabs");
+    if (!wrap) return;
+    const b1 = wrap.querySelector('[data-toptab="1"]');
+    const b2 = wrap.querySelector('[data-toptab="2"]');
+    if (b1) b1.classList.add("hidden");
+    if (b2) b2.classList.add("hidden");
+    const st = _rmkGetState();
+    wrap.className = st.isAdmin ? "grid grid-cols-3 gap-1" : "grid grid-cols-2 gap-1";
 }
 
-function _getShopThirtyDaysMs() {
-    return (typeof THIRTY_DAYS_MS !== "undefined" && Number(THIRTY_DAYS_MS) > 0)
-        ? Number(THIRTY_DAYS_MS)
-        : 30 * 24 * 60 * 60 * 1000;
+function closeUnifiedFrameShop() {
+    const m = document.getElementById("unified-frame-shop-modal");
+    if (m) m.classList.add("hidden");
 }
 
-function setTableFrameCat(cat) {
-    _pfGetState().tableFrameCat = cat || "all";
-    selectProfileTopTab(1);
-}
-
-function setNickFrameCat(cat) {
-    _pfGetState().nickFrameCat = cat || "all";
-    selectProfileTopTab(2);
-}
-
-function openBannerFrameShop() {
-    const rec = getProfileRecord(_pfGetDefaultName());
-    if (!_pfCanEdit(rec)) { _pfToast("🔒 Banner ramkani faqat profil egasi almashtiradi!"); return; }
-    const frames = _getBannerFramesList();
-    const active = resolveBannerFrame(rec);
-    const isVip = Boolean(rec && rec.vip);
-    const isTop = Boolean(rec && (rec.top || Number(rec.rank || 999) === 1));
-    const modal = document.getElementById("feature-modal");
-    const title = document.getElementById("feature-modal-title");
-    const body = document.getElementById("feature-modal-body");
-    if (!modal || !title || !body) return;
-
-    title.textContent = `💎 Banner Ramkalari — ${rec.name}`;
-    body.innerHTML = `
-        <div class="space-y-2 text-xs">
-            <div class="p-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-[11px] flex items-center justify-between gap-2">
-                <span>Faol: <strong>${_pfEsc(active.label)}</strong></span>
-                <button type="button" data-action="preview-banner-frame" data-key="${_pfEsc(active.key)}" class="px-2 py-0.5 rounded-lg bg-white/15 text-white text-[10px] font-bold shrink-0">Ko'rish</button>
+function _ensureUnifiedShopModal() {
+    let m = document.getElementById("unified-frame-shop-modal");
+    if (m) return m;
+    m = document.createElement("div");
+    m.id = "unified-frame-shop-modal";
+    m.className = "fixed inset-0 z-[115] hidden flex items-center justify-center p-2.5 bg-black/75 backdrop-blur-sm";
+    m.innerHTML = `
+      <div class="w-full max-w-[410px] max-h-[88vh] flex flex-col rounded-2xl border border-pink-400/45 bg-gradient-to-b from-slate-900 via-indigo-950/95 to-slate-950 shadow-2xl text-white overflow-hidden">
+        <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-white/10 bg-black/25">
+          <div class="flex items-center gap-2">
+            <span class="text-base">💎</span>
+            <div>
+              <div class="text-xs font-extrabold text-pink-200 leading-tight">Ramkalar Do'koni</div>
+              <div id="rmk-shop-balance" class="text-[10px] text-amber-200 font-bold">Balans: 0 ♥️</div>
             </div>
-            ${frames.map(f => {
-                let unlocked = true, badgeText = "";
-                if (f.exclusive === "both") { unlocked = isVip && isTop; badgeText = "VIP + TOP"; }
-                else if (f.exclusive === "vip") { unlocked = isVip; badgeText = "Faqat VIP"; }
-                else if (f.exclusive === "top") { unlocked = isTop; badgeText = "Faqat TOP"; }
-                const isActive = active.key === f.key;
-                const statusLabel = f.exclusive ? (unlocked ? "Faol" : "Yopiq") : (Number(f.price) === 0 ? (isActive ? "Faol" : "Asos") : `${f.price} ♥️`);
-                return `
-                    <div role="button" tabindex="0" data-action="preview-banner-frame" data-key="${_pfEsc(f.key)}" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border ${isActive ? "border-amber-300" : "border-white/15"} flex items-center gap-2.5 cursor-pointer active:scale-[0.99] transition">
-                        <div class="banner-list-thumb profile-banner-frame-wrap ${_pfEsc(f.cls)}" style="padding:3.5px;margin:0;border-radius:12px;">
-                            <div class="banner-list-thumb-inner">${f.exclusive === "both" ? "👑🔥" : (f.exclusive === "vip" ? "👑" : (f.exclusive === "top" ? "🔥" : "💎"))}</div>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="font-extrabold text-white flex items-center gap-1.5 flex-wrap">
-                                <span class="truncate">${_pfEsc(f.name)}</span>
-                                ${badgeText ? `<span class="px-1.5 py-[1px] rounded bg-amber-500/30 text-amber-200 text-[9px]">${badgeText}</span>` : ""}
-                            </div>
-                            <div class="text-[10px] text-slate-300 truncate">${_pfEsc(f.desc || "")}</div>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0 ${f.exclusive ? (unlocked ? "bg-amber-500/30 text-amber-200" : "bg-white/10 text-slate-400") : (Number(f.price) === 0 ? "bg-emerald-500/25 text-emerald-200" : "bg-gradient-to-r from-pink-500 to-purple-600 text-white")}">${_pfEsc(statusLabel)}</span>
-                    </div>
-                `;
-            }).join("")}
+          </div>
+          <button type="button" id="rmk-shop-close" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-sm font-bold flex items-center justify-center active:scale-95">✕</button>
         </div>
+        <div id="rmk-shop-tabs" class="px-2.5 pt-2 pb-1.5 border-b border-white/10 bg-black/15"></div>
+        <div id="rmk-shop-preview" class="px-3 pt-2"></div>
+        <div id="rmk-shop-body" class="flex-1 overflow-y-auto px-2.5 py-2.5"></div>
+      </div>
     `;
-    modal.classList.remove("hidden");
+    m.addEventListener("click", (e) => {
+        if (e.target === m) closeUnifiedFrameShop();
+    });
+    document.body.appendChild(m);
+    const xBtn = m.querySelector("#rmk-shop-close");
+    if (xBtn) xBtn.addEventListener("click", closeUnifiedFrameShop);
+    return m;
 }
 
-function openBannerFramePreview(frameKey) {
-    const frames = _getBannerFramesList();
-    const frame = frames.find(f => f.key === frameKey) || frames[0];
-    const rec = getProfileRecord(_pfGetDefaultName());
-    const isVip = Boolean(rec && rec.vip);
-    const isTop = Boolean(rec && (rec.top || Number(rec.rank || 999) === 1));
-    const modal = document.getElementById("feature-modal");
-    const title = document.getElementById("feature-modal-title");
-    const body = document.getElementById("feature-modal-body");
-    if (!modal || !title || !body) return;
-
-    const days = Math.max(1, Number(frame.days) || 30);
-    let unlocked = true, accessNote = `${days} kunlik pulli premium ramka`;
-    if (frame.exclusive === "both") { unlocked = isVip && isTop; accessNote = unlocked ? "VIP + TOP mavjud — faol" : "VIP va TOP ikkalasi kerak"; }
-    else if (frame.exclusive === "vip") { unlocked = isVip; accessNote = unlocked ? "VIP mavjud — faol" : "Faqat VIP uchun"; }
-    else if (frame.exclusive === "top") { unlocked = isTop; accessNote = unlocked ? "TOP mavjud — faol" : "Faqat TOP reyting uchun"; }
-    else if (Number(frame.price) === 0) accessNote = "Bepul asosiy ramka";
-
-    const bannerSrc = (rec.customAvatar && _pfIsSafeImg(rec.customAvatar))
-        ? rec.customAvatar
-        : (rec.banner && _pfIsSafeImg(rec.banner))
-            ? rec.banner
-            : `https://placehold.co/640x420/261248/f472b6?text=${encodeURIComponent(rec.name)}`;
-
-    title.textContent = `🖼️ ${frame.name}`;
-    body.innerHTML = `
-        <div class="flex flex-col items-center gap-3 py-1">
-            <div class="banner-center-preview-wrap profile-banner-frame-wrap ${_pfEsc(frame.cls)}" style="margin:0;">
-                <div class="banner-center-preview-inner">
-                    <img src="${_pfEsc(bannerSrc)}" alt="${_pfEsc(rec.name)}" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-80" />
-                    <div class="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/85"></div>
-                    <div class="relative z-10 flex items-center justify-between text-[10px] font-extrabold">
-                        <span class="px-2 py-0.5 rounded-md bg-black/60 text-amber-200 border border-amber-300/40">${_pfEsc(frame.name)}</span>
-                        <span class="px-2 py-0.5 rounded-md bg-black/60 text-cyan-200">${days} kun</span>
-                    </div>
-                    <div class="relative z-10 text-center">
-                        <div class="text-sm font-extrabold text-white drop-shadow">${_pfEsc(rec.name)}</div>
-                        <div class="text-[10px] text-pink-200">${_pfEsc(accessNote)}</div>
-                    </div>
-                </div>
-            </div>
-            <div class="text-xs font-extrabold text-amber-300">${frame.exclusive ? (unlocked ? "Eksklyuziv ramka faol" : "Hali ochilmagan") : (Number(frame.price) === 0 ? "Bepul asos" : `Narxi: ${frame.price} ♥️ (${days} kun)`)}</div>
-            <div class="flex gap-2 w-full">
-                <button type="button" data-action="open-banner-shop" class="flex-1 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-100 text-xs font-bold">Ortga</button>
-                ${!frame.exclusive && Number(frame.price) > 0 && _pfCanEdit(rec)
-                    ? `<button type="button" data-action="buy-banner-frame" data-key="${_pfEsc(frame.key)}" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs font-extrabold">${rec.bannerFrameKey === frame.key ? `Uzaytirish (+${days}k)` : `Sotib olish (${frame.price} ♥️)`}</button>`
-                    : `<button type="button" data-action="close-feature" class="flex-1 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 text-xs font-extrabold">Yopish</button>`
-                }
-            </div>
-        </div>
-    `;
-    modal.classList.remove("hidden");
+function openBannerFrameShop(initialCat) {
+    _hideDuplicateBottomFrameTabs();
+    const valid = ["nik", "stol", "banner", "uxaj", "uxaj_outer", "admin"];
+    if (initialCat && valid.includes(initialCat)) _rmkActiveCat = initialCat;
+    else if (!valid.includes(_rmkActiveCat)) _rmkActiveCat = "nik";
+    _rmkPreviewKey = null;
+    const m = _ensureUnifiedShopModal();
+    m.classList.remove("hidden");
+    _renderUnifiedShop();
 }
 
-function buyBannerFrame(frameKey) {
-    const frames = _getBannerFramesList();
-    const frame = frames.find(f => f.key === frameKey && !f.exclusive);
-    if (!frame) return;
-    const st = _pfGetState();
-    const me = _pfGetCurrentUser();
-    const rec = getProfileRecord(_pfGetDefaultName());
-    if (!_pfCanEdit(rec)) { _pfToast("🔒 Ruxsat yo'q!"); return; }
-    const price = Math.max(0, Number(frame.price) || 0);
-    if (!st.isAdmin && price > 0) {
-        if ((Number(me.hearts) || 0) < price) { _pfToast(`Yetarli ♥️ yo'q! Kerak: ${price} ♥️`); return; }
+function switchUnifiedFrameCat(catId) {
+    _rmkActiveCat = catId;
+    _rmkPreviewKey = null;
+    _renderUnifiedShop();
+}
+
+function previewUnifiedFrame(catId, key) {
+    _rmkActiveCat = catId;
+    _rmkPreviewKey = key;
+    _renderUnifiedShop();
+}
+
+function _buildPreviewMarkup(catId, item, me) {
+    const css = item.css || "";
+    const name = _rmkEsc(me.name || "O'yinchi");
+    const badge = item.key !== "none" ? (item.badge + " ") : "";
+    if (catId === "nik") {
+        return `<div class="py-3 px-2 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center"><span class="${css} text-sm">${badge}${name}</span></div>`;
+    }
+    if (catId === "stol") {
+        return `<div class="py-2.5 flex items-center justify-center"><div class="w-16 h-16 flex items-center justify-center bg-gradient-to-br from-indigo-900 to-slate-900 text-2xl ${css}">${_rmkEsc(me.emoji || "👑")}</div></div>`;
+    }
+    if (catId === "banner") {
+        return `<div class="h-14 rounded-xl flex items-center justify-center bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 text-xs font-extrabold ${css}">${badge}${name} banneri</div>`;
+    }
+    if (catId === "uxaj") {
+        return `<div class="py-2.5 flex items-center justify-center"><div class="w-14 h-14 flex items-center justify-center bg-gradient-to-br from-pink-900 to-slate-900 text-2xl ${css}">💕</div></div>`;
+    }
+    return `<div class="p-2.5 rounded-2xl flex items-center gap-2.5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 ${css}"><div class="w-10 h-10 rounded-xl bg-pink-500/20 flex items-center justify-center text-lg">💕</div><div class="text-left text-[11px] font-bold text-pink-100">Uxaj katta ramkasi<div class="text-[9px] text-slate-300">${badge}${_rmkEsc(item.name)}</div></div></div>`;
+}
+
+function buyUnifiedFrame(catId, key, days) {
+    const me = _rmkGetMe();
+    const st = _rmkGetState();
+    const meta = getUnifiedCatMeta(catId);
+    const d = Number(days) >= 30 ? 30 : 7;
+    const price = key === "none" ? 0 : getUnifiedFramePrice(catId, key, d);
+
+    if (key !== "none" && !st.isAdmin) {
+        if ((Number(me.hearts) || 0) < price) {
+            _rmkToast(`Yetarli ♥️ yo'q! Kerak: ${price} ♥️`);
+            return;
+        }
         me.hearts = (Number(me.hearts) || 0) - price;
         if (typeof syncBalanceUI === "function") syncBalanceUI();
     }
-    const daysMs = Math.max(1, Number(frame.days) || 30) * 86400000;
-    const base = (rec.bannerFrameKey === frameKey && Number(rec.bannerFrameExpiresAt) > Date.now()) ? Number(rec.bannerFrameExpiresAt) : Date.now();
-    rec.bannerFrameKey = frameKey;
-    rec.bannerFrameExpiresAt = base + daysMs;
-    _pfSyncAcrossRefs(rec, rec.name);
-    applyBannerFrameUI(rec);
-    _pfSave();
-    _pfSyncProfileCloud(rec, rec.name);
-    _safeCloseFeatureModal();
-    _pfToast(`💎 ${frame.name} ramkasi ulandi (${frame.days || 30} kun)!`);
+
+    me[meta.field] = key;
+    me[meta.expField] = key === "none" ? 0 : (Date.now() + d * 24 * 60 * 60 * 1000);
+    if (!Array.isArray(me[meta.ownedField])) me[meta.ownedField] = ["none"];
+    if (!me[meta.ownedField].includes(key)) me[meta.ownedField].push(key);
+
+    if (typeof _pfSyncAcrossRefs === "function") _pfSyncAcrossRefs(me, me.name);
+    if (typeof _pfSave === "function") _pfSave();
+    else if (typeof _ramkaSave === "function") _ramkaSave();
+    if (typeof _pfSyncProfileCloud === "function") _pfSyncProfileCloud(me, me.name);
+    if (typeof syncAllFramesEverywhere === "function") syncAllFramesEverywhere(me);
+
+    const fObj = getUnifiedFramesByCat(catId).find(x => x.key === key);
+    _rmkToast(key === "none" ? "✅ Standart ramkaga qaytarildi" : `✅ "${fObj ? fObj.name : key}" (${d === 30 ? "1 oylik" : "7 kunlik"}) faollashtirildi!`);
+    _rmkPreviewKey = null;
+    _renderUnifiedShop();
 }
 
-// === PROFIL YUQORI TABLARI (RAMKA / NIK RAMKA / ADMIN / CHIQARISH / BLOKLASH) ===
-function selectProfileTopTab(tabNum) {
-    const st = _pfGetState();
-    const num = Number(tabNum) || 1;
-    if (num === 3 && !st.isAdmin) return;
-    st.activeProfileTopTab = num;
-    document.querySelectorAll("#profile-top-tabs .profile-subtab-btn").forEach(btn => {
-        btn.classList.toggle("active", Number(btn.dataset.toptab) === num);
-    });
-    const box = document.getElementById("profile-top-tab-content");
-    if (!box) return;
-    const rec = getProfileRecord(_pfGetDefaultName());
-    const canEdit = _pfCanEdit(rec);
-
-    if (num === 1) {
-        const list = _getTableFramesList();
-        const cats = _getSafeTableCats();
-        const activeCat = st.tableFrameCat || "all";
-        const filtered = activeCat === "all" ? list : list.filter(f => f.cat === activeCat);
-        const catLabels = { all: `Hammasi (${list.length})`, skromniy: "Skromniy", bagatiy: "Bagatiy", para: "Para" };
-        box.innerHTML = `
-            <div class="flex items-center justify-between gap-1 mb-1.5 overflow-x-auto modal-scroll pb-0.5">
-                ${cats.map(c => `<button type="button" data-action="set-table-cat" data-cat="${_pfEsc(c)}" class="px-2 py-0.5 rounded-lg text-[9px] font-extrabold whitespace-nowrap border transition ${activeCat === c ? "bg-cyan-500/30 border-cyan-300 text-white" : "bg-white/5 border-white/10 text-slate-300"}">${_pfEsc(catLabels[c] || c)}</button>`).join("")}
+function _renderAdminPricePanel(bodyEl) {
+    const cats = UNIFIED_FRAME_CATS;
+    const rows = cats.map(c => {
+        const sample = getUnifiedFramesByCat(c.id)[1] || { p7: 150, p30: 450 };
+        return `
+          <div class="rounded-xl bg-white/5 border border-amber-400/25 p-2.5 space-y-1.5">
+            <div class="text-[11px] font-extrabold text-amber-200">${c.icon} ${c.title} (barchasiga umumiy narx)</div>
+            <div class="grid grid-cols-3 gap-1.5 items-center">
+              <label class="text-[9px] text-slate-300">7 kunlik ♥️
+                <input type="number" min="0" id="adm-p7-${c.id}" value="${sample.p7}" class="mt-0.5 w-full rounded-lg bg-black/50 border border-white/20 px-2 py-1 text-[11px] text-white" />
+              </label>
+              <label class="text-[9px] text-slate-300">1 oylik ♥️
+                <input type="number" min="0" id="adm-p30-${c.id}" value="${sample.p30}" class="mt-0.5 w-full rounded-lg bg-black/50 border border-white/20 px-2 py-1 text-[11px] text-white" />
+              </label>
+              <button type="button" onclick="saveAdminCatPrices('${c.id}')" class="mt-3 py-1.5 px-2 rounded-lg bg-amber-500/80 hover:bg-amber-400 text-slate-950 text-[10px] font-extrabold active:scale-95">Saqlash</button>
             </div>
-            ${!canEdit ? `<div class="readonly-note mb-1.5 text-[10px] text-slate-400">Ko'rish rejimi — ramkani faqat profil egasi almashtiradi</div>` : ""}
-            <div class="grid grid-cols-4 gap-1.5 max-h-[156px] overflow-y-auto modal-scroll pr-0.5">
-                ${filtered.map(f => `
-                    <button type="button" data-action="preview-table-frame" data-key="${_pfEsc(f.key)}" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 border ${rec.tableFrame === f.key ? "border-emerald-400" : "border-white/15"} flex flex-col items-center gap-0.5 active:scale-95 transition">
-                        <div class="w-8 h-8 rounded-none bg-gradient-to-br ${_pfSafeGrad(rec.color)} ${_pfEsc(f.cls)} flex items-center justify-center text-sm">${_pfEsc(rec.emoji || "🙂")}</div>
-                        <span class="text-[8.5px] font-bold text-white truncate w-full text-center">${_pfEsc(f.name)}</span>
-                        <span class="text-[8px] font-extrabold ${Number(f.price) === 0 ? "text-emerald-300" : "text-amber-300"}">${Number(f.price) === 0 ? "Bepul" : f.price + " ♥️"}</span>
-                    </button>
-                `).join("")}
-            </div>
+          </div>
         `;
-    } else if (num === 2) {
-        const list = _getNickFramesList();
-        const cats = _getSafeNickCats();
-        const activeCat = st.nickFrameCat || "all";
-        const filtered = activeCat === "all" ? list : list.filter(f => f.cat === activeCat);
-        const catLabels = { all: `Hammasi (${list.length})`, skromniy: "Skromniy", bagatiy: "Bagatiy", para: "Para" };
-        const activeNickKey = syncNickFrameExpiry(rec);
-        box.innerHTML = `
-            <div class="flex items-center justify-between gap-1 mb-1.5 overflow-x-auto modal-scroll pb-0.5">
-                ${cats.map(c => `<button type="button" data-action="set-nick-cat" data-cat="${_pfEsc(c)}" class="px-2 py-0.5 rounded-lg text-[9px] font-extrabold whitespace-nowrap border transition ${activeCat === c ? "bg-pink-500/30 border-pink-300 text-white" : "bg-white/5 border-white/10 text-slate-300"}">${_pfEsc(catLabels[c] || c)}</button>`).join("")}
-            </div>
-            ${!canEdit ? `<div class="readonly-note mb-1.5 text-[10px] text-slate-400">Ko'rish rejimi — nik ramkani faqat profil egasi almashtiradi</div>` : ""}
-            <div class="grid grid-cols-2 gap-1.5 max-h-[156px] overflow-y-auto modal-scroll pr-0.5">
-                ${filtered.map(f => `
-                    <button type="button" data-action="preview-nick-frame" data-key="${_pfEsc(f.key)}" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 border ${activeNickKey === f.key ? "border-emerald-400" : "border-white/15"} flex items-center justify-between gap-1 active:scale-95 transition">
-                        <span class="${_pfEsc(f.cssClass)} text-[9px] truncate">${f.badge ? _pfEsc(f.badge) + " " : ""}${_pfEsc(rec.name)}</span>
-                        <span class="text-[8.5px] font-extrabold shrink-0 ${Number(f.price) === 0 ? "text-emerald-300" : "text-amber-300"}">${Number(f.price) === 0 ? "Bepul" : f.price + " ♥️"}</span>
-                    </button>
-                `).join("")}
-            </div>
-        `;
-    } else if (num === 3) {
-        box.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] text-amber-200 font-bold">ID 1 Admin: barcha maydonlarni tahrirlash</span>
-                <button type="button" data-action="open-admin-edit" data-name="${_pfEsc(rec.name)}" class="px-3 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[10px] font-extrabold active:scale-95 transition">Tahrirlash</button>
-            </div>
-        `;
-    } else if (num === 4) {
-        const protectedId1 = Number(rec.pid) === 1 || rec.id === "admin-1";
-        const isSelf = _pfIsSelf(rec);
-        const msg = protectedId1
-            ? "ID 1 ni stoldan chiqarib bo'lmaydi"
-            : isSelf
-                ? "O'zingizni stoldan chiqarib bo'lmaydi"
-                : `${_pfEsc(rec.name)} ni stoldan chiqarish so'rovi`;
-        box.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] text-orange-200 font-bold">${msg}</span>
-                ${(protectedId1 || isSelf) ? "" : `<button type="button" data-action="start-kick-vote" data-name="${_pfEsc(rec.name)}" class="px-3 py-1 rounded-lg bg-gradient-to-r from-orange-500 to-rose-600 text-white text-[10px] font-extrabold active:scale-95 transition">So'rov yuborish</button>`}
-            </div>
-        `;
-    } else if (num === 5) {
-        const protectedId1 = Number(rec.pid) === 1 || rec.id === "admin-1";
-        const isSelf = _pfIsSelf(rec);
-        const msg = protectedId1
-            ? "ID 1 ni bloklab bo'lmaydi"
-            : isSelf
-                ? "O'zingizni bloklab bo'lmaydi"
-                : (rec.isBlocked ? "Blokda turibdi" : "Chat va lentadan yashirish");
-        box.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] text-rose-200 font-bold">${msg}</span>
-                ${(protectedId1 || isSelf) ? "" : `<button type="button" data-action="toggle-block" data-name="${_pfEsc(rec.name)}" class="px-3 py-1 rounded-lg bg-gradient-to-r from-rose-600 to-red-700 text-white text-[10px] font-extrabold active:scale-95 transition">${rec.isBlocked ? "Blokdan ochish" : "Bloklash"}</button>`}
-            </div>
-        `;
-    }
-}
-
-function openTableFramePreview(frameKey) {
-    const frame = getTableFrameByKey(frameKey);
-    const rec = getProfileRecord(_pfGetDefaultName());
-    const canEdit = _pfCanEdit(rec);
-    const modal = document.getElementById("feature-modal");
-    const title = document.getElementById("feature-modal-title");
-    const body = document.getElementById("feature-modal-body");
-    if (!modal || !title || !body) return;
-    title.textContent = `🖼️ ${frame.name}`;
-    body.innerHTML = `
-        <div class="flex flex-col items-center gap-3 py-2">
-            <div class="text-[11px] text-slate-300">Stoldagi real o'lcham (62×62):</div>
-            <div class="relative w-[62px] h-[62px] rounded-none bg-gradient-to-br ${_pfSafeGrad(rec.color)} ${_pfEsc(frame.cls)} flex items-center justify-center text-3xl shadow-lg">
-                <span>${_pfEsc(rec.emoji || "🙂")}</span>
-            </div>
-            <div class="text-xs font-extrabold text-amber-300">${Number(frame.price) === 0 ? "Bepul" : `Narxi: ${frame.price} ♥️`}</div>
-            <div class="flex gap-2 w-full mt-1">
-                <button type="button" data-action="close-feature" class="flex-1 py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-bold">Yopish</button>
-                ${canEdit ? `<button type="button" data-action="buy-table-frame" data-key="${_pfEsc(frame.key)}" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-pink-600 text-white text-xs font-extrabold">${rec.tableFrame === frame.key ? "O'rnatilgan" : "O'rnatish"}</button>` : ""}
-            </div>
+    }).join("");
+    bodyEl.innerHTML = `
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold text-amber-100 bg-amber-500/15 border border-amber-400/35 rounded-xl p-2">
+          🛡️ Admin bo'limi: har bir bo'lim uchun 7 kunlik va 1 oylik ramka narxlarini shu yerdan belgilaysiz.
         </div>
+        ${rows}
+      </div>
     `;
-    modal.classList.remove("hidden");
 }
 
-function buyTableFrame(frameKey) {
-    const frame = getTableFrameByKey(frameKey);
-    const st = _pfGetState();
-    const me = _pfGetCurrentUser();
-    const rec = getProfileRecord(_pfGetDefaultName());
-    if (!_pfCanEdit(rec)) { _pfToast("🔒 Ruxsat yo'q!"); return; }
-    if (rec.tableFrame === frameKey) {
-        _safeCloseFeatureModal();
-        _pfToast("Bu ramka allaqachon o'rnatilgan!");
+function saveAdminCatPrices(catId) {
+    const st = _rmkGetState();
+    if (!st.isAdmin) { _rmkToast("🔒 Faqat Admin uchun!"); return; }
+    const p7 = document.getElementById(`adm-p7-${catId}`)?.value ?? 150;
+    const p30 = document.getElementById(`adm-p30-${catId}`)?.value ?? 450;
+    setUnifiedCategoryDefaultPrices(catId, p7, p30);
+    _rmkToast(`✅ "${getUnifiedCatMeta(catId).title}" narxlari saqlandi (7k: ${p7} / 30k: ${p30} ♥️)`);
+}
+
+function _renderUnifiedShop() {
+    const m = _ensureUnifiedShopModal();
+    const me = _rmkGetMe();
+    const st = _rmkGetState();
+    const balEl = m.querySelector("#rmk-shop-balance");
+    const tabsEl = m.querySelector("#rmk-shop-tabs");
+    const prevEl = m.querySelector("#rmk-shop-preview");
+    const bodyEl = m.querySelector("#rmk-shop-body");
+
+    if (balEl) balEl.textContent = `Balans: ${Number(me.hearts) || 0} ♥️`;
+    if (tabsEl) {
+        const cls = st.isAdmin ? "rmk-modal-tabs has-admin" : "rmk-modal-tabs";
+        let html = UNIFIED_FRAME_CATS.map(c =>
+            `<button type="button" onclick="switchUnifiedFrameCat('${c.id}')" class="rmk-tab-btn ${_rmkActiveCat === c.id ? "active" : ""}">${c.icon} ${c.label}</button>`
+        ).join("");
+        if (st.isAdmin) {
+            html += `<button type="button" onclick="switchUnifiedFrameCat('admin')" class="rmk-tab-btn is-admin-tab ${_rmkActiveCat === "admin" ? "active" : ""}">🛡️ Admin</button>`;
+        }
+        tabsEl.innerHTML = `<div class="${cls}">${html}</div>`;
+    }
+
+    if (_rmkActiveCat === "admin") {
+        if (prevEl) prevEl.innerHTML = "";
+        if (bodyEl) _renderAdminPricePanel(bodyEl);
         return;
     }
-    const price = Math.max(0, Number(frame.price) || 0);
-    if (!st.isAdmin && price > 0) {
-        if ((Number(me.hearts) || 0) < price) { _pfToast(`Yetarli ♥️ yo'q! Kerak: ${price} ♥️`); return; }
-        me.hearts = (Number(me.hearts) || 0) - price;
-        if (typeof syncBalanceUI === "function") syncBalanceUI();
+
+    const meta = getUnifiedCatMeta(_rmkActiveCat);
+    const items = getUnifiedFramesByCat(_rmkActiveCat);
+    const equippedKey = syncFrameExpiry(me, _rmkActiveCat);
+    const activeExp = Number(me[meta.expField]) || 0;
+    const remTxt = activeExp > 0 ? formatRemainingFrameDays(activeExp) : "";
+
+    if (prevEl) {
+        if (_rmkPreviewKey) {
+            const pItem = items.find(x => x.key === _rmkPreviewKey) || items[0];
+            prevEl.innerHTML = `
+              <div class="rounded-xl bg-black/45 border border-pink-400/45 p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <div class="text-[11px] font-extrabold text-pink-100">${pItem.badge} ${_rmkEsc(pItem.name)}</div>
+                  <button type="button" onclick="previewUnifiedFrame('${_rmkActiveCat}', '')" class="text-[10px] text-slate-300 px-1.5">✕</button>
+                </div>
+                ${_buildPreviewMarkup(_rmkActiveCat, pItem, me)}
+                ${pItem.key === "none" ? `
+                  <button type="button" onclick="buyUnifiedFrame('${_rmkActiveCat}', 'none', 0)" class="w-full py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold">Standartni tanlash (Bepul)</button>
+                ` : `
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="buyUnifiedFrame('${_rmkActiveCat}', '${pItem.key}', 7)" class="py-1.5 px-2 rounded-xl bg-sky-500/30 hover:bg-sky-500/45 border border-sky-400/50 text-[10.5px] font-extrabold active:scale-95">7 kunlik • ${pItem.p7} ♥️</button>
+                    <button type="button" onclick="buyUnifiedFrame('${_rmkActiveCat}', '${pItem.key}', 30)" class="py-1.5 px-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-400 hover:to-purple-400 text-[10.5px] font-extrabold active:scale-95">1 oylik • ${pItem.p30} ♥️</button>
+                  </div>
+                `}
+              </div>
+            `;
+        } else {
+            prevEl.innerHTML = remTxt
+                ? `<div class="text-[10px] text-emerald-300 font-bold text-center py-0.5">Faol ramka: ${_rmkEsc((items.find(x => x.key === equippedKey) || items[0]).name)} (${remTxt})</div>`
+                : `<div class="text-[10px] text-slate-400 text-center py-0.5">Ko'rib chiqish uchun istalgan ramkani bosing</div>`;
+        }
     }
-    rec.tableFrame = frameKey;
-    _pfSyncAcrossRefs(rec, rec.name);
-    _pfSave();
-    _pfSyncProfileCloud(rec, rec.name);
-    syncAllFramesEverywhere();
-    _safeCloseFeatureModal();
-    selectProfileTopTab(1);
-    _pfToast("✅ Stol ramkasi o'rnatildi!");
+
+    if (bodyEl) {
+        bodyEl.innerHTML = `<div class="rmk-grid">` + items.map(it => {
+            const isEq = equippedKey === it.key;
+            const prevVisual = _rmkActiveCat === "banner"
+                ? `<div class="rmk-prev-banner ${it.css}">${it.badge}</div>`
+                : _rmkActiveCat === "uxaj_outer"
+                    ? `<div class="rmk-prev-outer ${it.css}">${it.badge} Uxaj</div>`
+                    : _rmkActiveCat === "nik"
+                        ? `<div class="min-h-[44px] flex items-center justify-center"><span class="${it.css} text-[10px]">${it.badge} ${_rmkEsc((me.name || "Nik").slice(0, 10))}</span></div>`
+                        : `<div class="rmk-prev-box ${it.css}">${it.badge}</div>`;
+            return `
+              <button type="button" onclick="previewUnifiedFrame('${_rmkActiveCat}', '${it.key}')" class="rmk-card ${isEq ? "is-equipped" : ""}">
+                ${prevVisual}
+                <div class="text-[10px] font-extrabold text-white leading-tight truncate w-full">${_rmkEsc(it.name)}</div>
+                <div class="text-[8.5px] font-bold ${isEq ? "text-emerald-300" : "text-amber-200"}">
+                  ${isEq ? "✓ Faol" : (it.key === "none" ? "Bepul" : `7k: ${it.p7} • 30k: ${it.p30} ♥️`)}
+                </div>
+              </button>
+            `;
+        }).join("") + `</div>`;
+    }
 }
 
-function openNickFramePreview(frameKey) {
-    const frame = getNickFrameByKey(frameKey);
-    const rec = getProfileRecord(_pfGetDefaultName());
-    const canEdit = _pfCanEdit(rec);
-    const activeKey = syncNickFrameExpiry(rec);
-    const modal = document.getElementById("feature-modal");
-    const title = document.getElementById("feature-modal-title");
-    const body = document.getElementById("feature-modal-body");
-    if (!modal || !title || !body) return;
-    const statusLine = (activeKey === frame.key && frame.key !== "none" && rec.nickFrameExpiresAt)
-        ? `<div class="text-[10px] font-bold text-emerald-300">${_pfEsc(formatRemainingFrameDays(rec.nickFrameExpiresAt))}</div>`
-        : `<div class="text-[10px] text-slate-300">${Number(frame.price) === 0 ? "Oddiy nik (cheklovsiz)" : "Amal qilish muddati: 1 oy (30 kun)"}</div>`;
-    title.textContent = `🏷️ ${frame.name}`;
-    body.innerHTML = `
-        <div class="flex flex-col items-center gap-2.5 py-2">
-            <div class="text-[11px] text-slate-300">Chat va profildagi ko'rinishi:</div>
-            <div class="py-2 px-3 rounded-xl bg-black/40 border border-white/10">
-                <span class="${_pfEsc(frame.cssClass)} text-sm">${frame.badge ? _pfEsc(frame.badge) + " " : ""}${_pfEsc(rec.name)}</span>
-            </div>
-            ${statusLine}
-            <div class="text-xs font-extrabold text-amber-300">${Number(frame.price) === 0 ? "Bepul" : `Narxi: ${frame.price} ♥️ / 1 oy`}</div>
-            <div class="flex gap-2 w-full mt-1">
-                <button type="button" data-action="close-feature" class="flex-1 py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-bold">Yopish</button>
-                ${canEdit ? `<button type="button" data-action="buy-nick-frame" data-key="${_pfEsc(frame.key)}" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs font-extrabold">${activeKey === frame.key && frame.key !== "none" ? "Uzaytirish (+30k)" : "Olish"}</button>` : ""}
-            </div>
-        </div>
-    `;
-    modal.classList.remove("hidden");
+// Eski funksiyalar bilan to'liq moslik
+function setTableFrameCat() { openBannerFrameShop("stol"); }
+function setNickFrameCat() { openBannerFrameShop("nik"); }
+function openBannerFramePreview(key) { openBannerFrameShop("banner"); if (key) previewUnifiedFrame("banner", key); }
+function buyBannerFrame(key, days) { buyUnifiedFrame("banner", key, days || 30); }
+function openTableFramePreview(key) { openBannerFrameShop("stol"); if (key) previewUnifiedFrame("stol", key); }
+function buyTableFrame(key, days) { buyUnifiedFrame("stol", key, days || 30); }
+function openNickFramePreview(key) { openBannerFrameShop("nik"); if (key) previewUnifiedFrame("nik", key); }
+function buyNickFrame(key, days) { buyUnifiedFrame("nik", key, days || 30); }
+
+function selectProfileTopTab(tabNum) {
+    const n = Number(tabNum) || 1;
+    const st = _rmkGetState();
+    const rec = typeof getProfileRecord === "function" ? getProfileRecord(_pfGetDefaultName()) : _rmkGetMe();
+    if (n === 1) { openBannerFrameShop("stol"); return; }
+    if (n === 2) { openBannerFrameShop("nik"); return; }
+    if (n === 3 && st.isAdmin && typeof openAdminEditProfileModal === "function") {
+        openAdminEditProfileModal(rec.name); return;
+    }
+    if (n === 4 && typeof startKickVote === "function") {
+        startKickVote(rec.name); return;
+    }
+    if (n === 5 && typeof togglePlayerBlock === "function") {
+        togglePlayerBlock(rec.name); return;
+    }
 }
 
-function buyNickFrame(frameKey) {
-    const frame = getNickFrameByKey(frameKey);
-    const st = _pfGetState();
-    const me = _pfGetCurrentUser();
-    const rec = getProfileRecord(_pfGetDefaultName());
-    if (!_pfCanEdit(rec)) { _pfToast("🔒 Ruxsat yo'q!"); return; }
-    const cost = Math.max(0, Number(frame.price) || 0);
-    if (!st.isAdmin && cost > 0) {
-        if ((Number(me.hearts) || 0) < cost) { _pfToast(`Yetarli ♥️ yo'q (kerak: ${cost} ♥️)`); return; }
-        me.hearts = (Number(me.hearts) || 0) - cost;
-        if (typeof syncBalanceUI === "function") syncBalanceUI();
-    }
-    if (frameKey === "none") {
-        rec.nickFrame = "none";
-        rec.nickFrameExpiresAt = 0;
+if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", _hideDuplicateBottomFrameTabs);
     } else {
-        const base = (rec.nickFrame === frameKey && Number(rec.nickFrameExpiresAt) > Date.now()) ? Number(rec.nickFrameExpiresAt) : Date.now();
-        rec.nickFrame = frameKey;
-        rec.nickFrameExpiresAt = base + _getShopThirtyDaysMs();
+        setTimeout(_hideDuplicateBottomFrameTabs, 0);
     }
-    _pfSyncAcrossRefs(rec, rec.name);
-    _pfSave();
-    _pfSyncProfileCloud(rec, rec.name);
-    syncAllFramesEverywhere();
-    _safeCloseFeatureModal();
-    selectProfileTopTab(2);
-    _pfToast(rec.nickFrame === "none" ? "Oddiy nik tanlandi" : "Nik ramkasi 30 kunga faollashtirildi!");
+}
+if (typeof window !== "undefined") {
+    window.openBannerFrameShop = openBannerFrameShop;
+    window.closeUnifiedFrameShop = closeUnifiedFrameShop;
+    window.switchUnifiedFrameCat = switchUnifiedFrameCat;
+    window.previewUnifiedFrame = previewUnifiedFrame;
+    window.buyUnifiedFrame = buyUnifiedFrame;
+    window.saveAdminCatPrices = saveAdminCatPrices;
 }
