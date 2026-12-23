@@ -964,3 +964,32 @@
   border-radius: 16px !important; border: 2px double #f9a8d4 !important;
   box-shadow: 0 6px 20px rgba(0,0,0,0.45), 0 0 14px rgba(192,132,252,0.82), inset 0 0 10px #6d28d944 !important;
 }
+
+
+/* === SEAT NICK ALIGN FIX === */
+.seat-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 3px !important;
+}
+.seat-card .seat-name {
+  position: relative !important;
+  top: 0 !important;
+  margin-top: 2px !important;
+  transform: none !important;
+  max-width: 82px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  z-index: 4 !important;
+}
+#chat-list [class*="nf-"] {
+  font-size: 10px !important;
+  padding: 1px 6px !important;
+  line-height: 1.2 !important;
+  max-width: 155px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
