@@ -97,6 +97,7 @@ function toggleProfileFriend() {
     _pfSyncAcrossRefs(rec, rec.name);
     _pfSave();
     _pfSyncProfileCloud(me, me.name);
+    _pfSyncProfileCloud(rec, rec.name);
     _pfToast(nextState ? `✅ ${rec.name} bilan do'stlashdingiz!` : `Do'stlikdan chiqarildi: ${rec.name}`);
 }
 
@@ -138,7 +139,13 @@ function selectProfileSubTab(tabNum) {
         if (typeof openProfileSettingsModal === "function") openProfileSettingsModal(rec);
     } else if (num === 5) {
         highlight(5);
-        if (typeof openMusicDedicateModal === "function") openMusicDedicateModal(rec);
+        window.__ytDedicateTarget = rec && rec.name ? rec.name : "";
+        if (typeof openYtMusicModal === "function") {
+            openYtMusicModal("popular");
+            if (window.__ytDedicateTarget) _pfToast(`🎵 ${window.__ytDedicateTarget} uchun YouTube klip tanlang`);
+        } else if (typeof openMusicDedicateModal === "function") {
+            openMusicDedicateModal(rec);
+        }
     }
 }
 
@@ -203,6 +210,21 @@ function renderUxajAndLockBoxes(rec) {
         btnKiss.classList.toggle("border-rose-400/70", Boolean(rec.kissBlocked));
         btnKiss.classList.toggle("bg-rose-500/20", Boolean(rec.kissBlocked));
         lblKiss.textContent = rec.kissBlocked ? "OCHISH" : `${kPrice} ♥️`;
+    }
+    if (miniAv && typeof applyUxajFrameClass === "function") {
+        applyUxajFrameClass(miniAv, rec && rec.uxajFrame ? rec.uxajFrame : "none");
+    }
+    if (btnUxaj && btnUxaj.parentElement && !document.getElementById("btn-uxaj-frame-shop")) {
+        const fBtn = document.createElement("button");
+        fBtn.id = "btn-uxaj-frame-shop";
+        fBtn.type = "button";
+        fBtn.className = "h-7 px-1 rounded-xl border border-pink-400/50 bg-pink-500/20 hover:bg-pink-500/35 text-pink-100 text-[8.5px] font-extrabold flex items-center justify-center gap-0.5 active:scale-95 transition";
+        fBtn.innerHTML = "<span>💎</span><span>Ramka</span>";
+        fBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (typeof openUxajFrameShop === "function") openUxajFrameShop();
+        });
+        btnUxaj.parentElement.appendChild(fBtn);
     }
 }
 

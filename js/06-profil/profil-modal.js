@@ -158,7 +158,7 @@ function _pfSyncAcrossRefs(rec, oldName) {
         "customAvatar", "banner", "tableFrame", "nickFrame", "nickFrameExpiresAt",
         "bannerFrameKey", "bannerFrameExpiresAt", "uxajHolder", "uxajEmpty",
         "uxajLocked", "kissBlocked", "likes555", "hearts", "gifts", "level",
-        "vip", "top", "isBlocked", "statusBadge", "stsMetrics"
+        "vip", "top", "isBlocked", "statusBadge", "stsMetrics", "uxajFrame", "ownedUxajFrames"
     ];
     const copyFields = (dst) => {
         if (!dst || dst === rec) return;
@@ -519,6 +519,7 @@ function _bindProfileDelegationOnce() {
         "open-banner-shop",
         "preview-banner-frame",
         "buy-banner-frame",
+        "buy-uxaj-frame",
         "confirm-gift-bon",
         "save-profile-settings",
         "send-music-to",
@@ -536,7 +537,13 @@ function _bindProfileDelegationOnce() {
         if (topBtn) {
             ev.stopImmediatePropagation();
             const n = Number(topBtn.dataset.toptab);
-            if (typeof selectProfileTopTab === "function") selectProfileTopTab(n);
+            if (n === 1 && typeof openSquareFrameShopModal === "function") {
+                document.querySelectorAll("#profile-top-tabs .profile-subtab-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.toptab) === 1));
+                openSquareFrameShopModal("table");
+            } else if (n === 2 && typeof openSquareFrameShopModal === "function") {
+                document.querySelectorAll("#profile-top-tabs .profile-subtab-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.toptab) === 2));
+                openSquareFrameShopModal("nick");
+            } else if (typeof selectProfileTopTab === "function") selectProfileTopTab(n);
             return;
         }
 
@@ -597,6 +604,9 @@ function _bindProfileDelegationOnce() {
                     break;
                 case "buy-banner-frame":
                     if (typeof buyBannerFrame === "function") buyBannerFrame(key);
+                    break;
+                case "buy-uxaj-frame":
+                    if (typeof buyUxajFrame === "function") buyUxajFrame(key);
                     break;
                 case "confirm-gift-bon":
                     if (typeof confirmGiftBon === "function") confirmGiftBon(name);
