@@ -231,30 +231,6 @@
       .sg-banner-gif img{width:40px;height:40px;border-radius:10px;object-fit:cover;display:block}
       .sg-banner-gif .sg-fx{position:absolute;font-size:12px;left:50%;top:50%;pointer-events:none;animation:sgFxOrbit 1.5s ease-out infinite}
 
-      /* Profil ichidagi Smayl / GIF tezkor paneli */
-      #shisha-smayl-profile-bar{
-        margin:8px 10px 4px;padding:9px;border-radius:14px;
-        background:linear-gradient(135deg,rgba(88,28,135,0.45),rgba(15,23,42,0.72));
-        border:1px solid rgba(244,114,182,0.35);
-      }
-      .sg-bar-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px}
-      .sg-bar-title{font-size:11px;font-weight:900;color:#fbcfe8;display:flex;align-items:center;gap:4px}
-      .sg-bar-btn{
-        padding:4px 8px;border-radius:9px;border:1px solid rgba(255,255,255,0.2);
-        background:rgba(236,72,153,0.32);color:#fff;font-size:10px;font-weight:800;cursor:pointer;
-      }
-      .sg-bar-btn--ghost{background:rgba(30,41,59,0.7);color:#cbd5e1}
-      .sg-quick-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;-webkit-overflow-scrolling:touch}
-      .sg-quick-strip::-webkit-scrollbar{display:none}
-      .sg-quick-chip{
-        flex:0 0 auto;min-width:44px;height:44px;border-radius:12px;
-        border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.72);
-        display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:23px;
-        transition:transform .12s ease,border-color .12s ease;
-      }
-      .sg-quick-chip:active{transform:scale(0.92);border-color:#f472b6}
-      .sg-quick-chip img{width:34px;height:34px;border-radius:8px;object-fit:cover}
-
       /* To'liq Smayl & GIF modal oynasi */
       #sg-picker-backdrop{
         position:fixed;inset:0;z-index:9990;background:rgba(2,6,23,0.76);
@@ -268,6 +244,11 @@
         box-shadow:0 20px 50px rgba(0,0,0,0.65);
       }
       .sg-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+      .sg-bar-btn{
+        padding:4px 8px;border-radius:9px;border:1px solid rgba(255,255,255,0.2);
+        background:rgba(236,72,153,0.32);color:#fff;font-size:10px;font-weight:800;cursor:pointer;
+      }
+      .sg-bar-btn--ghost{background:rgba(30,41,59,0.7);color:#cbd5e1}
       .sg-sheet-tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}
       .sg-tab{
         flex:0 0 auto;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);
@@ -462,72 +443,12 @@
     _toast("Doimiy GIF olib tashlandi");
   }
 
-  // O'z profilini ochganda smayl/GIF panelini darhol modal ichida chizamiz
-  function _injectProfileBar(profileName) {
-    _injectStyles();
+  // Profil ichidagi "Smayl va GIFlarim" paneli olib tashlangan
+  function _injectProfileBar() {
     const modal = document.getElementById("profile-modal");
     if (!modal) return;
     const old = modal.querySelector("#shisha-smayl-profile-bar");
     if (old) old.remove();
-
-    const isSelf = _isSelfName(profileName);
-    const d = _loadData();
-    const all = _getAllItems();
-    const quickIds = Array.from(new Set([...(d.recent || []), ...(d.favorites || [])]));
-    const quickItems = quickIds.map(id => all.find(x => x.id === id)).filter(Boolean).slice(0, 12);
-    if (quickItems.length < 10) {
-      all.forEach(it => { if (quickItems.length < 12 && !quickItems.includes(it)) quickItems.push(it); });
-    }
-
-    const bar = document.createElement("div");
-    bar.id = "shisha-smayl-profile-bar";
-    bar.innerHTML = `
-      <div class="sg-bar-head">
-        <div class="sg-bar-title">😄 ${isSelf ? "Smayl va GIFlarim " : "GIF / Smayl yuborish"}</div>
-        <div style="display:flex;gap:4px;">
-          ${isSelf && d.pinnedSelf ? `<button type="button" class="sg-bar-btn sg-bar-btn--ghost" data-sg-act="unpin">✕</button>` : ""}
-          <button type="button" class="sg-bar-btn" data-sg-act="open-all">Barchasi</button>
-        </div>
-      </div>
-      <div class="sg-quick-strip">
-        ${quickItems.map(it => `
-          <button type="button" class="sg-quick-chip" data-sg-id="${_esc(it.id)}" title="${_esc(it.label)}">
-            ${it.isCustomGif && it.url
-              ? `<img src="${_esc(it.url)}" alt="${_esc(it.label)}">`
-              : `<span>${_esc(it.emoji)}</span>`}
-          </button>
-        `).join("")}
-      </div>
-    `;
-
-    // Qulay joylashtirish: profil tablari yoki modal-banner ostiga qo'yamiz
-    const topTabs = modal.querySelector("#profile-top-tabs");
-    const bannerImg = modal.querySelector("#modal-banner-img");
-    if (topTabs && topTabs.parentElement) {
-      topTabs.parentElement.insertBefore(bar, topTabs);
-    } else if (bannerImg && bannerImg.parentElement && bannerImg.parentElement.parentElement) {
-      bannerImg.parentElement.parentElement.insertBefore(bar, bannerImg.parentElement.nextSibling);
-    } else {
-      const inner = modal.firstElementChild || modal;
-      inner.appendChild(bar);
-    }
-
-    bar.addEventListener("click", (ev) => {
-      const actBtn = ev.target.closest("[data-sg-act]");
-      if (actBtn) {
-        ev.stopPropagation();
-        const act = actBtn.getAttribute("data-sg-act");
-        if (act === "open-all") openPicker(profileName);
-        else if (act === "unpin") { clearPinnedSelf(); _injectProfileBar(profileName); }
-        return;
-      }
-      const chip = ev.target.closest("[data-sg-id]");
-      if (chip) {
-        ev.stopPropagation();
-        const id = chip.getAttribute("data-sg-id");
-        playOnAvatar(profileName, id, { pin: false });
-      }
-    });
   }
 
   function _ensurePickerDom() {
@@ -642,8 +563,7 @@
       const wrapped = function (name, emoji, color) {
         const res = origOpen.apply(this, arguments);
         setTimeout(() => {
-          const profName = name || _getState().activeProfileName || _getMe().name;
-          _injectProfileBar(profName);
+          _injectProfileBar();
           _syncBadgesOnTableAndProfile();
         }, 30);
         return res;

@@ -1,5 +1,5 @@
 "use strict";
-// === Sovg'alar bo'limi (chiroyli joylashgan do'kon, yuborish animatsiyasi va profil sovg'alar vitrinasi) ===
+// === Sovg'alar bo'limi (chiroyli joylashgan do'kon va yuborish animatsiyasi) ===
 (function () {
   const STORE_KEY = "shisha_sovgalar_v1";
 
@@ -191,33 +191,6 @@
         font-size:10px;font-weight:900;color:#fde68a;width:100%;justify-content:center;
       }
 
-      /* Profil ichidagi chiroyli Sovg'alar vitrinasi */
-      #shisha-gift-profile-box{
-        margin:8px 10px 6px;padding:10px;border-radius:15px;
-        background:linear-gradient(135deg,rgba(120,53,15,0.26),rgba(15,23,42,0.75));
-        border:1px solid rgba(251,191,36,0.34);
-      }
-      .sgf-prof-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
-      .sgf-prof-title{font-size:11.5px;font-weight:900;color:#fde68a}
-      .sgf-send-btn{
-        padding:4px 10px;border-radius:9px;border:1px solid rgba(251,191,36,0.5);
-        background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;font-size:10px;font-weight:900;cursor:pointer;
-      }
-      .sgf-prof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-      .sgf-prof-item{
-        position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;
-        padding:6px 3px;border-radius:12px;background:rgba(15,23,42,0.7);
-        border:1px solid rgba(255,255,255,0.14);cursor:pointer;
-      }
-      .sgf-prof-item .ic{font-size:24px;line-height:1.1}
-      .sgf-prof-item .nm{font-size:8.5px;color:#e2e8f0;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .sgf-cnt{
-        position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;
-        border-radius:999px;background:linear-gradient(135deg,#ec4899,#8b5cf6);
-        color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;
-        border:1px solid rgba(255,255,255,0.5);
-      }
-
       /* Yuborishda markazdagi bayramona animatsiya */
       @keyframes sgfCelebrate {
         0%{transform:translate(-50%,-30%) scale(0.35);opacity:0}
@@ -315,89 +288,17 @@
     }
     if (typeof window.scheduleSaveState === "function") try { window.scheduleSaveState(); } catch (_) {}
 
-    // Ochiq profil oynasidagi vitrinani yangilaymiz
-    const modal = document.getElementById("profile-modal");
-    if (modal && !modal.classList.contains("hidden")) {
-      _injectProfileShowcase(gs.activeProfileName || to);
-    }
     const balEl = document.getElementById("sgf-bal-val");
     if (balEl) balEl.textContent = String(_getBon());
     return true;
   }
 
-  function _injectProfileShowcase(profileName) {
-    _injectStyles();
+  // Profil ichidagi "Sovg'alar vitrinasi" bo'limi olib tashlangan
+  function _injectProfileShowcase() {
     const modal = document.getElementById("profile-modal");
     if (!modal) return;
     const old = modal.querySelector("#shisha-gift-profile-box");
     if (old) old.remove();
-
-    const received = getReceivedFor(profileName);
-    // Bir xil sovg'alarni guruhlaymiz (masalan ×3)
-    const groupedMap = new Map();
-    received.forEach(item => {
-      const k = item.giftId || item.name;
-      if (!groupedMap.has(k)) {
-        groupedMap.set(k, Object.assign({}, item, { count: 1, senders: [item.from] }));
-      } else {
-        const g = groupedMap.get(k);
-        g.count += 1;
-        if (!g.senders.includes(item.from)) g.senders.push(item.from);
-      }
-    });
-    const grouped = Array.from(groupedMap.values());
-
-    const box = document.createElement("div");
-    box.id = "shisha-gift-profile-box";
-    box.innerHTML = `
-      <div class="sgf-prof-head">
-        <div class="sgf-prof-title">🎁 Sovg'alar vitrinasi (${received.length})</div>
-        <button type="button" class="sgf-send-btn" data-sgf-open="${_esc(profileName)}">+ Sovg'a berish</button>
-      </div>
-      ${grouped.length ? `
-        <div class="sgf-prof-grid">
-          ${grouped.slice(0, 8).map(g => {
-            const rm = RARITY_META[g.rarity] || RARITY_META.common;
-            return `
-              <button type="button" class="sgf-prof-item" style="border-color:${rm.border};background:${rm.bg}" data-sgf-info="${_esc(g.name)} (${g.count}x) — yuborgan: ${_esc(g.senders.slice(0, 4).join(", "))}">
-                <span class="sgf-cnt">×${g.count}</span>
-                <span class="ic">${_esc(g.icon)}</span>
-                <span class="nm">${_esc(g.name)}</span>
-              </button>
-            `;
-          }).join("")}
-        </div>
-      ` : `
-        <div style="font-size:11px;color:#cbd5e1;text-align:center;padding:8px 0;">
-          Hozircha sovg'alar yo'q. Birinchi bo'lib chiroyli sovg'a yuboring! ✨
-        </div>
-      `}
-    `;
-
-    const smaylBar = modal.querySelector("#shisha-smayl-profile-bar");
-    const topTabs = modal.querySelector("#profile-top-tabs");
-    if (smaylBar && smaylBar.parentElement) {
-      smaylBar.parentElement.insertBefore(box, smaylBar.nextSibling);
-    } else if (topTabs && topTabs.parentElement) {
-      topTabs.parentElement.insertBefore(box, topTabs);
-    } else {
-      const inner = modal.firstElementChild || modal;
-      inner.appendChild(box);
-    }
-
-    box.addEventListener("click", (ev) => {
-      const openBtn = ev.target.closest("[data-sgf-open]");
-      if (openBtn) {
-        ev.stopPropagation();
-        openShop(openBtn.getAttribute("data-sgf-open") || profileName);
-        return;
-      }
-      const infoBtn = ev.target.closest("[data-sgf-info]");
-      if (infoBtn) {
-        ev.stopPropagation();
-        _toast(infoBtn.getAttribute("data-sgf-info"));
-      }
-    });
   }
 
   function _ensureShopDom() {
@@ -524,11 +425,10 @@
   function _installHooks() {
     if (typeof window.openProfileModal === "function" && !window.openProfileModal._sgfWrapped) {
       const origOpen = window.openProfileModal;
-      const wrapped = function (name, emoji, color) {
+      const wrapped = function () {
         const res = origOpen.apply(this, arguments);
         setTimeout(() => {
-          const profName = name || _getState().activeProfileName || (_getState().currentUser || {}).name;
-          _injectProfileShowcase(profName);
+          _injectProfileShowcase();
         }, 45);
         return res;
       };
