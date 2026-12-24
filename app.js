@@ -21297,7 +21297,9 @@ if (document.readyState === "loading") {
 ;/* ===== smayl va sovg'alar: 1 marta bosish = panel, 2 marta = profil ===== */
 (function () {
     // [belgi, narx, ochilish uchun o'pish soni]
-    const SMILES = "😄 😟 😌 😒 😆 😭 😉 😏 😊 🤭 😝 😡 🙄 😘 😎 🤩 😍 😇 😈 🤮 🥳 🤠 🤓 😴 🥺 😱 🤯 🤡 💃 🕺".split(" ").map((e, i) => [e, i < 15 ? 1 : i < 22 ? 2 : 3, i < 15 ? 0 : (i - 14) * 10]);
+    // Faqat Google Noto harakatlanuvchi smayllari (CC BY 4.0), narxi 2
+    const SMILES = Array.from("🙂😄😁😆😅🤣😂🙃😉😊😇🥰😍🤩😘😗😚😋😛😜🤪😝🤗🤭🤫🤔🤐🤨😐😑😶😏😒🙄😬😌😔😪🤤😴😷🤒🤕🤢🤮🤧🥵🥶🥴😵🤯🤠🥳😎🤓🧐😕😟🙁😮😯😲😳🥺😦😧😨😰😥😢😭😱😖😣😞😓😩😫🥱😤😡😠🤬😈👿💀💩🤡👻👽🤖").map((e, i) => [e, 2, i < 70 ? 0 : (Math.floor((i - 70) / 10) + 1) * 10]);
+    const noto = (ch, ext) => `https://fonts.gstatic.com/s/e/notoemoji/latest/${Array.from(ch).map(c => c.codePointAt(0).toString(16)).filter(h => h !== "fe0f").join("_")}/512.${ext}`;
     const GIFTS = [["🌹",1],["🍓",1],["🍅",1],["🐸",1],["🐒",1],["🍬",1],["🐥",1],["💋",1],["🍎",1],["☕",2],["🍺",2],["🍹",2],["🎩",2],["👒",2],["🎓",2],["🧸",3],["👑",3],["💍",3],["⌚",3],["💎",3],["❤️",3],["🍾",3],["🎂",3],["💐",5],["🦋",5],["🏆",5],["🚗",9],["🚀",9],["🏰",15],["🦁",20]].map(g => [g[0], g[1], 0]);
     const HATS = "🎩 👒 🎓 👑";
     const worn = {};
@@ -21336,10 +21338,9 @@ if (document.readyState === "loading") {
             document.body.appendChild(e);
             if (big) {
                 // Harakatlanuvchi Noto Emoji (CC BY 4.0); yuklanmasa oddiy emoji qoladi
-                const code = Array.from(p.e).map(ch => ch.codePointAt(0).toString(16)).filter(h => h !== "fe0f").join("_");
                 const img = new Image(44, 44);
                 img.onload = () => { e.textContent = ""; e.appendChild(img); };
-                img.src = `https://fonts.gstatic.com/s/e/notoemoji/latest/${code}/512.gif`;
+                img.src = noto(p.e, "gif");
             }
             const x = b.left + b.width / 2 - 20 + (n > 1 ? Math.random() * 60 - 30 : 0), y = b.top + 10 + (n > 1 ? Math.random() * 60 - 30 : 0);
             const pic = (to.querySelector(".seat-avatar") || to).getBoundingClientRect();
@@ -21354,9 +21355,15 @@ if (document.readyState === "loading") {
     function send(kind, item, targets) {
         const u = me(), admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin, cost = item[1] * targets.length;
         if (!targets.length) { if (window.showToast) showToast("Hech kim tanlanmadi"); return; }
-        if (!admin && (Number(u.hearts) || 0) < cost) { if (window.showToast) showToast("Yurak yetarli emas"); return; }
+        const free = admin && kind !== "smile";
+        if (!free && (Number(u.hearts) || 0) < cost) {
+            const old = document.getElementById("fx-panel"); if (old) old.remove();
+            if (window.showToast) showToast("Yurak tugadi — Bon bo'limidan oling");
+            if (typeof openNavModal === "function") openNavModal("hearts");
+            return;
+        }
         if (!card(u.name)) { if (window.showToast) showToast("Avval stolga o'tiring"); return; }
-        if (!admin) u.hearts -= cost;
+        if (!free) u.hearts -= cost;
         if (kind === "smile") {
             u.stsMetrics = u.stsMetrics || {}; u.stsMetrics.smile = (Number(u.stsMetrics.smile) || 0) + 1;
             if (window.ShishaOnline && Number(u.pid) > 0) window.ShishaOnline.recordStat(u.pid, "smile");
@@ -21405,6 +21412,13 @@ if (document.readyState === "loading") {
             const b = $("button", "padding:4px 0;border-radius:10px;text-align:center");
             b.appendChild($("div", "font-size:32px;" + (locked ? "filter:grayscale(1);opacity:.4" : ""), it[0]));
             b.appendChild($("div", "font-size:10px;font-weight:700", locked ? "🔒 " + it[2] + " o'pish" : "❤️ " + it[1]));
+            if (kind === "smile") {
+                const img = new Image(40, 40);
+                img.loading = "lazy"; img.style.cssText = "display:block;margin:0 auto" + (locked ? ";filter:grayscale(1);opacity:.4" : "");
+                img.onerror = () => b.remove();
+                img.src = noto(it[0], "webp");
+                b.firstChild.replaceWith(img);
+            }
             b.onclick = () => { if (!locked) send(kind, it, targets); };
             grid.appendChild(b);
         });
