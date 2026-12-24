@@ -1345,6 +1345,9 @@ function applyBannerFrameUI(rec) {
     if (!bannerEl) return;
     _stripPrefixClasses(bannerEl, "bf-");
     bannerEl.classList.add(key && key !== "none" ? ("bf-" + key) : "bf-none");
+    // Bitta ramka: tanlangani bo'lsa standart ramka olib tashlanadi
+    _stripPrefixClasses(bannerEl, "bframe-");
+    if (!key || key === "none" || key === "default_lux") bannerEl.classList.add("bframe-default-lux");
 }
 
 function applyUxajFrameClass(el, key) {
@@ -2177,7 +2180,7 @@ function renderStatusFourMetrics(rec) {
     set("modal-stat-kiss-count", m.kiss); set("modal-stat-kiss-rank", `#${m.kissRank || 999} reyting`); tog("modal-stat-kiss-top", (m.kissRank || 999) > 10);
     set("modal-stat-music-count", m.music); set("modal-stat-music-rank", `#${m.musicRank || 999} reyting`); tog("modal-stat-music-top", (m.musicRank || 999) > 10);
     set("modal-stat-smile-count", m.smile); set("modal-stat-smile-rank", `#${m.smileRank || 999} reyting`); tog("modal-stat-smile-top", (m.smileRank || 999) > 10);
-    set("modal-stat-kick-count", m.kick); set("modal-stat-kick-rank", `#${m.kickRank || 999} reyting`); tog("modal-stat-kick-top", (m.kickRank || 999) > 10);
+    set("modal-stat-kick-count", Number(rec.likes555) || 0); set("modal-stat-kick-rank", `#${m.kickRank || 999} reyting`); tog("modal-stat-kick-top", (m.kickRank || 999) > 10);
 }
 
 function inspectStatMetric(kind) {
@@ -2566,6 +2569,18 @@ function _buildPreviewMarkup(catId, item, me) {
     return `<div class="p-2.5 rounded-2xl flex items-center gap-2.5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 ${css}"><div class="w-10 h-10 rounded-xl bg-pink-500/20 flex items-center justify-center text-lg">💕</div><div class="text-left text-[11px] font-bold text-pink-100">Uxaj katta ramkasi<div class="text-[9px] text-slate-300">${badge}${_rmkEsc(item.name)}</div></div></div>`;
 }
 
+function saveFramesToServer(me) {
+    const key = window.__SHISHA_AUTH_KEY;
+    if (!window.sb || !key) return;
+    const frames = {};
+    UNIFIED_FRAME_CATS.forEach(c => {
+        [c.field, c.expField, c.ownedField].forEach(f => { if (me[f] !== undefined) frames[f] = me[f]; });
+    });
+    window.sb.rpc("shisha_set_frames", { p_auth_key: key, p_frames: frames }).then(r => {
+        if (r && r.error && typeof showToast === "function") showToast("Ramka serverga saqlanmadi");
+    });
+}
+
 function buyUnifiedFrame(catId, key, days) {
     const me = _rmkGetMe();
     const st = _rmkGetState();
@@ -2592,6 +2607,7 @@ function buyUnifiedFrame(catId, key, days) {
     else if (typeof _ramkaSave === "function") _ramkaSave();
     if (typeof _pfSyncProfileCloud === "function") _pfSyncProfileCloud(me, me.name);
     if (typeof syncAllFramesEverywhere === "function") syncAllFramesEverywhere(me);
+    saveFramesToServer(me);
 
     const fObj = getUnifiedFramesByCat(catId).find(x => x.key === key);
     _rmkToast(key === "none" ? "✅ Standart ramkaga qaytarildi" : `✅ "${fObj ? fObj.name : key}" (${d === 30 ? "1 oylik" : "7 kunlik"}) faollashtirildi!`);
@@ -5486,6 +5502,7 @@ if (typeof window !== "undefined") {
                         ${renderSettingToggle("animations", "Animatsiyalar")}
                         ${renderSettingToggle("liteMode", "Lite GPU rejimi (qotmaslik)")}
                         ${renderSettingToggle("notifications", "Bildirishnomalar")}
+                        ${window.lookSettingsHtml ? window.lookSettingsHtml() : ""}
                         <div class="text-[10px] text-slate-400 text-center pt-1">
                             Telefonlarda qotish sezilsa, Lite GPU rejimini yoqib qo'ying.
                         </div>
@@ -13797,6 +13814,15 @@ window.ONLINE_CONFIG = {
                 isOnline: raw.isOnline
             })
             : raw;
+        // Sotib olingan ramkalar serverdan (muddati o'tgani o'chadi)
+        const fr = (row.frames && typeof row.frames === "object") ? row.frames : {};
+        Object.assign(out, fr);
+        UNIFIED_FRAME_CATS.forEach(c => {
+            if (fr[c.expField] && Number(fr[c.expField]) < Date.now()) {
+                out[c.field] = c.id === "banner" ? "default_lux" : "none";
+                out[c.expField] = 0;
+            }
+        });
         if (_getBlockedFlag(out)) out.isBlocked = true;
         return out;
     }
@@ -21206,4 +21232,41 @@ if (document.readyState === "loading") {
         ensureDockButton();
         startSyncWatcher();
     }
+})();
+
+;/* ===== dizayn va chat fonlari ===== */
+(function () {
+    const NAMES = ["Standart","Qizil baxmal","Olov","Oltin","Zaytun","O'rmon","Zumrad","Feruza","Dengiz","Moviy tun","Safir","Binafsha","Ametist","Pushti","Atirgul","Shokolad","Grafit","Tungi qora","Neon","Kosmos"];
+    const HUES = [0,355,14,42,75,130,155,175,198,215,232,262,282,320,340,24,220,240,300,250];
+    const get = k => { try { return Number(localStorage.getItem(k)) || 0; } catch (_) { return 0; } };
+    function theme(i) {
+        const h = HUES[i], s = i === 16 ? 8 : i === 17 ? 0 : i === 18 ? 100 : 65, a = i === 18 ? 180 : h;
+        return `body,.app-shell{background:radial-gradient(circle at 50% 30%,hsl(${h},${s}%,${i === 17 ? 9 : 26}%),hsl(${h},${s}%,5%))!important}
+#top-nav,#section-subtitle,.glass,#feature-modal-dialog{background:hsla(${h},${s}%,12%,.92)!important;border-color:hsla(${a},90%,65%,.55)!important}
+.chat-row-card{background:hsla(${h},${s}%,18%,.6)!important;border-color:hsla(${a},90%,65%,.35)!important}
+#chat-input{border-color:hsl(${a},80%,60%)!important}
+#chat-form button{background:linear-gradient(135deg,hsl(${a},85%,58%),hsl(${a + 40},80%,45%))!important}`;
+    }
+    function chatBg(i) {
+        const h = (i * 37) % 360, g = `hsl(${h},60%,18%),hsl(${(h + 50) % 360},65%,8%)`;
+        return [`linear-gradient(160deg,${g})`,
+            `radial-gradient(circle,hsla(${h},90%,75%,.22) 1.5px,transparent 2px) 0 0/22px 22px,linear-gradient(180deg,${g})`,
+            `repeating-linear-gradient(45deg,hsla(${h},90%,70%,.09) 0 8px,transparent 8px 20px),linear-gradient(180deg,${g})`,
+            `radial-gradient(circle at 20% 10%,hsla(${h},90%,60%,.45),transparent 55%),radial-gradient(circle at 85% 90%,hsla(${(h + 120) % 360},90%,55%,.4),transparent 55%),#0b0618`,
+            `repeating-linear-gradient(0deg,hsla(${h},80%,70%,.08) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,hsla(${h},80%,70%,.08) 0 1px,transparent 1px 24px),linear-gradient(180deg,${g})`][i % 5];
+    }
+    function apply() {
+        let el = document.getElementById("look-style");
+        if (!el) { el = document.createElement("style"); el.id = "look-style"; document.head.appendChild(el); }
+        const t = get("look_theme"), c = get("look_chat");
+        el.textContent = (t ? theme(t) : "") + (c ? `#chat-list{background:${chatBg(c - 1)}!important}` : "");
+    }
+    window.setLook = function (key, i) { try { localStorage.setItem(key, String(i)); } catch (_) {} apply(); };
+    window.lookSettingsHtml = function () {
+        const btn = (k, i, bg, label) => `<button type="button" onclick="setLook('${k}',${i})" class="h-10 rounded-lg border border-white/30 text-[8px] font-bold text-white" style="background:${bg}">${label}</button>`;
+        const admin = window.GAME_STATE && GAME_STATE.isAdmin ? `<button type="button" data-action="open-admin-panel" class="w-full py-2 rounded-lg bg-amber-500 text-slate-950 font-extrabold">🛡 Admin panel</button>` : "";
+        return `${admin}<div class="font-extrabold">O'yin dizayni (20)</div><div class="grid grid-cols-4 gap-1">${NAMES.map((n, i) => btn("look_theme", i, `hsl(${HUES[i]},${i === 17 ? 0 : 60}%,28%)`, n)).join("")}</div>
+<div class="font-extrabold">Chat foni (50)</div><div class="grid grid-cols-5 gap-1"><button type="button" onclick="setLook('look_chat',0)" class="h-10 rounded-lg border border-white/30 text-[8px]">Standart</button>${Array.from({ length: 50 }, (_, i) => btn("look_chat", i + 1, chatBg(i).replace(/"/g, "'"), i + 1)).join("")}</div>`;
+    };
+    apply();
 })();
