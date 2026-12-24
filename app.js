@@ -21332,55 +21332,97 @@ if (document.readyState === "loading") {
         const big = p.kind === "smile", n = !big && "🌹🍓💋❤️💐🦋".includes(p.e) ? 9 : 1;
         sound(!big);
         for (let i = 0; i < n; i++) {
-            const e = $("div", `position:fixed;left:0;top:0;z-index:9999;pointer-events:none;font-size:${big ? 46 : 30}px`, p.e);
+            const e = $("div", `position:fixed;left:0;top:0;z-index:9999;pointer-events:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:${big ? 36 : 30}px`, p.e);
             document.body.appendChild(e);
+            if (big) {
+                // Harakatlanuvchi Noto Emoji (CC BY 4.0); yuklanmasa oddiy emoji qoladi
+                const code = Array.from(p.e).map(ch => ch.codePointAt(0).toString(16)).filter(h => h !== "fe0f").join("_");
+                const img = new Image(44, 44);
+                img.onload = () => { e.textContent = ""; e.appendChild(img); };
+                img.src = `https://fonts.gstatic.com/s/e/notoemoji/latest/${code}/512.gif`;
+            }
             const x = b.left + b.width / 2 - 20 + (n > 1 ? Math.random() * 60 - 30 : 0), y = b.top + 10 + (n > 1 ? Math.random() * 60 - 30 : 0);
+            const pic = (to.querySelector(".seat-avatar") || to).getBoundingClientRect();
+            const c = `translate(${pic.left + pic.width / 2 - 22}px,${pic.top + pic.height / 2 - 22}px)`;
             const frames = big
-                ? [0, 1, 2, 3, 4, 5, 6, 7].map(k => ({ transform: `translate(${x}px,${y - (k % 2) * 8}px) scale(${k ? 1 + (k % 2) * 0.2 : 0.2}) rotate(${(k % 2 ? 10 : -10)}deg)` }))
-                : [{ transform: `translate(${a.left + 10}px,${a.top + 10}px) scale(.5)` }, { transform: `translate(${x}px,${y - 60}px) scale(1.6) rotate(180deg)`, offset: 0.4 }, { transform: `translate(${x}px,${y}px) scale(1) rotate(360deg)`, offset: 0.7 }, { transform: `translate(${x}px,${y}px) scale(1.1) rotate(360deg)` }];
+                ? [{ transform: c + " scale(.2)", opacity: 0 }, { transform: c + " scale(1.1)", opacity: 1, offset: 0.12 }, { transform: c + " scale(1)", opacity: 1, offset: 0.9 }, { transform: c + " scale(.6)", opacity: 0 }]
+                : [{ transform: `translate(${a.left + 10}px,${a.top + 10}px) scale(.5)` }, { transform: `translate(${x}px,${y - 60}px) scale(1.4) rotate(180deg)`, offset: 0.4 }, { transform: `translate(${x}px,${y}px) scale(1) rotate(360deg)`, offset: 0.7 }, { transform: `translate(${x}px,${y}px) scale(1.1) rotate(360deg)` }];
             const an = e.animate(frames, { duration: big ? 3500 : 1300, delay: i * 70, easing: "ease-out", fill: "both" });
             an.onfinish = () => { e.remove(); if (!big && !i) { (worn[p.to] = worn[p.to] || {})[HATS.includes(p.e) ? "hat" : "item"] = p.e; dress(); } };
         }
     };
-    function send(kind, item, target) {
-        const u = me(), cost = item[1], admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin;
+    function send(kind, item, targets) {
+        const u = me(), admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin, cost = item[1] * targets.length;
+        if (!targets.length) { if (window.showToast) showToast("Hech kim tanlanmadi"); return; }
         if (!admin && (Number(u.hearts) || 0) < cost) { if (window.showToast) showToast("Yurak yetarli emas"); return; }
         if (!card(u.name)) { if (window.showToast) showToast("Avval stolga o'tiring"); return; }
         if (!admin) u.hearts -= cost;
-        if (kind === "smile") { u.stsMetrics = u.stsMetrics || {}; u.stsMetrics.smile = (Number(u.stsMetrics.smile) || 0) + 1; }
+        if (kind === "smile") {
+            u.stsMetrics = u.stsMetrics || {}; u.stsMetrics.smile = (Number(u.stsMetrics.smile) || 0) + 1;
+            if (window.ShishaOnline && Number(u.pid) > 0) window.ShishaOnline.recordStat(u.pid, "smile");
+        }
         if (window.syncBalanceUI) window.syncBalanceUI();
         if (window.scheduleSaveState) window.scheduleSaveState();
-        const p = { kind: kind, e: item[0], from: u.name, to: target };
-        window.__fxShow(p);
-        if (window.__fxSend) window.__fxSend(p);
+        targets.forEach(to => {
+            const p = { kind: kind, e: item[0], from: u.name, to: to };
+            window.__fxShow(p);
+            if (window.__fxSend) window.__fxSend(p);
+        });
     }
     function panel(kind, target) {
         const old = document.getElementById("fx-panel"); if (old) old.remove();
         const box = $("div", "position:fixed;left:0;right:0;bottom:0;height:46%;z-index:9000;background:#fff;color:#333;border-radius:18px 18px 0 0;display:flex;flex-direction:column");
         box.id = "fx-panel";
         const head = $("div", "display:flex;justify-content:space-between;padding:8px 14px;font-weight:800;font-size:13px");
-        head.appendChild($("span", "", kind === "smile" ? "😊 Smayllar" : "🎁 Sovg'a: " + target));
+        const title = head.appendChild($("span", "", kind === "smile" ? "😊 Smayllar · Noto Emoji (CC BY 4.0)" : "🎁 Sovg'a: " + target));
+        let targets = [target];
+        const bar = $("div", "display:none;flex-wrap:wrap;gap:4px;padding:0 10px 6px;font-size:11px;font-weight:700;max-height:90px;overflow-y:auto");
+        const others = () => Array.from(document.querySelectorAll(".seat-card")).map(c => c.dataset.name).filter(n => n && n !== me().name);
+        const gender = n => String(((typeof findPlayerRecord === "function" && findPlayerRecord(n)) || {}).gender || "");
+        const chip = (label, fn) => { const c = $("button", "border:1px solid #bbb;border-radius:12px;padding:3px 9px", label); c.onclick = () => fn(c); bar.appendChild(c); return c; };
+        const pick = (list, label) => { targets = list; title.textContent = "🎁 " + label + " (" + list.length + ")"; };
+        if (kind !== "smile") {
+            const plus = head.appendChild($("button", "background:#f59e0b;color:#fff;border-radius:50%;width:28px;height:28px;margin-left:auto;margin-right:8px;font-size:18px", "+"));
+            plus.onclick = () => { bar.style.display = bar.style.display === "none" ? "flex" : "none"; };
+            chip("Hammaga", () => pick(others(), "Hammaga"));
+            chip("Qizlarga", () => pick(others().filter(n => gender(n) === "Ayol"), "Qizlarga"));
+            chip("Bolalarga", () => pick(others().filter(n => gender(n) === "Erkak"), "Bolalarga"));
+            others().forEach(n => chip("☐ " + n, c => {
+                const on = c.textContent[0] === "☐";
+                c.textContent = (on ? "☑ " : "☐ ") + n;
+                pick(Array.from(bar.children).filter(k => k.textContent[0] === "☑").map(k => k.textContent.slice(2)), "Tanlanganlar");
+            }));
+        }
         const x = $("button", "background:#7cc242;color:#fff;border-radius:50%;width:28px;height:28px", "✕"); x.onclick = () => box.remove(); head.appendChild(x);
         const grid = $("div", "overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 8px 20px");
         const kisses = Number((me().stsMetrics || {}).kiss) || 0;
+        if (kind !== "smile") {
+            const yt = grid.appendChild($("button", "grid-column:1/-1;background:#e11d48;color:#fff;border-radius:12px;padding:9px;font-weight:800", "▶ YouTube — " + target + " uchun musiqa"));
+            yt.onclick = () => { box.remove(); window.__ytDedicateTarget = target; if (window.openYtMusicModal) window.openYtMusicModal("popular"); };
+        }
         (kind === "smile" ? SMILES : GIFTS).forEach(it => {
             const locked = kisses < it[2] && !(typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin);
             const b = $("button", "padding:4px 0;border-radius:10px;text-align:center");
             b.appendChild($("div", "font-size:32px;" + (locked ? "filter:grayscale(1);opacity:.4" : ""), it[0]));
             b.appendChild($("div", "font-size:10px;font-weight:700", locked ? "🔒 " + it[2] + " o'pish" : "❤️ " + it[1]));
-            b.onclick = () => { if (!locked) send(kind, it, target); };
+            b.onclick = () => { if (!locked) send(kind, it, targets); };
             grid.appendChild(b);
         });
-        box.appendChild(head); box.appendChild(grid); document.body.appendChild(box);
+        box.appendChild(head); box.appendChild(bar); box.appendChild(grid); document.body.appendChild(box);
     }
-    let timer = null, last = "";
+    let timer = null, last = "", lastAt = 0;
     document.addEventListener("click", ev => {
         const c = ev.target.closest && ev.target.closest(".seat-card");
         if (!c || !c.dataset.name) return;
         ev.stopPropagation(); ev.preventDefault();
         const name = c.dataset.name;
-        if (timer && last === name) { clearTimeout(timer); timer = null; if (window.openProfileByName) openProfileByName(name); return; }
-        clearTimeout(timer); last = name;
+        if (last === name && Date.now() - lastAt < 600) {
+            clearTimeout(timer); lastAt = 0;
+            const old = document.getElementById("fx-panel"); if (old) old.remove();
+            if (typeof openProfileByName === "function") openProfileByName(name);
+            return;
+        }
+        clearTimeout(timer); last = name; lastAt = Date.now();
         timer = setTimeout(() => { timer = null; panel(name === me().name ? "smile" : "gift", name); }, 280);
     }, true);
     setInterval(dress, 800);

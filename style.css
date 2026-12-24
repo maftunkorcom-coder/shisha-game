@@ -2692,3 +2692,4 @@ button[onclick*="inspectStatMetric"]:active, .sts-lux-card:active {
 .seat-card .seat-avatar{margin-bottom:0!important}
 .seat-card .seat-name{margin-top:0!important;padding-top:0!important;line-height:1.1!important}
 .seat-card .seat-name:has(>.nf-none){margin-top:-6px!important}
+.seat-card{transform:scale(.92)}
