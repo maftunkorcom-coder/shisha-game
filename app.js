@@ -14194,6 +14194,7 @@ window.ONLINE_CONFIG = {
             .on("broadcast", { event: "chat" }, (ev) => {
                 if (ev && ev.payload) _appendServerMessage(ev.payload);
             })
+            .on("broadcast", { event: "fx" }, (ev) => { if (window.__fxShow) window.__fxShow((ev && ev.payload) || {}); })
             .on("broadcast", { event: "spin" }, (ev) => {
                 const p = ev && ev.payload;
                 if (!p) return;
@@ -14228,6 +14229,7 @@ window.ONLINE_CONFIG = {
         } catch (_) {}
     }
 
+    window.__fxSend = function (p) { broadcastEvent("fx", p); };
     function broadcastEvent(eventName, payload) {
         if (!_tableChannel || !eventName) return false;
         try {
@@ -18223,7 +18225,7 @@ if (document.readyState === "loading") {
     }
 
     function tableKiss(id, add) {
-        const t = Number(window.GAME_STATE && GAME_STATE.activeTable) || 1;
+        const t = Number(typeof GAME_STATE !== "undefined" && GAME_STATE.activeTable) || 1;
         if (!window.__tableKiss || window.__tableKiss.t !== t) window.__tableKiss = { t: t, n: {} };
         const n = window.__tableKiss.n;
         if (add) n[id] = (n[id] || 0) + 1;
@@ -21269,7 +21271,7 @@ if (document.readyState === "loading") {
     window.lookSettingsHtml = function () {
         const grid = k => `<div class="grid grid-cols-2 gap-1 pt-2"><button type="button" onclick="setLook('${k}',0)" class="h-14 rounded-xl border border-white/30 font-bold">Standart</button>${BG.map((b, i) => `<button type="button" onclick="setLook('${k}',${i + 1})" class="h-14 rounded-xl border border-white/30 text-[10px] font-extrabold" style="background:${bg(b).replace(/"/g, "'")};color:${b[5] ? "#33251f" : "#fff"}">${b[0]}</button>`).join("")}</div>`;
         const sec = (t, h) => `<details class="rounded-xl bg-white/5 border border-white/15 p-2"><summary class="font-extrabold py-1">${t}</summary>${h}</details>`;
-        const admin = window.GAME_STATE && GAME_STATE.isAdmin ? `<button type="button" data-action="open-admin-panel" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold">🛡 Admin panel</button>` : "";
+        const admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin ? `<button type="button" data-action="open-admin-panel" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold">🛡 Admin panel</button>` : "";
         return sec("🎨 O'yin foni", grid("look_theme2")) + sec("💬 Chat foni", grid("look_chat2")) + admin;
     };
     apply();
@@ -21290,4 +21292,96 @@ if (document.readyState === "loading") {
         const list = base(cat);
         return cat !== "stol" ? list : list.concat(FR.slice(1).map(f => ({ key: f[0], name: f[1], badge: f[4], tag: "Yangi", css: "tf-" + f[0], p7: 500, p30: 1500 })));
     };
+})();
+
+;/* ===== smayl va sovg'alar: 1 marta bosish = panel, 2 marta = profil ===== */
+(function () {
+    // [belgi, narx, ochilish uchun o'pish soni]
+    const SMILES = "😄 😟 😌 😒 😆 😭 😉 😏 😊 🤭 😝 😡 🙄 😘 😎 🤩 😍 😇 😈 🤮 🥳 🤠 🤓 😴 🥺 😱 🤯 🤡 💃 🕺".split(" ").map((e, i) => [e, i < 15 ? 1 : i < 22 ? 2 : 3, i < 15 ? 0 : (i - 14) * 10]);
+    const GIFTS = [["🌹",1],["🍓",1],["🍅",1],["🐸",1],["🐒",1],["🍬",1],["🐥",1],["💋",1],["🍎",1],["☕",2],["🍺",2],["🍹",2],["🎩",2],["👒",2],["🎓",2],["🧸",3],["👑",3],["💍",3],["⌚",3],["💎",3],["❤️",3],["🍾",3],["🎂",3],["💐",5],["🦋",5],["🏆",5],["🚗",9],["🚀",9],["🏰",15],["🦁",20]].map(g => [g[0], g[1], 0]);
+    const HATS = "🎩 👒 🎓 👑";
+    const worn = {};
+    const $ = (t, css, txt) => { const e = document.createElement(t); e.style.cssText = css; if (txt) e.textContent = txt; return e; };
+    const me = () => (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser) || {};
+    const card = name => Array.from(document.querySelectorAll(".seat-card")).find(c => c.dataset.name === name);
+    let actx;
+    function sound(gift) {
+        try {
+            actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+            (gift ? [523, 659, 784, 1047] : [700, 940]).forEach((f, i) => {
+                const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.09;
+                o.frequency.value = f; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+                o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.26);
+            });
+        } catch (_) {}
+    }
+    function dress() {
+        document.querySelectorAll(".seat-card").forEach(c => {
+            const w = worn[c.dataset.name]; if (!w) return;
+            c.style.position = "relative";
+            Object.keys(w).forEach(slot => {
+                let e = c.querySelector(".fx-" + slot);
+                if (!e) { e = $("span", "position:absolute;z-index:6;font-size:24px;pointer-events:none;" + (slot === "hat" ? "left:-8px;top:-12px;transform:rotate(-20deg)" : "right:-8px;top:42px")); e.className = "fx-" + slot; c.appendChild(e); }
+                if (e.textContent !== w[slot]) e.textContent = w[slot];
+            });
+        });
+    }
+    window.__fxShow = function (p) {
+        const to = card(p.to), from = card(p.from) || to; if (!to || !p.e) return;
+        const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+        const big = p.kind === "smile", n = !big && "🌹🍓💋❤️💐🦋".includes(p.e) ? 9 : 1;
+        sound(!big);
+        for (let i = 0; i < n; i++) {
+            const e = $("div", `position:fixed;left:0;top:0;z-index:9999;pointer-events:none;font-size:${big ? 46 : 30}px`, p.e);
+            document.body.appendChild(e);
+            const x = b.left + b.width / 2 - 20 + (n > 1 ? Math.random() * 60 - 30 : 0), y = b.top + 10 + (n > 1 ? Math.random() * 60 - 30 : 0);
+            const frames = big
+                ? [0, 1, 2, 3, 4, 5, 6, 7].map(k => ({ transform: `translate(${x}px,${y - (k % 2) * 8}px) scale(${k ? 1 + (k % 2) * 0.2 : 0.2}) rotate(${(k % 2 ? 10 : -10)}deg)` }))
+                : [{ transform: `translate(${a.left + 10}px,${a.top + 10}px) scale(.5)` }, { transform: `translate(${x}px,${y - 60}px) scale(1.6) rotate(180deg)`, offset: 0.4 }, { transform: `translate(${x}px,${y}px) scale(1) rotate(360deg)`, offset: 0.7 }, { transform: `translate(${x}px,${y}px) scale(1.1) rotate(360deg)` }];
+            const an = e.animate(frames, { duration: big ? 3500 : 1300, delay: i * 70, easing: "ease-out", fill: "both" });
+            an.onfinish = () => { e.remove(); if (!big && !i) { (worn[p.to] = worn[p.to] || {})[HATS.includes(p.e) ? "hat" : "item"] = p.e; dress(); } };
+        }
+    };
+    function send(kind, item, target) {
+        const u = me(), cost = item[1], admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin;
+        if (!admin && (Number(u.hearts) || 0) < cost) { if (window.showToast) showToast("Yurak yetarli emas"); return; }
+        if (!card(u.name)) { if (window.showToast) showToast("Avval stolga o'tiring"); return; }
+        if (!admin) u.hearts -= cost;
+        if (kind === "smile") { u.stsMetrics = u.stsMetrics || {}; u.stsMetrics.smile = (Number(u.stsMetrics.smile) || 0) + 1; }
+        if (window.syncBalanceUI) window.syncBalanceUI();
+        if (window.scheduleSaveState) window.scheduleSaveState();
+        const p = { kind: kind, e: item[0], from: u.name, to: target };
+        window.__fxShow(p);
+        if (window.__fxSend) window.__fxSend(p);
+    }
+    function panel(kind, target) {
+        const old = document.getElementById("fx-panel"); if (old) old.remove();
+        const box = $("div", "position:fixed;left:0;right:0;bottom:0;height:46%;z-index:9000;background:#fff;color:#333;border-radius:18px 18px 0 0;display:flex;flex-direction:column");
+        box.id = "fx-panel";
+        const head = $("div", "display:flex;justify-content:space-between;padding:8px 14px;font-weight:800;font-size:13px");
+        head.appendChild($("span", "", kind === "smile" ? "😊 Smayllar" : "🎁 Sovg'a: " + target));
+        const x = $("button", "background:#7cc242;color:#fff;border-radius:50%;width:28px;height:28px", "✕"); x.onclick = () => box.remove(); head.appendChild(x);
+        const grid = $("div", "overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 8px 20px");
+        const kisses = Number((me().stsMetrics || {}).kiss) || 0;
+        (kind === "smile" ? SMILES : GIFTS).forEach(it => {
+            const locked = kisses < it[2] && !(typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin);
+            const b = $("button", "padding:4px 0;border-radius:10px;text-align:center");
+            b.appendChild($("div", "font-size:32px;" + (locked ? "filter:grayscale(1);opacity:.4" : ""), it[0]));
+            b.appendChild($("div", "font-size:10px;font-weight:700", locked ? "🔒 " + it[2] + " o'pish" : "❤️ " + it[1]));
+            b.onclick = () => { if (!locked) send(kind, it, target); };
+            grid.appendChild(b);
+        });
+        box.appendChild(head); box.appendChild(grid); document.body.appendChild(box);
+    }
+    let timer = null, last = "";
+    document.addEventListener("click", ev => {
+        const c = ev.target.closest && ev.target.closest(".seat-card");
+        if (!c || !c.dataset.name) return;
+        ev.stopPropagation(); ev.preventDefault();
+        const name = c.dataset.name;
+        if (timer && last === name) { clearTimeout(timer); timer = null; if (window.openProfileByName) openProfileByName(name); return; }
+        clearTimeout(timer); last = name;
+        timer = setTimeout(() => { timer = null; panel(name === me().name ? "smile" : "gift", name); }, 280);
+    }, true);
+    setInterval(dress, 800);
 })();
