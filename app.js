@@ -21236,37 +21236,46 @@ if (document.readyState === "loading") {
 
 ;/* ===== dizayn va chat fonlari ===== */
 (function () {
-    const NAMES = ["Standart","Qizil baxmal","Olov","Oltin","Zaytun","O'rmon","Zumrad","Feruza","Dengiz","Moviy tun","Safir","Binafsha","Ametist","Pushti","Atirgul","Shokolad","Grafit","Tungi qora","Neon","Kosmos"];
-    const HUES = [0,355,14,42,75,130,155,175,198,215,232,262,282,320,340,24,220,240,300,250];
     const get = k => { try { return Number(localStorage.getItem(k)) || 0; } catch (_) { return 0; } };
-    function theme(i) {
-        const h = HUES[i], s = i === 16 ? 8 : i === 17 ? 0 : i === 18 ? 100 : 65, a = i === 18 ? 180 : h;
-        return `body,.app-shell{background:radial-gradient(circle at 50% 30%,hsl(${h},${s}%,${i === 17 ? 9 : 26}%),hsl(${h},${s}%,5%))!important}
-#top-nav,#section-subtitle,.glass,#feature-modal-dialog{background:hsla(${h},${s}%,12%,.92)!important;border-color:hsla(${a},90%,65%,.55)!important}
-.chat-row-card{background:hsla(${h},${s}%,18%,.6)!important;border-color:hsla(${a},90%,65%,.35)!important}
-#chat-input{border-color:hsl(${a},80%,60%)!important}
-#chat-form button{background:linear-gradient(135deg,hsl(${a},85%,58%),hsl(${a + 40},80%,45%))!important}`;
-    }
-    function chatBg(i) {
-        const h = (i * 37) % 360, g = `hsl(${h},60%,18%),hsl(${(h + 50) % 360},65%,8%)`;
-        return [`linear-gradient(160deg,${g})`,
-            `radial-gradient(circle,hsla(${h},90%,75%,.22) 1.5px,transparent 2px) 0 0/22px 22px,linear-gradient(180deg,${g})`,
-            `repeating-linear-gradient(45deg,hsla(${h},90%,70%,.09) 0 8px,transparent 8px 20px),linear-gradient(180deg,${g})`,
-            `radial-gradient(circle at 20% 10%,hsla(${h},90%,60%,.45),transparent 55%),radial-gradient(circle at 85% 90%,hsla(${(h + 120) % 360},90%,55%,.4),transparent 55%),#0b0618`,
-            `repeating-linear-gradient(0deg,hsla(${h},80%,70%,.08) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,hsla(${h},80%,70%,.08) 0 1px,transparent 1px 24px),linear-gradient(180deg,${g})`][i % 5];
-    }
+    const svg = (b, w, h) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' preserveAspectRatio='none'>${b}</svg>`)}")`;
+    const pat = (ch, c) => svg(`<text x='12' y='28' font-size='18' fill='${c}' fill-opacity='.22'>${ch}</text><text x='42' y='56' font-size='11' fill='${c}' fill-opacity='.18'>${ch}</text>`, 64, 64);
+    // [nom, rang1, rang2, belgi, belgi rangi, och fon]
+    const BG = [["Oq marvarid","#ffffff","#efe7dc","✦","#b8975a",1],["Shampan","#fbf3e4","#e8d3ac","❦","#9c7a3c",1],["Oq sevgi","#fffafb","#fbe1e8","♥","#d4587a",1],["Oq ikki yurak","#ffffff","#eef0f7","♡","#8b6fb0",1],
+    ["Qirollik qora-oltin","#1c1710","#050403","❖","#e6c374",0],["Bordo baxmal","#4a0d1c","#17030a","❦","#f0c98a",0],["Oshiqlar tuni","#2a1338","#0b0614","♥","#ff9ab8",0],["Zumrad saroy","#0c332b","#03100d","✦","#d9c07a",0],
+    ["Sapfir oqshom","#132a52","#050b1a","✧","#cfe0ff",0],["Atirgul kukuni","#5a2a3c","#1f0d16","✿","#ffc2d1",0],["Sokin grafit","#26282e","#101115","·","#ffffff",0],["Qahva va oltin","#3a2718","#120b06","♡","#e8c58c",0]];
+    const bg = b => `${pat(b[3], b[4])},linear-gradient(160deg,${b[1]},${b[2]})`;
     function apply() {
         let el = document.getElementById("look-style");
         if (!el) { el = document.createElement("style"); el.id = "look-style"; document.head.appendChild(el); }
-        const t = get("look_theme"), c = get("look_chat");
-        el.textContent = (t ? theme(t) : "") + (c ? `#chat-list{background:${chatBg(c - 1)}!important}` : "");
+        const t = BG[get("look_theme2") - 1], c = BG[get("look_chat2") - 1];
+        let css = "";
+        if (t) css += `body,.app-shell{background:${bg(t)}!important}#top-nav,#section-subtitle{background:${t[2]}!important;border-color:${t[4]}!important}` + (t[5] ? `#top-nav,#top-nav *,#section-subtitle,#section-subtitle *,.seat-name,.seat-name>.nf-none{color:#3a2a1c!important;text-shadow:none!important}` : "");
+        if (c) css += `#chat-list{background:${bg(c)}!important}` + (c[5] ? `#chat-list .chat-row-card{background:rgba(255,255,255,.75)!important;border-color:${c[4]}55!important}#chat-list .chat-row-card *{color:#33251f!important;text-shadow:none!important}` : "");
+        el.textContent = css;
     }
-    window.setLook = function (key, i) { try { localStorage.setItem(key, String(i)); } catch (_) {} apply(); };
+    window.setLook = function (k, i) { try { localStorage.setItem(k, String(i)); } catch (_) {} apply(); };
     window.lookSettingsHtml = function () {
-        const btn = (k, i, bg, label) => `<button type="button" onclick="setLook('${k}',${i})" class="h-10 rounded-lg border border-white/30 text-[8px] font-bold text-white" style="background:${bg}">${label}</button>`;
-        const admin = window.GAME_STATE && GAME_STATE.isAdmin ? `<button type="button" data-action="open-admin-panel" class="w-full py-2 rounded-lg bg-amber-500 text-slate-950 font-extrabold">🛡 Admin panel</button>` : "";
-        return `${admin}<div class="font-extrabold">O'yin dizayni (20)</div><div class="grid grid-cols-4 gap-1">${NAMES.map((n, i) => btn("look_theme", i, `hsl(${HUES[i]},${i === 17 ? 0 : 60}%,28%)`, n)).join("")}</div>
-<div class="font-extrabold">Chat foni (50)</div><div class="grid grid-cols-5 gap-1"><button type="button" onclick="setLook('look_chat',0)" class="h-10 rounded-lg border border-white/30 text-[8px]">Standart</button>${Array.from({ length: 50 }, (_, i) => btn("look_chat", i + 1, chatBg(i).replace(/"/g, "'"), i + 1)).join("")}</div>`;
+        const grid = k => `<div class="grid grid-cols-2 gap-1 pt-2"><button type="button" onclick="setLook('${k}',0)" class="h-14 rounded-xl border border-white/30 font-bold">Standart</button>${BG.map((b, i) => `<button type="button" onclick="setLook('${k}',${i + 1})" class="h-14 rounded-xl border border-white/30 text-[10px] font-extrabold" style="background:${bg(b).replace(/"/g, "'")};color:${b[5] ? "#33251f" : "#fff"}">${b[0]}</button>`).join("")}</div>`;
+        const sec = (t, h) => `<details class="rounded-xl bg-white/5 border border-white/15 p-2"><summary class="font-extrabold py-1">${t}</summary>${h}</details>`;
+        const admin = window.GAME_STATE && GAME_STATE.isAdmin ? `<button type="button" data-action="open-admin-panel" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold">🛡 Admin panel</button>` : "";
+        return sec("🎨 O'yin foni", grid("look_theme2")) + sec("💬 Chat foni", grid("look_chat2")) + admin;
     };
     apply();
+
+    // Stol ramkalari: o'zimizning bezakli burchakli ramkalar [slug, nom, rang, to'q rang, burchak belgisi]
+    const FR = [["orn-shoh","Shohona oltin","#f6d365","#8a5a0a","♛"],["orn-yoqut","Yoqut","#ff4d6d","#6b0018","◆"],["orn-zumrad","Zumrad ilon","#3ddc84","#0b4d2a","✦"],["orn-muz","Muz kumush","#dff3ff","#4a6f9c","✶"],["orn-sevgi","Sevishganlar","#ff8fb1","#9d174d","♥"],["orn-olov","Olov","#ffb020","#b91c1c","▲"],
+        ["orn-tun","Tungi yulduz","#8ea2ff","#1e1b4b","★"],["orn-gul","Gulchambar","#ffc4d6","#3f7d3a","✿"],["orn-marvarid","Marvarid","#ffffff","#b8a48a","●"],["orn-karta","Qirol kartasi","#f8f8f8","#111111","♣"],["orn-musiqa","Musiqa","#c084fc","#3b0764","♫"],["orn-feruza","Feruza","#5eead4","#115e59","❖"]];
+    let css = `[class*="tf-orn"]{position:relative!important;overflow:visible!important}[class*="tf-orn"]::after{content:""!important;position:absolute!important;inset:-8px!important;pointer-events:none;z-index:3;border:0!important;box-shadow:none!important;animation:none!important;background-size:100% 100%!important}.profile-banner-frame-wrap[class*="tf-orn"]::after,.profile-banner-frame-wrap [class*="tf-orn"]::after{display:none!important}`;
+    FR.forEach(f => {
+        const corner = (x, y) => `<circle cx='${x}' cy='${y}' r='11' fill='${f[3]}' stroke='${f[2]}' stroke-width='2'/><text x='${x}' y='${y + 5}' font-size='14' text-anchor='middle' fill='${f[2]}'>${f[4]}</text>`;
+        const art = `<rect x='10' y='10' width='100' height='100' rx='7' fill='none' stroke='${f[3]}' stroke-width='10'/><rect x='10' y='10' width='100' height='100' rx='7' fill='none' stroke='${f[2]}' stroke-width='5'/><rect x='10' y='10' width='100' height='100' rx='7' fill='none' stroke='${f[3]}' stroke-width='2' stroke-dasharray='2 6'/>` + corner(12, 12) + corner(108, 12) + corner(12, 108) + corner(108, 108);
+        css += `.tf-${f[0]}::after{background:${svg(art, 120, 120)} center/100% 100% no-repeat!important}`;
+    });
+    css += `#tg-watermark-layer{display:none!important}.bo-panel,.bo-pair-card,.bo-center-stage{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important}.bo-panel::before,.bo-panel::after,.bo-pair-card::before,.bo-pair-card::after{display:none!important}`;
+    const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+    const base = window.getUnifiedFramesByCat;
+    if (typeof base === "function") window.getUnifiedFramesByCat = function (cat) {
+        const list = base(cat);
+        return cat !== "stol" ? list : list.concat(FR.map(f => ({ key: f[0], name: f[1], badge: f[4], tag: "Yangi", css: "tf-" + f[0], p7: 500, p30: 1500 })));
+    };
 })();
