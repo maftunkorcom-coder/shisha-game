@@ -2686,3 +2686,8 @@ button[onclick*="inspectStatMetric"]:active, .sts-lux-card:active {
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35);
 }
 
+
+/* Stolda: nik rasm tagiga tegib turadi */
+.seat-card{gap:0!important}
+.seat-card .seat-avatar{margin-bottom:0!important}
+.seat-card .seat-name{margin-top:0!important;padding-top:0!important}

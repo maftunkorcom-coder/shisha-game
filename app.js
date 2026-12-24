@@ -13755,7 +13755,7 @@ window.ONLINE_CONFIG = {
             bannerFrameKey: String(row.banner_frame_key || "default_lux"),
             uxajFrame: String(row.uxaj_frame || row.uxajFrame || "none"),
             ownedUxajFrames: Array.isArray(row.ownedUxajFrames) ? row.ownedUxajFrames : ["none"],
-            likes555: Number(row.likes555) || 0,
+            likes555: Number(stats.uxaj || row.likes555) || 0,
             gifts: Number(row.gifts) || 0,
             wins: Number(row.wins) || 0,
             rank: Number(row.rank) || 0,
@@ -14498,10 +14498,6 @@ window.ONLINE_CONFIG = {
         _lifecycleBound = true;
         window.addEventListener("pagehide", () => {
             try { if (_presenceChannel) _presenceChannel.untrack(); } catch (_) {}
-            _sendLeaveKeepalive();
-        });
-        window.addEventListener("beforeunload", () => {
-            _sendLeaveKeepalive();
         });
         document.addEventListener("visibilitychange", () => {
             if (!document.hidden && _registered && !_switchingTable) {
@@ -15612,8 +15608,7 @@ window.ONLINE_CONFIG = {
                 }
                 saveGameStateNow();
             };
-            window.addEventListener("pagehide", onExitCleanup);
-            window.addEventListener("beforeunload", onExitCleanup);
+            window.addEventListener("pagehide", saveGameStateNow);
 
             setInterval(checkExpiredPresence, 60000);
         }
@@ -18190,6 +18185,14 @@ if (document.readyState === "loading") {
         return "border-2 border-white/40";
     }
 
+    function tableKiss(id, add) {
+        const t = Number(window.GAME_STATE && GAME_STATE.activeTable) || 1;
+        if (!window.__tableKiss || window.__tableKiss.t !== t) window.__tableKiss = { t: t, n: {} };
+        const n = window.__tableKiss.n;
+        if (add) n[id] = (n[id] || 0) + 1;
+        return n[id] || 0;
+    }
+
     function getKissCount(p) {
         if (!p) return 0;
         if (p.stsMetrics && p.stsMetrics.kiss != null) {
@@ -18209,6 +18212,7 @@ if (document.readyState === "loading") {
         }
         const nextVal = (Number(p.stsMetrics.kiss) || 0) + 1;
         p.stsMetrics.kiss = nextVal;
+        tableKiss(p.id, true);
         updateKissBadgeEverywhere(p.id, nextVal, p.name);
         return { added: true, blocked: false, count: nextVal };
     }
@@ -18217,7 +18221,9 @@ if (document.readyState === "loading") {
         const safeCount = String(Math.max(0, Number(count) || 0));
         const badges = document.querySelectorAll('.bo-kiss-badge[data-bo-kiss-for="' + safeCssEscape(playerId) + '"]');
         for (let i = 0; i < badges.length; i++) {
-            badges[i].textContent = safeCount;
+            const n = tableKiss(playerId);
+            badges[i].textContent = String(n);
+            badges[i].style.display = n ? "" : "none";
         }
         const profileModal = document.getElementById("profile-modal");
         if (profileModal && !profileModal.classList.contains("hidden")) {
@@ -18898,7 +18904,8 @@ if (document.readyState === "loading") {
             box.appendChild(badge);
         }
         badge.setAttribute("data-bo-kiss-for", String(player.id));
-        badge.textContent = String(getKissCount(player));
+        badge.textContent = String(tableKiss(player.id));
+        badge.style.display = tableKiss(player.id) ? "" : "none";
 
         let turnBadge = box.querySelector(".bo-turn-badge");
         if (!turnBadge) {
@@ -19081,7 +19088,8 @@ if (document.readyState === "loading") {
         const badge = document.createElement("span");
         badge.className = "bo-kiss-badge";
         badge.setAttribute("data-bo-kiss-for", String(player.id));
-        badge.textContent = String(getKissCount(player));
+        badge.textContent = String(tableKiss(player.id));
+        badge.style.display = tableKiss(player.id) ? "" : "none";
 
         wrap.appendChild(avatar);
         wrap.appendChild(badge);
