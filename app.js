@@ -1081,7 +1081,7 @@ window.logoutAdminMode = logoutAdminMode;
             container.className = `grid ${items.length === 8 ? "grid-cols-8" : "grid-cols-7"} divide-x divide-white/15`;
             container.innerHTML = items.map(item => {
                 if (item.isBalance) {
-                    return `<button type="button" data-action="open-nav" data-id="${escapeHtml(item.id)}" class="nav-tab py-2 px-0.5 flex items-center justify-center gap-0.5 text-[10px] font-extrabold text-pink-200 hover:bg-white/10 active:scale-95" title="${escapeHtml(item.title)}"><span>♥️</span><span id="nav-hearts-count">${GAME_STATE.currentUser.hearts}</span></button>`;
+                    return `<button type="button" data-action="open-nav" data-id="${escapeHtml(item.id)}" class="nav-tab py-1 flex flex-col items-center justify-center leading-none text-[9px] font-extrabold text-white active:scale-95" title="${escapeHtml(item.title)}"><span style="font-size:17px">♥️</span><span id="nav-hearts-count">${GAME_STATE.currentUser.hearts}</span></button>`;
                 }
                 if (item.isTableBadge) {
                     return `<button type="button" data-action="open-nav" data-id="${escapeHtml(item.id)}" class="nav-tab py-1.5 flex items-center justify-center hover:bg-white/10 active:scale-95" title="${escapeHtml(item.title)}"><span class="w-6 h-6 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 border border-white/60 text-white text-[11px] font-extrabold flex items-center justify-center shadow">${GAME_STATE.activeTable}</span></button>`;
@@ -2582,6 +2582,7 @@ function saveFramesToServer(me) {
     const key = window.__SHISHA_AUTH_KEY;
     if (!window.sb || !key) return;
     const frames = {};
+    if (me.ownedBg) frames.ownedBg = me.ownedBg;
     UNIFIED_FRAME_CATS.forEach(c => {
         [c.field, c.expField, c.ownedField].forEach(f => { if (me[f] !== undefined) frames[f] = me[f]; });
     });
@@ -21252,27 +21253,42 @@ if (document.readyState === "loading") {
     const get = k => { try { return Number(localStorage.getItem(k)) || 0; } catch (_) { return 0; } };
     const svg = (b, w, h) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' preserveAspectRatio='none'>${b}</svg>`)}")`;
     const pat = (ch, c) => svg(`<text x='12' y='28' font-size='18' fill='${c}' fill-opacity='.22'>${ch}</text><text x='42' y='56' font-size='11' fill='${c}' fill-opacity='.18'>${ch}</text>`, 64, 64);
-    // [nom, rang1, rang2, belgi, belgi rangi, och fon]
-    const BG = [["Oq marvarid","#ffffff","#efe7dc","✦","#b8975a",1],["Shampan","#fbf3e4","#e8d3ac","❦","#9c7a3c",1],["Oq sevgi","#fffafb","#fbe1e8","♥","#d4587a",1],["Oq ikki yurak","#ffffff","#eef0f7","♡","#8b6fb0",1],
-    ["Qirollik qora-oltin","#1c1710","#050403","❖","#e6c374",0],["Bordo baxmal","#4a0d1c","#17030a","❦","#f0c98a",0],["Oshiqlar tuni","#2a1338","#0b0614","♥","#ff9ab8",0],["Zumrad saroy","#0c332b","#03100d","✦","#d9c07a",0],
-    ["Sapfir oqshom","#132a52","#050b1a","✧","#cfe0ff",0],["Atirgul kukuni","#5a2a3c","#1f0d16","✿","#ffc2d1",0],["Sokin grafit","#26282e","#101115","·","#ffffff",0],["Qahva va oltin","#3a2718","#120b06","♡","#e8c58c",0]];
-    const bg = b => `${pat(b[3], b[4])},linear-gradient(160deg,${b[1]},${b[2]})`;
+    // [fayl raqami, nom]; 5-rasm bepul standart, qolganlari 5000
+    const BG = [[1,"Sariq"],[2,"Dengiz"],[3,"Kristall"],[4,"Yuraklar"],[5,"Yulduzli tun"],[6,"Yashil"],[7,"Olov"]];
+    const FREE = 5, PRICE = 5000;
+    const url = n => `url('fon${n}.jpg')`;
+    const me = () => (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser) || {};
+    const admin = () => typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin;
+    const owns = n => n === FREE || admin() || (me().ownedBg || []).includes(n);
     function apply() {
         let el = document.getElementById("look-style");
         if (!el) { el = document.createElement("style"); el.id = "look-style"; document.head.appendChild(el); }
-        const t = BG[get("look_theme2") - 1], c = BG[get("look_chat2") - 1];
-        const wood = "repeating-linear-gradient(0deg,rgba(90,45,10,.28) 0 2px,transparent 2px 46px),repeating-linear-gradient(87deg,rgba(255,215,150,.10) 0 3px,transparent 3px 17px),radial-gradient(circle at 50% 35%,#e0a35a,#a9642b)";
-        let css = t ? "" : `body,.app-shell{background:${wood}!important}#top-nav,#section-subtitle{background:rgba(122,68,28,.92)!important}.seat-name{text-shadow:0 1px 2px #000}`;
-        if (t) css += `body,.app-shell{background:${bg(t)}!important}#top-nav,#section-subtitle{background:${t[2]}!important;border-color:${t[4]}!important}` + (t[5] ? `#top-nav,#top-nav *,#section-subtitle,#section-subtitle *,.seat-name,.seat-name>.nf-none{color:#3a2a1c!important;text-shadow:none!important}` : "");
-        if (c) css += `#chat-list{background:${bg(c)}!important}` + (c[5] ? `#chat-list .chat-row-card{background:rgba(255,255,255,.75)!important;border-color:${c[4]}55!important}#chat-list .chat-row-card *{color:#33251f!important;text-shadow:none!important}` : "");
-        el.textContent = css;
+        const t = get("bg_table") || FREE, c = get("bg_chat") || FREE;
+        el.textContent = `body,.app-shell{background:#0b0714 ${url(t)} center top/cover no-repeat fixed!important}#section-subtitle{display:none!important}
+#top-nav{background:transparent!important;border:0!important;gap:4px;padding:4px}#top-nav>*{border:0!important;border-radius:14px;background:rgba(0,0,0,.45)!important;font-size:15px!important}
+.app-shell>section{background:transparent!important}#chat-list{background:#0b0714 ${url(c)} center/cover no-repeat!important}#chat-list .chat-row-card{background:rgba(0,0,0,.45)!important}
+.seat-name{text-shadow:0 1px 2px #000,0 0 3px #000}`;
     }
-    window.setLook = function (k, i) { try { localStorage.setItem(k, String(i)); } catch (_) {} apply(); };
+    window.setLook = function (k, n) {
+        if (!owns(n)) {
+            const u = me();
+            if ((Number(u.hearts) || 0) < PRICE) { if (window.showToast) showToast("5000 ♥️ kerak"); if (typeof openNavModal === "function") openNavModal("hearts"); return; }
+            if (!window.confirm || window.confirm("Fonni 5000 ♥️ ga sotib olasizmi?")) {
+                u.hearts -= PRICE; u.ownedBg = (u.ownedBg || []).concat(n);
+                if (window.syncBalanceUI) window.syncBalanceUI();
+                if (window.scheduleSaveState) window.scheduleSaveState();
+                if (typeof saveFramesToServer === "function") saveFramesToServer(u);
+            } else return;
+        }
+        try { localStorage.setItem(k, String(n)); } catch (_) {}
+        apply();
+        document.querySelectorAll(`[data-bg="${k}"]`).forEach(x => x.lastElementChild.textContent = Number(x.dataset.n) === n ? "✓ Tanlangan" : owns(Number(x.dataset.n)) ? "Sizniki" : PRICE + " ♥️");
+    };
     window.lookSettingsHtml = function () {
-        const grid = k => `<div class="grid grid-cols-2 gap-1 pt-2"><button type="button" onclick="setLook('${k}',0)" class="h-14 rounded-xl border border-white/30 font-bold">Standart</button>${BG.map((b, i) => `<button type="button" onclick="setLook('${k}',${i + 1})" class="h-14 rounded-xl border border-white/30 text-[10px] font-extrabold" style="background:${bg(b).replace(/"/g, "'")};color:${b[5] ? "#33251f" : "#fff"}">${b[0]}</button>`).join("")}</div>`;
+        const grid = k => `<div class="grid grid-cols-3 gap-2 pt-2">${BG.map(b => `<button type="button" data-bg="${k}" data-n="${b[0]}" onclick="setLook('${k}',${b[0]})" class="rounded-lg overflow-hidden border border-white/30 bg-black/40 text-[10px] font-bold"><img src="fon${b[0]}.jpg" alt="${b[1]}" loading="lazy" style="width:100%;height:96px;object-fit:cover"><span>${(get(k) || FREE) === b[0] ? "✓ Tanlangan" : owns(b[0]) ? "Sizniki" : PRICE + " ♥️"}</span></button>`).join("")}</div>`;
         const sec = (t, h) => `<details class="rounded-xl bg-white/5 border border-white/15 p-2"><summary class="font-extrabold py-1">${t}</summary>${h}</details>`;
-        const admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin ? `<button type="button" data-action="open-admin-panel" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold">🛡 Admin panel</button>` : "";
-        return sec("🎨 O'yin foni", grid("look_theme2")) + sec("💬 Chat foni", grid("look_chat2")) + admin;
+        const panel = admin() ? `<button type="button" data-action="open-admin-panel" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold">🛡 Admin panel</button>` : "";
+        return sec("🎨 Stol foni", grid("bg_table")) + sec("💬 Chat foni", grid("bg_chat")) + panel;
     };
     apply();
 
@@ -21298,7 +21314,7 @@ if (document.readyState === "loading") {
 (function () {
     // [belgi, narx, ochilish uchun o'pish soni]
     // Faqat Google Noto harakatlanuvchi smayllari (CC BY 4.0), narxi 2
-    const SMILES = Array.from("🙂😄😁😆😅🤣😂🙃😉😊😇🥰😍🤩😘😗😚😋😛😜🤪😝🤗🤭🤫🤔🤐🤨😐😑😶😏😒🙄😬😌😔😪🤤😴😷🤒🤕🤢🤮🤧🥵🥶🥴😵🤯🤠🥳😎🤓🧐😕😟🙁😮😯😲😳🥺😦😧😨😰😥😢😭😱😖😣😞😓😩😫🥱😤😡😠🤬😈👿💀💩🤡👻👽🤖").map((e, i) => [e, 2, i < 70 ? 0 : (Math.floor((i - 70) / 10) + 1) * 10]);
+    const SMILES = ("🙂😄😁😆😅🤣😂🙃😉😊😇🥰😍🤩😘😗😚😋😛😜🤪😝🤗🤭🤫🤔🤐🤨😐😑😶😏😒🙄😬😌😔😪🤤😴😷🤒🤕🤢🤮🤧🥵🥶🥴😵🤯🤠🥳😎🤓🧐😕😟🙁😮😯😲😳🥺😦😧😨😰😥😢😭😱😖😣😞😓😩😫🥱😤😡😠🤬😈👿💀💩🤡👻👽🤖🥲☺😙🤑🫡🫢🫣🫠🫥🫤🥹😮‍💨😵‍💫😶‍🌫🤥🫨🙂‍↔🙂‍↕😺😸😹😻😼😽🙀😿😾🙈🙉🙊❤🧡💛💚💙💜🤎🖤🤍🩷🩵💔❣💕💞💓💗💖💘💝💟💯💢💥💫💦💨🔥✨🌟⭐🎉🎊🎈👋🤚🖐✋🖖👌🤌🤏✌🤞🫰🤟🤘🤙👈👉👆👇☝👍👎✊👊🤛🤜👏🙌🫶👐🤲🤝🙏💪👀👅👄💋🐶🐱🐭🐰🦊🐻🐼🐯🦁🐮🐷🐸🐵🐔🐧🐦🐤🦆🦅🦉🐺🐴🦄🐝🦋🐌🐞🐢🐍🐙🐬🐳🐟🌹🌸🌺🌻🌷🍀🌈⚡❄☀🌙🎂🍾🥂🏆🎁🚀💎👑🎵🎶").match(/\p{Extended_Pictographic}(\uFE0F)?(\u200D\p{Extended_Pictographic}\uFE0F?)*/gu).map((e, i) => [e, 2, i < 70 ? 0 : (Math.floor((i - 70) / 10) + 1) * 10]);
     const noto = (ch, ext) => `https://fonts.gstatic.com/s/e/notoemoji/latest/${Array.from(ch).map(c => c.codePointAt(0).toString(16)).filter(h => h !== "fe0f").join("_")}/512.${ext}`;
     const GIFTS = [["🌹",1],["🍓",1],["🍅",1],["🐸",1],["🐒",1],["🍬",1],["🐥",1],["💋",1],["🍎",1],["☕",2],["🍺",2],["🍹",2],["🎩",2],["👒",2],["🎓",2],["🧸",3],["👑",3],["💍",3],["⌚",3],["💎",3],["❤️",3],["🍾",3],["🎂",3],["💐",5],["🦋",5],["🏆",5],["🚗",9],["🚀",9],["🏰",15],["🦁",20]].map(g => [g[0], g[1], 0]);
     const HATS = "🎩 👒 🎓 👑";
@@ -21329,6 +21345,12 @@ if (document.readyState === "loading") {
         });
     }
     window.__fxShow = function (p) {
+        if (p.kind === "smile" && !p.ready) {
+            const pre = new Image();
+            pre.onload = pre.onerror = () => window.__fxShow(Object.assign({}, p, { ready: true }));
+            pre.src = noto(p.e, "webp");
+            return;
+        }
         const to = card(p.to), from = card(p.from) || to; if (!to || !p.e) return;
         const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
         const big = p.kind === "smile", n = !big && "🌹🍓💋❤️💐🦋".includes(p.e) ? 9 : 1;
@@ -21340,7 +21362,7 @@ if (document.readyState === "loading") {
                 // Harakatlanuvchi Noto Emoji (CC BY 4.0); yuklanmasa oddiy emoji qoladi
                 const img = new Image(44, 44);
                 img.onload = () => { e.textContent = ""; e.appendChild(img); };
-                img.src = noto(p.e, "gif");
+                img.src = noto(p.e, "webp");
             }
             const x = b.left + b.width / 2 - 20 + (n > 1 ? Math.random() * 60 - 30 : 0), y = b.top + 10 + (n > 1 ? Math.random() * 60 - 30 : 0);
             const pic = (to.querySelector(".seat-avatar") || to).getBoundingClientRect();
