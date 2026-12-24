@@ -1240,6 +1240,8 @@ function _getNickFramesList() { return getUnifiedFramesByCat("nik"); }
 function _getBannerFramesList() { return getUnifiedFramesByCat("banner"); }
 
 function getTableFrameByKey(key) {
+    if (!key || key === "none") return { cls: "tf-orn-base", anim: "" };
+    if (String(key).indexOf("orn-") === 0) return { cls: "tf-" + key, anim: "" };
     const list = getUnifiedFramesByCat("stol");
     return list.find(f => f.key === key) || list[0];
 }
@@ -1897,6 +1899,13 @@ function _pfSave() {
 }
 
 function _pfSyncProfileCloud(rec, oldName) {
+    const key = window.__SHISHA_AUTH_KEY;
+    const av = String((rec && rec.customAvatar) || "");
+    if (window.sb && key && /^(data:image|https:)/.test(av) && av.length <= 120000) {
+        window.sb.rpc("shisha_set_avatar", { p_auth_key: key, p_avatar: av }).then(r => {
+            if (r && r.error && typeof showToast === "function") showToast("Rasm serverga saqlanmadi");
+        });
+    }
     try {
         if (window.ShishaSync && typeof window.ShishaSync.pushProfile === "function") {
             window.ShishaSync.pushProfile(rec, oldName, true);
@@ -9177,7 +9186,8 @@ function toggleSetting(key) {
       }
     });
 
-    return Array.from(map.values()).sort((a, b) => {
+    const uniq = new Map(); map.forEach((p, k) => { const id = String(getPlayerDisplayId(p) || k); if (!uniq.has(id) || (p._remote && !uniq.get(id)._remote)) uniq.set(id, p); });
+        return Array.from(uniq.values()).sort((a, b) => {
       const aAdm = getPlayerDisplayId(a) === "1" ? -1 : 0;
       const bAdm = getPlayerDisplayId(b) === "1" ? -1 : 0;
       if (aAdm !== bAdm) return aAdm - bAdm;
@@ -13817,6 +13827,7 @@ window.ONLINE_CONFIG = {
         // Sotib olingan ramkalar serverdan (muddati o'tgani o'chadi)
         const fr = (row.frames && typeof row.frames === "object") ? row.frames : {};
         Object.assign(out, fr);
+        if (row.custom_avatar) out.customAvatar = row.custom_avatar;
         UNIFIED_FRAME_CATS.forEach(c => {
             if (fr[c.expField] && Number(fr[c.expField]) < Date.now()) {
                 out[c.field] = c.id === "banner" ? "default_lux" : "none";
@@ -21248,7 +21259,8 @@ if (document.readyState === "loading") {
         let el = document.getElementById("look-style");
         if (!el) { el = document.createElement("style"); el.id = "look-style"; document.head.appendChild(el); }
         const t = BG[get("look_theme2") - 1], c = BG[get("look_chat2") - 1];
-        let css = "";
+        const wood = "repeating-linear-gradient(0deg,rgba(90,45,10,.28) 0 2px,transparent 2px 46px),repeating-linear-gradient(87deg,rgba(255,215,150,.10) 0 3px,transparent 3px 17px),radial-gradient(circle at 50% 35%,#e0a35a,#a9642b)";
+        let css = t ? "" : `body,.app-shell{background:${wood}!important}#top-nav,#section-subtitle{background:rgba(122,68,28,.92)!important}.seat-name{text-shadow:0 1px 2px #000}`;
         if (t) css += `body,.app-shell{background:${bg(t)}!important}#top-nav,#section-subtitle{background:${t[2]}!important;border-color:${t[4]}!important}` + (t[5] ? `#top-nav,#top-nav *,#section-subtitle,#section-subtitle *,.seat-name,.seat-name>.nf-none{color:#3a2a1c!important;text-shadow:none!important}` : "");
         if (c) css += `#chat-list{background:${bg(c)}!important}` + (c[5] ? `#chat-list .chat-row-card{background:rgba(255,255,255,.75)!important;border-color:${c[4]}55!important}#chat-list .chat-row-card *{color:#33251f!important;text-shadow:none!important}` : "");
         el.textContent = css;
@@ -21263,7 +21275,7 @@ if (document.readyState === "loading") {
     apply();
 
     // Stol ramkalari: o'zimizning bezakli burchakli ramkalar [slug, nom, rang, to'q rang, burchak belgisi]
-    const FR = [["orn-shoh","Shohona oltin","#f6d365","#8a5a0a","♛"],["orn-yoqut","Yoqut","#ff4d6d","#6b0018","◆"],["orn-zumrad","Zumrad ilon","#3ddc84","#0b4d2a","✦"],["orn-muz","Muz kumush","#dff3ff","#4a6f9c","✶"],["orn-sevgi","Sevishganlar","#ff8fb1","#9d174d","♥"],["orn-olov","Olov","#ffb020","#b91c1c","▲"],
+    const FR = [["orn-base","Standart","#6b6b6b","#141414","✦"],["orn-shoh","Shohona oltin","#f6d365","#8a5a0a","♛"],["orn-yoqut","Yoqut","#ff4d6d","#6b0018","◆"],["orn-zumrad","Zumrad ilon","#3ddc84","#0b4d2a","✦"],["orn-muz","Muz kumush","#dff3ff","#4a6f9c","✶"],["orn-sevgi","Sevishganlar","#ff8fb1","#9d174d","♥"],["orn-olov","Olov","#ffb020","#b91c1c","▲"],
         ["orn-tun","Tungi yulduz","#8ea2ff","#1e1b4b","★"],["orn-gul","Gulchambar","#ffc4d6","#3f7d3a","✿"],["orn-marvarid","Marvarid","#ffffff","#b8a48a","●"],["orn-karta","Qirol kartasi","#f8f8f8","#111111","♣"],["orn-musiqa","Musiqa","#c084fc","#3b0764","♫"],["orn-feruza","Feruza","#5eead4","#115e59","❖"]];
     let css = `[class*="tf-orn"]{position:relative!important;overflow:visible!important}[class*="tf-orn"]::after{content:""!important;position:absolute!important;inset:-8px!important;pointer-events:none;z-index:3;border:0!important;box-shadow:none!important;animation:none!important;background-size:100% 100%!important}.profile-banner-frame-wrap[class*="tf-orn"]::after,.profile-banner-frame-wrap [class*="tf-orn"]::after{display:none!important}`;
     FR.forEach(f => {
@@ -21276,6 +21288,6 @@ if (document.readyState === "loading") {
     const base = window.getUnifiedFramesByCat;
     if (typeof base === "function") window.getUnifiedFramesByCat = function (cat) {
         const list = base(cat);
-        return cat !== "stol" ? list : list.concat(FR.map(f => ({ key: f[0], name: f[1], badge: f[4], tag: "Yangi", css: "tf-" + f[0], p7: 500, p30: 1500 })));
+        return cat !== "stol" ? list : list.concat(FR.slice(1).map(f => ({ key: f[0], name: f[1], badge: f[4], tag: "Yangi", css: "tf-" + f[0], p7: 500, p30: 1500 })));
     };
 })();
