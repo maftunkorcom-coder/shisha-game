@@ -2693,3 +2693,30 @@ button[onclick*="inspectStatMetric"]:active, .sts-lux-card:active {
 .seat-card .seat-name{margin-top:0!important;padding-top:0!important;line-height:1.1!important}
 .seat-card .seat-name:has(>.nf-none){margin-top:-6px!important}
 .seat-card{transform:scale(.92)}
+#top-nav{border:0!important;box-shadow:none!important}
+html body #top-nav>*{background:transparent!important;border:0!important;box-shadow:none!important}
+
+/* ===== Profil: yengil, bo'lim-bo'lim dizayn (chizma bo'yicha) ===== */
+#profile-modal>.glass{background:linear-gradient(#fdf6fb,#eef3ff)!important;border:2px solid #fff!important;border-radius:28px!important;box-shadow:0 12px 40px rgba(80,40,120,.45)!important;max-width:400px!important;width:100%!important}
+#profile-modal .profile-header-banner{min-height:46dvh!important}
+#profile-modal .modal-scroll{padding:10px!important;display:flex;flex-direction:column;gap:10px}
+#profile-modal .modal-scroll>*{margin:0!important;flex-shrink:0}
+#profile-modal .modal-scroll>div:not(.grid):not(.profile-top-tabs){background:#fff!important;border:0!important;border-radius:20px!important;padding:12px!important;box-shadow:0 3px 14px rgba(110,80,170,.14)}
+#profile-modal .modal-scroll>div:not(.grid):not(.profile-top-tabs) *{color:#3b2f55!important;text-shadow:none!important}
+#profile-modal .modal-scroll>div:not(.grid) button{background:#f4eefc!important;border-color:#e3d6f7!important}
+#profile-modal .modal-scroll>.grid.grid-cols-4:not(.profile-top-tabs){display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+#profile-modal .modal-scroll>.grid.grid-cols-4:not(.profile-top-tabs)>button{display:flex!important;flex-direction:column;align-items:center;gap:3px;padding:14px 6px!important;border:0!important;border-radius:20px!important;box-shadow:0 3px 14px rgba(110,80,170,.14)}
+#profile-modal .modal-scroll>.grid.grid-cols-4:not(.profile-top-tabs)>button:nth-child(1){background:#ffe3ea!important}
+#profile-modal .modal-scroll>.grid.grid-cols-4:not(.profile-top-tabs)>button:nth-child(2){background:#dff3ff!important}
+#profile-modal .modal-scroll>.grid.grid-cols-4:not(.profile-top-tabs)>button:nth-child(3){background:#fff1cc!important}
+#profile-modal .modal-scroll>.grid.grid-cols-4:not(.profile-top-tabs)>button:nth-child(4){background:#eee5ff!important}
+#profile-modal .modal-scroll>.grid.grid-cols-4:not(.profile-top-tabs)>button *{color:#3b2f55!important;text-shadow:none!important}
+#profile-modal [id^="modal-stat-"][id$="-count"]{font-size:22px!important}
+#profile-modal [id^="modal-stat-"][id$="-top"]{background:#ffd66b!important}
+#profile-modal .profile-top-tabs{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important}
+#profile-modal .profile-top-tabs>button:not(.hidden){min-height:66px;background:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 3px 12px rgba(110,80,170,.16)}
+#profile-modal .profile-top-tabs>button *{color:#3b2f55!important;font-size:11px}
+#profile-modal .profile-top-tabs>button>:first-child{font-size:22px!important}
+#profile-modal .modal-scroll>.grid.grid-cols-5{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important}
+#profile-modal .modal-scroll>.grid.grid-cols-5>button:not(.hidden){min-height:66px;background:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 3px 12px rgba(110,80,170,.16)}
+#profile-modal .modal-scroll>.grid.grid-cols-5>button *{color:#3b2f55!important}
