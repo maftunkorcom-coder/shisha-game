@@ -1,3 +1,11 @@
+
+;(function () {
+    try {
+        if (localStorage.getItem("reset_season") === "2") return;
+        Object.keys(localStorage).filter(k => k.indexOf("shisha") === 0).forEach(k => localStorage.removeItem(k));
+        localStorage.setItem("reset_season", "2");
+    } catch (_) {}
+})();
 ;
 
 ;/* ===== js/01-core/sha256.js ===== */
@@ -1738,6 +1746,7 @@ function spinBottle(forcedWinnerId, isRemote) {
         }
 
         function addChatMessage(msg) {
+            if (!window.__chatKeep(msg)) return;
             const maxHist = Math.max(8, Math.min(100, Number(GAME_CONFIG.chatHistoryMax) || 24));
             chatMessages.push(msg);
             const list = document.getElementById("chat-list");
@@ -3503,7 +3512,7 @@ function _finalizeKickVote(fromRemoteResult) {
         }
 
         if (isMeTarget) {
-            _kickToast(`Siz Stol #${v.tableNum || gs.activeTable || 1} dan ovoz berish bilan chiqarildingiz!`);
+            _kickToast(`Siz Stol ${v.tableNum || gs.activeTable || 1} dan ovoz berish bilan chiqarildingiz!`);
             if (window.ShishaOnline && window.ShishaOnline.isConnected()) {
                 const fallbackT = (Number(v.tableNum || gs.activeTable || 1) === 1) ? 2 : 1;
                 setTimeout(() => { window.ShishaOnline.switchTable(fallbackT); }, 500);
@@ -4317,7 +4326,7 @@ if (typeof window !== "undefined") {
             renderTopNav();
             scheduleSaveState();
             closeFeatureModal();
-            showToast(`Stol #${GAME_STATE.activeTable} ga o'tdingiz`);
+            showToast(`Stol ${GAME_STATE.activeTable} ga o'tdingiz`);
         }
 
 ;/* ===== js/04-lenta/lenta.js ===== */
@@ -4876,7 +4885,7 @@ if (typeof window !== "undefined") {
     // Yaqinda shu stoldan ovoz berish bilan chiqarilgan bo'lsa
     if (window.ShishaOnline && typeof window.ShishaOnline.isKickedFromTable === "function") {
       if (window.ShishaOnline.isKickedFromTable(num, me)) {
-        showToast(`Siz Stol #${num} dan vaqtincha chiqarilgansiz, biroz kuting!`, "error");
+        showToast(`Siz Stol ${num} dan vaqtincha chiqarilgansiz, biroz kuting!`, "error");
         return { ok: false, kicked: true };
       }
     }
@@ -4897,7 +4906,7 @@ if (typeof window !== "undefined") {
     const count = getTablePlayersCount(num);
     if (count >= MAX_SEATS) {
       const pos = enqueuePlayer(num, me, state);
-      showToast(`Stol #${num} to'liq (${MAX_SEATS}/${MAX_SEATS}). Navbatga qo'shildingiz (#${pos}).`);
+      showToast(`Stol ${num} to'liq (${MAX_SEATS}/${MAX_SEATS}). Navbatga qo'shildingiz (${pos}-o'rin).`);
       return { ok: true, queued: true, position: pos };
     }
 
@@ -4911,11 +4920,11 @@ if (typeof window !== "undefined") {
       }
       if (switchResult.full) {
         const pos = enqueuePlayer(num, me, state);
-        showToast(`Stol #${num} to'liq (${MAX_SEATS}/${MAX_SEATS}). Navbatga qo'shildingiz (#${pos}).`);
+        showToast(`Stol ${num} to'liq (${MAX_SEATS}/${MAX_SEATS}). Navbatga qo'shildingiz (${pos}-o'rin).`);
         return { ok: true, queued: true, position: pos };
       }
       if (!switchResult.ok) {
-        showToast(`Stol #${num} ga o'tib bo'lmadi — internetni tekshiring.`, "error");
+        showToast(`Stol ${num} ga o'tib bo'lmadi — internetni tekshiring.`, "error");
         return { ok: false, error: switchResult.error || "switch_failed" };
       }
       ensureUniqueSeatsOnActiveTable();
@@ -4924,10 +4933,10 @@ if (typeof window !== "undefined") {
       if (res && res.ok === false) {
         if (res.full) {
           const pos = enqueuePlayer(num, me, state);
-          showToast(`Stol #${num} to'liq (${MAX_SEATS}/${MAX_SEATS}). Navbatga qo'shildingiz (#${pos}).`);
+          showToast(`Stol ${num} to'liq (${MAX_SEATS}/${MAX_SEATS}). Navbatga qo'shildingiz (${pos}-o'rin).`);
           return { ok: true, queued: true, position: pos };
         }
-        showToast(`Stol #${num} ga o'tib bo'lmadi!`, "error");
+        showToast(`Stol ${num} ga o'tib bo'lmadi!`, "error");
         return { ok: false };
       }
       _switchTableLocal(num);
@@ -4951,7 +4960,7 @@ if (typeof window !== "undefined") {
     saveLentaState(state);
 
     closeLentaAndShowTable(finalNum);
-    showToast(`Stol #${finalNum} ga o'tdingiz (${getTablePlayersCount(finalNum)}/${MAX_SEATS})`);
+    showToast(`Stol ${finalNum} ga o'tdingiz (${getTablePlayersCount(finalNum)}/${MAX_SEATS})`);
     return { ok: true, queued: false, tableNum: finalNum };
   }
 
@@ -4993,7 +5002,7 @@ if (typeof window !== "undefined") {
         <!-- 1 & 2 -->
         <div class="lenta-grid-2">
           <button type="button" class="lenta-btn" data-lenta-action="toggle-jump">
-            <span>1. Stolga o'tish<br><span style="font-size:10px;opacity:.8;">Hozir: #${activeTable}</span></span>
+            <span>1. Stolga o'tish<br><span style="font-size:10px;opacity:.8;">Hozir: ${activeTable}</span></span>
           </button>
           <button type="button" class="lenta-btn lenta-btn--gold" data-lenta-action="toggle-buy">
             <span>2. Stol sotib olish<br><span style="font-size:10px;opacity:.9;">${state.tablePriceBon.toLocaleString("ru-RU")} Bon / 30 kun</span></span>
@@ -5039,7 +5048,7 @@ if (typeof window !== "undefined") {
                     ${renderPlayerAvatarHtml(p)}
                     ${renderPlayerNickHtml(p)}
                   </button>
-                  <button type="button" class="lenta-box-cell ${isFull ? "lenta-box-cell--full" : "lenta-box-cell--go"}" data-lenta-action="quick-jump" data-num="${p.tableNum}" title="Stol #${p.tableNum} ga o'tish">#${p.tableNum}</button>
+                  <button type="button" class="lenta-box-cell ${isFull ? "lenta-box-cell--full" : "lenta-box-cell--go"}" data-lenta-action="quick-jump" data-num="${p.tableNum}" title="Stol ${p.tableNum} ga o'tish">#${p.tableNum}</button>
                   <div class="lenta-box-cell">${cnt}/${MAX_SEATS}</div>
                 </div>
               `;
@@ -5067,7 +5076,7 @@ if (typeof window !== "undefined") {
               return `
                 <div class="lenta-table-row">
                   <button type="button" class="lenta-player-btn" style="padding:6px 8px;min-height:32px;${isCurrent ? "border-color:#34d399;background:rgba(16,185,129,0.2);" : ""}" data-lenta-action="quick-jump" data-num="${num}">
-                    <span>${isCurrent ? '<span class="lenta-active-dot"></span>' : ""}Stol #${num}${owned ? '<span class="lenta-badge-lock">🔒</span>' : ""}${isCurrent ? ' <span style="font-size:9.5px;color:#a7f3d0;">(Hozirgi)</span>' : ""}</span>
+                    <span>${isCurrent ? '<span class="lenta-active-dot"></span>' : ""}Stol ${num}${owned ? '<span class="lenta-badge-lock">🔒</span>' : ""}${isCurrent ? ' <span style="font-size:9.5px;color:#a7f3d0;">(Hozirgi)</span>' : ""}</span>
                   </button>
                   <div class="lenta-box-cell ${cnt >= MAX_SEATS ? "lenta-box-cell--full" : ""}" style="height:32px;">${cnt}/${MAX_SEATS}</div>
                   <button type="button" class="lenta-box-cell ${cnt >= MAX_SEATS ? "lenta-box-cell--full" : "lenta-box-cell--go"}" style="height:32px;" data-lenta-action="quick-jump" data-num="${num}">
@@ -5137,7 +5146,7 @@ if (typeof window !== "undefined") {
         const res = await enterOrQueueTable(num, "", st);
         if (res.needPassword) {
           openPanel(`
-            <div style="font-size:12px;font-weight:900;color:#fde68a;">🔒 Stol #${num} parolli</div>
+            <div style="font-size:12px;font-weight:900;color:#fde68a;">🔒 Stol ${num} parolli</div>
             <input type="password" id="quickPassInput" class="lenta-input" placeholder="Stol parolini kiriting">
             <button type="button" id="quickPassBtn" class="lenta-btn lenta-btn--green">Kirish</button>
           `);
@@ -5176,7 +5185,7 @@ if (typeof window !== "undefined") {
         const picked = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : cur;
         const res = await enterOrQueueTable(picked, "", st);
         if (res.needPassword) {
-          showToast(`Tasodifiy Stol #${picked} parolli, qayta urinib ko'ring!`, "error");
+          showToast(`Tasodifiy Stol ${picked} parolli, qayta urinib ko'ring!`, "error");
         } else if (res.ok && res.queued) {
           renderLentaModalBody(bodyEl, true);
         }
@@ -5215,7 +5224,7 @@ if (typeof window !== "undefined") {
           const cnt = getTablePlayersCount(n);
           const own = isTableOwnershipActive(n, st) ? st.ownedTables[String(n)] : null;
           const qLen = Array.isArray(st.queues[n]) ? st.queues[n].length : 0;
-          statusBox.innerHTML = `Stol #${n}: <b>${cnt}/${MAX_SEATS}</b> o'yinchi${own ? " · 🔒 Shaxsiy stol" : ""}${cnt >= MAX_SEATS ? ` · Navbatda: ${qLen}` : ""}`;
+          statusBox.innerHTML = `Stol ${n}: <b>${cnt}/${MAX_SEATS}</b> o'yinchi${own ? " · 🔒 Shaxsiy stol" : ""}${cnt >= MAX_SEATS ? ` · Navbatda: ${qLen}` : ""}`;
           const me = getCurrentUser();
           const isOwner = own && ((own.pid && me.pid && Number(own.pid) === Number(me.pid)) || String(own.ownerId) === String(me.id));
           if (own && own.password && !isOwner && !isAdminUser()) {
@@ -5256,7 +5265,7 @@ if (typeof window !== "undefined") {
           const daysLeft = Math.max(1, Math.ceil((r.expiresAt - Date.now()) / (24 * 60 * 60 * 1000)));
           return `
             <div class="lenta-owned-item">
-              <span>• Stol #${esc(k)} — ${esc(r.ownerName)} (${daysLeft} kun)${r.password ? " 🔒" : ""}</span>
+              <span>• Stol ${esc(k)} — ${esc(r.ownerName)} (${daysLeft} kun)${r.password ? " 🔒" : ""}</span>
               ${adm ? `<button type="button" class="lenta-chip" style="padding:2px 6px;font-size:10px;background:rgba(225,29,72,0.35);" data-lenta-action="admin-release-table" data-num="${esc(k)}">Bo'shatish</button>` : ""}
             </div>
           `;
@@ -5296,7 +5305,7 @@ if (typeof window !== "undefined") {
             return;
           }
           if (isTableOwnershipActive(num, st)) {
-            showToast(`Stol #${num} allaqachon sotib olingan!`, "error");
+            showToast(`Stol ${num} allaqachon sotib olingan!`, "error");
             return;
           }
           const bal = getBonBalance();
@@ -5314,7 +5323,7 @@ if (typeof window !== "undefined") {
             expiresAt: Date.now() + THIRTY_DAYS_MS
           };
           saveLentaState(st);
-          showToast(`Tabriklaymiz! Stol #${num} 30 kunga sizniki bo'ldi.`);
+          showToast(`Tabriklaymiz! Stol ${num} 30 kunga sizniki bo'ldi.`);
           renderLentaModalBody(bodyEl, true);
         };
 
@@ -5352,7 +5361,7 @@ if (typeof window !== "undefined") {
               st.ownedTables[String(tNum)].password = newPass;
             }
             saveLentaState(st);
-            showToast(`Admin: Stol #${tNum} paroli yangilandi!`);
+            showToast(`Admin: Stol ${tNum} paroli yangilandi!`);
             renderLentaModalBody(bodyEl, true);
           };
         }
@@ -5365,7 +5374,7 @@ if (typeof window !== "undefined") {
         if (num && st.ownedTables[num]) {
           delete st.ownedTables[num];
           saveLentaState(st);
-          showToast(`Admin: Stol #${num} umumiy holatga qaytarildi.`);
+          showToast(`Admin: Stol ${num} umumiy holatga qaytarildi.`);
           renderLentaModalBody(bodyEl, true);
         }
         return;
@@ -10127,7 +10136,7 @@ function toggleSetting(key) {
       else if (act === "del-bp") { ADMIN_DATA.barabanPrizes.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Yutuq o'chirildi", { immediate: true, toast: true }); renderBody(); }
       else if (act === "add-bp") { const label = document.getElementById("sa-bp-label").value.trim(); if (!label) return; ADMIN_DATA.barabanPrizes.push({ id: "bp_" + Date.now(), label, type: document.getElementById("sa-bp-type").value, value: Number(document.getElementById("sa-bp-val").value) || 0, weight: Math.max(1, Number(document.getElementById("sa-bp-weight").value) || 1), color: "#2b6cb0" }); await saveData("Yutuq qo'shildi", { immediate: true, toast: true }); renderBody(); }
       else if (act === "del-pt") { ADMIN_DATA.privateTables.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Stol o'chirildi", { immediate: true, toast: true }); renderBody(); }
-      else if (act === "add-pt") { const tableNum = Number(document.getElementById("sa-pt-num").value) || 100 + ADMIN_DATA.privateTables.length + 1; ADMIN_DATA.privateTables.push({ id: "pt_" + Date.now(), tableNum, name: document.getElementById("sa-pt-name").value.trim() || ("Stol #" + tableNum), password: document.getElementById("sa-pt-pass").value.trim(), ownerId: 1, maxSeats: 12, status: "active" }); await saveData("Stol ochildi", { immediate: true, toast: true }); renderBody(); }
+      else if (act === "add-pt") { const tableNum = Number(document.getElementById("sa-pt-num").value) || 100 + ADMIN_DATA.privateTables.length + 1; ADMIN_DATA.privateTables.push({ id: "pt_" + Date.now(), tableNum, name: document.getElementById("sa-pt-name").value.trim() || ("Stol " + tableNum), password: document.getElementById("sa-pt-pass").value.trim(), ownerId: 1, maxSeats: 12, status: "active" }); await saveData("Stol ochildi", { immediate: true, toast: true }); renderBody(); }
       else if (act === "del-tr") { ADMIN_DATA.defaultTracks.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Trek o'chirildi", { immediate: true, toast: true }); renderBody(); }
       else if (act === "add-tr") { const title = document.getElementById("sa-tr-title").value.trim(); if (!title) return; ADMIN_DATA.defaultTracks.push({ id: "tr_" + Date.now(), title, url: document.getElementById("sa-tr-url").value.trim() }); await saveData("Trek qo'shildi", { immediate: true, toast: true }); renderBody(); }
       else if (act === "save-content") {
@@ -21390,6 +21399,7 @@ if (document.readyState === "loading") {
         }
         const to = card(p.to), from = card(p.from) || to; if (!to || !p.e) return;
         const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+        if (p.kind === "gift" && typeof addChatMessage === "function") addChatMessage({ sender: p.from, text: `🎁 ${p.from} → ${p.to}: ${p.e} sovg'a`, isSystem: true });
         const big = p.kind === "smile", n = !big && "🌹🍓💋❤️💐🦋".includes(p.e) ? 9 : 1;
         sound(!big);
         for (let i = 0; i < n; i++) {
@@ -21553,7 +21563,8 @@ if (document.readyState === "loading") {
         if (g.uxaj) u.likes555 = Math.max(0, (Number(u.likes555) || 0) + Number(g.uxaj));
         if (window.syncBalanceUI) window.syncBalanceUI();
         if (window.scheduleSaveState) window.scheduleSaveState();
-        if (window.showToast) showToast("🎁 Admin sovg'a yubordi!");
+        const names = { hearts: "❤️ Bon", music: "🎵 Musiqa", smile: "😊 Smayl", uxaj: "💞 Uxaj", kiss: "💋 O'pish" };
+        window.bigNotice("🎁 Admin sovg'asi", Object.keys(g).map(k => (names[k] || k) + ": " + g[k]).join("\n"));
     }, 15000);
     const hidePill = () => { const e = document.getElementById("bo-turn-pill"); if (e && e.style.visibility !== "hidden") { e.style.setProperty("visibility", "hidden", "important"); e.style.setProperty("opacity", "0", "important"); } };
     setInterval(hidePill, 500);
@@ -21583,4 +21594,48 @@ if (document.readyState === "loading") {
         }
         big.style.display = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin ? "block" : "none";
     }, 300);
+})();
+
+;/* ===== kirish ekrani ===== */
+(function () {
+    if (document.getElementById("splash")) return;
+    const box = document.createElement("div"); box.id = "splash";
+    box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0b0714 url('kirish.jpg') center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))";
+    const btn = box.appendChild(document.createElement("button")); btn.type = "button"; btn.textContent = "Kirish ♥";
+    btn.style.cssText = "width:70%;max-width:280px;padding:16px;border-radius:30px;background:linear-gradient(90deg,#ff3d7f,#a855f7);color:#fff;font-size:19px;font-weight:800;box-shadow:0 8px 28px rgba(255,61,127,.6)";
+    btn.onclick = () => box.remove();
+    document.body.appendChild(box);
+})();
+
+;/* ===== chat: faqat yozishma, sovg'a, musiqa; 15 ta; 2 daqiqa. Admin e'loni alohida oynada ===== */
+(function () {
+    const started = Date.now();
+    window.bigNotice = function (title, text) {
+        const old = document.getElementById("big-notice"); if (old) old.remove();
+        const back = document.createElement("div"); back.id = "big-notice";
+        back.style.cssText = "position:fixed;inset:0;z-index:99000;background:rgba(20,8,35,.75);display:flex;align-items:center;justify-content:center;padding:24px";
+        const box = back.appendChild(document.createElement("div"));
+        box.style.cssText = "width:100%;max-width:340px;background:linear-gradient(#fff,#fdf0f8);border-radius:28px;padding:24px;text-align:center;color:#3b2f55;box-shadow:0 14px 44px rgba(255,61,127,.45)";
+        const h = box.appendChild(document.createElement("div")); h.style.cssText = "font-size:20px;font-weight:900;margin-bottom:12px"; h.textContent = title;
+        const t = box.appendChild(document.createElement("div")); t.style.cssText = "font-size:16px;white-space:pre-line;word-break:break-word;max-height:50vh;overflow-y:auto"; t.textContent = text;
+        const b = box.appendChild(document.createElement("button")); b.type = "button"; b.textContent = "Yopish";
+        b.style.cssText = "margin-top:18px;padding:12px 40px;border-radius:24px;background:linear-gradient(90deg,#ff3d7f,#a855f7);color:#fff;font-weight:800";
+        b.onclick = () => back.remove();
+        document.body.appendChild(back);
+    };
+    const allowed = m => !m.isSystem || /🎁|sovg|🎵|📼|musiqa|klip|qo['’ʻ]shiq/i.test(String(m.text || ""));
+    window.__chatKeep = function (m) {
+        if (!m || !allowed(m)) return false;
+        const fresh = !m._born;
+        if (fresh) m._born = Date.now();
+        const admin = m.isAdmin || String(m.text || "").indexOf("(админ)") === 0;
+        if (fresh && admin && Date.now() - started > 6000) window.bigNotice("📢 Admin e'loni", String(m.text).replace("(админ)", "").trim());
+        return true;
+    };
+    setInterval(() => {
+        if (typeof chatMessages === "undefined" || typeof renderChat !== "function") return;
+        const keep = chatMessages.filter(m => window.__chatKeep(m) && Date.now() - m._born < 120000).slice(-15);
+        const shown = document.querySelectorAll("#chat-list .chat-row-card").length;
+        if (keep.length !== chatMessages.length || shown > 15) { chatMessages = keep; renderChat(); }
+    }, 3000);
 })();

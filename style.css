@@ -2738,3 +2738,11 @@ html body #top-nav>*{background:transparent!important;border:0!important;box-sha
 #feature-modal-dialog *{color:#3b2f55!important;text-shadow:none!important}
 #feature-modal-dialog [class*="bg-white/"],#feature-modal-dialog [class*="bg-black/"],#feature-modal-dialog [class*="bg-slate-"]{background:#fff!important;border-color:#e3d6f7!important}
 #feature-modal-dialog button[class*="bg-gradient"],#feature-modal-dialog button[class*="bg-gradient"] *,#feature-modal-dialog button[class*="bg-emerald"],#feature-modal-dialog button[class*="bg-rose-6"]{color:#fff!important}
+
+/* Lenta: yengil dizayn */
+.lenta-card,.lenta-row,.lenta-table-row,.lenta-owned-item{background:#fff!important;border:0!important;border-radius:20px!important;box-shadow:0 3px 14px rgba(110,80,170,.16);padding:10px!important;margin-bottom:8px}
+.lenta-box-cell{background:linear-gradient(160deg,#fff,#f3eafd)!important;border:2px solid #e3d6f7!important;border-radius:18px!important;min-height:58px;font-weight:800}
+.lenta-box-cell--full{background:#ffe3ea!important;border-color:#ff9fb8!important}
+.lenta-btn,.lenta-chip,.lenta-player-btn{border-radius:16px!important;background:#f4eefc!important;border:1px solid #e3d6f7!important}
+.lenta-input{background:#fff!important;border:1.5px solid #e3d6f7!important;border-radius:14px!important;color:#3b2f55!important}
+.lenta-section-title{font-size:13px!important;font-weight:900;margin:12px 0 6px}
