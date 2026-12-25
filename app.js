@@ -21314,7 +21314,8 @@ if (document.readyState === "loading") {
 (function () {
     // [belgi, narx, ochilish uchun o'pish soni]
     // Faqat Google Noto harakatlanuvchi smayllari (CC BY 4.0), narxi 2
-    const SMILES = ("🙂😄😁😆😅🤣😂🙃😉😊😇🥰😍🤩😘😗😚😋😛😜🤪😝🤗🤭🤫🤔🤐🤨😐😑😶😏😒🙄😬😌😔😪🤤😴😷🤒🤕🤢🤮🤧🥵🥶🥴😵🤯🤠🥳😎🤓🧐😕😟🙁😮😯😲😳🥺😦😧😨😰😥😢😭😱😖😣😞😓😩😫🥱😤😡😠🤬😈👿💀💩🤡👻👽🤖🥲☺😙🤑🫡🫢🫣🫠🫥🫤🥹😮‍💨😵‍💫😶‍🌫🤥🫨🙂‍↔🙂‍↕😺😸😹😻😼😽🙀😿😾🙈🙉🙊❤🧡💛💚💙💜🤎🖤🤍🩷🩵💔❣💕💞💓💗💖💘💝💟💯💢💥💫💦💨🔥✨🌟⭐🎉🎊🎈👋🤚🖐✋🖖👌🤌🤏✌🤞🫰🤟🤘🤙👈👉👆👇☝👍👎✊👊🤛🤜👏🙌🫶👐🤲🤝🙏💪👀👅👄💋🐶🐱🐭🐰🦊🐻🐼🐯🦁🐮🐷🐸🐵🐔🐧🐦🐤🦆🦅🦉🐺🐴🦄🐝🦋🐌🐞🐢🐍🐙🐬🐳🐟🌹🌸🌺🌻🌷🍀🌈⚡❄☀🌙🎂🍾🥂🏆🎁🚀💎👑🎵🎶").match(/\p{Extended_Pictographic}(\uFE0F)?(\u200D\p{Extended_Pictographic}\uFE0F?)*/gu).map((e, i) => [e, 2, i < 70 ? 0 : (Math.floor((i - 70) / 10) + 1) * 10]);
+    // Faqat dumaloq yuzlar (100 tagacha), narxi 2
+    const SMILES = Array.from("🙂😄😁😆😅🤣😂🙃😉😊😇🥰😍🤩😘😗😚😋😛😜🤪😝🤑🤗🤭🫢🫣🤫🤔🫡🤐🤨😐😑😶🫥😏😒🙄😬🤥😌😔😪🤤😴😷🤒🤕🤢🤮🤧🥵🥶🥴😵🤯🤠🥳🥸😎🤓🧐😕🫤😟🙁😮😯😲😳🥺🥹😦😨😰😢😭😱😖😓😩🥱😤😡🤬😈").map((e, i) => [e, 2, i < 70 ? 0 : (Math.floor((i - 70) / 10) + 1) * 10]);
     const noto = (ch, ext) => `https://fonts.gstatic.com/s/e/notoemoji/latest/${Array.from(ch).map(c => c.codePointAt(0).toString(16)).filter(h => h !== "fe0f").join("_")}/512.${ext}`;
     const GIFTS = [["🌹",1],["🍓",1],["🍅",1],["🐸",1],["🐒",1],["🍬",1],["🐥",1],["💋",1],["🍎",1],["☕",2],["🍺",2],["🍹",2],["🎩",2],["👒",2],["🎓",2],["🧸",3],["👑",3],["💍",3],["⌚",3],["💎",3],["❤️",3],["🍾",3],["🎂",3],["💐",5],["🦋",5],["🏆",5],["🚗",9],["🚀",9],["🏰",15],["🦁",20]].map(g => [g[0], g[1], 0]);
     const HATS = "🎩 👒 🎓 👑";
@@ -21434,13 +21435,6 @@ if (document.readyState === "loading") {
             const b = $("button", "padding:4px 0;border-radius:10px;text-align:center");
             b.appendChild($("div", "font-size:32px;" + (locked ? "filter:grayscale(1);opacity:.4" : ""), it[0]));
             b.appendChild($("div", "font-size:10px;font-weight:700", locked ? "🔒 " + it[2] + " o'pish" : "❤️ " + it[1]));
-            if (kind === "smile") {
-                const img = new Image(40, 40);
-                img.loading = "lazy"; img.style.cssText = "display:block;margin:0 auto" + (locked ? ";filter:grayscale(1);opacity:.4" : "");
-                img.onerror = () => b.remove();
-                img.src = noto(it[0], "webp");
-                b.firstChild.replaceWith(img);
-            }
             b.onclick = () => { if (!locked) send(kind, it, targets); };
             grid.appendChild(b);
         });
