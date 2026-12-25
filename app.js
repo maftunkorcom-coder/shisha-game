@@ -21386,13 +21386,20 @@ if (document.readyState === "loading") {
             c.style.position = "relative";
             Object.keys(w).forEach(slot => {
                 let e = c.querySelector(".fx-" + slot);
-                if (!e) { e = $("span", "position:absolute;z-index:6;font-size:24px;pointer-events:none;" + (slot === "hat" ? "left:-8px;top:-12px;transform:rotate(-20deg)" : "right:-8px;top:42px")); e.className = "fx-" + slot; c.appendChild(e); }
-                if (e.textContent !== w[slot]) e.textContent = w[slot];
+                if (!e) { e = $("span", "position:absolute;z-index:6;font-size:24px;pointer-events:none;" + (slot === "head" ? "left:-9px;top:-13px;transform:rotate(-20deg)" : slot === "cup" ? "right:-9px;top:40px" : "left:-7px;top:36px")); e.className = "fx-" + slot; c.appendChild(e); }
+                if (e.dataset.v !== w[slot]) { e.dataset.v = w[slot]; window.__fxPaint(e, w[slot], 30); }
             });
         });
     }
+    function splat(name, e) {
+        const c = card(name); if (!c) return;
+        for (let i = 0; i < 6; i++) {
+            const x = $("span", `position:absolute;z-index:6;pointer-events:none;left:${Math.random() * 75}%;top:${Math.random() * 65}%;transform:rotate(${Math.random() * 60 - 30}deg)`);
+            window.__fxPaint(x, e, 22); c.style.position = "relative"; c.appendChild(x); setTimeout(() => x.remove(), 5000);
+        }
+    }
     window.__fxShow = function (p) {
-        if (p.kind === "smile" && !p.ready) {
+        if (p.kind === "smile" && !p.ready && !String(p.e).startsWith("data:")) {
             const pre = new Image();
             pre.onload = pre.onerror = () => window.__fxShow(Object.assign({}, p, { ready: true }));
             pre.src = noto(p.e, "webp");
@@ -21400,13 +21407,14 @@ if (document.readyState === "loading") {
         }
         const to = card(p.to), from = card(p.from) || to; if (!to || !p.e) return;
         const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-        if (p.kind === "gift" && typeof addChatMessage === "function") addChatMessage({ sender: p.from, text: `🎁 ${p.from} → ${p.to}: ${p.e} sovg'a`, isSystem: true });
+        if (p.kind === "gift" && typeof addChatMessage === "function") addChatMessage({ sender: p.from, text: `🎁 ${p.from} → ${p.to}: ${p.e.startsWith("data:") ? "" : p.e} sovg'a`, isSystem: true });
         const big = p.kind === "smile", n = !big && "🌹🍓💋❤️💐🦋".includes(p.e) ? 9 : 1;
         sound(!big);
         for (let i = 0; i < n; i++) {
             const e = $("div", `position:fixed;left:0;top:0;z-index:9999;pointer-events:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:${big ? 36 : 30}px`, p.e);
             document.body.appendChild(e);
-            if (big) {
+            if (p.e.startsWith("data:")) window.__fxPaint(e, p.e, big ? 44 : 34);
+            else if (big) {
                 // Harakatlanuvchi Noto Emoji (CC BY 4.0); yuklanmasa oddiy emoji qoladi
                 const img = new Image(44, 44);
                 img.onload = () => { e.textContent = ""; e.appendChild(img); };
@@ -21419,7 +21427,8 @@ if (document.readyState === "loading") {
                 ? [{ transform: c + " scale(.2)", opacity: 0 }, { transform: c + " scale(1.1)", opacity: 1, offset: 0.12 }, { transform: c + " scale(1)", opacity: 1, offset: 0.9 }, { transform: c + " scale(.6)", opacity: 0 }]
                 : [{ transform: `translate(${a.left + 10}px,${a.top + 10}px) scale(.5)` }, { transform: `translate(${x}px,${y - 60}px) scale(1.4) rotate(180deg)`, offset: 0.4 }, { transform: `translate(${x}px,${y}px) scale(1) rotate(360deg)`, offset: 0.7 }, { transform: `translate(${x}px,${y}px) scale(1.1) rotate(360deg)` }];
             const an = e.animate(frames, { duration: big ? 3500 : 1300, delay: i * 70, easing: "ease-out", fill: "both" });
-            an.onfinish = () => { e.remove(); if (!big && !i) { (worn[p.to] = worn[p.to] || {})[HATS.includes(p.e) ? "hat" : "item"] = p.e; dress(); } };
+            an.onfinish = () => { e.remove(); if (!big && !i) { const slot = p.slot || (HATS.includes(p.e) ? "head" : "throw");
+                (worn[p.to] = worn[p.to] || {})[slot] = p.e; dress(); if (slot === "throw") splat(p.to, p.e); } };
         }
     };
     function send(kind, item, targets) {
@@ -21445,7 +21454,8 @@ if (document.readyState === "loading") {
         if (window.syncBalanceUI) window.syncBalanceUI();
         if (window.scheduleSaveState) window.scheduleSaveState();
         targets.forEach(to => {
-            const p = { kind: kind, e: item[0], from: u.name, to: to };
+            const own = (window.__custom || []).find(c => c.e === item[0]);
+            const p = { kind: kind, e: item[0], from: u.name, to: to, slot: (own && own.slot) || (HATS.includes(item[0]) ? "head" : "☕🍺🍹🍾".includes(item[0]) ? "cup" : "throw") };
             window.__fxShow(p);
             if (window.__fxSend) window.__fxSend(p);
         });
@@ -21481,11 +21491,13 @@ if (document.readyState === "loading") {
             const yt = grid.appendChild($("button", "grid-column:1/-1;background:#e11d48;color:#fff;border-radius:12px;padding:9px;font-weight:800", "▶ YouTube — " + target + " uchun musiqa"));
             yt.onclick = () => { box.remove(); window.__ytDedicateTarget = target; if (window.openYtMusicModal) window.openYtMusicModal("popular"); };
         }
-        (kind === "smile" ? SMILES : GIFTS).forEach(it => {
+        (kind === "smile" ? SMILES : GIFTS).concat((window.__custom || []).filter(c => c.k === kind).map(c => [c.e, c.p, 0])).forEach(it => {
             const locked = kisses < it[2] && !(typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin);
             const b = $("button", "padding:4px 0;border-radius:10px;text-align:center");
             b.appendChild($("div", "font-size:32px;" + (locked ? "filter:grayscale(1);opacity:.4" : ""), it[0]));
             b.appendChild($("div", "font-size:10px;font-weight:700", locked ? "🔒 " + it[2] + " o'pish" : "❤️ " + it[1]));
+            if (it[0].startsWith("data:")) { const im = new Image(40, 40); im.src = it[0]; im.style.cssText = "display:block;margin:0 auto;object-fit:contain"; b.firstChild.replaceWith(im); }
+            if ((window.__custom || []).some(c => c.e === it[0] && c.prem)) { b.style.background = "linear-gradient(160deg,#fff0b8,#f5c542)"; b.style.order = "-1"; }
             b.onclick = () => { if (!locked) send(kind, it, targets); };
             grid.appendChild(b);
         });
@@ -21542,15 +21554,22 @@ if (document.readyState === "loading") {
     window.openAdminMenu = function (pid) {
         if (!isAdmin()) return;
         const box = win("👑 Admin panel");
-        const section = (title, items) => {
-            box.appendChild(el("div", "margin:10px 0 6px;font-size:12px;color:#fbbf24;font-weight:800", title));
-            const grid = box.appendChild(el("div", "display:grid;grid-template-columns:1fr 1fr;gap:8px"));
-            items.forEach(it => { const b = grid.appendChild(el("button", tile, it[0])); b.onclick = it[1]; });
+        const open = tab => () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.open(tab); };
+        const group = (title, rows) => {
+            const d = box.appendChild(el("details", "background:#1e293b;border-radius:18px;margin-bottom:10px;padding:4px 12px"));
+            d.open = !!(pid && title.startsWith("👤"));
+            d.appendChild(el("summary", "padding:12px 0;font-weight:800;font-size:15px", title));
+            rows.forEach(r => { const b = d.appendChild(el("button", "display:block;width:100%;text-align:left;padding:13px;margin-bottom:8px;border-radius:14px;background:#334155;color:#fff;font-weight:700;font-size:13px", r[0] + "  ›")); b.onclick = r[1]; });
         };
-        section("BERISH (ID yoki hammaga)", [["hearts", "❤️ Bon"], ["music", "🎵 Musiqa"], ["smile", "😊 Smayl"], ["uxaj", "💞 Uxaj"], ["kiss", "💋 O'pish"]].map(k => [k[1], () => giveWindow(k[0], k[1], pid)]));
-        if (pid) section("SHU O'YINCHI (ID " + pid + ")", [["🚫 Ban / tahrirlash", () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.openAdminEditProfileModal(pid); }]]);
-        const open = tab => () => { if (tab === "active") return window.activeBonusWindow(win, el, field, tile); document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.open(tab); };
-        section("BOSHQARUV", [["active", "⏱ 2 soatlik aktiv"], ["dashboard", "📊 Asosiy"], ["players", "👥 O'yinchilar"], ["broadcast", "💬 E'lon"], ["economy", "💎 VIP / narx"], ["shop", "🎁 Sovg'alar"], ["baraban", "🎡 Baraban"], ["tables", "🪑 Stol / musiqa"], ["content", "📰 Kontent"], ["system", "⚙️ Tizim"]].map(t => [t[1], open(t[0])]));
+        const gifts = [["hearts", "❤️ Bon berish"], ["music", "🎵 Musiqa berish"], ["smile", "😊 Smayl berish"], ["uxaj", "💞 Uxaj berish"], ["kiss", "💋 O'pish berish"]].map(k => [k[1], () => giveWindow(k[0], k[1].replace(" berish", ""), pid)]);
+        const X = window.adminExtra(win, el, field, tile);
+        group(pid ? "👤 O'yinchi ID " + pid : "👤 O'yinchi (ID orqali)", gifts.concat([["📜 Bon tarixi", () => X.history(pid)], ["🚫 Ban / bandan chiqarish", () => X.ban(pid)]], pid ? [["✏️ Profilini tahrirlash", () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.openAdminEditProfileModal(pid); }]] : []));
+        group("📢 E'lon va yangilik", [["📢 E'lon yuborish", open("broadcast")], ["📰 Yangilik va qoidalar", open("content")]]);
+        group("⛔ Banlanganlar ro'yxati", [["Ro'yxatni ochish", () => X.banned()]]);
+        group("🎁 Sovg'a va smayllar", [["➕ Yuklash / o'chirish", () => window.itemsWindow(win, el, field, tile)]]);
+        group("💎 Bon bo'limi", [["Paket va narxlar", open("economy")], ["🎡 Baraban", open("baraban")]]);
+        group("🎨 Dizayn (hammaga)", [["Kirish rasmi va fonlar", () => X.design()]]);
+        group("⚙️ Sozlamalar", [["⏱ 2 soatlik aktiv", () => window.activeBonusWindow(win, el, field, tile)], ["🪑 Stol va musiqa", open("tables")], ["👥 O'yinchilar ro'yxati", open("players")], ["📊 Statistika", open("dashboard")], ["🛠 Tizim", open("system")]]);
     };
     // Admin bergan narsalar o'yin ochiq turgan o'yinchiga ham tushadi
     let first = true;
@@ -21700,4 +21719,121 @@ if (document.readyState === "loading") {
             if (window.showToast) showToast(r.error ? "Xato: " + r.error.message : "Saqlandi");
         };
     };
+})();
+
+;/* ===== admin qo'shadigan sovg'a va smayllar ===== */
+(function () {
+    window.__custom = [];
+    window.__fxPaint = (e, v, size) => {
+        e.textContent = "";
+        if (!String(v).startsWith("data:image/")) { e.textContent = v; return; }
+        const im = e.appendChild(new Image(size, size)); im.src = v; im.style.objectFit = "contain";
+    };
+    const load = async () => { if (!window.sb) return; const r = await window.sb.rpc("shisha_get_items"); if (!r.error && Array.isArray(r.data)) window.__custom = r.data; };
+    setTimeout(load, 3000); setInterval(load, 120000);
+    const readImage = file => new Promise((done, fail) => {
+        const fr = new FileReader(); fr.onerror = fail;
+        fr.onload = () => {
+            // kichik GIF o'z holicha (harakati saqlanadi), boshqa rasm kichraytiriladi
+            if (file.type === "image/gif") return file.size <= 60000 ? done(fr.result) : fail(new Error("GIF 60 KB dan kichik bo'lsin"));
+            const im = new Image(); im.onerror = fail;
+            im.onload = () => { const k = Math.min(1, 96 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); done(c.toDataURL("image/png")); };
+            im.src = fr.result;
+        };
+        fr.readAsDataURL(file);
+    });
+    window.itemsWindow = async function (win, el, field, tile) {
+        await load();
+        const box = win("➕ Sovg'a / smayl qo'shish");
+        const kind = box.appendChild(el("select", field));
+        [["gift", "🎁 Sovg'a"], ["smile", "😊 Smayl"]].forEach(o => { const x = kind.appendChild(el("option", "", o[1])); x.value = o[0]; });
+        const emoji = box.appendChild(el("input", field)); emoji.placeholder = "Emoji yozing (masalan 🍕)"; emoji.maxLength = 8;
+        box.appendChild(el("div", "font-size:12px;margin:4px 0", "yoki galereyadan rasm / GIF:"));
+        const file = box.appendChild(el("input", field)); file.type = "file"; file.accept = "image/*";
+        const price = box.appendChild(el("input", field)); price.type = "number"; price.placeholder = "Narxi (bon)";
+        const slot = box.appendChild(el("select", field));
+        [["throw", "💥 Rasmga otiladi"], ["head", "👒 Boshga (tepa burchak)"], ["cup", "☕ Choy / kofe (pastki burchak)"]].forEach(o => { const x = slot.appendChild(el("option", "", o[1])); x.value = o[0]; });
+        const premLabel = box.appendChild(el("label", "display:block;margin:6px 0", "")); const prem = premLabel.appendChild(el("input", "margin-right:8px")); prem.type = "checkbox"; premLabel.appendChild(document.createTextNode("💎 Premium sovg'a"));
+        const save = async list => {
+            const r = await window.sb.rpc("shisha_set_items", { p_auth_key: window.__SHISHA_AUTH_KEY, p_items: list });
+            if (r.error) { if (window.showToast) showToast("Xato: " + r.error.message); return; }
+            window.__custom = list; window.itemsWindow(win, el, field, tile);
+        };
+        const add = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:#059669", "Qo'shish"));
+        add.onclick = async () => {
+            try {
+                const e = file.files[0] ? await readImage(file.files[0]) : emoji.value.trim(), p = Math.trunc(Number(price.value));
+                if (!e || !(p >= 0) || price.value === "") { if (window.showToast) showToast("Emoji yoki rasm va narxni kiriting"); return; }
+                await save(window.__custom.concat({ k: kind.value, e: e, p: p, slot: slot.value, prem: prem.checked }));
+            } catch (err) { if (window.showToast) showToast(err.message || "Rasm o'qilmadi"); }
+        };
+        window.__custom.forEach((c, i) => {
+            const row = box.appendChild(el("div", "display:flex;align-items:center;gap:10px;margin-top:8px;background:#1e293b;border-radius:12px;padding:8px"));
+            window.__fxPaint(row.appendChild(el("span", "font-size:26px;width:36px")), c.e, 34);
+            row.appendChild(el("span", "flex:1;font-size:12px", (c.k === "gift" ? "Sovg'a" : "Smayl") + " · " + c.p + " bon"));
+            const del = row.appendChild(el("button", "padding:6px 10px;border-radius:10px;background:#b91c1c", "O'chirish"));
+            del.onclick = () => save(window.__custom.filter((_, j) => j !== i));
+        });
+    };
+})();
+
+;/* ===== admin: tarix, ban, dizayn ===== */
+(function () {
+    const rpc = async (n, a) => { const r = await window.sb.rpc(n, a || {}); if (r.error && window.showToast) showToast("Xato: " + r.error.message); return r; };
+    const key = () => window.__SHISHA_AUTH_KEY;
+    window.adminExtra = function (win, el, field, tile) {
+        const btn = (box, label, color, fn) => { const b = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:" + color, label)); b.onclick = fn; return b; };
+        const line = (box, text) => box.appendChild(el("div", "background:#1e293b;border-radius:12px;padding:10px;margin-top:8px;font-size:12px;white-space:pre-line", text));
+        const idInput = (box, pid) => { const i = box.appendChild(el("input", field)); i.type = "number"; i.placeholder = "O'yinchi ID"; if (pid) i.value = pid; return i; };
+        const X = {
+            history(pid) {
+                const box = win("📜 Bon tarixi"), id = idInput(box, pid), out = el("div", "");
+                btn(box, "Ko'rish", "#2563eb", async () => {
+                    const r = await rpc("shisha_history", { p_auth_key: key(), p_player_id: Number(id.value) || 0 });
+                    out.textContent = r.error || (r.data && r.data.length) ? "" : "Yozuv yo'q";
+                    (r.data || []).forEach(h => line(out, `ID ${h.target || "HAMMA"} · ${h.kind}: ${h.amount}\nKim berdi: ID ${h.admin}\n${new Date(h.at).toLocaleString("ru-RU")}`));
+                });
+                box.appendChild(out);
+            },
+            ban(pid) {
+                const box = win("🚫 Ban"), id = idInput(box, pid), why = box.appendChild(el("input", field)); why.placeholder = "Sababi";
+                const set = async on => { if (!(Number(id.value) > 1)) return; const r = await rpc("shisha_set_ban", { p_auth_key: key(), p_player_id: Number(id.value), p_banned: on, p_reason: why.value }); if (!r.error && window.showToast) showToast(r.data ? (on ? "Banlandi" : "Bandan chiqarildi") : "ID topilmadi"); };
+                btn(box, "Banlash", "#b91c1c", () => set(true)); btn(box, "Bandan chiqarish", "#059669", () => set(false));
+            },
+            async banned() {
+                const box = win("⛔ Banlanganlar"), r = await rpc("shisha_banned", { p_auth_key: key() });
+                if (!r.error && !(r.data || []).length) line(box, "Banlanganlar yo'q");
+                (r.data || []).forEach(p => { line(box, `ID ${p.id} · ${p.name}\n${p.reason || ""}`); btn(box, "ID " + p.id + " ni chiqarish", "#059669", async () => { await rpc("shisha_set_ban", { p_auth_key: key(), p_player_id: p.id, p_banned: false, p_reason: "" }); X.banned(); }); });
+            },
+            design() {
+                const box = win("🎨 Hammaga bir xil dizayn");
+                const pick = label => { box.appendChild(el("div", "font-size:12px;margin-top:6px", label)); const s = box.appendChild(el("select", field)); ["O'zgartirmaslik", "Sariq", "Dengiz", "Kristall", "Yuraklar", "Yulduzli tun", "Yashil", "Olov", "Yog'och"].forEach((n, i) => { const o = s.appendChild(el("option", "", n)); o.value = i; }); return s; };
+                const t = pick("Stol foni"), c = pick("Chat foni");
+                box.appendChild(el("div", "font-size:12px;margin-top:6px", "Yangi kirish rasmi:"));
+                const file = box.appendChild(el("input", field)); file.type = "file"; file.accept = "image/*";
+                btn(box, "Saqlash (hammaga)", "#059669", async () => {
+                    let splash = null;
+                    if (file.files[0]) splash = await new Promise(done => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1100 / im.height), cv = document.createElement("canvas"); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); done(cv.toDataURL("image/jpeg", 0.75)); }; im.src = fr.result; }; fr.readAsDataURL(file.files[0]); });
+                    const r = await rpc("shisha_set_design", { p_auth_key: key(), p_table: Number(t.value), p_chat: Number(c.value), p_splash: splash });
+                    if (!r.error && window.showToast) showToast("Saqlandi");
+                });
+            }
+        };
+        return X;
+    };
+    // Umumiy dizayn: kirish rasmi keyingi ochilishda, fonlar darhol
+    const cached = () => { try { return localStorage.getItem("g_splash"); } catch (_) { return null; } };
+    const box = document.getElementById("splash"), img = cached();
+    if (box && img && img.indexOf("data:image/") === 0) box.style.backgroundImage = `url("${img}")`;
+    setTimeout(async () => {
+        if (!window.sb) return;
+        const r = await window.sb.rpc("shisha_get_design"); const d = r.data; if (r.error || !d) return;
+        try {
+            if (d.splash) localStorage.setItem("g_splash", d.splash);
+            if (localStorage.getItem("g_ver") !== String(d.ver)) {
+                localStorage.setItem("g_ver", String(d.ver));
+                [["bg_table", d.table], ["bg_chat", d.chat]].forEach(x => { if (x[1] > 0 && window.setLook) { localStorage.setItem(x[0], String(x[1])); window.setLook("g_noop", 8); } });
+            }
+        } catch (_) {}
+    }, 3500);
 })();
