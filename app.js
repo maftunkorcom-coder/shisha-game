@@ -2188,10 +2188,10 @@ function renderStatusFourMetrics(rec) {
     const m = rec.stsMetrics || { kiss: 0, kissRank: 999, music: 0, musicRank: 999, smile: 0, smileRank: 999, kick: 0, kickRank: 999 };
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val ?? 0); };
     const tog = (id, hide) => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", Boolean(hide)); };
-    set("modal-stat-kiss-count", m.kiss); set("modal-stat-kiss-rank", `#${m.kissRank || 999} reyting`); tog("modal-stat-kiss-top", (m.kissRank || 999) > 10);
-    set("modal-stat-music-count", m.music); set("modal-stat-music-rank", `#${m.musicRank || 999} reyting`); tog("modal-stat-music-top", (m.musicRank || 999) > 10);
-    set("modal-stat-smile-count", m.smile); set("modal-stat-smile-rank", `#${m.smileRank || 999} reyting`); tog("modal-stat-smile-top", (m.smileRank || 999) > 10);
-    set("modal-stat-kick-count", Number(rec.likes555) || 0); set("modal-stat-kick-rank", `#${m.kickRank || 999} reyting`); tog("modal-stat-kick-top", (m.kickRank || 999) > 10);
+    set("modal-stat-kiss-count", String(m.kiss || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " ")); set("modal-stat-kiss-rank", `O'rin ( ${m.kissRank || 999} )`); tog("modal-stat-kiss-top", (m.kissRank || 999) > 10);
+    set("modal-stat-music-count", String(m.music || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " ")); set("modal-stat-music-rank", `O'rin ( ${m.musicRank || 999} )`); tog("modal-stat-music-top", (m.musicRank || 999) > 10);
+    set("modal-stat-smile-count", String(m.smile || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " ")); set("modal-stat-smile-rank", `O'rin ( ${m.smileRank || 999} )`); tog("modal-stat-smile-top", (m.smileRank || 999) > 10);
+    set("modal-stat-kick-count", String(Number(rec.likes555) || 0 || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " ")); set("modal-stat-kick-rank", `O'rin ( ${m.kickRank || 999} )`); tog("modal-stat-kick-top", (m.kickRank || 999) > 10);
 }
 
 function inspectStatMetric(kind) {
@@ -21266,11 +21266,12 @@ if (document.readyState === "loading") {
     function apply() {
         let el = document.getElementById("look-style");
         if (!el) { el = document.createElement("style"); el.id = "look-style"; document.head.appendChild(el); }
-        const t = get("bg_table") || FREE, c = get("bg_chat") || FREE;
+        const t = get("bg_table") || FREE, c = get("bg_chat") || FREE, light = !get("bg_chat") && !get("chat_style");
         el.textContent = `body,.app-shell{background:#0b0714 ${url(t)} center top/cover no-repeat fixed!important}#section-subtitle{display:none!important}
 #top-nav{background:transparent!important;border:0!important;gap:4px;padding:4px}#top-nav>*{border:0!important;border-radius:14px;background:rgba(0,0,0,.45)!important;font-size:15px!important}
 .app-shell>section{background:transparent!important}#chat-list{background:#0b0714 ${url(c)} center/cover no-repeat!important}#chat-list .chat-row-card{background:rgba(0,0,0,.45)!important}
 .seat-name{text-shadow:0 1px 2px #000,0 0 3px #000}`;
+        if (light) el.textContent += "#chat-list{background:linear-gradient(#fdf6fb,#eef3ff)!important}#chat-list .chat-row-card{background:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 3px 12px rgba(110,80,170,.16)}#chat-list .chat-row-card *{color:#3b2f55!important;text-shadow:none!important}";
     }
     window.setLook = function (k, n) {
         if (!owns(n)) {
@@ -21509,9 +21510,9 @@ if (document.readyState === "loading") {
         document.body.appendChild(back);
         return box;
     }
-    function giveWindow(kind, label) {
+    function giveWindow(kind, label, preset) {
         const box = win(label + " berish");
-        const id = box.appendChild(el("input", field)); id.type = "number"; id.placeholder = "O'yinchi ID raqami";
+        const id = box.appendChild(el("input", field)); id.type = "number"; id.placeholder = "O'yinchi ID raqami"; if (preset) id.value = preset;
         const amount = box.appendChild(el("input", field)); amount.type = "number"; amount.placeholder = "Miqdor (ayirish uchun -100)";
         const give = async all => {
             const pid = all ? 0 : Number(id.value), n = Math.trunc(Number(amount.value));
@@ -21523,7 +21524,7 @@ if (document.readyState === "loading") {
         const one = box.appendChild(el("button", tile + ";width:100%;margin-top:6px;background:#059669", "ID ga berish")); one.onclick = () => give(false);
         const all = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:#b45309", "Hammaga berish")); all.onclick = () => give(true);
     }
-    window.openAdminMenu = function () {
+    window.openAdminMenu = function (pid) {
         if (!isAdmin()) return;
         const box = win("👑 Admin panel");
         const section = (title, items) => {
@@ -21531,7 +21532,8 @@ if (document.readyState === "loading") {
             const grid = box.appendChild(el("div", "display:grid;grid-template-columns:1fr 1fr;gap:8px"));
             items.forEach(it => { const b = grid.appendChild(el("button", tile, it[0])); b.onclick = it[1]; });
         };
-        section("BERISH (ID yoki hammaga)", [["hearts", "❤️ Bon"], ["music", "🎵 Musiqa"], ["smile", "😊 Smayl"], ["uxaj", "💞 Uxaj"], ["kiss", "💋 O'pish"]].map(k => [k[1], () => giveWindow(k[0], k[1])]));
+        section("BERISH (ID yoki hammaga)", [["hearts", "❤️ Bon"], ["music", "🎵 Musiqa"], ["smile", "😊 Smayl"], ["uxaj", "💞 Uxaj"], ["kiss", "💋 O'pish"]].map(k => [k[1], () => giveWindow(k[0], k[1], pid)]));
+        if (pid) section("SHU O'YINCHI (ID " + pid + ")", [["🚫 Ban / tahrirlash", () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.openAdminEditProfileModal(pid); }]]);
         const open = tab => () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.open(tab); };
         section("BOSHQARUV", [["dashboard", "📊 Asosiy"], ["players", "👥 O'yinchilar"], ["broadcast", "💬 E'lon"], ["economy", "💎 VIP / narx"], ["shop", "🎁 Sovg'alar"], ["baraban", "🎡 Baraban"], ["tables", "🪑 Stol / musiqa"], ["content", "📰 Kontent"], ["system", "⚙️ Tizim"]].map(t => [t[1], open(t[0])]));
     };
@@ -21558,4 +21560,27 @@ if (document.readyState === "loading") {
     const st = document.createElement("style");
     st.textContent = "html body #sa-fab,html body #bo-turn-pill.bo-turn-pill{display:none!important}";
     document.head.appendChild(st);
+})();
+
+;/* ===== profil tugmalari: 4 tadan, admin uchun uzun "Admin panel" ===== */
+(function () {
+    setInterval(() => {
+        const modal = document.getElementById("profile-modal");
+        if (!modal || modal.classList.contains("hidden")) return;
+        const grids = modal.querySelectorAll(".modal-scroll .grid-cols-5");
+        if (!grids.length) return;
+        const main = grids[0];
+        for (let i = 1; i < grids.length; i++) { while (grids[i].firstElementChild) main.appendChild(grids[i].firstElementChild); grids[i].style.display = "none"; }
+        const old = document.getElementById("top-tab-admin-btn"); if (old) old.style.setProperty("display", "none", "important");
+        let big = document.getElementById("profile-admin-wide");
+        if (!big) {
+            big = document.createElement("button"); big.id = "profile-admin-wide"; big.type = "button"; big.textContent = "🛡 Admin panel";
+            big.onclick = () => {
+                const pid = Number((document.getElementById("modal-player-id") || {}).textContent.replace(/\D/g, "")) || 0;
+                modal.classList.add("hidden"); window.openAdminMenu(pid);
+            };
+            main.appendChild(big);
+        }
+        big.style.display = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin ? "block" : "none";
+    }, 300);
 })();

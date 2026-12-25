@@ -2701,8 +2701,8 @@ html body #top-nav>*{background:transparent!important;border:0!important;box-sha
 #profile-modal .profile-header-banner{min-height:46dvh!important}
 #profile-modal .modal-scroll{padding:10px!important;display:flex;flex-direction:column;gap:10px}
 #profile-modal .modal-scroll>*{margin:0!important;flex-shrink:0}
-#profile-modal .modal-scroll>div:not(.grid):not(.profile-top-tabs){background:#fff!important;border:0!important;border-radius:20px!important;padding:12px!important;box-shadow:0 3px 14px rgba(110,80,170,.14)}
-#profile-modal .modal-scroll>div:not(.grid):not(.profile-top-tabs) *{color:#3b2f55!important;text-shadow:none!important}
+#profile-modal .modal-scroll>div:not(.grid):not(.profile-top-tabs):not(.uxaj-outer-box){background:#fff!important;border:0!important;border-radius:20px!important;padding:12px!important;box-shadow:0 3px 14px rgba(110,80,170,.14)}
+#profile-modal .modal-scroll>div:not(.grid):not(.profile-top-tabs):not(.uxaj-outer-box) *{color:#3b2f55!important;text-shadow:none!important}
 #profile-modal .modal-scroll>div:not(.grid) button{background:#f4eefc!important;border-color:#e3d6f7!important}
 #profile-modal .modal-scroll>.grid.grid-cols-4:not(.profile-top-tabs){display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
 #profile-modal .modal-scroll>.grid.grid-cols-4:not(.profile-top-tabs)>button{display:flex!important;flex-direction:column;align-items:center;gap:3px;padding:14px 6px!important;border:0!important;border-radius:20px!important;box-shadow:0 3px 14px rgba(110,80,170,.14)}
@@ -2720,3 +2720,21 @@ html body #top-nav>*{background:transparent!important;border:0!important;box-sha
 #profile-modal .modal-scroll>.grid.grid-cols-5{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important}
 #profile-modal .modal-scroll>.grid.grid-cols-5>button:not(.hidden){min-height:66px;background:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 3px 12px rgba(110,80,170,.16)}
 #profile-modal .modal-scroll>.grid.grid-cols-5>button *{color:#3b2f55!important}
+
+#profile-modal .modal-scroll>.uxaj-outer-box{padding:12px!important;border-radius:20px!important}
+#profile-modal .modal-scroll>.uxaj-outer-box.uof-none{background:#fff!important;border:0!important;box-shadow:0 3px 14px rgba(110,80,170,.14)}
+#profile-modal .modal-scroll>.uxaj-outer-box *{color:#3b2f55!important;text-shadow:none!important}
+#profile-admin-wide{grid-column:1/-1;padding:14px;border-radius:18px;background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff;font-weight:800;font-size:15px}
+/* banner: rasm chekkagacha, yozuvlar pastda */
+#profile-modal .profile-banner-frame-wrap.bframe-default-lux,#profile-modal .profile-banner-frame-wrap.bf-none{margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
+#profile-modal .profile-banner-frame-wrap.bframe-default-lux::before,#profile-modal .profile-banner-frame-wrap.bframe-default-lux::after{display:none!important}
+#profile-modal .profile-banner-frame-wrap[class*=" bf-"]:not(.bf-none):not(.bframe-default-lux){margin:8px!important}
+#profile-modal .profile-header-banner{position:relative!important;width:100%!important;margin:0!important}
+#profile-modal .modal-banner-img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+#profile-modal .profile-header-overlay{position:absolute!important;inset:0;z-index:2;display:flex!important;flex-direction:column!important;justify-content:space-between}
+#profile-modal .profile-banner-bottom-meta{margin-top:auto!important;padding-bottom:6px!important}
+/* qolgan oynalar ham yengil dizaynda */
+#feature-modal-dialog{background:linear-gradient(#fdf6fb,#eef3ff)!important;border-radius:28px!important;color:#3b2f55}
+#feature-modal-dialog *{color:#3b2f55!important;text-shadow:none!important}
+#feature-modal-dialog [class*="bg-white/"],#feature-modal-dialog [class*="bg-black/"],#feature-modal-dialog [class*="bg-slate-"]{background:#fff!important;border-color:#e3d6f7!important}
+#feature-modal-dialog button[class*="bg-gradient"],#feature-modal-dialog button[class*="bg-gradient"] *,#feature-modal-dialog button[class*="bg-emerald"],#feature-modal-dialog button[class*="bg-rose-6"]{color:#fff!important}
