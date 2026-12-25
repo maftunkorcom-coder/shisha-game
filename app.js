@@ -21893,6 +21893,13 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
     const counts = (row, list) => { mk(row, "span", "font-size:13px;font-weight:800;white-space:nowrap", `👧 ${list.filter(girl).length}   👦 ${list.filter(p => !girl(p)).length}`); };
     async function move(n) {
         if (!window.ShishaOnline) return { ok: false };
+        const own = owned.find(o => Number(o.num) === n);
+        if (own && own.locked) {
+            const pw = window.prompt(n + " parollangan. Parolni yozing (egasi bo'lsangiz bo'sh qoldiring):", "");
+            if (pw === null) return { ok: false, busy: true };
+            const u = await window.sb.rpc("shisha_unlock_table", { p_auth_key: window.__SHISHA_AUTH_KEY, p_table_num: n, p_password: pw });
+            if (u.error || !u.data) return { ok: false, error: "parol noto'g'ri" };
+        }
         const r = await window.ShishaOnline.switchTable(n);
         if (r && r.ok) { if (typeof closeFeatureModal === "function") closeFeatureModal(); if (window.showToast) showToast(n + " ga o'tdingiz"); }
         return r || { ok: false };
@@ -21915,7 +21922,8 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
     const enter = async n => { if (typeof closeFeatureModal === "function") closeFeatureModal(); if (n === current()) return; const r = await move(n); if (r.full) wait(n); else if (!r.ok && !r.busy && window.showToast) showToast("Stolga o'tib bo'lmadi: " + String(r.error || "noma'lum").slice(0, 120)); };
     // stol rasmi (o'zimizning chizma): shisha va ikki yurak
     const TABLE_ART = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='g'><stop offset='0' stop-color='#ffe6f2'/><stop offset='1' stop-color='#c9a7f5'/></radialGradient></defs><rect width='100' height='100' fill='url(#g)'/><g transform='rotate(-38 50 50)'><rect x='44' y='8' width='12' height='8' rx='2' fill='#f5c542'/><path d='M45 15h10v20c9 5 11 10 11 18v34q0 7-7 7H41q-7 0-7-7V53c0-8 2-13 11-18z' fill='#0f9f8f'/><rect x='34' y='58' width='32' height='18' fill='#fff' opacity='.85'/></g><g fill='#ff3d7f'><path d='M19 30c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/><path d='M79 90c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/></g></svg>")}")`;
-    let tablesOpen = false, seen = [], mix = null;
+    let tablesOpen = false, seen = [], mix = null, owned = [];
+    const loadOwned = root => window.sb && window.sb.rpc("shisha_owned_tables").then(r => { if (!r.error && root.isConnected) { owned = r.data || []; draw(root); } });
     const line = root => mk(root, "div", "height:1.5px;background:linear-gradient(90deg,transparent,#e6bd45,#ff9fc4,transparent);margin:6px 0");
     const who = p => (girl(p) ? "💃" : "🕺");
     const tally = (row, list) => mk(row, "span", "font-size:16px;font-weight:900;white-space:nowrap", `💃 ${list.filter(girl).length}  🕺 ${list.filter(p => !girl(p)).length}`);
@@ -21936,7 +21944,24 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         const top = mk(root, "div", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px");
         const extra = mk(root, "div", "");
         const big = pill + ";font-size:13px;padding:8px 4px;border-radius:14px;white-space:nowrap;background:linear-gradient(135deg,#fff6d5,#f7d36b);color:#4a3200;border:1px solid #e6bd45";
-        mk(top, "button", big, "👑 Stol sotib olish").onclick = () => { extra.textContent = ""; if (!classic) return; const old = mk(extra, "div", ""); classic(old); const b = old.querySelector('[data-lenta-action="toggle-buy"]'); if (b) { b.click(); old.querySelectorAll('[data-lenta-action="toggle-buy"]').forEach(x => x.remove()); } };
+        mk(top, "button", big, "👑 Stol sotib olish").onclick = () => {
+            extra.textContent = "";
+            const box = mk(extra, "div", "padding:10px;margin-bottom:8px;border-radius:18px;background:#fffdf5;border:1.5px solid #e6bd45");
+            mk(box, "div", "font-weight:800;margin-bottom:6px", "Stol 30 kunga: 10 000 ♥️");
+            const input = (type, hint) => { const i = mk(box, "input", "width:100%;padding:10px;margin-bottom:6px;border-radius:12px;border:1.5px solid #e3d6f7;background:#fff;font-size:15px"); i.type = type; i.placeholder = hint; return i; };
+            const num = input("number", "Stol raqami (1–600)"), pass = input("text", "Parol (bo'sh qoldirsa ham bo'ladi)");
+            mk(box, "button", big, "Sotib olish").onclick = async () => {
+                const n = Math.trunc(Number(num.value)), u = GAME_STATE.currentUser;
+                if (!(n >= 1 && n <= 600)) return window.showToast && showToast("Stol raqamini yozing");
+                if ((Number(u.hearts) || 0) < 10000) return window.showToast && showToast("10 000 ♥️ kerak");
+                if (!window.confirm(n + " raqamli stolni 10 000 ♥️ ga olasizmi?")) return;
+                const r = await window.sb.rpc("shisha_buy_table", { p_auth_key: window.__SHISHA_AUTH_KEY, p_table_num: n, p_password: pass.value.trim() });
+                if (r.error || !r.data || !r.data.ok) return window.showToast && showToast(r.error ? "Xato: " + r.error.message : (r.data && r.data.error) || "Sotib olinmadi");
+                u.hearts -= 10000; if (window.syncBalanceUI) window.syncBalanceUI(); if (window.scheduleSaveState) window.scheduleSaveState();
+                if (window.showToast) showToast(n + " endi sizniki!");
+                extra.textContent = ""; loadOwned(root);
+            };
+        };
         mk(top, "button", big, "🔢 Raqamga sakrash").onclick = () => { extra.textContent = ""; const row = mk(extra, "div", "display:flex;gap:8px;margin-bottom:8px"); const i = mk(row, "input", "flex:1;min-width:0;padding:10px;border-radius:16px;border:1.5px solid #e3d6f7;background:#fff;font-size:16px"); i.type = "number"; i.placeholder = "Stol raqami"; mk(row, "button", big + ";width:auto;padding:10px 18px", "O'tish").onclick = () => { const n = Math.trunc(Number(i.value)); if (n >= 1 && n <= 600) enter(n); }; };
         mk(root, "button", big, "🎲 Tasodifiy stolga sakrash").onclick = () => { const free = Array.from({ length: 600 }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); };
         line(root);
@@ -21965,11 +21990,12 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         // odam bor stollar oldinda, qolgani 1 dan boshlab; aralashtirilganda 600 ichidan
         const busy = Array.from(new Set(people.map(p => Number(p.table_num)).concat(current()))).sort((a, b) => at(b).length - at(a).length || a - b);
         const list = mix || Array.from(new Set(busy.concat(Array.from({ length: 15 }, (_, i) => i + 1))));
-        list.slice(0, tablesOpen ? 15 : 5).forEach(n => {
+        Array.from(new Set(owned.map(o => Number(o.num)).concat(list))).slice(0, (tablesOpen ? 15 : 5) + owned.length).forEach(n => {
             const tone = [["#ffe3ee", "#fff5f9"], ["#e4efff", "#f6faff"], ["#fff0c9", "#fffaf0"], ["#e6f8ec", "#f7fdf9"]][n % 4], here = n === current();
             const row = mk(root, "button", `display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;margin-bottom:7px;border-radius:22px;background:linear-gradient(120deg,${tone[0]},${tone[1]});border:${here ? "2.5px solid #f5b800" : "1px solid #fff"};box-shadow:0 4px 12px rgba(120,90,170,.18)`);
             mk(row, "span", "width:52px;height:52px;flex-shrink:0;border-radius:50%;background:center/cover;border:3px solid #fff;box-shadow:0 2px 10px rgba(255,90,160,.35)").style.backgroundImage = TABLE_ART;
-            mk(row, "span", "flex:1;text-align:center;font-size:28px;font-weight:900", n);
+            const mid = mk(row, "span", "flex:1;text-align:center;font-size:28px;font-weight:900;line-height:1.15", n), own = owned.find(o => Number(o.num) === n);
+            if (own) mk(mid, "div", "font-size:12px;color:#a87400", "👑 " + own.owner + (own.locked ? " 🔒" : ""));
             pair(row, at(n));
             row.onclick = () => enter(n);
         });
@@ -21982,7 +22008,7 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
             const next = r.data || [], sig = l => l.map(p => p.name + p.table_num).join();
             if (sig(next) !== sig(online)) { online = next; if (!root.querySelector("input")) draw(root); }
         });
-        draw(root); load();
+        draw(root); load(); loadOwned(root);
         const timer = setInterval(() => { if (!root.isConnected || !root.offsetParent) return clearInterval(timer); load(); }, 8000);
     };
     if (typeof renderLentaModalBody === "function") renderLentaModalBody = window.renderLentaModalBody;
