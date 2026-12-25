@@ -21912,7 +21912,7 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         };
         waiting = { box: box, timer: setInterval(tick, 5000) }; tick();
     }
-    const enter = async n => { if (n === current()) return; const r = await move(n); if (r.full) wait(n); else if (!r.ok && !r.busy && window.showToast) showToast("Stolga o'tib bo'lmadi"); };
+    const enter = async n => { if (n === current()) return; const r = await move(n); if (r.full) wait(n); else if (!r.ok && !r.busy && window.showToast) showToast("Stolga o'tib bo'lmadi: " + String(r.error || "noma'lum").slice(0, 120)); };
     // stol rasmi (o'zimizning chizma): shisha va ikki yurak
     const TABLE_ART = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='g'><stop offset='0' stop-color='#ffe6f2'/><stop offset='1' stop-color='#c9a7f5'/></radialGradient></defs><rect width='100' height='100' fill='url(#g)'/><g transform='rotate(-38 50 50)'><rect x='44' y='8' width='12' height='8' rx='2' fill='#f5c542'/><path d='M45 15h10v20c9 5 11 10 11 18v34q0 7-7 7H41q-7 0-7-7V53c0-8 2-13 11-18z' fill='#0f9f8f'/><rect x='34' y='58' width='32' height='18' fill='#fff' opacity='.85'/></g><g fill='#ff3d7f'><path d='M19 30c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/><path d='M79 90c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/></g></svg>")}")`;
     let tablesOpen = false, seen = [], mix = null;
@@ -21938,6 +21938,8 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
             const cell = mk(chips, "button", "padding:5px 2px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;border:1px solid #e6bd45;color:#4a3200;background:" + (filter === c[0] ? "linear-gradient(135deg,#fff1b8,#f5c542)" : "#fffdf5"), `${c[2]} ${c[1]} ${c[3]}`); cell.onclick = () => { filter = c[0]; draw(root); };
         });
         line(root);
+        const total = mk(root, "div", "display:flex;justify-content:center;gap:14px;margin:2px 0 6px;font-size:18px;font-weight:900;color:#4a3200");
+        mk(total, "span", "", "🕺 " + people.filter(p => !girl(p)).length); mk(total, "span", "color:#c9a24a", "/"); mk(total, "span", "", "💃 " + people.filter(girl).length);
         people.filter(p => !filter || (filter === "f") === girl(p)).forEach(p => {
             const row = mk(root, "button", card);
             const fr = p.frames || {}, tf = fr.tableFrame || p.table_frame, nf = fr.nickFrame || p.nick_frame;
@@ -21959,9 +21961,14 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         const busy = Array.from(new Set(people.map(p => Number(p.table_num)).concat(current()))).sort((a, b) => at(b).length - at(a).length || a - b);
         const list = mix || Array.from(new Set(busy.concat(Array.from({ length: 15 }, (_, i) => i + 1))));
         list.slice(0, tablesOpen ? 15 : 5).forEach(n => {
-            const row = mk(root, "button", card + (n === current() ? ";background:linear-gradient(90deg,#ffe9a8,#fff6d8)" : ""));
-            mk(row, "span", "width:48px;height:48px;flex-shrink:0;border-radius:14px;background:center/cover").style.backgroundImage = TABLE_ART;
-            mk(row, "span", "flex:1;text-align:center;font-weight:900;font-size:23px", n); tally(row, at(n)); row.onclick = () => enter(n);
+            const hues = [[76, 16, 66], [27, 20, 90], [10, 56, 70], [92, 14, 36]][n % 4], here = n === current(), inside = at(n);
+            const row = mk(root, "button", `display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;margin-bottom:8px;border-radius:22px;background:linear-gradient(120deg,rgb(${hues}),#14081f);border:${here ? "2.5px solid #ffd76a" : "1px solid rgba(255,215,106,.45)"};box-shadow:0 6px 16px rgba(40,10,60,.35)`);
+            mk(row, "span", "width:54px;height:54px;flex-shrink:0;border-radius:50%;background:center/cover;border:2px solid #ffd76a;box-shadow:0 0 12px rgba(255,215,106,.6)").style.backgroundImage = TABLE_ART;
+            const mid = mk(row, "span", "flex:1;text-align:center;line-height:1.1");
+            mk(mid, "div", "font-size:30px;font-weight:900;color:#ffe29a;text-shadow:0 2px 8px rgba(255,190,60,.55)", n);
+            const badges = mk(row, "span", "display:flex;flex-direction:column;gap:4px");
+            [["🕺", inside.filter(p => !girl(p)).length, "rgba(90,170,255,.28)"], ["💃", inside.filter(girl).length, "rgba(255,90,160,.32)"]].forEach(c => mk(badges, "span", `min-width:56px;padding:3px 8px;border-radius:12px;background:${c[2]};color:#fff;font-size:14px;font-weight:900`, c[0] + " " + c[1]));
+            row.onclick = () => enter(n);
         });
     }
     window.renderLentaModalBody = function (body) {
