@@ -20992,6 +20992,7 @@ if (document.readyState === "loading") {
     }
 
     function broadcastClipToTable(item, startedAt, avatar) {
+        if (window.addMusicPoint) window.addMusicPoint(null);
         var tNum = getActiveTableNum();
         var ts = startedAt || Date.now();
         var sender = getMySenderName();
@@ -21433,6 +21434,10 @@ if (document.readyState === "loading") {
         }
         if (!card(u.name)) { if (window.showToast) showToast("Avval stolga o'tiring"); return; }
         if (!free) u.hearts -= cost;
+        if (kind === "gift") {
+            const card_ = document.getElementById("klip-overlay-card"), dj = (document.getElementById("klip-sender-name") || {}).textContent;
+            if (card_ && !card_.classList.contains("hidden") && dj && targets.includes(dj.trim())) window.addMusicPoint(dj.trim());
+        }
         if (kind === "smile") {
             u.stsMetrics = u.stsMetrics || {}; u.stsMetrics.smile = (Number(u.stsMetrics.smile) || 0) + 1;
             if (window.ShishaOnline && Number(u.pid) > 0) window.ShishaOnline.recordStat(u.pid, "smile");
@@ -21544,8 +21549,8 @@ if (document.readyState === "loading") {
         };
         section("BERISH (ID yoki hammaga)", [["hearts", "❤️ Bon"], ["music", "🎵 Musiqa"], ["smile", "😊 Smayl"], ["uxaj", "💞 Uxaj"], ["kiss", "💋 O'pish"]].map(k => [k[1], () => giveWindow(k[0], k[1], pid)]));
         if (pid) section("SHU O'YINCHI (ID " + pid + ")", [["🚫 Ban / tahrirlash", () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.openAdminEditProfileModal(pid); }]]);
-        const open = tab => () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.open(tab); };
-        section("BOSHQARUV", [["dashboard", "📊 Asosiy"], ["players", "👥 O'yinchilar"], ["broadcast", "💬 E'lon"], ["economy", "💎 VIP / narx"], ["shop", "🎁 Sovg'alar"], ["baraban", "🎡 Baraban"], ["tables", "🪑 Stol / musiqa"], ["content", "📰 Kontent"], ["system", "⚙️ Tizim"]].map(t => [t[1], open(t[0])]));
+        const open = tab => () => { if (tab === "active") return window.activeBonusWindow(win, el, field, tile); document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.open(tab); };
+        section("BOSHQARUV", [["active", "⏱ 2 soatlik aktiv"], ["dashboard", "📊 Asosiy"], ["players", "👥 O'yinchilar"], ["broadcast", "💬 E'lon"], ["economy", "💎 VIP / narx"], ["shop", "🎁 Sovg'alar"], ["baraban", "🎡 Baraban"], ["tables", "🪑 Stol / musiqa"], ["content", "📰 Kontent"], ["system", "⚙️ Tizim"]].map(t => [t[1], open(t[0])]));
     };
     // Admin bergan narsalar o'yin ochiq turgan o'yinchiga ham tushadi
     let first = true;
@@ -21638,4 +21643,61 @@ if (document.readyState === "loading") {
         const shown = document.querySelectorAll("#chat-list .chat-row-card").length;
         if (keep.length !== chatMessages.length || shown > 15) { chatMessages = keep; renderChat(); }
     }, 3000);
+})();
+
+;/* ===== musiqa ochkosi, reyting, Bon bo'limi, aktiv bon sozlamasi ===== */
+(function () {
+    const state = () => typeof GAME_STATE !== "undefined" ? GAME_STATE : null;
+    window.addMusicPoint = function (name) {
+        const u = state() && GAME_STATE.currentUser; if (!u) return;
+        const rec = name && name !== u.name ? (typeof findPlayerRecord === "function" ? findPlayerRecord(name) : null) : u;
+        if (!rec) return;
+        rec.stsMetrics = rec.stsMetrics || {}; rec.stsMetrics.music = (Number(rec.stsMetrics.music) || 0) + 1;
+        if (window.ShishaOnline && Number(rec.pid) > 0) window.ShishaOnline.recordStat(rec.pid, "music");
+    };
+    const TABS = [["kiss", "💋", "O'pish"], ["music", "🎵", "Musiqa"], ["smile", "😊", "Smayl"], ["uxaj", "💞", "Uxaj"]];
+    let tab = "kiss";
+    const make = (p, css, txt) => { const e = p.appendChild(document.createElement("div")); e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
+    window.renderRatingModalBody = async function (body) {
+        body.textContent = "";
+        const bar = make(body, "display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px");
+        TABS.forEach(t => { const b = bar.appendChild(document.createElement("button")); b.type = "button"; b.textContent = t[1] + " " + t[2];
+            b.style.cssText = "padding:10px 2px;border-radius:16px;font-size:11px;font-weight:800;background:" + (t[0] === tab ? "#ffd1e3" : "#fff"); b.onclick = () => { tab = t[0]; window.renderRatingModalBody(body); }; });
+        const list = make(body, "", "Yuklanmoqda…");
+        const want = tab, r = window.sb ? await window.sb.rpc("shisha_top", { p_metric: want }) : { error: true };
+        if (want !== tab || !list.isConnected) return;
+        list.textContent = r.error ? "Reytingni yuklab bo'lmadi" : (r.data && r.data.length ? "" : "Hali ochko yo'q");
+        (r.data || []).forEach((p, i) => {
+            const row = make(list, "display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:8px;border-radius:20px;box-shadow:0 3px 14px rgba(110,80,170,.16);background:" + (["linear-gradient(90deg,#ffe9a8,#fff6d8)", "linear-gradient(90deg,#e4e9f5,#fff)", "linear-gradient(90deg,#ffdcc2,#fff3ea)"][i] || "#fff"));
+            make(row, "width:30px;text-align:center;font-weight:900;font-size:" + (i < 3 ? 22 : 14) + "px", ["🥇", "🥈", "🥉"][i] || i + 1);
+            const av = make(row, "width:42px;height:42px;border-radius:50%;background:#eee5ff center/cover;display:flex;align-items:center;justify-content:center", "");
+            if (/^(https:|data:image\/)/.test(p.avatar || "")) av.style.backgroundImage = `url("${p.avatar.replace(/["\\]/g, "")}")`; else av.textContent = "🙂";
+            make(row, "flex:1;min-width:0;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis", p.name);
+            make(row, "font-weight:900", String(p.value).replace(/\B(?=(\d{3})+(?!\d))/g, " "));
+        });
+    };
+    // Bon bo'limi: hashamatli qora-oltin ko'rinish
+    const title = document.getElementById("feature-modal-title"), dialog = document.getElementById("feature-modal-dialog");
+    if (title && dialog) new MutationObserver(() => dialog.classList.toggle("bon-lux", title.textContent.includes("Bon va"))).observe(title, { childList: true, characterData: true, subtree: true });
+    // Aktiv o'yin boni: admin o'zgartiradi, hammaga qo'llanadi
+    const applyActive = d => { if (!d || typeof SECURITY_CONFIG === "undefined") return; if (d.minutes > 0) SECURITY_CONFIG.ACTIVE_TIMER_SECONDS = d.minutes * 60; if (d.reward >= 0) SECURITY_CONFIG.ACTIVE_TIMER_REWARD = d.reward; };
+    let tries = 0;
+    const load = setInterval(async () => {
+        if (!window.sb) { if (++tries > 20) clearInterval(load); return; }
+        clearInterval(load);
+        const r = await window.sb.rpc("shisha_get_active"); if (!r.error) applyActive(r.data);
+    }, 1500);
+    window.activeBonusWindow = function (win, el, field, tile) {
+        const box = win("⏱ Aktiv o'yin boni");
+        const add = (label, value) => { box.appendChild(el("div", "font-size:12px;margin-top:6px", label)); const i = box.appendChild(el("input", field)); i.type = "number"; i.value = value; return i; };
+        const m = add("Necha daqiqa o'ynaganda", SECURITY_CONFIG.ACTIVE_TIMER_SECONDS / 60), n = add("Necha bon beriladi", SECURITY_CONFIG.ACTIVE_TIMER_REWARD);
+        const save = box.appendChild(el("button", tile + ";width:100%;margin-top:10px;background:#059669", "Saqlash"));
+        save.onclick = async () => {
+            const d = { minutes: Math.trunc(Number(m.value)), reward: Math.trunc(Number(n.value)) };
+            if (!(d.minutes > 0) || !(d.reward >= 0)) { if (window.showToast) showToast("Sonlarni to'g'ri yozing"); return; }
+            const r = await window.sb.rpc("shisha_set_active", { p_auth_key: window.__SHISHA_AUTH_KEY, p_minutes: d.minutes, p_reward: d.reward });
+            if (!r.error) applyActive(d);
+            if (window.showToast) showToast(r.error ? "Xato: " + r.error.message : "Saqlandi");
+        };
+    };
 })();

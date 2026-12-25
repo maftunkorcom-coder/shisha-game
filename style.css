@@ -2746,3 +2746,10 @@ html body #top-nav>*{background:transparent!important;border:0!important;box-sha
 .lenta-btn,.lenta-chip,.lenta-player-btn{border-radius:16px!important;background:#f4eefc!important;border:1px solid #e3d6f7!important}
 .lenta-input{background:#fff!important;border:1.5px solid #e3d6f7!important;border-radius:14px!important;color:#3b2f55!important}
 .lenta-section-title{font-size:13px!important;font-weight:900;margin:12px 0 6px}
+
+/* Bon bo'limi: qora-oltin */
+html body #feature-modal-dialog.bon-lux{background:radial-gradient(circle at 50% 0,#4a3510,#120c05 70%)!important;border:2px solid #d4af37!important}
+html body #feature-modal-dialog.bon-lux *{color:#ffe9a8!important}
+html body #feature-modal-dialog.bon-lux [class*="rounded-xl"],html body #feature-modal-dialog.bon-lux [class*="rounded-2xl"]{background:linear-gradient(160deg,rgba(212,175,55,.2),rgba(0,0,0,.45))!important;border:1px solid rgba(212,175,55,.6)!important;border-radius:20px!important}
+html body #feature-modal-dialog.bon-lux button:not([data-action="close-feature"]){background:linear-gradient(90deg,#b8860b,#ffe08a,#b8860b)!important;color:#2a1c00!important;border-radius:16px!important;font-weight:900}
+html body #feature-modal-dialog.bon-lux button:not([data-action="close-feature"]) *{color:#2a1c00!important}
