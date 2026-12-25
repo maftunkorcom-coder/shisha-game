@@ -21563,7 +21563,7 @@ if (document.readyState === "loading") {
         };
         const gifts = [["hearts", "❤️ Bon berish"], ["music", "🎵 Musiqa berish"], ["smile", "😊 Smayl berish"], ["uxaj", "💞 Uxaj berish"], ["kiss", "💋 O'pish berish"]].map(k => [k[1], () => giveWindow(k[0], k[1].replace(" berish", ""), pid)]);
         const X = window.adminExtra(win, el, field, tile);
-        group(pid ? "👤 O'yinchi ID " + pid : "👤 O'yinchi (ID orqali)", gifts.concat([["📜 Bon tarixi", () => X.history(pid)], ["🚫 Ban / bandan chiqarish", () => X.ban(pid)]], pid ? [["✏️ Profilini tahrirlash", () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.openAdminEditProfileModal(pid); }]] : []));
+        group(pid ? "👤 O'yinchi ID " + pid : "👤 O'yinchi (ID orqali)", [["🎁 Berish va ID o'zgartirish", () => X.give(pid)]].concat([["📜 Bon tarixi", () => X.history(pid)], ["🚫 Ban / bandan chiqarish", () => X.ban(pid)]], pid ? [["✏️ Profilini tahrirlash", () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.openAdminEditProfileModal(pid); }]] : []));
         group("📢 E'lon va yangilik", [["📢 E'lon yuborish", open("broadcast")], ["📰 Yangilik va qoidalar", open("content")]]);
         group("⛔ Banlanganlar ro'yxati", [["Ro'yxatni ochish", () => X.banned()]]);
         group("🎁 Sovg'a va smayllar", [["➕ Yuklash / o'chirish", () => window.itemsWindow(win, el, field, tile)]]);
@@ -21697,7 +21697,7 @@ if (document.readyState === "loading") {
     };
     // Bon bo'limi: hashamatli qora-oltin ko'rinish
     const title = document.getElementById("feature-modal-title"), dialog = document.getElementById("feature-modal-dialog");
-    if (title && dialog) new MutationObserver(() => dialog.classList.toggle("bon-lux", title.textContent.includes("Bon va"))).observe(title, { childList: true, characterData: true, subtree: true });
+    if (title && dialog) new MutationObserver(() => dialog.classList.toggle("bon-lux", /Bon va|Lenta/.test(title.textContent))).observe(title, { childList: true, characterData: true, subtree: true });
     // Aktiv o'yin boni: admin o'zgartiradi, hammaga qo'llanadi
     const applyActive = d => { if (!d || typeof SECURITY_CONFIG === "undefined") return; if (d.minutes > 0) SECURITY_CONFIG.ACTIVE_TIMER_SECONDS = d.minutes * 60; if (d.reward >= 0) SECURITY_CONFIG.ACTIVE_TIMER_REWARD = d.reward; };
     let tries = 0;
@@ -21786,6 +21786,30 @@ if (document.readyState === "loading") {
         const line = (box, text) => box.appendChild(el("div", "background:#1e293b;border-radius:12px;padding:10px;margin-top:8px;font-size:12px;white-space:pre-line", text));
         const idInput = (box, pid) => { const i = box.appendChild(el("input", field)); i.type = "number"; i.placeholder = "O'yinchi ID"; if (pid) i.value = pid; return i; };
         const X = {
+            give(pid) {
+                const box = win("🎁 Berish"), id = idInput(box, pid);
+                const fields = [["hearts", "❤️ Bon"], ["music", "🎵 Musiqa"], ["smile", "😊 Smayl"], ["uxaj", "💞 Uxaj"], ["kiss", "💋 O'pish"]].map(k => {
+                    const row = box.appendChild(el("div", "display:flex;align-items:center;gap:8px")); row.appendChild(el("span", "width:90px;font-size:13px;font-weight:700", k[1]));
+                    const i = row.appendChild(el("input", field)); i.type = "number"; i.placeholder = "0"; return [k[0], i];
+                });
+                const give = async target => {
+                    const list = fields.map(f => [f[0], Math.trunc(Number(f[1].value))]).filter(f => f[1]);
+                    if (target === null || !list.length || (target !== 0 && !(target > 0))) { if (window.showToast) showToast("ID va miqdorni yozing"); return; }
+                    if (target === 0 && !window.confirm("HAMMAGA berilsinmi?")) return;
+                    for (const f of list) { const r = await rpc("shisha_admin_give", { p_auth_key: key(), p_player_id: target, p_kind: f[0], p_amount: f[1] }); if (r.error) return; if (!r.data) { if (window.showToast) showToast("ID topilmadi"); return; } }
+                    if (window.showToast) showToast("Berildi");
+                };
+                btn(box, "Shu ID ga", "#059669", () => give(Number(id.value) || null));
+                btn(box, "O'zimga", "#2563eb", () => give(Number(GAME_STATE.currentUser.pid) || null));
+                btn(box, "Hammaga", "#b45309", () => give(0));
+                const nid = box.appendChild(el("input", field + ";margin-top:16px")); nid.type = "number"; nid.placeholder = "Yangi ID raqami";
+                btn(box, "Shu o'yinchining ID sini o'zgartirish", "#7c3aed", async () => {
+                    const a = Number(id.value), n = Math.trunc(Number(nid.value));
+                    if (!(a > 1) || !(n > 1) || !window.confirm("ID " + a + " → " + n + "?")) return;
+                    const r = await rpc("shisha_set_player_id", { p_auth_key: key(), p_old: a, p_new: n });
+                    if (!r.error && window.showToast) showToast(r.data ? "ID o'zgardi" : "ID topilmadi");
+                });
+            },
             history(pid) {
                 const box = win("📜 Bon tarixi"), id = idInput(box, pid), out = el("div", "");
                 btn(box, "Ko'rish", "#2563eb", async () => {
@@ -21836,4 +21860,20 @@ if (document.readyState === "loading") {
             }
         } catch (_) {}
     }, 3500);
+})();
+
+;(function () {
+    const arrow = flip => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='150' height='34' viewBox='0 0 150 34'><g ${flip ? "transform='rotate(180 75 17)'" : ""}><path d='M14 30 Q75 -6 134 28' fill='none' stroke='#5fd12f' stroke-width='5' stroke-linecap='round'/><path d='M138 31 l-16 -3 l11 -12 z' fill='#5fd12f'/><text x='75' y='20' font-size='19' text-anchor='middle'>💋</text></g></svg>`)}")`;
+    const st = document.createElement("style");
+    st.textContent = `html body .bo-choice-title{display:none!important}
+html body .bo-pair-row{position:relative!important;display:flex!important;justify-content:center!important;align-items:flex-start!important;gap:2px!important;padding:30px 0 4px!important}
+html body .bo-pair-row::before{content:"";position:absolute;left:50%;top:0;width:150px;height:34px;transform:translateX(-50%);background:${arrow(false)} center/contain no-repeat;z-index:5}
+html body .bo-pair-row::after{content:"";position:absolute;left:50%;top:104px;width:150px;height:34px;transform:translateX(-50%);background:${arrow(true)} center/contain no-repeat;z-index:5}
+html body .bo-pair-card{padding:0!important;min-width:0!important;width:88px!important;gap:30px!important}
+html body .bo-pair-avatar{width:82px!important;height:82px!important;border-radius:8px!important}
+html body .bo-pair-mid{position:absolute!important;left:50%!important;top:71px!important;transform:translate(-50%,-50%)!important;z-index:6}
+html body .bo-actions-row{display:flex;justify-content:center;gap:8px!important;margin-top:4px!important}
+html body .bo-actions-row .bo-btn{padding:6px 14px!important;font-size:12px!important;border-radius:16px!important;min-width:0!important}
+html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
+    document.head.appendChild(st);
 })();
