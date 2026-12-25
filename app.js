@@ -1078,8 +1078,15 @@ window.logoutAdminMode = logoutAdminMode;
                 { id: "lenta",    label: `${GAME_STATE.activeTable}`, title: "Lenta / Stollar", isTableBadge: true }
             ];
             const items = allItems.filter(it => !it.adminOnly || GAME_STATE.isAdmin === true);
-            container.className = `grid ${items.length === 8 ? "grid-cols-8" : "grid-cols-7"} divide-x divide-white/15`;
-            container.innerHTML = items.map(item => {
+            const SIDE = ["season", "baraban", "rating"];
+    container.className = "flex items-stretch";
+    let side = document.getElementById("side-nav");
+    if (!side) {
+        side = document.createElement("div"); side.id = "side-nav";
+        container.parentNode.appendChild(side);
+    }
+    side.innerHTML = allItems.filter(it => SIDE.includes(it.id)).map(it => `<button type="button" data-action="open-nav" data-id="${it.id}" title="${escapeHtml(it.title)}"><b>${it.id === "season" ? "📅" : it.label}</b><small>${it.id === "season" ? "Sezon" : it.id === "baraban" ? "Baraban" : "Reyting"}</small></button>`).join("");
+    container.innerHTML = items.filter(it => !SIDE.includes(it.id)).map(item => {
                 if (item.isBalance) {
                     return `<button type="button" data-action="open-nav" data-id="${escapeHtml(item.id)}" class="nav-tab py-1 flex flex-col items-center justify-center leading-none text-[9px] font-extrabold text-white active:scale-95" title="${escapeHtml(item.title)}"><span style="font-size:17px">♥️</span><span id="nav-hearts-count">${GAME_STATE.currentUser.hearts}</span></button>`;
                 }
@@ -21254,8 +21261,8 @@ if (document.readyState === "loading") {
     const svg = (b, w, h) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' preserveAspectRatio='none'>${b}</svg>`)}")`;
     const pat = (ch, c) => svg(`<text x='12' y='28' font-size='18' fill='${c}' fill-opacity='.22'>${ch}</text><text x='42' y='56' font-size='11' fill='${c}' fill-opacity='.18'>${ch}</text>`, 64, 64);
     // [fayl raqami, nom]; 5-rasm bepul standart, qolganlari 5000
-    const BG = [[1,"Sariq"],[2,"Dengiz"],[3,"Kristall"],[4,"Yuraklar"],[5,"Yulduzli tun"],[6,"Yashil"],[7,"Olov"]];
-    const FREE = 5, PRICE = 5000;
+    const BG = [[1,"Sariq"],[2,"Dengiz"],[3,"Kristall"],[4,"Yuraklar"],[5,"Yulduzli tun"],[6,"Yashil"],[7,"Olov"],[8,"Yog'och"]];
+    const FREE = 8, PRICE = 5000;
     const url = n => `url('fon${n}.jpg')`;
     const me = () => (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser) || {};
     const admin = () => typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin;
@@ -21284,11 +21291,42 @@ if (document.readyState === "loading") {
         apply();
         document.querySelectorAll(`[data-bg="${k}"]`).forEach(x => x.lastElementChild.textContent = Number(x.dataset.n) === n ? "✓ Tanlangan" : owns(Number(x.dataset.n)) ? "Sizniki" : PRICE + " ♥️");
     };
+    const vol = k => { try { const v = localStorage.getItem(k); return v === null ? 100 : Number(v); } catch (_) { return 100; } };
+    function musicVolume() {
+        const v = vol("vol_music");
+        document.querySelectorAll("audio,video").forEach(m => { m.volume = v / 100; });
+        document.querySelectorAll('iframe[src*="youtube"]').forEach(f => {
+            const send = (func, args) => f.contentWindow && f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*");
+            send("setVolume", [v]); send(v ? "unMute" : "mute");
+        });
+    }
+    document.addEventListener("load", e => { if (e.target && e.target.tagName === "IFRAME") setTimeout(musicVolume, 1200); }, true);
+    window.setVol = function (k, v) { try { localStorage.setItem(k, String(v)); } catch (_) {} if (k === "vol_music") musicVolume(); };
+    // Chat stillari: [nom, orqa fon, hoshiya, matn, burchak]
+    const CHAT = [["Standart"],["Oq bulut","#fff","#ddd","#222",18],["Pushti","#ffe0ec","#ff7aa8","#5a1030",18],["Moviy","#e0f0ff","#5aa9ff","#0b2a55",18],["Yalpiz","#dcfce7","#34d399","#064e3b",18],["Limon","#fef9c3","#facc15","#4a3b00",10],["Lavanda","#ede9fe","#8b5cf6","#2e1065",22],["Shaftoli","#ffedd5","#fb923c","#5a2500",14],
+        ["Tungi shisha","rgba(0,0,0,.6)","rgba(255,255,255,.25)","#fff",14],["Qora oltin","#111","#d4af37","#ffe9a8",8],["Bordo","#4a0d1c","#f0c98a","#ffe8c8",16],["Zumrad","#06372c","#34d399","#d1fae5",16],["Neon pushti","#1a0b2e","#ff2fb3","#ffd6f2",20],["Neon ko'k","#061a2e","#22d3ee","#d5fbff",20],["Olov","linear-gradient(90deg,#b91c1c,#f59e0b)","#fde68a","#fff",16],["Okean","linear-gradient(90deg,#1e3a8a,#0d9488)","#a5f3fc","#fff",16],["Binafsha","linear-gradient(90deg,#6d28d9,#db2777)","#f5d0fe","#fff",22],["To'rtburchak","rgba(20,20,30,.75)","#94a3b8","#fff",3]];
+    const GAME = [["Standart"],["Oltin","#d4af37"],["Pushti","#ff5fa2"],["Moviy","#38bdf8"],["Zumrad","#34d399"],["Olov","#fb923c"],["Binafsha","#a78bfa"],["Kumush","#e2e8f0"],["Qizil","#f43f5e"]];
+    function applyStyles() {
+        let el = document.getElementById("style-pick");
+        if (!el) { el = document.createElement("style"); el.id = "style-pick"; document.head.appendChild(el); }
+        const c = CHAT[get("chat_style")], g = GAME[get("game_style")];
+        let css = "#side-nav{position:fixed;right:6px;top:64px;z-index:30;display:flex;flex-direction:column;gap:8px}#side-nav button{width:48px;height:48px;border-radius:16px;background:rgba(0,0,0,.55);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}#side-nav b{font-size:19px}#side-nav small{font-size:8px;font-weight:700}#top-nav>*{flex:1;min-width:0;min-height:42px}#top-nav>[data-id=hearts]{flex:1.6}";
+        if (c && c[1]) css += `#chat-list .chat-row-card{background:${c[1]}!important;border:1.5px solid ${c[2]}!important;border-radius:${c[4]}px!important}#chat-list .chat-row-card *{color:${c[3]}!important;text-shadow:none!important}`;
+        if (g && g[1]) css += `#top-nav>*,#side-nav button,#chat-input{border:1.5px solid ${g[1]}!important}#feature-modal-dialog,.glass{border:2px solid ${g[1]}!important;box-shadow:0 0 18px ${g[1]}66!important}#chat-form button{background:${g[1]}!important}`;
+        el.textContent = css;
+    }
+    window.setStyle = function (k, i) { try { localStorage.setItem(k, String(i)); } catch (_) {} applyStyles(); };
+    applyStyles();
     window.lookSettingsHtml = function () {
         const grid = k => `<div class="grid grid-cols-3 gap-2 pt-2">${BG.map(b => `<button type="button" data-bg="${k}" data-n="${b[0]}" onclick="setLook('${k}',${b[0]})" class="rounded-lg overflow-hidden border border-white/30 bg-black/40 text-[10px] font-bold"><img src="fon${b[0]}.jpg" alt="${b[1]}" loading="lazy" style="width:100%;height:96px;object-fit:cover"><span>${(get(k) || FREE) === b[0] ? "✓ Tanlangan" : owns(b[0]) ? "Sizniki" : PRICE + " ♥️"}</span></button>`).join("")}</div>`;
         const sec = (t, h) => `<details class="rounded-xl bg-white/5 border border-white/15 p-2"><summary class="font-extrabold py-1">${t}</summary>${h}</details>`;
         const panel = admin() ? `<button type="button" data-action="open-admin-panel" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold">🛡 Admin panel</button>` : "";
-        return sec("🎨 Stol foni", grid("bg_table")) + sec("💬 Chat foni", grid("bg_chat")) + panel;
+        const slider = k => `<div class="flex items-center gap-2 pt-2">🔈<input type="range" min="0" max="100" value="${vol(k)}" oninput="setVol('${k}',this.value)" style="flex:1">🔊<button type="button" onclick="setVol('${k}',0);this.parentNode.querySelector('input').value=0" class="px-2 py-1 rounded-lg bg-white/15">🔇</button></div>`;
+        const list = (k, arr, color) => `<div class="grid grid-cols-3 gap-1 pt-2">${arr.map((x, i) => `<button type="button" onclick="setStyle('${k}',${i})" class="py-2 rounded-lg border border-white/30 text-[10px] font-bold" style="${color(x)}">${x[0]}</button>`).join("")}</div>`;
+        return sec("🎵 Musiqa ovozi", slider("vol_music")) + sec("🎁 Sovg'alar ovozi", slider("vol_gift"))
+            + sec("🎨 Stol foni", grid("bg_table")) + sec("🖼 Chat foni", grid("bg_chat"))
+            + sec("✨ O'yin dizayni", list("game_style", GAME, x => x[1] ? `background:${x[1]};color:#111` : ""))
+            + sec("💬 Chat stili", list("chat_style", CHAT, x => x[1] ? `background:${x[1]};color:${x[3]}` : "")) + panel;
     };
     apply();
 
@@ -21329,7 +21367,8 @@ if (document.readyState === "loading") {
             actx = actx || new (window.AudioContext || window.webkitAudioContext)();
             (gift ? [523, 659, 784, 1047] : [700, 940]).forEach((f, i) => {
                 const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.09;
-                o.frequency.value = f; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+                let v = 100; try { const x = localStorage.getItem("vol_gift"); if (x !== null) v = Number(x); } catch (_) {}
+                o.frequency.value = f; g.gain.setValueAtTime(Math.max(0.0002, 0.25 * v / 100), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
                 o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.26);
             });
         } catch (_) {}
