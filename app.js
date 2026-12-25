@@ -21919,6 +21919,13 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
     const line = root => mk(root, "div", "height:1.5px;background:linear-gradient(90deg,transparent,#e6bd45,#ff9fc4,transparent);margin:6px 0");
     const who = p => (girl(p) ? "💃" : "🕺");
     const tally = (row, list) => mk(row, "span", "font-size:16px;font-weight:900;white-space:nowrap", `💃 ${list.filter(girl).length}  🕺 ${list.filter(p => !girl(p)).length}`);
+    // tepada son, pastda smayl, o'rtada bitta chiziq: 2 / 5
+    const pair = (parent, list, size) => {
+        const box = mk(parent, "span", "display:grid;grid-template-columns:34px 12px 34px;justify-content:center;align-items:center;text-align:center;font-weight:900;line-height:1.25;font-size:" + size + "px");
+        const g = list.filter(girl).length;
+        [g, "/", list.length - g, "💃", "/", "🕺"].forEach(x => mk(box, "span", "", x));
+        return box;
+    };
     function draw(root) {
         root.textContent = "";
         // bitta odam bir marta, yangi kirganlar pastdan qo'shiladi
@@ -21938,8 +21945,7 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
             const cell = mk(chips, "button", "padding:5px 2px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;border:1px solid #e6bd45;color:#4a3200;background:" + (filter === c[0] ? "linear-gradient(135deg,#fff1b8,#f5c542)" : "#fffdf5"), `${c[2]} ${c[1]} ${c[3]}`); cell.onclick = () => { filter = c[0]; draw(root); };
         });
         line(root);
-        const total = mk(root, "div", "display:flex;justify-content:center;gap:14px;margin:2px 0 6px;font-size:18px;font-weight:900;color:#4a3200");
-        mk(total, "span", "", "🕺 " + people.filter(p => !girl(p)).length); mk(total, "span", "color:#c9a24a", "/"); mk(total, "span", "", "💃 " + people.filter(girl).length);
+        pair(root, people, 18).style.margin = "0 0 6px";
         people.filter(p => !filter || (filter === "f") === girl(p)).forEach(p => {
             const row = mk(root, "button", card);
             const fr = p.frames || {}, tf = fr.tableFrame || p.table_frame, nf = fr.nickFrame || p.nick_frame;
@@ -21961,13 +21967,11 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         const busy = Array.from(new Set(people.map(p => Number(p.table_num)).concat(current()))).sort((a, b) => at(b).length - at(a).length || a - b);
         const list = mix || Array.from(new Set(busy.concat(Array.from({ length: 15 }, (_, i) => i + 1))));
         list.slice(0, tablesOpen ? 15 : 5).forEach(n => {
-            const hues = [[76, 16, 66], [27, 20, 90], [10, 56, 70], [92, 14, 36]][n % 4], here = n === current(), inside = at(n);
-            const row = mk(root, "button", `display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;margin-bottom:8px;border-radius:22px;background:linear-gradient(120deg,rgb(${hues}),#14081f);border:${here ? "2.5px solid #ffd76a" : "1px solid rgba(255,215,106,.45)"};box-shadow:0 6px 16px rgba(40,10,60,.35)`);
-            mk(row, "span", "width:54px;height:54px;flex-shrink:0;border-radius:50%;background:center/cover;border:2px solid #ffd76a;box-shadow:0 0 12px rgba(255,215,106,.6)").style.backgroundImage = TABLE_ART;
-            const mid = mk(row, "span", "flex:1;text-align:center;line-height:1.1");
-            mk(mid, "div", "font-size:30px;font-weight:900;color:#ffe29a;text-shadow:0 2px 8px rgba(255,190,60,.55)", n);
-            const badges = mk(row, "span", "display:flex;flex-direction:column;gap:4px");
-            [["🕺", inside.filter(p => !girl(p)).length, "rgba(90,170,255,.28)"], ["💃", inside.filter(girl).length, "rgba(255,90,160,.32)"]].forEach(c => mk(badges, "span", `min-width:56px;padding:3px 8px;border-radius:12px;background:${c[2]};color:#fff;font-size:14px;font-weight:900`, c[0] + " " + c[1]));
+            const tone = [["#ffe3ee", "#fff5f9"], ["#e4efff", "#f6faff"], ["#fff0c9", "#fffaf0"], ["#e6f8ec", "#f7fdf9"]][n % 4], here = n === current();
+            const row = mk(root, "button", `display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;margin-bottom:7px;border-radius:22px;background:linear-gradient(120deg,${tone[0]},${tone[1]});border:${here ? "2.5px solid #f5b800" : "1px solid #fff"};box-shadow:0 4px 12px rgba(120,90,170,.18)`);
+            mk(row, "span", "width:52px;height:52px;flex-shrink:0;border-radius:50%;background:center/cover;border:3px solid #fff;box-shadow:0 2px 10px rgba(255,90,160,.35)").style.backgroundImage = TABLE_ART;
+            mk(row, "span", "flex:1;text-align:center;font-size:28px;font-weight:900", n);
+            pair(row, at(n), 16);
             row.onclick = () => enter(n);
         });
     }
