@@ -586,7 +586,7 @@ function applyLoadedSnapshot(data) {
         norm.musicList = Array.isArray(rawUser.musicList) ? rawUser.musicList : [];
         GAME_STATE.currentUser = norm;
     }
-    if (Number(data.activeTable) >= 1 && Number(data.activeTable) <= 99) GAME_STATE.activeTable = Number(data.activeTable);
+    if (Number(data.activeTable) >= 1 && Number(data.activeTable) <= 600) GAME_STATE.activeTable = Number(data.activeTable);
     if (Array.isArray(data.claimedFreeDays)) GAME_STATE.claimedFreeDays = new Set(data.claimedFreeDays.map(Number));
     if (Array.isArray(data.claimedPaidDays)) GAME_STATE.claimedPaidDays = new Set(data.claimedPaidDays.map(Number));
     if (data.settings && typeof data.settings === "object") {
@@ -4322,7 +4322,7 @@ if (typeof window !== "undefined") {
         }
 
         function switchTable(num) {
-            GAME_STATE.activeTable = Math.max(1, Math.min(99, Number(num) || 7));
+            GAME_STATE.activeTable = Math.max(1, Math.min(600, Number(num) || 7));
             renderTopNav();
             scheduleSaveState();
             closeFeatureModal();
@@ -4399,7 +4399,7 @@ if (typeof window !== "undefined") {
         onlineFilter: ["all", "female", "male"].includes(parsed.onlineFilter) ? parsed.onlineFilter : "all",
         showAllTables: Boolean(parsed.showAllTables),
         recentRandomTables: Array.isArray(parsed.recentRandomTables)
-          ? parsed.recentRandomTables.map(Number).filter(n => Number.isFinite(n) && n >= 1 && n <= 99).slice(-12)
+          ? parsed.recentRandomTables.map(Number).filter(n => Number.isFinite(n) && n >= 1 && n <= 600).slice(-12)
           : []
       };
     } catch (_) {
@@ -4606,22 +4606,22 @@ if (typeof window !== "undefined") {
     if (Array.isArray(window.TABLES) && window.TABLES.length) {
       window.TABLES.forEach((t, i) => {
         const num = Number((t && (t.num || t.id)) || (i + 1));
-        if (Number.isFinite(num) && num >= 1 && num <= 99) list.push(num);
+        if (Number.isFinite(num) && num >= 1 && num <= 600) list.push(num);
       });
     } else if (gs.tables && typeof gs.tables === "object") {
       Object.keys(gs.tables).forEach(k => {
         const num = Number(k);
-        if (Number.isFinite(num) && num >= 1 && num <= 99) list.push(num);
+        if (Number.isFinite(num) && num >= 1 && num <= 600) list.push(num);
       });
     }
     if (state && state.ownedTables) {
       Object.keys(state.ownedTables).forEach(k => {
         const num = Number(k);
-        if (Number.isFinite(num) && num >= 1 && num <= 99 && isTableOwnershipActive(num, state)) list.push(num);
+        if (Number.isFinite(num) && num >= 1 && num <= 600 && isTableOwnershipActive(num, state)) list.push(num);
       });
     }
     const activeT = Number(gs.activeTable) || 1;
-    if (activeT >= 1 && activeT <= 99) list.push(activeT);
+    if (activeT >= 1 && activeT <= 600) list.push(activeT);
     for (let i = 1; i <= 15; i++) list.push(i);
     return Array.from(new Set(list)).sort((a, b) => a - b);
   }
@@ -4868,7 +4868,7 @@ if (typeof window !== "undefined") {
 
   async function enterOrQueueTable(tableNum, passwordInput, state) {
     const num = Number(tableNum);
-    if (!Number.isFinite(num) || num < 1 || num > 99) {
+    if (!Number.isFinite(num) || num < 1 || num > 600) {
       showToast("To'g'ri stol raqamini kiriting (1 – 99)!", "error");
       return { ok: false };
     }
@@ -5196,7 +5196,7 @@ if (typeof window !== "undefined") {
         openPanel(`
           <div style="font-size:12px;font-weight:900;color:#fbcfe8;">1. Raqam bo'yicha stolga o'tish</div>
           <div class="lenta-sub">O'tmoqchi bo'lgan stol raqamini kiriting (1 – 99). Stol to'liq bo'lsa cheksiz navbatga qo'shilasiz.</div>
-          <input type="number" id="jumpTableInput" min="1" max="99" class="lenta-input" placeholder="Masalan: 3" value="">
+          <input type="number" id="jumpTableInput" min="1" max="600" class="lenta-input" placeholder="Masalan: 3" value="">
           <div id="jumpPassWrap" style="display:none;">
             <input type="password" id="jumpPassInput" class="lenta-input" placeholder="Stol paroli">
           </div>
@@ -5215,7 +5215,7 @@ if (typeof window !== "undefined") {
 
         const updateInfo = () => {
           const n = Number(inp.value);
-          if (!n || n < 1 || n > 99) {
+          if (!n || n < 1 || n > 600) {
             statusBox.textContent = "";
             passWrap.style.display = "none";
             confirmPassBtn.style.display = "none";
@@ -5274,7 +5274,7 @@ if (typeof window !== "undefined") {
         openPanel(`
           <div style="font-size:12px;font-weight:900;color:#fde68a;">2. Shaxsiy stol sotib olish (1 oy / 30 kun)</div>
           <div class="lenta-sub">Narxi: <b>${st.tablePriceBon.toLocaleString("ru-RU")} Bon</b> · Sizda: <b>${getBonBalance().toLocaleString("ru-RU")} Bon</b><br>Stolga parol qo'yishingiz mumkin. 1 oydan keyin avtomatik umumiy holatga qaytadi.</div>
-          <input type="number" id="buyTableNum" min="1" max="99" class="lenta-input" placeholder="Stol raqami (masalan: 5)">
+          <input type="number" id="buyTableNum" min="1" max="600" class="lenta-input" placeholder="Stol raqami (masalan: 5)">
           <input type="text" id="buyTablePass" maxlength="20" class="lenta-input" placeholder="Stol paroli (ixtiyoriy)">
           <button type="button" id="confirmBuyTableBtn" class="lenta-btn lenta-btn--gold">Sotib olish (${st.tablePriceBon.toLocaleString("ru-RU")} Bon)</button>
           ${ownedHtml ? `<div class="lenta-sub" style="margin-top:4px;"><b>Faol shaxsiy stollar:</b>${ownedHtml}</div>` : ""}
@@ -5287,7 +5287,7 @@ if (typeof window !== "undefined") {
               </div>
               <div class="lenta-sub" style="color:#fde68a;font-weight:800;margin:8px 0 5px;">👑 Admin: Shaxsiy stol parolini o'zgartirish</div>
               <div class="lenta-grid-2">
-                <input type="number" id="adminEditTableNum" min="1" max="99" class="lenta-input" placeholder="Stol №">
+                <input type="number" id="adminEditTableNum" min="1" max="600" class="lenta-input" placeholder="Stol №">
                 <input type="text" id="adminEditTablePass" maxlength="20" class="lenta-input" placeholder="Yangi parol">
               </div>
               <button type="button" id="adminSaveTablePassBtn" class="lenta-btn" style="margin-top:6px;">Parolni yangilash</button>
@@ -5300,7 +5300,7 @@ if (typeof window !== "undefined") {
         buyBtn.onclick = () => {
           const num = Number((panel.querySelector("#buyTableNum") || {}).value);
           const pass = String((panel.querySelector("#buyTablePass") || {}).value || "").trim();
-          if (!Number.isFinite(num) || num < 1 || num > 99) {
+          if (!Number.isFinite(num) || num < 1 || num > 600) {
             showToast("To'g'ri stol raqamini kiriting (1 – 99)!", "error");
             return;
           }
@@ -5344,7 +5344,7 @@ if (typeof window !== "undefined") {
           savePassBtn.onclick = () => {
             const tNum = Number((panel.querySelector("#adminEditTableNum") || {}).value);
             const newPass = String((panel.querySelector("#adminEditTablePass") || {}).value || "").trim();
-            if (!Number.isFinite(tNum) || tNum < 1 || tNum > 99) {
+            if (!Number.isFinite(tNum) || tNum < 1 || tNum > 600) {
               showToast("To'g'ri stol raqamini kiriting!", "error");
               return;
             }
@@ -13885,7 +13885,7 @@ window.ONLINE_CONFIG = {
         GAME_STATE.isAdmin = Boolean(isServerAdmin);
         window.IS_ADMIN = Boolean(isServerAdmin);
         window.CURRENT_USER = GAME_STATE.currentUser;
-        if (mapped.tableNum >= 1 && mapped.tableNum <= 99) {
+        if (mapped.tableNum >= 1 && mapped.tableNum <= 600) {
             GAME_STATE.activeTable = mapped.tableNum;
         }
         try { if (typeof renderTopNav === "function") renderTopNav(); } catch (_) {}
@@ -13915,7 +13915,7 @@ window.ONLINE_CONFIG = {
             if (prev) {
                 const liveTable = Number(entry.table_num || entry.tableNum);
                 const liveSlot = Number(entry.seat_slot || entry.seatSlot);
-                if (Number.isFinite(liveTable) && liveTable >= 1 && liveTable <= 99) prev.tableNum = liveTable;
+                if (Number.isFinite(liveTable) && liveTable >= 1 && liveTable <= 600) prev.tableNum = liveTable;
                 if (Number.isFinite(liveSlot) && liveSlot >= 1 && liveSlot <= 12) prev.seatSlot = liveSlot;
                 if (entry.name) prev.name = String(entry.name);
                 if (entry.emoji) prev.emoji = String(entry.emoji);
@@ -14398,7 +14398,7 @@ window.ONLINE_CONFIG = {
     }
 
     async function switchTable(nextTableNum) {
-        const num = Math.max(1, Math.min(99, Number(nextTableNum) || 1));
+        const num = Math.max(1, Math.min(600, Number(nextTableNum) || 1));
         if (_switchingTable) {
             return { ok: false, busy: true, tableNum: num };
         }
@@ -14611,7 +14611,7 @@ window.ONLINE_CONFIG = {
             }
             _showGate(false);
 
-            const defaultTable = Math.max(1, Math.min(99, Number(c.DEFAULT_TABLE) || 1));
+            const defaultTable = Math.max(1, Math.min(600, Number(c.DEFAULT_TABLE) || 1));
             const tgId = _tgUser ? String(_tgUser.id) : "";
             const tgUsername = _tgUser ? String(_tgUser.username || "") : "";
             const displayName = _tgUser
@@ -21883,7 +21883,7 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
     const classic = window.renderLentaModalBody || (typeof renderLentaModalBody === "function" ? renderLentaModalBody : null);
     const MAX = 12, TABLES = 15;
     const mk = (p, tag, css, txt) => { const e = p.appendChild(document.createElement(tag)); e.style.cssText = css || ""; if (txt !== undefined) e.textContent = txt; return e; };
-    const card = "display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px 8px 8px;border-radius:22px;background:#fff;box-shadow:0 3px 12px rgba(110,80,170,.16);margin-bottom:6px";
+    const card = "display:flex;align-items:center;gap:10px;width:100%;padding:5px 12px 5px 6px;border-radius:18px;background:#fff;border:1px solid #f3e3ae;box-shadow:0 2px 10px rgba(180,140,40,.14);margin-bottom:5px";
     const pill = "padding:13px 6px;border-radius:20px;background:#fff;box-shadow:0 3px 12px rgba(110,80,170,.16);font-weight:800;font-size:12px;width:100%";
     const girl = p => /ayol|female/i.test(String(p.gender || ""));
     const current = () => Number(typeof GAME_STATE !== "undefined" && GAME_STATE.activeTable) || 1;
@@ -21915,8 +21915,8 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
     const enter = async n => { if (n === current()) return; const r = await move(n); if (r.full) wait(n); else if (!r.ok && !r.busy && window.showToast) showToast("Stolga o'tib bo'lmadi"); };
     // stol rasmi (o'zimizning chizma): shisha va ikki yurak
     const TABLE_ART = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='g'><stop offset='0' stop-color='#ffe6f2'/><stop offset='1' stop-color='#c9a7f5'/></radialGradient></defs><rect width='100' height='100' fill='url(#g)'/><g transform='rotate(-38 50 50)'><rect x='44' y='8' width='12' height='8' rx='2' fill='#f5c542'/><path d='M45 15h10v20c9 5 11 10 11 18v34q0 7-7 7H41q-7 0-7-7V53c0-8 2-13 11-18z' fill='#0f9f8f'/><rect x='34' y='58' width='32' height='18' fill='#fff' opacity='.85'/></g><g fill='#ff3d7f'><path d='M19 30c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/><path d='M79 90c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/></g></svg>")}")`;
-    let tablesOpen = true, seen = [];
-    const line = root => mk(root, "div", "height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#c9a7f5,#ff9fc4,transparent);margin:10px 0");
+    let tablesOpen = false, seen = [], mix = null;
+    const line = root => mk(root, "div", "height:1.5px;background:linear-gradient(90deg,transparent,#e6bd45,#ff9fc4,transparent);margin:6px 0");
     const who = p => (girl(p) ? "💃" : "🕺");
     const tally = (row, list) => mk(row, "span", "font-size:16px;font-weight:900;white-space:nowrap", `💃 ${list.filter(girl).length}  🕺 ${list.filter(p => !girl(p)).length}`);
     function draw(root) {
@@ -21928,15 +21928,14 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         const at = n => people.filter(p => Number(p.table_num) === n);
         const top = mk(root, "div", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px");
         const extra = mk(root, "div", "");
-        const big = pill + ";font-size:14px";
+        const big = pill + ";font-size:13px;padding:8px 4px;border-radius:14px;white-space:nowrap;background:linear-gradient(135deg,#fff6d5,#f7d36b);color:#4a3200;border:1px solid #e6bd45";
         mk(top, "button", big, "👑 Stol sotib olish").onclick = () => { extra.textContent = ""; if (!classic) return; const old = mk(extra, "div", ""); classic(old); const b = old.querySelector('[data-lenta-action="toggle-buy"]'); if (b) { b.click(); old.querySelectorAll('[data-lenta-action="toggle-buy"]').forEach(x => x.remove()); } };
-        mk(top, "button", big, "🔢 Raqamga sakrash").onclick = () => { extra.textContent = ""; const row = mk(extra, "div", "display:flex;gap:8px;margin-bottom:8px"); const i = mk(row, "input", "flex:1;min-width:0;padding:10px;border-radius:16px;border:1.5px solid #e3d6f7;background:#fff;font-size:16px"); i.type = "number"; i.placeholder = "Stol raqami"; mk(row, "button", big + ";width:auto;padding:10px 18px", "O'tish").onclick = () => { const n = Math.trunc(Number(i.value)); if (n >= 1 && n <= 99) enter(n); }; };
-        mk(root, "button", big + ";background:linear-gradient(90deg,#ffe3ea,#eee5ff)", "🎲 Tasodifiy stolga sakrash").onclick = () => { const free = Array.from({ length: TABLES }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); };
+        mk(top, "button", big, "🔢 Raqamga sakrash").onclick = () => { extra.textContent = ""; const row = mk(extra, "div", "display:flex;gap:8px;margin-bottom:8px"); const i = mk(row, "input", "flex:1;min-width:0;padding:10px;border-radius:16px;border:1.5px solid #e3d6f7;background:#fff;font-size:16px"); i.type = "number"; i.placeholder = "Stol raqami"; mk(row, "button", big + ";width:auto;padding:10px 18px", "O'tish").onclick = () => { const n = Math.trunc(Number(i.value)); if (n >= 1 && n <= 600) enter(n); }; };
+        mk(root, "button", big, "🎲 Tasodifiy stolga sakrash").onclick = () => { const free = Array.from({ length: 600 }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); };
         line(root);
         const chips = mk(root, "div", "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center");
         [["", "Hamma", "👫", people.length], ["f", "Qizlar", "💃", people.filter(girl).length], ["m", "Bolalar", "🕺", people.filter(p => !girl(p)).length]].forEach(c => {
-            const cell = mk(chips, "button", "padding:6px;border-radius:18px;font-weight:800;background:" + (filter === c[0] ? "#ffd1e3" : "#fff"));
-            mk(cell, "div", "font-size:18px", c[2] + " " + c[3]); mk(cell, "div", "font-size:13px", c[1]); cell.onclick = () => { filter = c[0]; draw(root); };
+            const cell = mk(chips, "button", "padding:5px 2px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;border:1px solid #e6bd45;color:#4a3200;background:" + (filter === c[0] ? "linear-gradient(135deg,#fff1b8,#f5c542)" : "#fffdf5"), `${c[2]} ${c[1]} ${c[3]}`); cell.onclick = () => { filter = c[0]; draw(root); };
         });
         line(root);
         people.filter(p => !filter || (filter === "f") === girl(p)).forEach(p => {
@@ -21950,12 +21949,19 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
             mk(row, "span", "font-size:26px", who(p)); row.onclick = () => enter(Number(p.table_num));
         });
         line(root);
-        mk(root, "button", big + ";margin-bottom:8px", (tablesOpen ? "⌃" : "⌄") + " Stollar").onclick = () => { tablesOpen = !tablesOpen; draw(root); };
-        if (!tablesOpen) return;
-        Array.from(new Set(Array.from({ length: TABLES }, (_, i) => i + 1).concat(people.map(p => Number(p.table_num))))).sort((a, b) => a - b).forEach(n => {
+        const bar = mk(root, "div", "display:flex;gap:8px;margin-bottom:8px");
+        mk(bar, "button", big + ";flex:1", (tablesOpen ? "⌃" : "⌄") + " Stollar").onclick = () => { tablesOpen = !tablesOpen; draw(root); };
+        mk(bar, "button", big + ";width:52px;flex-shrink:0;font-size:17px", "🔀").onclick = () => {
+            const set = new Set(); while (set.size < 15) set.add(1 + Math.floor(Math.random() * 600));
+            mix = Array.from(set); draw(root);
+        };
+        // odam bor stollar oldinda, qolgani 1 dan boshlab; aralashtirilganda 600 ichidan
+        const busy = Array.from(new Set(people.map(p => Number(p.table_num)).concat(current()))).sort((a, b) => at(b).length - at(a).length || a - b);
+        const list = mix || Array.from(new Set(busy.concat(Array.from({ length: 15 }, (_, i) => i + 1))));
+        list.slice(0, tablesOpen ? 15 : 5).forEach(n => {
             const row = mk(root, "button", card + (n === current() ? ";background:linear-gradient(90deg,#ffe9a8,#fff6d8)" : ""));
-            mk(row, "span", "width:56px;height:56px;flex-shrink:0;border-radius:14px;background:center/cover").style.backgroundImage = TABLE_ART;
-            mk(row, "span", "flex:1;text-align:center;font-weight:900;font-size:26px", n); tally(row, at(n)); row.onclick = () => enter(n);
+            mk(row, "span", "width:48px;height:48px;flex-shrink:0;border-radius:14px;background:center/cover").style.backgroundImage = TABLE_ART;
+            mk(row, "span", "flex:1;text-align:center;font-weight:900;font-size:23px", n); tally(row, at(n)); row.onclick = () => enter(n);
         });
     }
     window.renderLentaModalBody = function (body) {
