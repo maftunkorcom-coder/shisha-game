@@ -21658,9 +21658,12 @@ if (document.readyState === "loading") {
     };
     setInterval(() => {
         if (typeof chatMessages === "undefined" || typeof renderChat !== "function") return;
-        const keep = chatMessages.filter(m => window.__chatKeep(m) && Date.now() - m._born < 120000).slice(-15);
+        const at = m => Date.parse(m.createdAt || m.created_at || "") || m._born;
+        let keep = chatMessages.filter(m => window.__chatKeep(m)).slice(-30);
+        const newest = keep.reduce((t, m) => Math.max(t, at(m)), 0);
+        if (keep.length && Date.now() - newest > 900000) keep = [];
         const shown = document.querySelectorAll("#chat-list .chat-row-card").length;
-        if (keep.length !== chatMessages.length || shown > 15) { chatMessages = keep; renderChat(); }
+        if (keep.length !== chatMessages.length || shown > 30) { chatMessages = keep; renderChat(); }
     }, 3000);
 })();
 

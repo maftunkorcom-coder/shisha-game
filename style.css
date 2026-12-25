@@ -2759,3 +2759,22 @@ html body #feature-modal-dialog.bon-lux button:not([data-action="close-feature"]
 #feature-modal-body [class*="rounded-xl"],#feature-modal-body [class*="rounded-2xl"],#feature-modal-body details{border-radius:20px!important;box-shadow:0 3px 14px rgba(110,80,170,.16)}
 #feature-modal-body button[class*="rounded"]{border-radius:18px!important}
 #feature-modal-body [class*="text-[10"],#feature-modal-body [class*="text-[9"],#feature-modal-body [class*="text-[11"]{font-size:12.5px!important}
+
+/* tepa qator: orqa fonsiz va tepada; stol biroz tepada, chat kattaroq */
+html body .app-shell>header{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;margin:0!important;padding-top:0!important}
+html body #top-nav{padding:0 4px!important;background:transparent!important}
+html body #top-nav>*{min-height:38px!important}
+html body .table-stage{height:342px}
+@media (min-height:760px){html body .table-stage{height:366px}}
+/* chat: katta yozuv, qatorlar chetgacha, rasm katta, stol ramkasisiz */
+html body #chat-list{padding-left:2px!important;padding-right:2px!important}
+html body #chat-list .chat-row-card{width:100%!important;margin-left:0!important;margin-right:0!important}
+html body #chat-list .chat-row-card,html body #chat-list .chat-row-card *{font-size:16px}
+html body #chat-list .chat-row-card>:first-child{width:52px!important;height:52px!important;flex-shrink:0}
+html body #chat-list .chat-row-card>:first-child img{width:100%!important;height:100%!important;object-fit:cover}
+html body #chat-list [class*="tf-"]{border:0!important;box-shadow:none!important;animation:none!important;outline:0!important}
+html body #chat-list [class*="tf-"]::after,html body #chat-list [class*="tf-"]::before{display:none!important}
+/* klip: reklama "o'tkazib yuborish" tugmasi bosiladi; pauza burchakda */
+html body .yt-v37-tap-zone{display:none!important}
+html body #klip-overlay-card iframe{pointer-events:auto!important}
+html body .yt-v37-center-play{left:4px!important;top:4px!important;transform:none!important;width:24px!important;height:24px!important;font-size:11px!important}
