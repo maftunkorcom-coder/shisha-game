@@ -21912,7 +21912,7 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         };
         waiting = { box: box, timer: setInterval(tick, 5000) }; tick();
     }
-    const enter = async n => { if (n === current()) return; const r = await move(n); if (r.full) wait(n); else if (!r.ok && !r.busy && window.showToast) showToast("Stolga o'tib bo'lmadi: " + String(r.error || "noma'lum").slice(0, 120)); };
+    const enter = async n => { if (typeof closeFeatureModal === "function") closeFeatureModal(); if (n === current()) return; const r = await move(n); if (r.full) wait(n); else if (!r.ok && !r.busy && window.showToast) showToast("Stolga o'tib bo'lmadi: " + String(r.error || "noma'lum").slice(0, 120)); };
     // stol rasmi (o'zimizning chizma): shisha va ikki yurak
     const TABLE_ART = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='g'><stop offset='0' stop-color='#ffe6f2'/><stop offset='1' stop-color='#c9a7f5'/></radialGradient></defs><rect width='100' height='100' fill='url(#g)'/><g transform='rotate(-38 50 50)'><rect x='44' y='8' width='12' height='8' rx='2' fill='#f5c542'/><path d='M45 15h10v20c9 5 11 10 11 18v34q0 7-7 7H41q-7 0-7-7V53c0-8 2-13 11-18z' fill='#0f9f8f'/><rect x='34' y='58' width='32' height='18' fill='#fff' opacity='.85'/></g><g fill='#ff3d7f'><path d='M19 30c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/><path d='M79 90c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/></g></svg>")}")`;
     let tablesOpen = false, seen = [], mix = null;
@@ -21920,10 +21920,10 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
     const who = p => (girl(p) ? "💃" : "🕺");
     const tally = (row, list) => mk(row, "span", "font-size:16px;font-weight:900;white-space:nowrap", `💃 ${list.filter(girl).length}  🕺 ${list.filter(p => !girl(p)).length}`);
     // tepada son, pastda smayl, o'rtada bitta chiziq: 2 / 5
-    const pair = (parent, list, size) => {
-        const box = mk(parent, "span", "display:grid;grid-template-columns:34px 12px 34px;justify-content:center;align-items:center;text-align:center;font-weight:900;line-height:1.25;font-size:" + size + "px");
+    const pair = (parent, list) => {
+        const box = mk(parent, "span", "display:grid;grid-template-columns:1fr 1fr;flex-shrink:0;width:76px;text-align:center;border:1.5px solid #e6bd45;border-radius:12px;background:#fffdf5;overflow:hidden;padding:4px 0;line-height:1.25");
         const g = list.filter(girl).length;
-        [g, "/", list.length - g, "💃", "/", "🕺"].forEach(x => mk(box, "span", "", x));
+        [["💃", g], ["🕺", list.length - g]].forEach((c, i) => { const col = mk(box, "span", i ? "border-left:1.5px solid #e6bd45" : ""); mk(col, "div", "font-size:19px", c[0]); mk(col, "div", "font-size:16px;font-weight:900", c[1]); });
         return box;
     };
     function draw(root) {
@@ -21945,7 +21945,6 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
             const cell = mk(chips, "button", "padding:5px 2px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;border:1px solid #e6bd45;color:#4a3200;background:" + (filter === c[0] ? "linear-gradient(135deg,#fff1b8,#f5c542)" : "#fffdf5"), `${c[2]} ${c[1]} ${c[3]}`); cell.onclick = () => { filter = c[0]; draw(root); };
         });
         line(root);
-        pair(root, people, 18).style.margin = "0 0 6px";
         people.filter(p => !filter || (filter === "f") === girl(p)).forEach(p => {
             const row = mk(root, "button", card);
             const fr = p.frames || {}, tf = fr.tableFrame || p.table_frame, nf = fr.nickFrame || p.nick_frame;
@@ -21954,7 +21953,7 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
             if (tf && tf !== "none" && typeof getTableFrameByKey === "function") wrap.className = (getTableFrameByKey(tf) || {}).cls || "";
             const nick = mk(row, "span", "flex:1;min-width:0;text-align:center;font-weight:800;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis");
             if (typeof getPlayerNickHtml === "function") nick.innerHTML = getPlayerNickHtml({ name: String(p.name), nickFrame: nf || "none" }); else nick.textContent = p.name;
-            mk(row, "span", "font-size:26px", who(p)); row.onclick = () => enter(Number(p.table_num));
+            pair(row, at(Number(p.table_num))); row.onclick = () => enter(Number(p.table_num));
         });
         line(root);
         const bar = mk(root, "div", "display:flex;gap:8px;margin-bottom:8px");
@@ -21971,7 +21970,7 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
             const row = mk(root, "button", `display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;margin-bottom:7px;border-radius:22px;background:linear-gradient(120deg,${tone[0]},${tone[1]});border:${here ? "2.5px solid #f5b800" : "1px solid #fff"};box-shadow:0 4px 12px rgba(120,90,170,.18)`);
             mk(row, "span", "width:52px;height:52px;flex-shrink:0;border-radius:50%;background:center/cover;border:3px solid #fff;box-shadow:0 2px 10px rgba(255,90,160,.35)").style.backgroundImage = TABLE_ART;
             mk(row, "span", "flex:1;text-align:center;font-size:28px;font-weight:900", n);
-            pair(row, at(n), 16);
+            pair(row, at(n));
             row.onclick = () => enter(n);
         });
     }
@@ -21987,4 +21986,42 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         const timer = setInterval(() => { if (!root.isConnected || !root.offsetParent) return clearInterval(timer); load(); }, 8000);
     };
     if (typeof renderLentaModalBody === "function") renderLentaModalBody = window.renderLentaModalBody;
+})();
+
+;/* ===== stol almashtirgandan keyin 10 soniya kutish ===== */
+(function () {
+    let until = 0;
+    const left = () => Math.ceil((until - Date.now()) / 1000);
+    // muvaffaqiyatli o'tishdan keyin sanash boshlanadi
+    setInterval(() => {
+        const api = window.ShishaOnline;
+        if (!api || !api.switchTable || api.switchTable.__wait) return;
+        const base = api.switchTable;
+        api.switchTable = async function (n) {
+            if (left() > 0) return { ok: false, busy: true };
+            const before = Number(typeof GAME_STATE !== "undefined" && GAME_STATE.activeTable);
+            const r = await base.apply(this, arguments);
+            if (r && r.ok && Number(n) !== before) until = Date.now() + 10000;
+            return r;
+        };
+        api.switchTable.__wait = true;
+    }, 300);
+    // tepa burchakdagi belgi o'rnida sanoq turadi
+    setInterval(() => {
+        const btn = document.querySelector('#top-nav [data-id="lenta"]');
+        if (!btn) return;
+        const s = left();
+        if (s > 0) {
+            if (btn.dataset.saved === undefined) btn.dataset.saved = btn.innerHTML;
+            if (btn.dataset.sec !== String(s)) { btn.dataset.sec = String(s); btn.innerHTML = `<span style="font-size:20px;font-weight:900">⏳ ${s}</span>`; }
+        } else if (btn.dataset.saved !== undefined) {
+            btn.innerHTML = btn.dataset.saved; delete btn.dataset.saved; delete btn.dataset.sec;
+        }
+    }, 200);
+    document.addEventListener("click", ev => {
+        const btn = ev.target.closest && ev.target.closest('[data-id="lenta"]');
+        if (!btn || left() <= 0) return;
+        ev.stopPropagation(); ev.preventDefault();
+        if (window.showToast) showToast(`Kuting: ${left()} soniya`);
+    }, true);
 })();
