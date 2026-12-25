@@ -2753,3 +2753,9 @@ html body #feature-modal-dialog.bon-lux *{color:#ffe9a8!important}
 html body #feature-modal-dialog.bon-lux [class*="rounded-xl"],html body #feature-modal-dialog.bon-lux [class*="rounded-2xl"]{background:linear-gradient(160deg,rgba(212,175,55,.2),rgba(0,0,0,.45))!important;border:1px solid rgba(212,175,55,.6)!important;border-radius:20px!important}
 html body #feature-modal-dialog.bon-lux button:not([data-action="close-feature"]){background:linear-gradient(90deg,#b8860b,#ffe08a,#b8860b)!important;color:#2a1c00!important;border-radius:16px!important;font-weight:900}
 html body #feature-modal-dialog.bon-lux button:not([data-action="close-feature"]) *{color:#2a1c00!important}
+
+/* barcha bo'limlar: yumshoq kartochkalar */
+#feature-modal-body{font-size:14px}
+#feature-modal-body [class*="rounded-xl"],#feature-modal-body [class*="rounded-2xl"],#feature-modal-body details{border-radius:20px!important;box-shadow:0 3px 14px rgba(110,80,170,.16)}
+#feature-modal-body button[class*="rounded"]{border-radius:18px!important}
+#feature-modal-body [class*="text-[10"],#feature-modal-body [class*="text-[9"],#feature-modal-body [class*="text-[11"]{font-size:12.5px!important}

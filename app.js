@@ -21913,32 +21913,61 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         waiting = { box: box, timer: setInterval(tick, 5000) }; tick();
     }
     const enter = async n => { if (n === current()) return; const r = await move(n); if (r.full) wait(n); else if (!r.ok && !r.busy && window.showToast) showToast("Stolga o'tib bo'lmadi"); };
+    // stol rasmi (o'zimizning chizma): shisha va ikki yurak
+    const TABLE_ART = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='g'><stop offset='0' stop-color='#ffe6f2'/><stop offset='1' stop-color='#c9a7f5'/></radialGradient></defs><rect width='100' height='100' fill='url(#g)'/><g transform='rotate(-38 50 50)'><rect x='44' y='8' width='12' height='8' rx='2' fill='#f5c542'/><path d='M45 15h10v20c9 5 11 10 11 18v34q0 7-7 7H41q-7 0-7-7V53c0-8 2-13 11-18z' fill='#0f9f8f'/><rect x='34' y='58' width='32' height='18' fill='#fff' opacity='.85'/></g><g fill='#ff3d7f'><path d='M19 30c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/><path d='M79 90c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/></g></svg>")}")`;
+    let tablesOpen = true, seen = [];
+    const line = root => mk(root, "div", "height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#c9a7f5,#ff9fc4,transparent);margin:10px 0");
+    const who = p => (girl(p) ? "💃" : "🕺");
+    const tally = (row, list) => mk(row, "span", "font-size:16px;font-weight:900;white-space:nowrap", `💃 ${list.filter(girl).length}  🕺 ${list.filter(p => !girl(p)).length}`);
     function draw(root) {
         root.textContent = "";
-        const at = n => online.filter(p => Number(p.table_num) === n);
+        // bitta odam bir marta, yangi kirganlar pastdan qo'shiladi
+        const byKey = new Map(online.map(p => [String(p.name) + "|" + String(p.avatar_url || ""), p]));
+        seen = seen.filter(k => byKey.has(k)).concat(Array.from(byKey.keys()).filter(k => !seen.includes(k)));
+        const people = seen.map(k => byKey.get(k));
+        const at = n => people.filter(p => Number(p.table_num) === n);
         const top = mk(root, "div", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px");
         const extra = mk(root, "div", "");
-        mk(top, "button", pill, "👑 Stol sotib olish").onclick = () => { extra.textContent = ""; if (!classic) return; const old = mk(extra, "div", ""); classic(old); const b = old.querySelector('[data-lenta-action="toggle-buy"]'); if (b) { b.click(); Array.from(old.querySelectorAll('[data-lenta-action="toggle-buy"]')).forEach(x => x.remove()); } };
-        mk(top, "button", pill, "🔢 Raqamga sakrash").onclick = () => { extra.textContent = ""; const row = mk(extra, "div", "display:flex;gap:8px;margin-bottom:8px"); const i = mk(row, "input", "flex:1;min-width:0;padding:10px;border-radius:16px;border:1.5px solid #e3d6f7;background:#fff"); i.type = "number"; i.placeholder = "Stol raqami"; mk(row, "button", pill + ";width:auto;padding:10px 18px", "O'tish").onclick = () => { const n = Math.trunc(Number(i.value)); if (n >= 1 && n <= 99) enter(n); }; };
-        mk(root, "button", pill + ";background:linear-gradient(90deg,#ffe3ea,#eee5ff);margin-bottom:8px", "🎲 Tasodifiy stolga sakrash").onclick = () => { const free = Array.from({ length: TABLES }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); };
-        const chips = mk(root, "div", "display:flex;justify-content:center;gap:8px;margin-bottom:8px");
-        [["f", "👧 Qizlar " + online.filter(girl).length], ["m", "👦 Bolalar " + online.filter(p => !girl(p)).length]].forEach(c => { mk(chips, "button", "padding:5px 14px;border-radius:14px;font-size:11px;font-weight:800;background:" + (filter === c[0] ? "#ffd1e3" : "#fff"), c[1]).onclick = () => { filter = filter === c[0] ? "" : c[0]; draw(root); }; });
-        online.filter(p => !filter || (filter === "f") === girl(p)).forEach(p => {
-            const row = mk(root, "button", card); square(row, p, "🙂");
-            mk(row, "span", "flex:1;min-width:0;text-align:center;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis", p.name);
-            counts(row, at(Number(p.table_num))); row.onclick = () => enter(Number(p.table_num));
+        const big = pill + ";font-size:14px";
+        mk(top, "button", big, "👑 Stol sotib olish").onclick = () => { extra.textContent = ""; if (!classic) return; const old = mk(extra, "div", ""); classic(old); const b = old.querySelector('[data-lenta-action="toggle-buy"]'); if (b) { b.click(); old.querySelectorAll('[data-lenta-action="toggle-buy"]').forEach(x => x.remove()); } };
+        mk(top, "button", big, "🔢 Raqamga sakrash").onclick = () => { extra.textContent = ""; const row = mk(extra, "div", "display:flex;gap:8px;margin-bottom:8px"); const i = mk(row, "input", "flex:1;min-width:0;padding:10px;border-radius:16px;border:1.5px solid #e3d6f7;background:#fff;font-size:16px"); i.type = "number"; i.placeholder = "Stol raqami"; mk(row, "button", big + ";width:auto;padding:10px 18px", "O'tish").onclick = () => { const n = Math.trunc(Number(i.value)); if (n >= 1 && n <= 99) enter(n); }; };
+        mk(root, "button", big + ";background:linear-gradient(90deg,#ffe3ea,#eee5ff)", "🎲 Tasodifiy stolga sakrash").onclick = () => { const free = Array.from({ length: TABLES }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); };
+        line(root);
+        const chips = mk(root, "div", "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center");
+        [["", "Hamma", "👫", people.length], ["f", "Qizlar", "💃", people.filter(girl).length], ["m", "Bolalar", "🕺", people.filter(p => !girl(p)).length]].forEach(c => {
+            const cell = mk(chips, "button", "padding:6px;border-radius:18px;font-weight:800;background:" + (filter === c[0] ? "#ffd1e3" : "#fff"));
+            mk(cell, "div", "font-size:18px", c[2] + " " + c[3]); mk(cell, "div", "font-size:13px", c[1]); cell.onclick = () => { filter = c[0]; draw(root); };
         });
-        const nums = Array.from(new Set(Array.from({ length: TABLES }, (_, i) => i + 1).concat(online.map(p => Number(p.table_num))))).sort((a, b) => at(b).length - at(a).length || a - b);
-        nums.forEach(n => {
-            const list = at(n), row = mk(root, "button", card + (n === current() ? ";background:linear-gradient(90deg,#ffe9a8,#fff6d8)" : ""));
-            square(row, list[0], "➕"); mk(row, "span", "flex:1;text-align:center;font-weight:900;font-size:22px", n); counts(row, list); row.onclick = () => enter(n);
+        line(root);
+        people.filter(p => !filter || (filter === "f") === girl(p)).forEach(p => {
+            const row = mk(root, "button", card);
+            const fr = p.frames || {}, tf = fr.tableFrame || p.table_frame, nf = fr.nickFrame || p.nick_frame;
+            const wrap = mk(row, "span", "position:relative;width:56px;height:56px;flex-shrink:0;margin:6px");
+            square(wrap, p, "🙂");
+            if (tf && tf !== "none" && typeof getTableFrameByKey === "function") wrap.className = (getTableFrameByKey(tf) || {}).cls || "";
+            const nick = mk(row, "span", "flex:1;min-width:0;text-align:center;font-weight:800;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis");
+            if (typeof getPlayerNickHtml === "function") nick.innerHTML = getPlayerNickHtml({ name: String(p.name), nickFrame: nf || "none" }); else nick.textContent = p.name;
+            mk(row, "span", "font-size:26px", who(p)); row.onclick = () => enter(Number(p.table_num));
+        });
+        line(root);
+        mk(root, "button", big + ";margin-bottom:8px", (tablesOpen ? "⌃" : "⌄") + " Stollar").onclick = () => { tablesOpen = !tablesOpen; draw(root); };
+        if (!tablesOpen) return;
+        Array.from(new Set(Array.from({ length: TABLES }, (_, i) => i + 1).concat(people.map(p => Number(p.table_num))))).sort((a, b) => a - b).forEach(n => {
+            const row = mk(root, "button", card + (n === current() ? ";background:linear-gradient(90deg,#ffe9a8,#fff6d8)" : ""));
+            mk(row, "span", "width:56px;height:56px;flex-shrink:0;border-radius:14px;background:center/cover").style.backgroundImage = TABLE_ART;
+            mk(row, "span", "flex:1;text-align:center;font-weight:900;font-size:26px", n); tally(row, at(n)); row.onclick = () => enter(n);
         });
     }
     window.renderLentaModalBody = function (body) {
         body.textContent = "";
         const root = mk(body, "div", "");
-        draw(root);
-        if (window.sb) window.sb.rpc("shisha_get_all_online").then(r => { if (!r.error && root.isConnected) { online = r.data || []; draw(root); } });
+        const load = () => window.sb && window.sb.rpc("shisha_get_all_online").then(r => {
+            if (r.error || !root.isConnected) return;
+            const next = r.data || [], sig = l => l.map(p => p.name + p.table_num).join();
+            if (sig(next) !== sig(online)) { online = next; if (!root.querySelector("input")) draw(root); }
+        });
+        draw(root); load();
+        const timer = setInterval(() => { if (!root.isConnected || !root.offsetParent) return clearInterval(timer); load(); }, 8000);
     };
     if (typeof renderLentaModalBody === "function") renderLentaModalBody = window.renderLentaModalBody;
 })();
