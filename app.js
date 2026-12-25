@@ -1078,20 +1078,15 @@ window.logoutAdminMode = logoutAdminMode;
                 { id: "lenta",    label: `${GAME_STATE.activeTable}`, title: "Lenta / Stollar", isTableBadge: true }
             ];
             const items = allItems.filter(it => !it.adminOnly || GAME_STATE.isAdmin === true);
-            const SIDE = ["season", "baraban", "rating"];
-    container.className = "flex items-stretch";
-    let side = document.getElementById("side-nav");
-    if (!side) {
-        side = document.createElement("div"); side.id = "side-nav";
-        container.parentNode.appendChild(side);
-    }
-    side.innerHTML = allItems.filter(it => SIDE.includes(it.id)).map(it => `<button type="button" data-action="open-nav" data-id="${it.id}" title="${escapeHtml(it.title)}"><b>${it.id === "season" ? "📅" : it.label}</b><small>${it.id === "season" ? "Sezon" : it.id === "baraban" ? "Baraban" : "Reyting"}</small></button>`).join("");
-    container.innerHTML = items.filter(it => !SIDE.includes(it.id)).map(item => {
+            container.className = "flex items-stretch";
+    const oldSide = document.getElementById("side-nav"); if (oldSide) oldSide.remove();
+    const ORDER = ["hearts", "rating", "baraban", "menu", "settings", "lenta"];
+    container.innerHTML = ORDER.map(id => allItems.find(it => it.id === id)).map(item => {
                 if (item.isBalance) {
                     return `<button type="button" data-action="open-nav" data-id="${escapeHtml(item.id)}" class="nav-tab py-1 flex flex-col items-center justify-center leading-none text-[9px] font-extrabold text-white active:scale-95" title="${escapeHtml(item.title)}"><span style="font-size:17px">♥️</span><span id="nav-hearts-count">${GAME_STATE.currentUser.hearts}</span></button>`;
                 }
                 if (item.isTableBadge) {
-                    return `<button type="button" data-action="open-nav" data-id="${escapeHtml(item.id)}" class="nav-tab py-1.5 flex items-center justify-center hover:bg-white/10 active:scale-95" title="${escapeHtml(item.title)}"><span class="w-6 h-6 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 border border-white/60 text-white text-[11px] font-extrabold flex items-center justify-center shadow">${GAME_STATE.activeTable}</span></button>`;
+                    return `<button type="button" data-action="open-nav" data-id="lenta" title="${escapeHtml(item.title)}" class="nav-tab flex items-center justify-center gap-0.5 text-white font-extrabold"><span style="font-size:19px">🔄</span><span style="font-size:13px">${escapeHtml(item.label)}</span></button>`;
                 }
                 return `<button type="button" data-action="open-nav" data-id="${escapeHtml(item.id)}" class="nav-tab py-2 px-0.5 flex items-center justify-center text-[11px] font-extrabold text-slate-100 hover:bg-white/10 active:scale-95" title="${escapeHtml(item.title)}">${escapeHtml(item.label)}</button>`;
             }).join("");
@@ -5500,7 +5495,8 @@ if (typeof window !== "undefined") {
                 bodyEl.innerHTML = `
                     <div class="space-y-3 text-xs">
                         <div class="p-3 rounded-xl bg-white/5 border border-white/15">
-                            <h4 class="font-extrabold text-pink-200 mb-1.5">📰 Yangiliklar</h4>
+                            <button type="button" onclick="openNavModal('season')" class="w-full mb-2 py-2 font-extrabold text-left">📅 Sezon</button>
+                    <h4 class="font-extrabold text-pink-200 mb-1.5">📰 Yangiliklar</h4>
                             <ul class="space-y-1.5 text-slate-200 list-disc pl-4">
                                 ${(GAME_CONFIG.newsList || []).map(n => `<li>${escapeHtml(n)}</li>`).join("")}
                             </ul>
@@ -21312,7 +21308,7 @@ if (document.readyState === "loading") {
         const c = CHAT[get("chat_style")], g = GAME[get("game_style")];
         let css = "#side-nav{position:fixed;right:6px;top:64px;z-index:30;display:flex;flex-direction:column;gap:8px}#side-nav button{width:48px;height:48px;border-radius:16px;background:rgba(0,0,0,.55);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}#side-nav b{font-size:19px}#side-nav small{font-size:8px;font-weight:700}#top-nav>*{flex:1;min-width:0;min-height:42px}#top-nav>[data-id=hearts]{flex:1.6}";
         if (c && c[1]) css += `#chat-list .chat-row-card{background:${c[1]}!important;border:1.5px solid ${c[2]}!important;border-radius:${c[4]}px!important}#chat-list .chat-row-card *{color:${c[3]}!important;text-shadow:none!important}`;
-        if (g && g[1]) css += `#top-nav>*,#side-nav button,#chat-input{border:1.5px solid ${g[1]}!important}#feature-modal-dialog,.glass{border:2px solid ${g[1]}!important;box-shadow:0 0 18px ${g[1]}66!important}#chat-form button{background:${g[1]}!important}`;
+        if (g && g[1]) css += `#chat-input{border:1.5px solid ${g[1]}!important}#feature-modal-dialog,.glass{border:2px solid ${g[1]}!important;box-shadow:0 0 18px ${g[1]}66!important}#chat-form button{background:${g[1]}!important}`;
         el.textContent = css;
     }
     window.setStyle = function (k, i) { try { localStorage.setItem(k, String(i)); } catch (_) {} applyStyles(); };
@@ -21320,7 +21316,7 @@ if (document.readyState === "loading") {
     window.lookSettingsHtml = function () {
         const grid = k => `<div class="grid grid-cols-3 gap-2 pt-2">${BG.map(b => `<button type="button" data-bg="${k}" data-n="${b[0]}" onclick="setLook('${k}',${b[0]})" class="rounded-lg overflow-hidden border border-white/30 bg-black/40 text-[10px] font-bold"><img src="fon${b[0]}.jpg" alt="${b[1]}" loading="lazy" style="width:100%;height:96px;object-fit:cover"><span>${(get(k) || FREE) === b[0] ? "✓ Tanlangan" : owns(b[0]) ? "Sizniki" : PRICE + " ♥️"}</span></button>`).join("")}</div>`;
         const sec = (t, h) => `<details class="rounded-xl bg-white/5 border border-white/15 p-2"><summary class="font-extrabold py-1">${t}</summary>${h}</details>`;
-        const panel = admin() ? `<button type="button" data-action="open-admin-panel" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold">🛡 Admin panel</button>` : "";
+        const panel = admin() ? `<button type="button" onclick="closeFeatureModal(); window.openAdminMenu()" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold">🛡 Admin panel</button>` : "";
         const slider = k => `<div class="flex items-center gap-2 pt-2">🔈<input type="range" min="0" max="100" value="${vol(k)}" oninput="setVol('${k}',this.value)" style="flex:1">🔊<button type="button" onclick="setVol('${k}',0);this.parentNode.querySelector('input').value=0" class="px-2 py-1 rounded-lg bg-white/15">🔇</button></div>`;
         const list = (k, arr, color) => `<div class="grid grid-cols-3 gap-1 pt-2">${arr.map((x, i) => `<button type="button" onclick="setStyle('${k}',${i})" class="py-2 rounded-lg border border-white/30 text-[10px] font-bold" style="${color(x)}">${x[0]}</button>`).join("")}</div>`;
         return sec("🎵 Musiqa ovozi", slider("vol_music")) + sec("🎁 Sovg'alar ovozi", slider("vol_gift"))
@@ -21495,4 +21491,71 @@ if (document.readyState === "loading") {
         timer = setTimeout(() => { timer = null; panel(name === me().name ? "smile" : "gift", name); }, 280);
     }, true);
     setInterval(dress, 800);
+})();
+
+;/* ===== tartibli admin menyu: har bo'lim alohida oynada ===== */
+(function () {
+    const isAdmin = () => typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin === true;
+    const el = (tag, css, txt) => { const e = document.createElement(tag); e.style.cssText = css; if (txt) e.textContent = txt; return e; };
+    const field = "width:100%;padding:11px;margin:5px 0;border-radius:12px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px";
+    const tile = "padding:16px 8px;border-radius:16px;background:#1e293b;color:#fff;font-weight:800;font-size:13px";
+    function win(title) {
+        const old = document.getElementById("adm-win"); if (old) old.remove();
+        const back = el("div", "position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:14px");
+        back.id = "adm-win";
+        const box = back.appendChild(el("div", "width:100%;max-width:360px;max-height:85vh;overflow-y:auto;background:#111827;border:1px solid #f59e0b;border-radius:20px;padding:14px;color:#fff"));
+        const head = box.appendChild(el("div", "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:800", title));
+        const x = head.appendChild(el("button", "width:32px;height:32px;border-radius:10px;background:#334155", "✕")); x.onclick = () => back.remove();
+        document.body.appendChild(back);
+        return box;
+    }
+    function giveWindow(kind, label) {
+        const box = win(label + " berish");
+        const id = box.appendChild(el("input", field)); id.type = "number"; id.placeholder = "O'yinchi ID raqami";
+        const amount = box.appendChild(el("input", field)); amount.type = "number"; amount.placeholder = "Miqdor (ayirish uchun -100)";
+        const give = async all => {
+            const pid = all ? 0 : Number(id.value), n = Math.trunc(Number(amount.value));
+            if ((!all && !(pid > 0)) || !n) { if (window.showToast) showToast("ID va miqdorni yozing"); return; }
+            if (all && !window.confirm("HAMMAGA " + n + " berilsinmi?")) return;
+            const r = await window.sb.rpc("shisha_admin_give", { p_auth_key: window.__SHISHA_AUTH_KEY, p_player_id: pid, p_kind: kind, p_amount: n });
+            if (window.showToast) showToast(r.error ? "Xato: " + r.error.message : r.data ? r.data + " ta o'yinchiga berildi" : "Bunday ID topilmadi");
+        };
+        const one = box.appendChild(el("button", tile + ";width:100%;margin-top:6px;background:#059669", "ID ga berish")); one.onclick = () => give(false);
+        const all = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:#b45309", "Hammaga berish")); all.onclick = () => give(true);
+    }
+    window.openAdminMenu = function () {
+        if (!isAdmin()) return;
+        const box = win("👑 Admin panel");
+        const section = (title, items) => {
+            box.appendChild(el("div", "margin:10px 0 6px;font-size:12px;color:#fbbf24;font-weight:800", title));
+            const grid = box.appendChild(el("div", "display:grid;grid-template-columns:1fr 1fr;gap:8px"));
+            items.forEach(it => { const b = grid.appendChild(el("button", tile, it[0])); b.onclick = it[1]; });
+        };
+        section("BERISH (ID yoki hammaga)", [["hearts", "❤️ Bon"], ["music", "🎵 Musiqa"], ["smile", "😊 Smayl"], ["uxaj", "💞 Uxaj"], ["kiss", "💋 O'pish"]].map(k => [k[1], () => giveWindow(k[0], k[1])]));
+        const open = tab => () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.open(tab); };
+        section("BOSHQARUV", [["dashboard", "📊 Asosiy"], ["players", "👥 O'yinchilar"], ["broadcast", "💬 E'lon"], ["economy", "💎 VIP / narx"], ["shop", "🎁 Sovg'alar"], ["baraban", "🎡 Baraban"], ["tables", "🪑 Stol / musiqa"], ["content", "📰 Kontent"], ["system", "⚙️ Tizim"]].map(t => [t[1], open(t[0])]));
+    };
+    // Admin bergan narsalar o'yin ochiq turgan o'yinchiga ham tushadi
+    let first = true;
+    setInterval(async () => {
+        const key = window.__SHISHA_AUTH_KEY;
+        if (!window.sb || !key || typeof GAME_STATE === "undefined") return;
+        const r = await window.sb.rpc("shisha_claim_grants", { p_auth_key: key });
+        if (r.error) return;
+        // birinchi so'rovda balans serverdan allaqachon to'g'ri keladi
+        if (first) { first = false; return; }
+        const g = r.data; if (!g) return;
+        const u = GAME_STATE.currentUser; u.stsMetrics = u.stsMetrics || {};
+        if (g.hearts) u.hearts = Math.max(0, (Number(u.hearts) || 0) + Number(g.hearts));
+        ["kiss", "music", "smile"].forEach(k => { if (g[k]) u.stsMetrics[k] = Math.max(0, (Number(u.stsMetrics[k]) || 0) + Number(g[k])); });
+        if (g.uxaj) u.likes555 = Math.max(0, (Number(u.likes555) || 0) + Number(g.uxaj));
+        if (window.syncBalanceUI) window.syncBalanceUI();
+        if (window.scheduleSaveState) window.scheduleSaveState();
+        if (window.showToast) showToast("🎁 Admin sovg'a yubordi!");
+    }, 15000);
+    const hidePill = () => { const e = document.getElementById("bo-turn-pill"); if (e && e.style.visibility !== "hidden") { e.style.setProperty("visibility", "hidden", "important"); e.style.setProperty("opacity", "0", "important"); } };
+    setInterval(hidePill, 500);
+    const st = document.createElement("style");
+    st.textContent = "html body #sa-fab,html body #bo-turn-pill.bo-turn-pill{display:none!important}";
+    document.head.appendChild(st);
 })();
