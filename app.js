@@ -21697,7 +21697,7 @@ if (document.readyState === "loading") {
     };
     // Bon bo'limi: hashamatli qora-oltin ko'rinish
     const title = document.getElementById("feature-modal-title"), dialog = document.getElementById("feature-modal-dialog");
-    if (title && dialog) new MutationObserver(() => dialog.classList.toggle("bon-lux", /Bon va|Lenta/.test(title.textContent))).observe(title, { childList: true, characterData: true, subtree: true });
+    if (title && dialog) new MutationObserver(() => dialog.classList.toggle("bon-lux", /Bon va/.test(title.textContent))).observe(title, { childList: true, characterData: true, subtree: true });
     // Aktiv o'yin boni: admin o'zgartiradi, hammaga qo'llanadi
     const applyActive = d => { if (!d || typeof SECURITY_CONFIG === "undefined") return; if (d.minutes > 0) SECURITY_CONFIG.ACTIVE_TIMER_SECONDS = d.minutes * 60; if (d.reward >= 0) SECURITY_CONFIG.ACTIVE_TIMER_REWARD = d.reward; };
     let tries = 0;
@@ -21876,4 +21876,69 @@ html body .bo-actions-row{display:flex;justify-content:center;gap:8px!important;
 html body .bo-actions-row .bo-btn{padding:6px 14px!important;font-size:12px!important;border-radius:16px!important;min-width:0!important}
 html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
     document.head.appendChild(st);
+})();
+
+;/* ===== Lenta: yangi ko'rinish ===== */
+(function () {
+    const classic = window.renderLentaModalBody || (typeof renderLentaModalBody === "function" ? renderLentaModalBody : null);
+    const MAX = 12, TABLES = 15;
+    const mk = (p, tag, css, txt) => { const e = p.appendChild(document.createElement(tag)); e.style.cssText = css || ""; if (txt !== undefined) e.textContent = txt; return e; };
+    const card = "display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px 8px 8px;border-radius:22px;background:#fff;box-shadow:0 3px 12px rgba(110,80,170,.16);margin-bottom:6px";
+    const pill = "padding:13px 6px;border-radius:20px;background:#fff;box-shadow:0 3px 12px rgba(110,80,170,.16);font-weight:800;font-size:12px;width:100%";
+    const girl = p => /ayol|female/i.test(String(p.gender || ""));
+    const current = () => Number(typeof GAME_STATE !== "undefined" && GAME_STATE.activeTable) || 1;
+    let filter = "", online = [];
+    const avatar = p => { const a = String((p && (p.custom_avatar || p.avatar_url)) || ""); return /^(https:|data:image\/)/.test(a) ? a.replace(/["\\]/g, "") : ""; };
+    const square = (row, p, empty) => { const e = mk(row, "span", "width:56px;height:56px;flex-shrink:0;border-radius:12px;background:#eee5ff center/cover;display:flex;align-items:center;justify-content:center;font-size:24px"); if (avatar(p)) e.style.backgroundImage = `url("${avatar(p)}")`; else e.textContent = empty; };
+    const counts = (row, list) => { mk(row, "span", "font-size:13px;font-weight:800;white-space:nowrap", `👧 ${list.filter(girl).length}   👦 ${list.filter(p => !girl(p)).length}`); };
+    async function move(n) {
+        if (!window.ShishaOnline) return { ok: false };
+        const r = await window.ShishaOnline.switchTable(n);
+        if (r && r.ok) { if (typeof closeFeatureModal === "function") closeFeatureModal(); if (window.showToast) showToast(n + " ga o'tdingiz"); }
+        return r || { ok: false };
+    }
+    let waiting = null;
+    function stopWaiting() { if (!waiting) return; clearInterval(waiting.timer); waiting.box.remove(); window.sb && window.sb.rpc("shisha_queue", { p_auth_key: window.__SHISHA_AUTH_KEY, p_table_num: 0 }); waiting = null; }
+    function wait(n) {
+        stopWaiting();
+        const box = mk(document.body, "div", "position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9800;width:270px;padding:14px;border-radius:22px;background:#fff;color:#3b2f55;text-align:center;font-weight:800;box-shadow:0 10px 30px rgba(80,40,120,.45)");
+        const text = mk(box, "div", "", n + " to'la. Navbatga yozilyapsiz…");
+        mk(box, "button", "margin-top:10px;padding:8px 24px;border-radius:16px;background:#f4eefc;font-weight:800", "Yopish (navbatdan chiqish)").onclick = stopWaiting;
+        const tick = async () => {
+            const r = await window.sb.rpc("shisha_queue", { p_auth_key: window.__SHISHA_AUTH_KEY, p_table_num: n });
+            if (!waiting || r.error) return;
+            text.textContent = `${n} to'la. Siz navbatda ${r.data}-o'rindasiz`;
+            if (r.data === 1) { const m = await window.ShishaOnline.switchTable(n); if (m && m.ok) { stopWaiting(); if (window.showToast) showToast(n + " bo'shadi, kirdingiz!"); } }
+        };
+        waiting = { box: box, timer: setInterval(tick, 5000) }; tick();
+    }
+    const enter = async n => { if (n === current()) return; const r = await move(n); if (r.full) wait(n); else if (!r.ok && !r.busy && window.showToast) showToast("Stolga o'tib bo'lmadi"); };
+    function draw(root) {
+        root.textContent = "";
+        const at = n => online.filter(p => Number(p.table_num) === n);
+        const top = mk(root, "div", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px");
+        const extra = mk(root, "div", "");
+        mk(top, "button", pill, "👑 Stol sotib olish").onclick = () => { extra.textContent = ""; if (!classic) return; const old = mk(extra, "div", ""); classic(old); const b = old.querySelector('[data-lenta-action="toggle-buy"]'); if (b) { b.click(); Array.from(old.querySelectorAll('[data-lenta-action="toggle-buy"]')).forEach(x => x.remove()); } };
+        mk(top, "button", pill, "🔢 Raqamga sakrash").onclick = () => { extra.textContent = ""; const row = mk(extra, "div", "display:flex;gap:8px;margin-bottom:8px"); const i = mk(row, "input", "flex:1;min-width:0;padding:10px;border-radius:16px;border:1.5px solid #e3d6f7;background:#fff"); i.type = "number"; i.placeholder = "Stol raqami"; mk(row, "button", pill + ";width:auto;padding:10px 18px", "O'tish").onclick = () => { const n = Math.trunc(Number(i.value)); if (n >= 1 && n <= 99) enter(n); }; };
+        mk(root, "button", pill + ";background:linear-gradient(90deg,#ffe3ea,#eee5ff);margin-bottom:8px", "🎲 Tasodifiy stolga sakrash").onclick = () => { const free = Array.from({ length: TABLES }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); };
+        const chips = mk(root, "div", "display:flex;justify-content:center;gap:8px;margin-bottom:8px");
+        [["f", "👧 Qizlar " + online.filter(girl).length], ["m", "👦 Bolalar " + online.filter(p => !girl(p)).length]].forEach(c => { mk(chips, "button", "padding:5px 14px;border-radius:14px;font-size:11px;font-weight:800;background:" + (filter === c[0] ? "#ffd1e3" : "#fff"), c[1]).onclick = () => { filter = filter === c[0] ? "" : c[0]; draw(root); }; });
+        online.filter(p => !filter || (filter === "f") === girl(p)).forEach(p => {
+            const row = mk(root, "button", card); square(row, p, "🙂");
+            mk(row, "span", "flex:1;min-width:0;text-align:center;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis", p.name);
+            counts(row, at(Number(p.table_num))); row.onclick = () => enter(Number(p.table_num));
+        });
+        const nums = Array.from(new Set(Array.from({ length: TABLES }, (_, i) => i + 1).concat(online.map(p => Number(p.table_num))))).sort((a, b) => at(b).length - at(a).length || a - b);
+        nums.forEach(n => {
+            const list = at(n), row = mk(root, "button", card + (n === current() ? ";background:linear-gradient(90deg,#ffe9a8,#fff6d8)" : ""));
+            square(row, list[0], "➕"); mk(row, "span", "flex:1;text-align:center;font-weight:900;font-size:22px", n); counts(row, list); row.onclick = () => enter(n);
+        });
+    }
+    window.renderLentaModalBody = function (body) {
+        body.textContent = "";
+        const root = mk(body, "div", "");
+        draw(root);
+        if (window.sb) window.sb.rpc("shisha_get_all_online").then(r => { if (!r.error && root.isConnected) { online = r.data || []; draw(root); } });
+    };
+    if (typeof renderLentaModalBody === "function") renderLentaModalBody = window.renderLentaModalBody;
 })();
