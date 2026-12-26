@@ -85,7 +85,7 @@ const DEFAULT_CONFIG = {
     startingBonusHearts: 7000,
     spinExchange: { spinsPerPack: 20, heartsCost: 100 },
     lockPrices: { uxajLock: 30, kissBlock: 25 },
-    dailyBonLimit: 10000,
+    dailyBonLimit: 100000,
     bonReceivePercent: 50,
     ytCostHearts: 10,
     ytClipCostHearts: 10,
@@ -2970,7 +2970,7 @@ function openGiftBonModal(rec) {
     }
     const used = _safeGetDailyBonUsed();
     const cfg = (typeof GAME_CONFIG !== "undefined" && GAME_CONFIG) ? GAME_CONFIG : {};
-    const limit = Math.max(0, Number(cfg.dailyBonLimit) || 10000);
+    const limit = Math.max(0, Number(cfg.dailyBonLimit) || 100000);
     const pct = Math.max(1, Math.min(100, Number(cfg.bonReceivePercent) || 50));
     const remaining = Math.max(0, limit - used);
     const minAmt = pct === 50 ? 2 : 1;
@@ -3022,7 +3022,7 @@ function confirmGiftBon(targetName) {
 
     if (!Number.isInteger(raw) || raw < minAmt) { _pfToast(`Kamida ${minAmt} butun son kiriting!`); return; }
     if (pct === 50 && raw % 2 !== 0) { _pfToast("50% qoidada faqat juft son kiriting (masalan: 10)!"); return; }
-    const limit = Math.max(0, Number(cfg.dailyBonLimit) || 10000);
+    const limit = Math.max(0, Number(cfg.dailyBonLimit) || 100000);
     const used = _safeGetDailyBonUsed();
     if (used + raw > limit) { _pfToast(`Kunlik limit (${limit}) dan oshib ketdi!`); return; }
     if ((Number(me.hearts) || 0) < raw) { _pfToast(`Yetarli ♥️ yo'q! Balans: ${Number(me.hearts) || 0}`); return; }
@@ -22145,8 +22145,8 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         });
         const gold = "background:linear-gradient(135deg,#fff1b8,#f5c542);border-radius:16px;padding:11px;font-weight:900;text-align:center";
         const inUxaj = re => uxaj && Array.from(uxaj.querySelectorAll("button")).find(b => shown(b) && re.test(b.textContent));
-        const locks = own ? [inUxaj(/uxaj/i), inUxaj(/pish/i)].filter(Boolean) : [];
-        if (locks.length) { const l = two(); locks.forEach(o => mk(l, "button", gold, o.textContent.trim()).onclick = () => o.click()); }
+        const locks = own && data ? [["uxaj", d.uxaj_locked, "Uxaj", 30], ["kiss", d.kiss_blocked, "💋 O'pish", 25]] : [];
+        if (locks.length) { const l = two(); locks.forEach(o => mk(l, "button", gold, (o[1] ? "🔓 " + o[2] + " ochish" : "🔒 " + o[2] + " " + o[3] + " ♥️")).onclick = async () => { if (await window.social.pay("shisha_lock", { p_kind: o[0], p_on: !o[1] }, o[1] ? 0 : o[3])) at = 0; }); }
         if (data && d.id) {
             const love = mk(card, "div", "display:flex;gap:14px;align-items:center;padding:11px 13px;" + soft);
             const ph = mk(love, "div", "width:108px;height:108px;flex-shrink:0;border-radius:16px;border:3px solid #f0c85a;background:#f6d5e6 center/cover;display:flex;align-items:center;justify-content:center;font-size:44px");
@@ -22178,11 +22178,13 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
             u.hearts -= 5000; friend = true; sig = ""; if (window.syncBalanceUI) window.syncBalanceUI(); if (window.scheduleSaveState) window.scheduleSaveState();
         };
         let list = actions.map(o => ({ label: o.textContent.replace(/\s+/g, " ").trim(), run: () => o.click() }));
-        if (own) list = list.filter(x => !/Chiqarish|Blok|Profil|Xabar|Bon berish|stlash/i.test(x.label) || /Admin/i.test(x.label));
+        if (own) list = [{ label: "👥 Do'stlar", run: () => window.social.friends() }, { label: "💬 Xabarlar", run: () => window.social.friends(true) }, { label: "♥️ Bon so'rash", run: () => window.social.ask() }, { label: "📨 Chaqirish", run: () => window.social.invite() }].concat(list.filter(x => /Sozlama|Muzika|Admin/i.test(x.label)));
         else {
             list = list.filter(x => !/Sozlama|Profil|stlash/i.test(x.label));
             list.splice(2, 0, { label: "👥 " + (friend ? "Do'stingiz" : "Do'stlashish"), run: addFriend });
-            list.forEach(x => { if (/Xabar/.test(x.label)) { const open = x.run; x.run = () => friend ? open() : window.showToast && showToast("Xabar yozish uchun avval do'stlashing"); } });
+            list.forEach(x => { if (/Xabar/.test(x.label)) x.run = () => friend ? window.social.chat(d.id, name) : window.showToast && showToast("Xabar yozish uchun avval do'stlashing"); });
+            list = list.filter(x => !/Chiqarish|Blok/i.test(x.label));
+            list.push({ label: "📨 Chaqirish", run: () => window.social.invite(d.id) }, { label: "🥾 Tepish", run: () => window.social.kick(d.id) });
         }
         list.forEach((o, i) => {
             const label = o.label, icon = (label.match(/\p{Extended_Pictographic}\uFE0F?/u) || ["•"])[0];
@@ -22194,4 +22196,91 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         card.scrollTop = scroll;
     }
     setInterval(sync, 300);
+})();
+
+;/* ===== do'stlar, xabar, bon so'rash, chaqirish, tepish ===== */
+(function () {
+    const mk = (p, tag, css, txt) => { const e = p.appendChild(document.createElement(tag)); e.style.cssText = css || ""; if (txt !== undefined) e.textContent = txt; return e; };
+    const toast = t => window.showToast && showToast(t);
+    const me = () => (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser) || {};
+    const rpc = async (n, a) => { if (!window.sb) return {}; const r = await window.sb.rpc(n, Object.assign({ p_auth_key: window.__SHISHA_AUTH_KEY }, a || {})); if (r.error) toast("Xato: " + r.error.message); return r; };
+    const css = "width:100%;padding:11px;margin-top:8px;border-radius:14px;border:1.5px solid #e3d6f7;background:#fff;font-size:15px;color:#3b2f55";
+    const gold = css + ";background:linear-gradient(135deg,#fff1b8,#f5c542);font-weight:900";
+    function win(title, key) {
+        const id = "sw-" + (key || "main"), old = document.getElementById(id); if (old) old.remove();
+        const back = mk(document.body, "div", "position:fixed;inset:0;z-index:9600;background:rgba(20,8,35,.7);display:flex;align-items:center;justify-content:center;padding:18px"); back.id = id;
+        const box = mk(back, "div", "width:100%;max-width:340px;max-height:80dvh;overflow-y:auto;background:#fff7fb;color:#3b2f55;border:2px solid #f0c85a;border-radius:24px;padding:16px;text-align:center");
+        mk(box, "div", "font-weight:900;font-size:17px", title);
+        mk(box, "button", "position:sticky;top:0;float:right;margin-top:-24px;font-weight:900", "✕").onclick = () => back.remove();
+        box.close = () => back.remove(); return box;
+    }
+    const field = (box, type, hint, value) => { const i = mk(box, "input", css); i.type = type; i.placeholder = hint; if (value) i.value = value; return i; };
+    const spend = n => { if (!n) return; me().hearts = Math.max(0, (Number(me().hearts) || 0) - n); if (window.syncBalanceUI) window.syncBalanceUI(); if (window.scheduleSaveState) window.scheduleSaveState(); };
+    const S = window.social = {
+        async pay(fn, args, price) { if ((Number(me().hearts) || 0) < price) { toast(price + " ♥️ kerak"); return false; } const r = await rpc(fn, args); if (!r.data) { if (!r.error) toast("Bajarib bo'lmadi"); return false; } spend(price); return true; },
+        async friends(forChat) {
+            const box = win(forChat ? "💬 Kimga yozasiz?" : "👥 Do'stlarim"), r = await rpc("shisha_my_friends");
+            if (!(r.data || []).length) mk(box, "div", "margin-top:10px", "Hali do'st yo'q");
+            (r.data || []).forEach(f => mk(box, "button", css + ";font-weight:800", `${f.name} · ID ${f.id}`).onclick = () => { box.close(); if (forChat) S.chat(f.id, f.name); else window.openOtherProfile(f.id, f.name, f.avatar); });
+        },
+        async chat(id, name) {
+            const box = win("💬 " + name), list = mk(box, "div", "text-align:left;max-height:40dvh;overflow-y:auto;margin-top:8px");
+            const text = field(box, "text", "Xabar yozing"); text.maxLength = 200;
+            const load = async () => { const r = await rpc("shisha_msgs", { p_other: id }); list.textContent = ""; (r.data || []).forEach(m => mk(list, "div", `margin:4px 0;padding:7px 11px;border-radius:14px;word-break:break-word;background:${m.mine ? "#ffe3ee" : "#e4efff"};text-align:${m.mine ? "right" : "left"}`, m.text)); list.scrollTop = list.scrollHeight; };
+            mk(box, "button", gold, "Yuborish").onclick = async () => { if (!text.value.trim()) return; const r = await rpc("shisha_send", { p_kind: "msg", p_to: id, p_amount: 0, p_text: text.value.trim() }); if (r.data) { text.value = ""; load(); } };
+            load(); const t = setInterval(() => { if (!list.isConnected) return clearInterval(t); load(); }, 6000);
+        },
+        ask(id) {
+            const box = win("♥️ Bon so'rash"), who = field(box, "number", "Kimdan? (ID)", id), sum = field(box, "number", "Nechta bon (100 000 gacha)");
+            mk(box, "button", gold, "So'rov yuborish").onclick = async () => { const n = Math.trunc(Number(sum.value)); if (!(Number(who.value) > 0) || !(n > 0 && n <= 100000)) return toast("ID va 1–100 000 son yozing"); const r = await rpc("shisha_send", { p_kind: "bon", p_to: Number(who.value), p_amount: n, p_text: "" }); if (r.data) { toast("So'rov yuborildi"); box.close(); } else toast("Yuborilmadi"); };
+        },
+        invite(id) {
+            const box = win("📨 Stolimga chaqirish · 500 ♥️"), who = field(box, "number", "Kimni? (ID)", id), text = field(box, "text", "Xabar");
+            mk(box, "button", gold, "Chaqirish").onclick = async () => { if (await S.pay("shisha_send", { p_kind: "invite", p_to: Number(who.value) || 0, p_amount: 0, p_text: text.value }, 500)) { toast("Taklif yuborildi"); box.close(); } };
+        },
+        async kick(id) {
+            const r = await rpc("shisha_kick_price", { p_target: id }); const price = r.data;
+            if (!price) return toast("U siz bilan bir stolda emas");
+            if (!window.confirm(price + " ♥️ ga stoldan chiqarasizmi?")) return;
+            if (await S.pay("shisha_kick", { p_target: id, p_save: false }, price)) { toast("30 soniyadan keyin chiqariladi"); poll(); }
+        }
+    };
+    const open = {};
+    function ask(q) {
+        if (open[q.id]) return; open[q.id] = 1;
+        const title = q.kind === "bon" ? "♥️ Bon so'ralyapti" : q.kind === "invite" ? "📨 Stolga taklif" : "💞 Sizga uxaj qilindi";
+        const box = win(title, "q" + q.id);
+        mk(box, "div", "margin-top:10px;font-size:15px", `${q.name} (ID ${q.from})` + (q.kind === "invite" ? ` sizni ${q.table}-stolga chaqiryapti. ${q.text}` : q.kind === "bon" ? ` ${q.amount} bon so'rayapti` : " uxaj oldi"));
+        const sum = q.kind === "bon" ? field(box, "number", "Beriladigan bon", q.amount) : null;
+        const answer = async yes => {
+            const n = sum ? Math.trunc(Number(sum.value)) : 0;
+            if (yes && sum && !(n > 0 && n <= 100000 && n <= (Number(me().hearts) || 0))) return toast("Miqdor noto'g'ri yoki bon yetmaydi");
+            const r = await rpc("shisha_answer", { p_id: q.id, p_yes: yes, p_amount: n }); if (!r.data) return;
+            box.close(); if (yes && sum) spend(n);
+            if (yes && q.kind === "invite" && window.ShishaOnline) window.ShishaOnline.switchTable(q.table);
+        };
+        mk(box, "button", gold, q.kind === "bon" ? "Ha, beraman" : q.kind === "invite" ? "Yoniga borish" : "Qabul qilish").onclick = () => answer(true);
+        mk(box, "button", css, q.kind === "love" ? "Rad etish" : "Yo'q").onclick = () => answer(false);
+    }
+    let kicks = [];
+    async function poll() {
+        if (document.hidden || !window.__SHISHA_AUTH_KEY) return;
+        const r = await rpc("shisha_inbox"); (r.data || []).forEach(ask);
+        const k = await rpc("shisha_kicks_here"); kicks = (k.data || []).map(x => Object.assign(x, { end: Date.now() + x.left * 1000 }));
+    }
+    setTimeout(poll, 6000); setInterval(poll, 6000);
+    // tepish: har kimga to'liq ko'rinadigan oyna, 30 soniya
+    setInterval(() => {
+        const live = kicks.filter(k => k.end > Date.now());
+        kicks.filter(k => k.end <= Date.now() && Number(k.id) === Number(me().pid)).forEach(() => { if (window.ShishaOnline) window.ShishaOnline.switchTable(1 + Math.floor(Math.random() * 600)); toast("Sizni stoldan chiqarishdi"); });
+        kicks = live;
+        let bar = document.getElementById("kick-bar");
+        if (!live.length) { if (bar) bar.remove(); return; }
+        if (!bar) { bar = mk(document.body, "div", "position:fixed;left:8px;right:8px;top:56px;z-index:9400"); bar.id = "kick-bar"; }
+        bar.textContent = "";
+        live.forEach(k => { const row = mk(bar, "div", "display:flex;align-items:center;gap:8px;background:#fff;color:#3b2f55;border:2px solid #e11d48;border-radius:18px;padding:8px 10px;margin-bottom:6px;font-weight:800;font-size:13px");
+            mk(row, "span", "flex:1", `🥾 ${k.name} chiqarilyapti · ${Math.ceil((k.end - Date.now()) / 1000)} s`);
+            mk(row, "button", "background:#22c55e;color:#fff;border-radius:12px;padding:7px 10px;font-weight:900", `Qoldirish ${k.price} ♥️`).onclick = async () => { if (await S.pay("shisha_kick", { p_target: k.id, p_save: true }, k.price)) { kicks = kicks.filter(x => x !== k); bar.textContent = ""; } };
+        });
+    }, 1000);
 })();
