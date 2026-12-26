@@ -21563,7 +21563,7 @@ if (document.readyState === "loading") {
         };
         const gifts = [["hearts", "❤️ Bon berish"], ["music", "🎵 Musiqa berish"], ["smile", "😊 Smayl berish"], ["uxaj", "💞 Uxaj berish"], ["kiss", "💋 O'pish berish"]].map(k => [k[1], () => giveWindow(k[0], k[1].replace(" berish", ""), pid)]);
         const X = window.adminExtra(win, el, field, tile);
-        group(pid ? "👤 O'yinchi ID " + pid : "👤 O'yinchi (ID orqali)", [["🎁 Berish va ID o'zgartirish", () => X.give(pid)]].concat([["📜 Bon tarixi", () => X.history(pid)], ["🚫 Ban / bandan chiqarish", () => X.ban(pid)]], pid ? [["✏️ Profilini tahrirlash", () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.openAdminEditProfileModal(pid); }]] : []));
+        group(pid ? "👤 O'yinchi ID " + pid : "👤 O'yinchi (ID orqali)", [["🎁 Berish va ID o'zgartirish", () => X.give(pid)]].concat([["📜 Bon tarixi", () => X.history(pid)], ["🚫 Ban / bandan chiqarish", () => X.ban(pid)]], pid ? [["🛡 Moder qilish / olish", async () => { const on = window.confirm("Moder qilinsinmi? (Bekor = moderlikni olish)"); const r = await window.sb.rpc("shisha_set_role", { p_auth_key: window.__SHISHA_AUTH_KEY, p_player_id: pid, p_moder: on }); if (window.showToast) showToast(r.error ? "Xato: " + r.error.message : "Saqlandi"); }], ["✏️ Profilini tahrirlash", () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.openAdminEditProfileModal(pid); }]] : []));
         group("📢 E'lon va yangilik", [["📢 E'lon yuborish", open("broadcast")], ["📰 Yangilik va qoidalar", open("content")]]);
         group("⛔ Banlanganlar ro'yxati", [["Ro'yxatni ochish", () => X.banned()]]);
         group("🎁 Sovg'a va smayllar", [["➕ Yuklash / o'chirish", () => window.itemsWindow(win, el, field, tile)]]);
@@ -21677,12 +21677,12 @@ if (document.readyState === "loading") {
         rec.stsMetrics = rec.stsMetrics || {}; rec.stsMetrics.music = (Number(rec.stsMetrics.music) || 0) + 1;
         if (window.ShishaOnline && Number(rec.pid) > 0) window.ShishaOnline.recordStat(rec.pid, "music");
     };
-    const TABS = [["kiss", "💋", "O'pish"], ["music", "🎵", "Musiqa"], ["smile", "😊", "Smayl"], ["uxaj", "💞", "Uxaj"]];
+    const TABS = [["kiss", "💋", "O'pish"], ["music", "🎵", "Musiqa"], ["smile", "😊", "Smayl"], ["uxaj", "💞", "Uxaj"], ["spent", "❤️", "Sarflangan"], ["online", "⏱", "Faollik"]];
     let tab = "kiss";
     const make = (p, css, txt) => { const e = p.appendChild(document.createElement("div")); e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
     window.renderRatingModalBody = async function (body) {
         body.textContent = "";
-        const bar = make(body, "display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px");
+        const bar = make(body, "display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px");
         TABS.forEach(t => { const b = bar.appendChild(document.createElement("button")); b.type = "button"; b.textContent = t[1] + " " + t[2];
             b.style.cssText = "padding:10px 2px;border-radius:16px;font-size:11px;font-weight:800;background:" + (t[0] === tab ? "#ffd1e3" : "#fff"); b.onclick = () => { tab = t[0]; window.renderRatingModalBody(body); }; });
         const list = make(body, "", "Yuklanmoqda…");
@@ -21695,7 +21695,7 @@ if (document.readyState === "loading") {
             const av = make(row, "width:42px;height:42px;border-radius:50%;background:#eee5ff center/cover;display:flex;align-items:center;justify-content:center", "");
             if (/^(https:|data:image\/)/.test(p.avatar || "")) av.style.backgroundImage = `url("${p.avatar.replace(/["\\]/g, "")}")`; else av.textContent = "🙂";
             make(row, "flex:1;min-width:0;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis", p.name);
-            make(row, "font-weight:900", String(p.value).replace(/\B(?=(\d{3})+(?!\d))/g, " "));
+            make(row, "font-weight:900", want === "online" ? window.fmtOnline(p.value) : String(p.value).replace(/\B(?=(\d{3})+(?!\d))/g, " "));
         });
     };
     // Bon bo'limi: hashamatli qora-oltin ko'rinish
@@ -22053,4 +22053,126 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         ev.stopPropagation(); ev.preventDefault();
         if (window.showToast) showToast(`Kuting: ${left()} soniya`);
     }, true);
+})();
+
+
+;/* ===== profil (chizma bo'yicha), faol vaqt va sarflangan bon ===== */
+(function () {
+    const mk = (p, tag, css, txt) => { const e = p.appendChild(document.createElement(tag)); e.style.cssText = css || ""; if (txt !== undefined) e.textContent = txt; return e; };
+    const q = id => document.getElementById(id);
+    const text = id => ((q(id) || {}).textContent || "").trim();
+    const shown = e => e && getComputedStyle(e).display !== "none" && !e.classList.contains("hidden");
+    const me = () => (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser) || null;
+    const num = v => String(v || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    window.fmtOnline = sec => { const m = Math.floor((Number(sec) || 0) / 60), h = Math.floor(m / 60), d = Math.floor(h / 24), y = Math.floor(d / 365);
+        return y ? `${y} yil ${d % 365} kun` : d ? `${d} kun ${h % 24} s` : h ? `${h} s ${m % 60} d` : `${m} daq`; };
+    // o'yin ochiq turgan vaqt va sarflangan bon serverga yoziladi
+    const started = Date.now(); let prev, pending = 0;
+    setInterval(() => { const u = me(); if (!u) return; const h = Number(u.hearts) || 0; if (prev !== undefined && h < prev && Date.now() - started > 25000) pending += prev - h; prev = h; }, 1000);
+    const tick = async () => {
+        if (document.hidden || !window.sb || !window.__SHISHA_AUTH_KEY) return;
+        const n = pending; pending = 0;
+        const r = await window.sb.rpc("shisha_tick", { p_auth_key: window.__SHISHA_AUTH_KEY, p_spent: n });
+        if (r.error) pending += n;
+    };
+    setTimeout(tick, 8000); setInterval(tick, 60000);
+
+    let box = null, sig = "", data = null, dataFor = "", at = 0;
+    const drop = () => { if (box) box.remove(); box = null; sig = ""; };
+    async function load(id, name) {
+        const key = id + "|" + name;
+        if (dataFor === key && Date.now() - at < 6000) return;
+        if (dataFor !== key) data = null;
+        dataFor = key; at = Date.now();
+        if (!window.sb) return;
+        const r = await window.sb.rpc("shisha_profile_stats", { p_player_id: id, p_name: name });
+        if (!r.error && dataFor === key) data = r.data;
+    }
+    function sync() {
+        const modal = q("profile-modal");
+        if (!modal || !shown(modal)) { drop(); dataFor = ""; return; }
+        const img = q("modal-banner-img"), meta = modal.querySelector(".profile-banner-bottom-meta");
+        const uxaj = modal.querySelector(".uxaj-outer-box"), all = Array.from(modal.querySelectorAll("button"));
+        const actions = Array.from(modal.querySelectorAll(".grid-cols-5 > button, .profile-top-tabs > button")).filter(shown);
+        const nick = meta && meta.firstElementChild;
+        const name = (typeof GAME_STATE !== "undefined" && GAME_STATE.activeProfileName) || (nick ? nick.textContent.trim().replace(/^\S+\s/, "") : "");
+        const id = Number(text("modal-player-id").replace(/\D/g, "")) || 0;
+        load(id, name);
+        const d = data || {};
+        const next = [img && img.src, nick && nick.innerHTML, uxaj && uxaj.textContent, actions.map(a => a.textContent).join(), JSON.stringify(data), text("modal-quote"), modal.textContent.length].join("|");
+        if (box && next === sig) return;
+        const scroll = box ? box.firstElementChild.scrollTop : 0;
+        if (box) box.remove();
+        sig = next;
+        box = mk(document.body, "div", `position:fixed;inset:0;z-index:${(Number(getComputedStyle(modal).zIndex) || 50) + 1};background:rgba(20,8,35,.7);display:flex;align-items:center;justify-content:center;padding:8px`);
+        box.id = "pf2";
+        const closeBtn = all.find(b => /^[✕×]$/.test(b.textContent.trim()));
+        const close = () => { drop(); if (closeBtn) closeBtn.click(); else modal.classList.add("hidden"); };
+        box.onclick = e => { if (e.target === box) close(); };
+        const card = mk(box, "div", "width:100%;max-width:390px;max-height:95dvh;overflow-y:auto;background:linear-gradient(#fff7fb,#eef2ff);color:#3b2f55;border:3px solid #f0c85a;border-radius:28px;padding-bottom:10px");
+        const photo = mk(card, "div", "position:relative;height:46dvh;background:#6a5acd center/cover no-repeat;color:#fff;text-align:center");
+        if (img && img.src) photo.style.backgroundImage = `url("${img.src.replace(/["\\]/g, "")}")`;
+        const wrap = modal.querySelector(".profile-banner-frame-wrap");
+        if (wrap) Array.from(wrap.classList).filter(c => c.startsWith("bf-") && c !== "bf-none").forEach(c => photo.classList.add(c));
+        const tag = (css, txt) => mk(photo, "span", "position:absolute;padding:5px 12px;border-radius:14px;font-weight:900;font-size:13px;" + css, txt);
+        if (shown(q("modal-vip-badge"))) tag("left:10px;top:10px;background:#f59e0b", "👑 VIP");
+        if (shown(q("modal-top-badge"))) tag("left:10px;top:45px;background:#ec4899", "🔥 TOP");
+        if (d.role === "moder") tag("right:54px;top:10px;background:#2563eb", "🛡 Moder");
+        mk(photo, "button", "position:absolute;right:9px;top:8px;width:34px;height:34px;border-radius:14px;background:#fff;color:#333;font-weight:900", "✕").onclick = close;
+        const bottom = mk(photo, "div", "position:absolute;left:0;right:0;bottom:0;padding:30px 8px 8px;background:linear-gradient(transparent,rgba(20,8,40,.75));font-weight:800");
+        const nk = mk(bottom, "div", "font-size:19px"); if (nick) nk.appendChild(nick.cloneNode(true)); else nk.textContent = name;
+        mk(bottom, "div", "font-size:13px;margin-top:4px", "🌍 " + text("modal-country").replace(/^[^\p{L}]+/u, ""));
+        const row = mk(bottom, "div", "display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;gap:4px");
+        const chip = t => mk(row, "span", "background:rgba(255,255,255,.22);padding:5px 9px;border-radius:12px", t);
+        chip("id." + (d.id || id || "—")); chip(text("modal-level") || "Level: 1"); chip(text("modal-age").replace(/^[^\d]+/, "") || "—");
+        const frameBtn = all.find(b => /Ramka/.test(b.textContent) && !b.closest(".grid-cols-5"));
+        if (frameBtn) mk(row, "button", "background:linear-gradient(90deg,#ec4899,#38bdf8);color:#fff;padding:5px 10px;border-radius:12px;font-weight:800", "💎 Ramka").onclick = () => frameBtn.click();
+        const soft = "margin:8px 9px 0;background:#fff;border-radius:18px;box-shadow:0 3px 12px rgba(110,80,170,.16)";
+        const bio = Array.from(modal.querySelectorAll(".modal-scroll > div")).find(x => /BIO/.test(x.textContent));
+        const sts = mk(card, "button", "display:flex;justify-content:space-between;gap:8px;width:calc(100% - 18px);padding:11px 13px;text-align:left;" + soft);
+        mk(sts, "span", "min-width:0;word-break:break-word", "STS: " + text("modal-quote").replace(/^["“]|["”]$/g, ""));
+        const pen = bio && bio.querySelector("button"); if (pen && shown(pen)) { mk(sts, "span", "", "✏️"); sts.onclick = () => pen.click(); }
+        const two = () => mk(card, "div", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 9px 0");
+        const grid = two(), val = (k, idm) => data && d[k] !== undefined ? num(d[k]) : text(idm) || "0";
+        const rank = (p, r) => { if (!r) return; const l = mk(p, "div", "font-size:12px;font-weight:700", "O'rin "); mk(l, "span", "background:#fff;border:1.5px solid #f0c85a;border-radius:7px;padding:0 9px", r); };
+        [["💋", val("kiss", "modal-stat-kiss-count"), d.r_kiss, "#ffe3ea"], ["🎵", val("music", "modal-stat-music-count"), d.r_music, "#dff3ff"], ["😊", val("smile", "modal-stat-smile-count"), d.r_smile, "#fff1cc"], ["💞", val("uxaj", "modal-stat-kick-count"), d.r_uxaj, "#eee5ff"],
+         ["⏱", window.fmtOnline(d.online), d.r_online, "#def7e8"], ["❤️", num(d.spent), d.r_spent, "#ffe0e0"]].forEach(c => {
+            const b = mk(grid, "button", `display:flex;gap:9px;align-items:center;text-align:left;border-radius:18px;padding:9px 11px;background:${c[3]};box-shadow:0 3px 10px rgba(110,80,170,.14)`);
+            mk(b, "span", "font-size:27px", c[0]); const v = mk(b, "div", ""); mk(v, "div", "font-size:16px;font-weight:900", c[1]); rank(v, c[2]);
+            b.onclick = () => { if (typeof openNavModal === "function") openNavModal("rating"); };
+        });
+        const gold = "background:linear-gradient(135deg,#fff1b8,#f5c542);border-radius:16px;padding:11px;font-weight:900;text-align:center";
+        const inUxaj = re => uxaj && Array.from(uxaj.querySelectorAll("button")).find(b => shown(b) && re.test(b.textContent));
+        const locks = [inUxaj(/uxaj/i), inUxaj(/pish/i)].filter(Boolean);
+        if (locks.length) { const l = two(); locks.forEach(o => mk(l, "button", gold, o.textContent.trim()).onclick = () => o.click()); }
+        if (data && d.id) {
+            const love = mk(card, "div", "display:flex;gap:14px;align-items:center;padding:11px 13px;" + soft);
+            const ph = mk(love, "div", "width:108px;height:108px;flex-shrink:0;border-radius:16px;border:3px solid #f0c85a;background:#f6d5e6 center/cover;display:flex;align-items:center;justify-content:center;font-size:44px");
+            if (/^(https:|data:image\/)/.test(d.love_avatar || "")) ph.style.backgroundImage = `url("${d.love_avatar.replace(/["\\]/g, "")}")`; else ph.textContent = "🤍";
+            const col = mk(love, "div", "flex:1;min-width:0;text-align:center");
+            mk(col, "div", "font-weight:900;font-size:17px;overflow:hidden;text-overflow:ellipsis", d.love_name || "Hozircha egasi yo'q");
+            mk(col, "div", "font-size:21px;font-weight:900;color:#e11d6b", "I LOVE ♥");
+            const own = me() && Number(me().pid) === Number(d.id), price = Number(d.love || 0) + 1;
+            const b = mk(col, "button", gold + ";width:100%;padding:7px", own ? num(d.love) : `${num(d.love)} · olish ${num(price)} ♥️`);
+            if (!own) b.onclick = async () => {
+                const u = me(); if (!u || (Number(u.hearts) || 0) < price) return window.showToast && showToast(price + " ♥️ kerak");
+                if (!window.confirm(price + " ♥️ ga I LOVE olasizmi?")) return;
+                const r = await window.sb.rpc("shisha_take_love", { p_auth_key: window.__SHISHA_AUTH_KEY, p_target: d.id, p_price: price });
+                if (r.error || !r.data) return window.showToast && showToast(r.error ? "Xato: " + r.error.message : "Narx o'zgardi, qayta urinib ko'ring");
+                u.hearts -= price; if (window.syncBalanceUI) window.syncBalanceUI(); if (window.scheduleSaveState) window.scheduleSaveState(); at = 0;
+            };
+            rank(col, d.r_love);
+        }
+        const foot = mk(card, "div", "display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 9px 0");
+        const colors = ["#dbeafe", "#ede9fe", "#fee2e2", "#ffe4e6", "#e2e8f0", "#fef3c7", "#dcfce7", "#fde68a"];
+        actions.forEach((o, i) => {
+            const label = o.textContent.replace(/\s+/g, " ").trim(), icon = (label.match(/\p{Extended_Pictographic}\uFE0F?/u) || ["•"])[0];
+            const item = mk(foot, "button", "background:#fff;border-radius:16px;padding:8px 2px;font-size:11px;font-weight:800;box-shadow:0 3px 10px rgba(110,80,170,.14)");
+            mk(item, "div", `width:40px;height:40px;margin:0 auto 3px;border-radius:50%;background:${colors[i % 8]};display:flex;align-items:center;justify-content:center;font-size:20px`, icon);
+            mk(item, "div", "", label.replace(/\p{Extended_Pictographic}\uFE0F?/gu, "").trim());
+            item.onclick = () => o.click();
+        });
+        card.scrollTop = scroll;
+    }
+    setInterval(sync, 300);
 })();
