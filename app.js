@@ -18112,7 +18112,7 @@ if (document.readyState === "loading") {
     const BO_CONFIG = {
         AUTO_SPIN_ENABLED: true,    // Navbat kelganda butelka o'zi aylanishini yoqish
         AUTO_SPIN_SECONDS: 10,      // Necha soniyada o'zi aylanishi
-        WAIT_SECONDS: 10,           // O'rtada tanlov kutish vaqti (soniya)
+        WAIT_SECONDS: 12,           // O'rtada tanlov kutish vaqti (soniya)
         SPIN_DURATION_MS: 3950,     // Butelka aylanish davomiyligi (CSS 3.85s ga mos)
         PRE_CHOICE_HOLD_MS: 480,    // Strelka kimga tushganini ko'rsatib turish vaqti
         MOVE_TO_CENTER_MS: 400,     // O'rtaga chiqish va joyiga qaytish tezligi
@@ -18706,6 +18706,7 @@ if (document.readyState === "loading") {
     function syncChoiceArrows(topMode, botMode) {
         const stage = boState.stageEl;
         if (!stage) return;
+        stage.dataset.top = topMode || "hidden"; stage.dataset.bot = botMode || "hidden";
         const panel = stage.querySelector(".bo-panel");
         const topHolder = document.getElementById("bo-arc-top-holder");
         const botHolder = document.getElementById("bo-arc-bot-holder");
@@ -21357,7 +21358,7 @@ if (document.readyState === "loading") {
     const worn = {};
     const $ = (t, css, txt) => { const e = document.createElement(t); e.style.cssText = css; if (txt) e.textContent = txt; return e; };
     const me = () => (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser) || {};
-    const card = name => Array.from(document.querySelectorAll(".seat-card")).find(c => c.dataset.name === name);
+    const card = name => Array.from(document.querySelectorAll(".bo-pair-card .seat-card")).concat(Array.from(document.querySelectorAll(".seat-card"))).find(c => c.dataset.name === name);
     let actx;
     function sound(gift) {
         try {
@@ -21862,8 +21863,6 @@ if (document.readyState === "loading") {
     const st = document.createElement("style");
     st.textContent = `html body .bo-choice-title{display:none!important}
 html body .bo-pair-row{position:relative!important;display:flex!important;justify-content:center!important;align-items:flex-start!important;gap:2px!important;padding:30px 0 4px!important}
-html body .bo-pair-row::before{content:"";position:absolute;left:50%;top:0;width:150px;height:34px;transform:translateX(-50%);background:${arrow(false)} center/contain no-repeat;z-index:5}
-html body .bo-pair-row::after{content:"";position:absolute;left:50%;top:104px;width:150px;height:34px;transform:translateX(-50%);background:${arrow(true)} center/contain no-repeat;z-index:5}
 html body .bo-pair-card{padding:0!important;min-width:0!important;width:88px!important;gap:30px!important}
 html body .bo-pair-avatar{width:82px!important;height:82px!important;border-radius:8px!important}
 html body .bo-pair-mid{position:absolute!important;left:50%!important;top:71px!important;transform:translate(-50%,-50%)!important;z-index:6}
@@ -22283,4 +22282,50 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
             mk(row, "button", "background:#22c55e;color:#fff;border-radius:12px;padding:7px 10px;font-weight:900", `Qoldirish ${k.price} ♥️`).onclick = async () => { if (await S.pay("shisha_kick", { p_target: k.id, p_save: true }, k.price)) { kicks = kicks.filter(x => x !== k); bar.textContent = ""; } };
         });
     }, 1000);
+})();
+
+;/* ===== o'rtaga stoldagi rasmning o'zi chiqadi, joyi bo'sh turadi ===== */
+(function () {
+    setInterval(() => {
+        const cards = Array.from(document.querySelectorAll(".bo-pair-card")).filter(c => c.getBoundingClientRect().height > 0);
+        const seats = Array.from(document.querySelectorAll(".seat-card")).filter(c => !c.closest(".bo-pair-card"));
+        const used = [];
+        cards.forEach(pc => {
+            const label = ((pc.querySelector(".bo-pair-name") || {}).textContent || "").trim();
+            // eng uzun mos kelgan nom: o'xshash niklar adashmasin
+            const seat = seats.filter(c => c.dataset.name && !used.includes(c) && label.includes(c.dataset.name)).sort((a, b) => b.dataset.name.length - a.dataset.name.length)[0];
+            if (!seat) return;
+            used.push(seat);
+            const sig = seat.dataset.name + seat.innerHTML.length;
+            let copy = pc.querySelector(":scope > .seat-card");
+            if (copy && copy.dataset.sig === sig) return;
+            if (copy) copy.remove();
+            copy = seat.cloneNode(true);
+            copy.removeAttribute("id"); copy.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+            copy.classList.add("bo-copy"); copy.dataset.sig = sig; copy.style.visibility = "visible";
+            pc.classList.add("bo-has-copy"); pc.insertBefore(copy, pc.firstChild);
+        });
+        seats.forEach(c => { const v = used.includes(c) ? "hidden" : ""; if (c.style.visibility !== v) c.style.visibility = v; });
+    }, 150);
+    const st = document.createElement("style");
+    st.textContent = `html body .bo-has-copy>:not(.seat-card){display:none!important}
+html body .bo-pair-card.bo-has-copy{width:96px!important;min-height:112px;align-items:center;gap:0!important}
+html body .bo-pair-card .seat-card.bo-copy{transform:scale(1.35)!important;transform-origin:top center;margin:0 auto 30px!important;overflow:visible!important}
+html body .bo-actions-row{margin-top:10px!important;gap:18px!important}`;
+    setTimeout(() => document.head.appendChild(st), 0);
+})();
+
+;/* ===== o'pish strelkalari: bosilmaguncha yo'q; yashil = o'pdi, qizil = rad ===== */
+(function () {
+    const arrow = (bottom, red) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='150' height='46' viewBox='0 0 150 46'><g ${bottom ? "transform='rotate(180 75 23)'" : ""}><path d='M14 40 Q75 -4 130 34' fill='none' stroke='#fff' stroke-width='11' stroke-linecap='round'/><path d='M14 40 Q75 -4 130 34' fill='none' stroke='${red ? "#ef233c" : "#7ac943"}' stroke-width='7' stroke-linecap='round'/><path d='M141 43 L117 39 L134 21Z' fill='${red ? "#ef233c" : "#7ac943"}' stroke='#fff' stroke-width='2'/><circle cx='74' cy='17' r='13' fill='${red ? "#ef233c" : "#7ac943"}' stroke='#fff' stroke-width='2'/><g ${bottom ? "transform='rotate(180 74 17)'" : ""}><text x='74' y='23' font-size='15' text-anchor='middle' fill='#fff'>${red ? "✕" : "💋"}</text></g></g></svg>`)}")`;
+    let css = `html body .bo-pair-row{position:relative!important;gap:6px!important;padding:34px 0 4px!important}
+html body .bo-pair-row::before,html body .bo-pair-row::after{content:"";position:absolute;left:50%;width:150px;height:46px;transform:translateX(-50%);z-index:8;pointer-events:none;background:none}
+html body .bo-pair-row::before{top:2px}
+html body .bo-pair-row::after{top:96px}
+html body .bo-pair-mid{top:14px!important;z-index:9}
+html body #bo-arc-top-holder,html body #bo-arc-bot-holder{display:none!important}`;
+    [["top", "before", false], ["bot", "after", true]].forEach(a => {
+        ["kiss", "pending", "refuse"].forEach(mode => { css += `html body [data-${a[0]}="${mode}"] .bo-pair-row::${a[1]}{background:${arrow(a[2], mode === "refuse")} center/contain no-repeat!important}`; });
+    });
+    setTimeout(() => { const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); }, 100);
 })();
