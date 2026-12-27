@@ -4965,6 +4965,7 @@ if (typeof window !== "undefined") {
   }
 
   function renderLentaModalBody(bodyEl, keepOpenState) {
+    if (window.renderLentaModalBody && window.renderLentaModalBody !== renderLentaModalBody) return window.renderLentaModalBody(bodyEl);
     if (!bodyEl) return;
     injectLentaStyles();
 
@@ -18119,7 +18120,7 @@ if (document.readyState === "loading") {
         RESULT_HOLD_MS: 850,        // Natija ko'rinib turish vaqti
         SPIN_FULL_TURNS: 5,         // To'liq aylanishlar soni
         STRICT_OWN_TURN: false,     // Supabase ulanganda true qiling (faqat navbat egasi aylantiradi)
-        MULTIPLAYER_MODE: false,    // Supabase ulanganda true qiling (ikkala o'yinchi ham bosishini kutadi)
+        MULTIPLAYER_MODE: true,    // Supabase ulanganda true qiling (ikkala o'yinchi ham bosishini kutadi)
         CHOICE_TITLE: "Tanlovingiz",
         BTN_REFUSE: "Rad qilish",
         BTN_KISS: "O'pish"
@@ -19327,9 +19328,17 @@ if (document.readyState === "loading") {
             resolveChoice(choice);
             return;
         }
-        const myId = getMyPlayerId();
-        window.boSetPlayerChoice(myId, choice);
+        const name = (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser && GAME_STATE.currentUser.name) || "";
+        if (window.boRemoteChoice(name, choice) && window.__fxSend) window.__fxSend({ kind: "choice", name: name, choice: choice });
     }
+
+    window.boRemoteChoice = function (name, choice) {
+        if (!boState.isChoiceOpen || boState.resolving) return false;
+        const who = [boState.spinner, boState.target].find(p => p && p.name === name);
+        if (!who) return false;
+        window.boSetPlayerChoice(who.id, choice);
+        return true;
+    };
 
     window.boSetPlayerChoice = function (playerId, choice) {
         if (!boState.isChoiceOpen || boState.resolving) return;
@@ -21390,6 +21399,11 @@ if (document.readyState === "loading") {
         }
     }
     window.__fxShow = function (p) {
+        if (p.kind === "choice") {
+            // oyna bu telefonda biroz kech ochilishi mumkin
+            let n = 0; const go = () => { if (!(window.boRemoteChoice && window.boRemoteChoice(p.name, p.choice)) && n++ < 20) setTimeout(go, 300); }; go();
+            return;
+        }
         if (p.kind === "smile" && !p.ready && !String(p.e).startsWith("data:")) {
             const pre = new Image();
             pre.onload = pre.onerror = () => window.__fxShow(Object.assign({}, p, { ready: true }));
@@ -22131,7 +22145,14 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         const bio = Array.from(modal.querySelectorAll(".modal-scroll > div")).find(x => /BIO/.test(x.textContent));
         const sts = mk(card, "button", "display:flex;justify-content:space-between;gap:8px;width:calc(100% - 18px);padding:11px 13px;text-align:left;" + soft);
         mk(sts, "span", "min-width:0;word-break:break-word", "STS: " + text("modal-quote").replace(/^["“]|["”]$/g, ""));
-        const pen = bio && bio.querySelector("button"); if (own && pen && shown(pen)) { mk(sts, "span", "", "✏️"); sts.onclick = () => pen.click(); }
+        const pen = bio && bio.querySelector("button"); if (own && pen && shown(pen)) { mk(sts, "span", "", "✏️"); sts.onclick = () => {
+            const v = window.prompt("Statusingiz (100 ta harfgacha):", text("modal-quote").replace(/^["“]|["”]$/g, ""));
+            if (v === null) return;
+            pen.click();
+            const input = modal.querySelector("textarea, input[maxlength='100']"), save = Array.from(modal.querySelectorAll("button")).find(b => /Saqlash/.test(b.textContent));
+            if (!input || !save) return window.showToast && showToast("Status saqlanmadi");
+            input.value = v.slice(0, 100); input.dispatchEvent(new Event("input", { bubbles: true })); save.click(); sig = "";
+        }; }
         const two = () => mk(card, "div", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 9px 0");
         const grid = two(), val = (k, idm) => data && d[k] !== undefined ? num(d[k]) : text(idm) || "0";
         const glow = r => r === 1 ? "background:linear-gradient(135deg,#fff3a6,#ffb800);border:2px solid #ff9d00;box-shadow:0 0 12px 3px #ffc400;font-weight:900;font-size:15px" : r === 2 ? "background:linear-gradient(135deg,#fff,#c9d6ea);border:2px solid #8ea6c8;box-shadow:0 0 9px 2px #b4c8e8;font-weight:900" : r === 3 ? "background:linear-gradient(135deg,#ffe3c8,#e59a5c);border:2px solid #c8743a;box-shadow:0 0 7px 1px #e59a5c" : "background:#fff;border:1.5px solid #f0c85a";
@@ -22195,6 +22216,9 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         card.scrollTop = scroll;
     }
     setInterval(sync, 300);
+    const old = q("profile-modal");
+    if (old) new MutationObserver(sync).observe(old, { attributes: true, attributeFilter: ["class", "style"] });
+    const st = document.createElement("style"); st.textContent = "html body #profile-modal{opacity:0!important}"; document.head.appendChild(st);
 })();
 
 ;/* ===== do'stlar, xabar, bon so'rash, chaqirish, tepish ===== */
@@ -22296,14 +22320,17 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
             const seat = seats.filter(c => c.dataset.name && !used.includes(c) && label.includes(c.dataset.name)).sort((a, b) => b.dataset.name.length - a.dataset.name.length)[0];
             if (!seat) return;
             used.push(seat);
-            const sig = seat.dataset.name + seat.innerHTML.length;
+            const sig = seat.dataset.name + Array.from(seat.querySelectorAll("img,[class*=tf-],[class*=fx-]")).map(e => e.getAttribute("src") || e.className + (e.dataset.v || "")).join();
             let copy = pc.querySelector(":scope > .seat-card");
             if (copy && copy.dataset.sig === sig) return;
+            const first = !copy;
             if (copy) copy.remove();
+            const from = seat.getBoundingClientRect();
             copy = seat.cloneNode(true);
             copy.removeAttribute("id"); copy.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
             copy.classList.add("bo-copy"); copy.dataset.sig = sig; copy.style.visibility = "visible";
             pc.classList.add("bo-has-copy"); pc.insertBefore(copy, pc.firstChild);
+            if (first && copy.animate) { const to = copy.getBoundingClientRect(); copy.animate([{ translate: `${from.left + from.width / 2 - to.left - to.width / 2}px ${from.top - to.top}px` }, { translate: "0px 0px" }], { duration: 450, easing: "cubic-bezier(.2,.9,.3,1.1)" }); }
         });
         seats.forEach(c => { const v = used.includes(c) ? "hidden" : ""; if (c.style.visibility !== v) c.style.visibility = v; });
     }, 150);
@@ -22328,4 +22355,13 @@ html body #bo-arc-top-holder,html body #bo-arc-bot-holder{display:none!important
         ["kiss", "pending", "refuse"].forEach(mode => { css += `html body [data-${a[0]}="${mode}"] .bo-pair-row::${a[1]}{background:${arrow(a[2], mode === "refuse")} center/contain no-repeat!important}`; });
     });
     setTimeout(() => { const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); }, 100);
+})();
+
+;(function () {
+    setTimeout(() => { const st = document.createElement("style"); st.textContent = `html body .bo-choice-title{display:block!important;text-align:center;color:#fff!important;font-size:15px!important;font-weight:600!important;text-shadow:0 1px 3px rgba(0,0,0,.45);background:none!important}
+html body .bo-pair-mid{top:62px!important;background:none!important;border:0!important;box-shadow:none!important}
+html body .bo-pair-mid *{background:none!important;border:0!important;color:#fff!important;font-size:30px!important;font-weight:500!important;text-shadow:0 1px 5px rgba(0,0,0,.6)}
+html body .bo-actions-row .bo-btn{border-radius:5px!important;width:104px;padding:10px 0!important;font-weight:500!important;border:0!important;box-shadow:0 2px 6px rgba(0,0,0,.25)!important}
+html body #bo-btn-refuse{background:#c62f22!important}html body #bo-btn-kiss{background:#8fd13f!important}
+html body #bo-result-note{display:none!important}`; document.head.appendChild(st); }, 200);
 })();
