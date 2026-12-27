@@ -21362,7 +21362,7 @@ if (document.readyState === "loading") {
     // Faqat dumaloq yuzlar (100 tagacha), narxi 2
     const SMILES = Array.from("🙂😄😁😆😅🤣😂🙃😉😊😇🥰😍🤩😘😗😚😋😛😜🤪😝🤑🤗🤭🫢🫣🤫🤔🫡🤐🤨😐😑😶🫥😏😒🙄😬🤥😌😔😪🤤😴😷🤒🤕🤢🤮🤧🥵🥶🥴😵🤯🤠🥳🥸😎🤓🧐😕🫤😟🙁😮😯😲😳🥺🥹😦😨😰😢😭😱😖😓😩🥱😤😡🤬😈").map((e, i) => [e, 2, i < 70 ? 0 : (Math.floor((i - 70) / 10) + 1) * 10]);
     const noto = (ch, ext) => `https://fonts.gstatic.com/s/e/notoemoji/latest/${Array.from(ch).map(c => c.codePointAt(0).toString(16)).filter(h => h !== "fe0f").join("_")}/512.${ext}`;
-    const GIFTS = [["🌹",1],["🍓",1],["🍅",1],["🐸",1],["🐒",1],["🍬",1],["🐥",1],["💋",1],["🍎",1],["☕",2],["🍺",2],["🍹",2],["🎩",2],["👒",2],["🎓",2],["🧸",3],["👑",3],["💍",3],["⌚",3],["💎",3],["❤️",3],["🍾",3],["🎂",3],["💐",5],["🦋",5],["🏆",5],["🚗",9],["🚀",9],["🏰",15],["🦁",20]].map(g => [g[0], g[1], 0]);
+    const GIFTS = [];
     const HATS = "🎩 👒 🎓 👑";
     const worn = {};
     const $ = (t, css, txt) => { const e = document.createElement(t); e.style.cssText = css; if (txt) e.textContent = txt; return e; };
@@ -21386,8 +21386,8 @@ if (document.readyState === "loading") {
             c.style.position = "relative";
             Object.keys(w).forEach(slot => {
                 let e = c.querySelector(".fx-" + slot);
-                if (!e) { e = $("span", "position:absolute;z-index:6;font-size:24px;pointer-events:none;" + (slot === "head" ? "left:-9px;top:-13px;transform:rotate(-20deg)" : slot === "cup" ? "right:-9px;top:40px" : "left:-7px;top:36px")); e.className = "fx-" + slot; c.appendChild(e); }
-                if (e.dataset.v !== w[slot]) { e.dataset.v = w[slot]; window.__fxPaint(e, w[slot], slot === "head" ? 40 : 30); }
+                if (!e) { e = $("span", "position:absolute;z-index:6;font-size:34px;pointer-events:none;" + (slot === "head" ? "left:-9px;top:-13px;transform:rotate(-20deg)" : slot === "cup" ? "right:-9px;top:40px" : "left:-7px;top:36px")); e.className = "fx-" + slot; c.appendChild(e); }
+                if (e.dataset.v !== w[slot]) { e.dataset.v = w[slot]; window.__fxPaint(e, w[slot], slot === "head" ? 48 : 42); }
             });
         });
     }
@@ -21410,13 +21410,15 @@ if (document.readyState === "loading") {
             c.querySelectorAll(".fx-fly").forEach(x => { if (!list.some(t => String(t.born) === x.dataset.b)) x.remove(); });
             list.forEach(t => {
                 if (c.querySelector(`.fx-fly[data-b="${t.born}"]`)) return;
-                const x = $("span", `position:absolute;z-index:6;pointer-events:none;font-size:26px;left:${t.x}%;top:${t.y}%;transform:rotate(${t.r}deg)`);
-                x.className = "fx-fly"; x.dataset.b = String(t.born); window.__fxPaint(x, t.e, 28); c.style.position = "relative"; c.appendChild(x);
+                const x = $("span", `position:absolute;z-index:6;pointer-events:none;font-size:20px;left:${t.x}%;top:${t.y}%;transform:rotate(${t.r}deg)`);
+                x.className = "fx-fly"; x.dataset.b = String(t.born); window.__fxPaint(x, t.e, 22); c.style.position = "relative"; c.appendChild(x);
             });
         });
     }
     setInterval(tidy, 500);
+    window.__fxLand = p => { if (p.slot === "throw") splat(p.to, p.e); else { (worn[p.to] = worn[p.to] || {})[p.slot] = p.e; dress(); } };
     window.__fxShow = function (p) {
+        if (p.kind === "gift" && window.__giftShow) return window.__giftShow(p, card);
         if (p.kind === "choice") {
             // oyna bu telefonda biroz kech ochilishi mumkin
             let n = 0; const go = () => { if (!(window.boRemoteChoice && window.boRemoteChoice(p.name, p.choice)) && n++ < 20) setTimeout(go, 300); }; go();
@@ -21457,7 +21459,7 @@ if (document.readyState === "loading") {
     function send(kind, item, targets) {
         const u = me(), admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin, cost = item[1] * targets.length;
         if (!targets.length) { if (window.showToast) showToast("Hech kim tanlanmadi"); return; }
-        const free = admin && kind !== "smile";
+        const free = false;
         if (!free && (Number(u.hearts) || 0) < cost) {
             const old = document.getElementById("fx-panel"); if (old) old.remove();
             if (window.showToast) showToast("Yurak tugadi — Bon bo'limidan oling");
@@ -21525,10 +21527,19 @@ if (document.readyState === "loading") {
             b.appendChild($("div", "font-size:10px;font-weight:700", locked ? "🔒 " + it[2] + " o'pish" : "❤️ " + it[1]));
             if (it[0].startsWith("data:")) { const im = new Image(40, 40); im.src = it[0]; im.style.cssText = "display:block;margin:0 auto;object-fit:contain"; b.firstChild.replaceWith(im); }
             if ((window.__custom || []).some(c => c.e === it[0] && c.prem)) { b.style.background = "linear-gradient(160deg,#fff0b8,#f5c542)"; b.style.order = "-1"; }
+            b.dataset.cat = ((window.__custom || []).find(c => c.e === it[0]) || {}).cat || "";
             b.onclick = () => { if (!locked) send(kind, it, targets); };
             grid.appendChild(b);
         });
-        box.appendChild(head); box.appendChild(bar); box.appendChild(grid); document.body.appendChild(box);
+        box.appendChild(head); box.appendChild(bar);
+        if (kind !== "smile") {
+            const tabs = box.appendChild($("div", "display:flex;gap:5px;padding:2px 8px;font-size:12px;font-weight:800"));
+            [["", "Hammasi"], ["prem", "💎 Premium"], ["gif", "GIF"], ["anim", "✨ Animatsion"]].forEach(t => {
+                const x = tabs.appendChild($("button", "flex:1;padding:6px 2px;border-radius:10px;background:" + (t[0] ? "#eee" : "#ffd86b"), t[1]));
+                x.onclick = () => { Array.from(tabs.children).forEach(y => { y.style.background = y === x ? "#ffd86b" : "#eee"; }); grid.querySelectorAll("[data-cat]").forEach(g => { g.style.display = !t[0] || g.dataset.cat === t[0] ? "" : "none"; }); };
+            });
+        }
+        box.appendChild(grid); document.body.appendChild(box);
     }
     let timer = null, last = "", lastAt = 0;
     document.addEventListener("click", ev => {
@@ -21685,13 +21696,18 @@ if (document.readyState === "loading") {
     };
     setInterval(() => {
         if (typeof chatMessages === "undefined" || typeof renderChat !== "function") return;
-        const at = m => Date.parse(m.createdAt || m.created_at || "") || m._born;
-        let keep = chatMessages.filter(m => window.__chatKeep(m)).slice(-30);
-        const newest = keep.reduce((t, m) => Math.max(t, at(m)), 0);
-        if (keep.length && Date.now() - newest > 900000) keep = [];
+        let seen = {}; try { seen = JSON.parse(localStorage.getItem("chat_seen") || "{}"); } catch (_) {}
+        const now = Date.now(), next = {};
+        const keep = chatMessages.filter(m => {
+            if (!window.__chatKeep(m)) return false;
+            const k = String(m.id || m.createdAt || m.created_at || "") + "|" + m.sender + "|" + m.text;
+            const t = Math.min(seen[k] || m._born, Date.parse(m.createdAt || m.created_at || "") || m._born); next[k] = t;
+            return now - t < (String(m.text || "").indexOf("🎁") === 0 ? 2000 : 600000);
+        }).slice(-30);
+        try { localStorage.setItem("chat_seen", JSON.stringify(Object.assign({}, Object.keys(seen).slice(-200).reduce((o, k) => { o[k] = seen[k]; return o; }, {}), next))); } catch (_) {}
         const shown = document.querySelectorAll("#chat-list .chat-row-card").length;
         if (keep.length !== chatMessages.length || shown > 30) { chatMessages = keep; renderChat(); }
-    }, 3000);
+    }, 1000);
 })();
 
 ;/* ===== musiqa ochkosi, reyting, Bon bo'limi, aktiv bon sozlamasi ===== */
@@ -22384,4 +22400,83 @@ html body .bo-pair-mid *{background:none!important;border:0!important;color:#fff
 html body .bo-actions-row .bo-btn{border-radius:5px!important;width:104px;padding:10px 0!important;font-weight:500!important;border:0!important;box-shadow:0 2px 6px rgba(0,0,0,.25)!important}
 html body #bo-btn-refuse{background:#c62f22!important}html body #bo-btn-kiss{background:#8fd13f!important}
 html body #bo-result-note{display:none!important}`; document.head.appendChild(st); }, 200);
+})();
+
+;/* ===== sovg'alar: uchish, ovoz, effekt, admin oynasi ===== */
+(function () {
+    const SOUNDS = [["rustle", "📖 Shitirlash"], ["kiss", "💋 O'pich"], ["crown", "👑 Toj"], ["car", "🚗 Mashina"], ["soska", "🍼 So'rg'ich"], ["chicken", "🐔 Tovuq"], ["rooster", "🐓 Xo'roz"], ["goat", "🐐 Echki"], ["cow", "🐄 Mol"], ["donkey", "🫏 Eshak"]];
+    const EFF = [["", "Effektsiz"], ["❤️", "Yurakchalar"], ["✨", "Uchqunlar"], ["🎉", "Konfetti"], ["💋", "O'pichlar"]];
+    // [boshlanish, tugash chastotasi, davomiyligi, kutish, to'lqin]
+    const TONES = { kiss: [[900, 2600, .09, 0, "sine"], [2200, 500, .12, .1, "sine"]], crown: [[1047, 1047, .3, 0], [1319, 1319, .3, .12], [1568, 1568, .3, .24], [2093, 2093, .6, .36]], car: [[60, 190, .9, 0, "sawtooth"], [420, 420, .18, .95, "square"], [420, 420, .3, 1.2, "square"]], soska: [[500, 800, .12, 0], [500, 800, .12, .3], [500, 800, .12, .6]], chicken: [[700, 500, .07, 0, "square"], [700, 500, .07, .14, "square"], [900, 450, .25, .3, "square"]], rooster: [[500, 900, .15, 0, "sawtooth"], [900, 900, .12, .2, "sawtooth"], [1000, 600, .6, .36, "sawtooth"]], goat: [[420, 380, .09, 0, "sawtooth"], [440, 390, .09, .1, "sawtooth"], [430, 370, .09, .2, "sawtooth"], [420, 340, .2, .3, "sawtooth"]], cow: [[160, 120, 1.1, 0, "sawtooth"]], donkey: [[600, 900, .3, 0, "sawtooth"], [300, 180, .5, .32, "sawtooth"], [600, 900, .3, .85, "sawtooth"], [300, 150, .6, 1.17, "sawtooth"]] };
+    let ac;
+    window.giftSound = function (name, data) {
+        let v = 100; try { const x = localStorage.getItem("vol_gift"); if (x !== null) v = Number(x); } catch (_) {}
+        if (!v) return;
+        try {
+            if (data) { const au = new Audio(data); au.volume = v / 100; au.play().catch(() => {}); return; }
+            ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+            const t0 = ac.currentTime, play = (node, gain, at, len) => { const g = ac.createGain(); g.gain.setValueAtTime(.001, t0 + at); g.gain.exponentialRampToValueAtTime(gain * v / 100, t0 + at + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + at + len); node.connect(g); g.connect(ac.destination); node.start(t0 + at); node.stop(t0 + at + len); };
+            if (!TONES[name]) { const buf = ac.createBuffer(1, ac.sampleRate * .35, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.abs(Math.sin(i / 900)); const n = ac.createBufferSource(), f = ac.createBiquadFilter(); n.buffer = buf; f.type = "highpass"; f.frequency.value = 2500; n.connect(f); play(f, .25, 0, .35); n.start(); return; }
+            TONES[name].forEach(n => { const o = ac.createOscillator(); o.type = n[4] || "sine"; o.frequency.setValueAtTime(n[0], t0 + n[3]); o.frequency.exponentialRampToValueAtTime(n[1], t0 + n[3] + n[2]); play(o, n[4] ? .1 : .25, n[3], n[2]); });
+        } catch (_) {}
+    };
+    const mk = (p, tag, css, txt) => { const e = p.appendChild(document.createElement(tag)); e.style.cssText = css || ""; if (txt !== undefined) e.textContent = txt; return e; };
+    const burst = (x, y, ch) => { for (let i = 0; ch && i < 12; i++) { const e = mk(document.body, "span", "position:fixed;left:0;top:0;z-index:9999;pointer-events:none;font-size:18px", ch), a = i * .52; e.animate([{ transform: `translate(${x}px,${y}px) scale(.4)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * 60}px,${y + Math.sin(a) * 60}px) scale(1.2)`, opacity: 0 }], { duration: 900, fill: "forwards" }).onfinish = () => e.remove(); } };
+    window.__giftShow = function (p, card) {
+        const it = (window.__custom || []).find(c => c.e === p.e) || {};
+        const to = card(p.to), from = card(p.from) || to; if (!to) return;
+        if (typeof addChatMessage === "function") addChatMessage({ sender: p.from, text: `🎁 ${p.from} → ${p.to}`, isSystem: true });
+        window.giftSound("rustle");
+        const land = () => window.giftSound(it.snd, it.file);
+        if (it.cat === "anim") {
+            const chat = document.getElementById("chat-list").getBoundingClientRect();
+            const box = mk(document.body, "div", `position:fixed;left:${chat.left}px;top:${chat.top}px;width:${chat.width}px;height:${chat.height}px;z-index:9000;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:120px`);
+            window.__fxPaint(box, p.e, Math.min(chat.height, chat.width) * .85); land(); burst(chat.left + chat.width / 2, chat.top + chat.height / 2, it.fx || "✨");
+            box.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .15 }, { transform: "scale(1.05)", opacity: 1, offset: .9 }, { transform: "scale(1)", opacity: 0 }], { duration: 6000 }).onfinish = () => box.remove();
+            return;
+        }
+        const slot = p.slot || it.slot || "throw", size = slot === "head" ? 48 : slot === "cup" ? 42 : 22;
+        const A = (from.querySelector(".seat-avatar") || from).getBoundingClientRect(), B = (to.querySelector(".seat-avatar") || to).getBoundingClientRect();
+        // har turi o'z joyiga to'g'ri boradi
+        const end = slot === "head" ? [B.left - 14, B.top - 20] : slot === "cup" ? [B.right - size + 10, B.bottom - size + 6] : [B.left + Math.random() * (B.width - size), B.top + Math.random() * (B.height - size)];
+        const start = [A.left + A.width / 2 - size / 2, A.top + A.height / 2 - size / 2];
+        const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:9999;pointer-events:none;font-size:${size - 6}px`);
+        window.__fxPaint(e, p.e, size);
+        const trail = setInterval(() => { const r = e.getBoundingClientRect(); if (it.fx) burst(r.left, r.top, it.fx); }, 1400);
+        e.animate([{ transform: `translate(${start[0]}px,${start[1]}px) scale(.6)` }, { transform: `translate(${(start[0] + end[0]) / 2}px,${(start[1] + end[1]) / 2 - 50}px) scale(1.5) rotate(10deg)` }, { transform: `translate(${end[0]}px,${end[1]}px) scale(1)` }], { duration: 5500, easing: "ease-in-out", fill: "forwards" }).onfinish = () => { clearInterval(trail); e.remove(); window.__fxLand({ to: p.to, e: p.e, slot: slot }); land(); burst(end[0], end[1], it.fx); };
+    };
+    const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+    const picture = async f => { const src = await read(f); if (f.type === "image/gif") { if (f.size > 150000) throw new Error("GIF 150 KB dan kichik bo'lsin"); return src; }
+        return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const k = Math.min(1, 160 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/png")); }; im.onerror = no; im.src = src; }); };
+    window.itemsWindow = async function (win, el, field, tile) {
+        const g = await window.sb.rpc("shisha_get_items"); if (!g.error && Array.isArray(g.data)) window.__custom = g.data;
+        const box = win("🎁 Sovg'alar");
+        const save = async list => { const r = await window.sb.rpc("shisha_set_items", { p_auth_key: window.__SHISHA_AUTH_KEY, p_items: list }); if (window.showToast) showToast(r.error ? "Xato: " + r.error.message : "Saqlandi"); if (!r.error) { window.__custom = list; window.itemsWindow(win, el, field, tile); } };
+        const label = t => mk(box, "div", "font-size:12px;margin-top:6px", t);
+        const pick = opts => { const x = mk(box, "select", field); opts.forEach(o => { mk(x, "option", "", o[1]).value = o[0]; }); return x; };
+        const input = type => { const x = mk(box, "input", field); x.type = type; return x; };
+        label("Rasm / GIF"); const file = input("file"); file.accept = "image/*";
+        label("Narxi (bon)"); const price = input("number");
+        label("Bo'lim"); const cat = pick([["", "Oddiy"], ["prem", "Premium"], ["gif", "GIF"], ["anim", "Animatsion (chatda)"]]);
+        label("Qayerga tushadi"); const slot = pick([["throw", "Rasmga otiladi"], ["head", "Boshga"], ["cup", "Pastki burchak (ichimlik)"]]);
+        label("Ovoz"); const snd = pick(SOUNDS);
+        label("yoki o'z mp3 ovozingiz (80 KB gacha)"); const mp3 = input("file"); mp3.accept = "audio/*";
+        const test = mk(box, "button", tile + ";width:100%;background:#2563eb", "▶ Ovozni eshitish"); test.onclick = async () => window.giftSound(snd.value, mp3.files[0] ? await read(mp3.files[0]) : "");
+        label("Effekt"); const fx = pick(EFF);
+        mk(box, "button", tile + ";width:100%;margin-top:8px;background:#059669", "Qo'shish").onclick = async () => {
+            try {
+                const p = Math.trunc(Number(price.value));
+                if (!file.files[0] || price.value === "" || !(p >= 0)) throw new Error("Rasm va narxni kiriting");
+                if (mp3.files[0] && mp3.files[0].size > 80000) throw new Error("mp3 80 KB dan kichik bo'lsin");
+                await save(window.__custom.concat({ k: "gift", e: await picture(file.files[0]), p: p, cat: cat.value, prem: cat.value === "prem", slot: slot.value, snd: snd.value, file: mp3.files[0] ? await read(mp3.files[0]) : "", fx: fx.value }));
+            } catch (err) { if (window.showToast) showToast(err.message || "Fayl o'qilmadi"); }
+        };
+        window.__custom.forEach((c, i) => {
+            const row = mk(box, "div", "display:flex;align-items:center;gap:6px;margin-top:8px;background:#1e293b;border-radius:12px;padding:8px");
+            window.__fxPaint(mk(row, "span", "width:36px;font-size:26px"), c.e, 34); mk(row, "span", "flex:1;font-size:12px", `${c.p} bon · ${c.cat || "oddiy"}`);
+            const move = d => { const l = window.__custom.slice(), j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; save(l); };
+            [["↑", () => move(-1)], ["↓", () => move(1)], ["🗑", () => window.confirm("O'chirilsinmi?") && save(window.__custom.filter((_, j) => j !== i))]].forEach(a => { mk(row, "button", "padding:6px 10px;border-radius:9px;background:#475569", a[0]).onclick = a[1]; });
+        });
+    };
+    setTimeout(() => { const st = document.createElement("style"); st.textContent = "html body .bo-pair-card .seat-card.bo-copy{transform:none!important;margin:0 auto!important}html body .bo-pair-row{gap:14px!important}"; document.head.appendChild(st); }, 400);
 })();
