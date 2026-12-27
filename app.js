@@ -21387,17 +21387,35 @@ if (document.readyState === "loading") {
             Object.keys(w).forEach(slot => {
                 let e = c.querySelector(".fx-" + slot);
                 if (!e) { e = $("span", "position:absolute;z-index:6;font-size:24px;pointer-events:none;" + (slot === "head" ? "left:-9px;top:-13px;transform:rotate(-20deg)" : slot === "cup" ? "right:-9px;top:40px" : "left:-7px;top:36px")); e.className = "fx-" + slot; c.appendChild(e); }
-                if (e.dataset.v !== w[slot]) { e.dataset.v = w[slot]; window.__fxPaint(e, w[slot], 30); }
+                if (e.dataset.v !== w[slot]) { e.dataset.v = w[slot]; window.__fxPaint(e, w[slot], slot === "head" ? 40 : 30); }
             });
         });
     }
+    const thrown = {}, gone = {};
     function splat(name, e) {
-        const c = card(name); if (!c) return;
-        for (let i = 0; i < 6; i++) {
-            const x = $("span", `position:absolute;z-index:6;pointer-events:none;left:${Math.random() * 75}%;top:${Math.random() * 65}%;transform:rotate(${Math.random() * 60 - 30}deg)`);
-            window.__fxPaint(x, e, 22); c.style.position = "relative"; c.appendChild(x); setTimeout(() => x.remove(), 5000);
-        }
+        (thrown[name] = thrown[name] || []).push({ e: e, x: Math.random() * 62, y: Math.random() * 55, r: Math.random() * 40 - 20, born: Date.now() + Math.random() });
+        dress();
     }
+    // stoldan chiqqan o'yinchining sovg'alari o'chadi; otilganlar vaqti tugasa yo'qoladi
+    function tidy() {
+        const here = new Set(Array.from(document.querySelectorAll(".seat-card")).map(c => c.dataset.name));
+        new Set(Object.keys(worn).concat(Object.keys(thrown))).forEach(n => {
+            if (here.has(n)) delete gone[n];
+            else if (!gone[n]) gone[n] = Date.now();
+            else if (Date.now() - gone[n] > 6000) { delete worn[n]; delete thrown[n]; delete gone[n]; }
+        });
+        Object.keys(thrown).forEach(n => { const list = thrown[n]; thrown[n] = list.filter((t, i) => i === list.length - 1 || Date.now() - t.born < 7000); });
+        document.querySelectorAll(".seat-card").forEach(c => {
+            const list = thrown[c.dataset.name] || [];
+            c.querySelectorAll(".fx-fly").forEach(x => { if (!list.some(t => String(t.born) === x.dataset.b)) x.remove(); });
+            list.forEach(t => {
+                if (c.querySelector(`.fx-fly[data-b="${t.born}"]`)) return;
+                const x = $("span", `position:absolute;z-index:6;pointer-events:none;font-size:26px;left:${t.x}%;top:${t.y}%;transform:rotate(${t.r}deg)`);
+                x.className = "fx-fly"; x.dataset.b = String(t.born); window.__fxPaint(x, t.e, 28); c.style.position = "relative"; c.appendChild(x);
+            });
+        });
+    }
+    setInterval(tidy, 500);
     window.__fxShow = function (p) {
         if (p.kind === "choice") {
             // oyna bu telefonda biroz kech ochilishi mumkin
@@ -21413,7 +21431,7 @@ if (document.readyState === "loading") {
         const to = card(p.to), from = card(p.from) || to; if (!to || !p.e) return;
         const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
         if (p.kind === "gift" && typeof addChatMessage === "function") addChatMessage({ sender: p.from, text: `🎁 ${p.from} → ${p.to}: ${p.e.startsWith("data:") ? "" : p.e} sovg'a`, isSystem: true });
-        const big = p.kind === "smile", n = !big && "🌹🍓💋❤️💐🦋".includes(p.e) ? 9 : 1;
+        const big = p.kind === "smile", n = 1;
         sound(!big);
         for (let i = 0; i < n; i++) {
             const e = $("div", `position:fixed;left:0;top:0;z-index:9999;pointer-events:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:${big ? 36 : 30}px`, p.e);
@@ -21433,7 +21451,7 @@ if (document.readyState === "loading") {
                 : [{ transform: `translate(${a.left + 10}px,${a.top + 10}px) scale(.5)` }, { transform: `translate(${x}px,${y - 60}px) scale(1.4) rotate(180deg)`, offset: 0.4 }, { transform: `translate(${x}px,${y}px) scale(1) rotate(360deg)`, offset: 0.7 }, { transform: `translate(${x}px,${y}px) scale(1.1) rotate(360deg)` }];
             const an = e.animate(frames, { duration: big ? 3500 : 1300, delay: i * 70, easing: "ease-out", fill: "both" });
             an.onfinish = () => { e.remove(); if (!big && !i) { const slot = p.slot || (HATS.includes(p.e) ? "head" : "throw");
-                (worn[p.to] = worn[p.to] || {})[slot] = p.e; dress(); if (slot === "throw") splat(p.to, p.e); } };
+                if (slot === "throw") splat(p.to, p.e); else { (worn[p.to] = worn[p.to] || {})[slot] = p.e; dress(); } } };
         }
     };
     function send(kind, item, targets) {
@@ -21495,6 +21513,10 @@ if (document.readyState === "loading") {
         if (kind !== "smile") {
             const yt = grid.appendChild($("button", "grid-column:1/-1;background:#e11d48;color:#fff;border-radius:12px;padding:9px;font-weight:800", "▶ YouTube — " + target + " uchun musiqa"));
             yt.onclick = () => { box.remove(); window.__ytDedicateTarget = target; if (window.openYtMusicModal) window.openYtMusicModal("popular"); };
+        }
+        if (typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin) {
+            const add = grid.appendChild($("button", "grid-column:1/-1;background:#059669;color:#fff;border-radius:12px;padding:9px;font-weight:800", "➕ Sovg'a qo'shish / o'chirish"));
+            add.onclick = () => { box.remove(); if (!window.openAdminMenu) return; window.openAdminMenu(); const b = Array.from(document.querySelectorAll("#adm-win button")).find(x => x.textContent.includes("Yuklash")); if (b) b.click(); };
         }
         (kind === "smile" ? SMILES : GIFTS).concat((window.__custom || []).filter(c => c.k === kind).map(c => [c.e, c.p, 0])).forEach(it => {
             const locked = kisses < it[2] && !(typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin);
@@ -21767,7 +21789,7 @@ if (document.readyState === "loading") {
         const save = async list => {
             const r = await window.sb.rpc("shisha_set_items", { p_auth_key: window.__SHISHA_AUTH_KEY, p_items: list });
             if (r.error) { if (window.showToast) showToast("Xato: " + r.error.message); return; }
-            window.__custom = list; window.itemsWindow(win, el, field, tile);
+            window.__custom = list; if (window.showToast) showToast("Saqlandi"); window.itemsWindow(win, el, field, tile);
         };
         const add = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:#059669", "Qo'shish"));
         add.onclick = async () => {
@@ -22112,7 +22134,7 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         load(id, name);
         const d = data || {};
         const u0 = me() || {}, own = !target && (name === u0.name || (Number(u0.pid) > 0 && Number(u0.pid) === Number(d.id || id))) || (!!target && Number(target.id) === Number(u0.pid));
-        const next = [img && img.src, nick && nick.innerHTML, uxaj && uxaj.textContent, actions.map(a => a.textContent).join(), JSON.stringify(data), text("modal-quote"), modal.textContent.length, own, friend].join("|");
+        const next = [img && img.src, nick && nick.innerHTML, uxaj && uxaj.textContent, actions.map(a => a.textContent).join(), JSON.stringify(data), text("modal-bio"), modal.textContent.length, own, friend].join("|");
         if (box && next === sig) return;
         const scroll = box ? box.firstElementChild.scrollTop : 0;
         if (box) box.remove();
@@ -22144,14 +22166,12 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         const soft = "margin:8px 9px 0;background:#fff;border-radius:18px;box-shadow:0 3px 12px rgba(110,80,170,.16)";
         const bio = Array.from(modal.querySelectorAll(".modal-scroll > div")).find(x => /BIO/.test(x.textContent));
         const sts = mk(card, "button", "display:flex;justify-content:space-between;gap:8px;width:calc(100% - 18px);padding:11px 13px;text-align:left;" + soft);
-        mk(sts, "span", "min-width:0;word-break:break-word", "STS: " + text("modal-quote").replace(/^["“]|["”]$/g, ""));
-        const pen = bio && bio.querySelector("button"); if (own && pen && shown(pen)) { mk(sts, "span", "", "✏️"); sts.onclick = () => {
-            const v = window.prompt("Statusingiz (100 ta harfgacha):", text("modal-quote").replace(/^["“]|["”]$/g, ""));
-            if (v === null) return;
-            pen.click();
-            const input = modal.querySelector("textarea, input[maxlength='100']"), save = Array.from(modal.querySelectorAll("button")).find(b => /Saqlash/.test(b.textContent));
-            if (!input || !save) return window.showToast && showToast("Status saqlanmadi");
-            input.value = v.slice(0, 100); input.dispatchEvent(new Event("input", { bubbles: true })); save.click(); sig = "";
+        mk(sts, "span", "min-width:0;word-break:break-word", "STS: " + text("modal-bio"));
+        if (own && typeof saveBioStatus === "function") { mk(sts, "span", "", "✏️"); sts.onclick = () => {
+            const v = window.prompt("Statusingiz (100 ta harfgacha):", text("modal-bio"));
+            const input = q("bio-editor-input");
+            if (v === null || !input) return;
+            input.value = v.slice(0, 100); saveBioStatus(); sig = "";
         }; }
         const two = () => mk(card, "div", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 9px 0");
         const grid = two(), val = (k, idm) => data && d[k] !== undefined ? num(d[k]) : text(idm) || "0";
