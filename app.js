@@ -21380,6 +21380,9 @@ if (document.readyState === "loading") {
             });
         } catch (_) {}
     }
+    // rasmning karta ichidagi o'rni (masshtabdan qat'i nazar)
+    window.__picBox = c => { const a = c.querySelector(".seat-avatar") || c, A = a.getBoundingClientRect(), C = c.getBoundingClientRect(), k = C.width / (c.offsetWidth || C.width) || 1; return { x: (A.left - C.left) / k, y: (A.top - C.top) / k, w: A.width / k, h: A.height / k }; };
+    window.__spot = (slot, b, size) => slot === "head" ? [b.x - size * .42, b.y - size * .5] : slot === "cup" ? [b.x + b.w - size * .62, b.y + b.h - size * .72] : [b.x - 6, b.y + b.h * .45];
     function dress() {
         document.querySelectorAll(".seat-card").forEach(c => {
             const w = worn[c.dataset.name]; if (!w) return;
@@ -21387,13 +21390,15 @@ if (document.readyState === "loading") {
             Object.keys(w).forEach(slot => {
                 let e = c.querySelector(".fx-" + slot);
                 if (!e) { e = $("span", "position:absolute;z-index:6;font-size:34px;pointer-events:none;" + (slot === "head" ? "left:-9px;top:-13px;transform:rotate(-20deg)" : slot === "cup" ? "right:-9px;top:40px" : "left:-7px;top:36px")); e.className = "fx-" + slot; c.appendChild(e); }
-                if (e.dataset.v !== w[slot]) { e.dataset.v = w[slot]; window.__fxPaint(e, w[slot], slot === "head" ? 48 : 42); }
+                const size = slot === "head" ? 44 : 34, at = window.__spot(slot, window.__picBox(c), size);
+                e.style.cssText = `position:absolute;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px`;
+                if (e.dataset.v !== w[slot]) { e.dataset.v = w[slot]; window.__fxPaint(e, w[slot], size); }
             });
         });
     }
     const thrown = {}, gone = {};
     function splat(name, e) {
-        (thrown[name] = thrown[name] || []).push({ e: e, x: Math.random() * 62, y: Math.random() * 55, r: Math.random() * 40 - 20, born: Date.now() + Math.random() });
+        (thrown[name] = thrown[name] || []).push({ e: e, x: splat.at ? splat.at[0] : Math.random() * 62, y: splat.at ? splat.at[1] : Math.random() * 60, r: Math.random() * 40 - 20, born: Date.now() + Math.random() });
         dress();
     }
     // stoldan chiqqan o'yinchining sovg'alari o'chadi; otilganlar vaqti tugasa yo'qoladi
@@ -21416,7 +21421,7 @@ if (document.readyState === "loading") {
         });
     }
     setInterval(tidy, 500);
-    window.__fxLand = p => { if (p.slot === "throw") splat(p.to, p.e); else { (worn[p.to] = worn[p.to] || {})[p.slot] = p.e; dress(); } };
+    window.__fxLand = p => { if (p.slot === "throw") { splat.at = p.at; splat(p.to, p.e); splat.at = null; } else { (worn[p.to] = worn[p.to] || {})[p.slot] = p.e; dress(); } };
     window.__fxShow = function (p) {
         if (p.kind === "gift" && window.__giftShow) return window.__giftShow(p, card);
         if (p.kind === "choice") {
@@ -22153,7 +22158,7 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
         const next = [img && img.src, nick && nick.innerHTML, uxaj && uxaj.textContent, actions.map(a => a.textContent).join(), JSON.stringify(data), text("modal-bio"), modal.textContent.length, own, friend].join("|");
         if (box && next === sig) return;
         const scroll = box ? box.firstElementChild.scrollTop : 0;
-        if (box) box.remove();
+        const before = box;
         sig = next;
         box = mk(document.body, "div", `position:fixed;inset:0;z-index:${(Number(getComputedStyle(modal).zIndex) || 50) + 1};background:rgba(20,8,35,.7);display:flex;align-items:center;justify-content:center;padding:8px`);
         box.id = "pf2";
@@ -22249,6 +22254,10 @@ html body .bo-actions-row.bo-ui-hidden{display:none!important}`;
             mk(item, "div", "", label.replace(/\p{Extended_Pictographic}\uFE0F?/gu, "").trim());
             item.onclick = o.run;
         });
+        if (before) {
+            if (before.innerHTML === box.innerHTML) { box.remove(); box = before; return; }
+            before.remove();
+        }
         card.scrollTop = scroll;
     }
     setInterval(sync, 300);
@@ -22435,15 +22444,17 @@ html body #bo-result-note{display:none!important}`; document.head.appendChild(st
             box.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .15 }, { transform: "scale(1.05)", opacity: 1, offset: .9 }, { transform: "scale(1)", opacity: 0 }], { duration: 6000 }).onfinish = () => box.remove();
             return;
         }
-        const slot = p.slot || it.slot || "throw", size = slot === "head" ? 48 : slot === "cup" ? 42 : 22;
-        const A = (from.querySelector(".seat-avatar") || from).getBoundingClientRect(), B = (to.querySelector(".seat-avatar") || to).getBoundingClientRect();
-        // har turi o'z joyiga to'g'ri boradi
-        const end = slot === "head" ? [B.left - 14, B.top - 20] : slot === "cup" ? [B.right - size + 10, B.bottom - size + 6] : [B.left + Math.random() * (B.width - size), B.top + Math.random() * (B.height - size)];
-        const start = [A.left + A.width / 2 - size / 2, A.top + A.height / 2 - size / 2];
-        const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:9999;pointer-events:none;font-size:${size - 6}px`);
+        const slot = p.slot || it.slot || "throw", size = slot === "head" ? 44 : slot === "cup" ? 34 : 22;
+        const C = to.getBoundingClientRect(), k = C.width / (to.offsetWidth || C.width) || 1, box = window.__picBox(to), A = (from.querySelector(".seat-avatar") || from).getBoundingClientRect();
+        // otilgan sovg'a har safar rasmning boshqa joyiga
+        const rnd = [Math.random() * 62, Math.random() * 60];
+        const local = slot === "throw" ? null : window.__spot(slot, box, size);
+        const end = local ? [C.left + local[0] * k, C.top + local[1] * k] : [C.left + rnd[0] / 100 * C.width, C.top + rnd[1] / 100 * C.height];
+        const start = [A.left + A.width / 2 - size * k / 2, A.top + A.height / 2 - size * k / 2];
+        const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:9999;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
         window.__fxPaint(e, p.e, size);
-        const trail = setInterval(() => { const r = e.getBoundingClientRect(); if (it.fx) burst(r.left, r.top, it.fx); }, 1400);
-        e.animate([{ transform: `translate(${start[0]}px,${start[1]}px) scale(.6)` }, { transform: `translate(${(start[0] + end[0]) / 2}px,${(start[1] + end[1]) / 2 - 50}px) scale(1.5) rotate(10deg)` }, { transform: `translate(${end[0]}px,${end[1]}px) scale(1)` }], { duration: 5500, easing: "ease-in-out", fill: "forwards" }).onfinish = () => { clearInterval(trail); e.remove(); window.__fxLand({ to: p.to, e: p.e, slot: slot }); land(); burst(end[0], end[1], it.fx); };
+        const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k})`;
+        e.animate([{ transform: at(start) }, { transform: at([(start[0] + end[0]) / 2, (start[1] + end[1]) / 2 - 30]) }, { transform: at(end) }], { duration: 3000, easing: "ease-in-out", fill: "forwards" }).onfinish = () => { window.__fxLand({ to: p.to, e: p.e, slot: slot, at: rnd }); e.remove(); land(); burst(end[0] + size / 2, end[1] + size / 2, it.fx); };
     };
     const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
     const picture = async f => { const src = await read(f); if (f.type === "image/gif") { if (f.size > 150000) throw new Error("GIF 150 KB dan kichik bo'lsin"); return src; }
@@ -22479,4 +22490,24 @@ html body #bo-result-note{display:none!important}`; document.head.appendChild(st
         });
     };
     setTimeout(() => { const st = document.createElement("style"); st.textContent = "html body .bo-pair-card .seat-card.bo-copy{transform:none!important;margin:0 auto!important}html body .bo-pair-row{gap:14px!important}"; document.head.appendChild(st); }, 400);
+})();
+
+;(function () {
+    setInterval(() => {
+        const act = document.querySelector(".bo-actions-row"), row = document.querySelector(".bo-pair-row"); if (!act || !row) return;
+        const name = typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser ? GAME_STATE.currentUser.name : "";
+        const mine = Array.from(row.querySelectorAll(".seat-card")).some(c => c.dataset.name === name);
+        const stage = row.closest("[data-top]"), first = row.querySelector(".seat-card");
+        if (act.dataset.done && (!stage || (stage.dataset.top === "hidden" && stage.dataset.bot === "hidden"))) delete act.dataset.done;
+        const v = mine && !act.dataset.done ? "visible" : "hidden";
+        if (act.style.visibility !== v) act.style.visibility = v;
+    }, 250);
+    document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest(".bo-actions-row button"); if (b) { const a = b.parentElement; setTimeout(() => { a.dataset.done = "1"; a.style.visibility = "hidden"; }, 50); } });
+    setTimeout(() => { const st = document.createElement("style"); st.textContent = `html body .bo-pair-row{gap:8px!important;padding:26px 0 0!important}
+html body .bo-pair-row::before,html body .bo-pair-row::after{width:96px!important;height:30px!important;opacity:.85}
+html body .bo-pair-row::before{top:0!important}html body .bo-pair-row::after{top:92px!important}
+html body .bo-pair-card.bo-has-copy{width:76px!important;min-height:88px!important}
+html body .bo-actions-row{margin-top:34px!important}
+html body .bo-actions-row .bo-btn{width:92px;padding:7px 0!important;font-size:12px!important}
+html body .bo-pair-mid{top:8px!important}html body .bo-pair-mid *{font-size:15px!important}`; document.head.appendChild(st); }, 700);
 })();
