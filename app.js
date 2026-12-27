@@ -22296,7 +22296,7 @@ if (document.readyState === "loading") {
             box.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .15 }, { transform: "scale(1.05)", opacity: 1, offset: .9 }, { transform: "scale(1)", opacity: 0 }], { duration: 6000 }).onfinish = () => box.remove();
             return;
         }
-        const slot = p.slot || it.slot || "throw", size = slot === "head" ? 38 : slot === "cup" ? 40 : 35;
+        const slot = p.slot || it.slot || "throw", size = slot === "head" ? 33 : slot === "cup" ? 45 : 42;
         const C = to.getBoundingClientRect(), k = C.width / (to.offsetWidth || C.width) || 1, box = window.__picBox(to), A = (from.querySelector(".seat-avatar") || from).getBoundingClientRect();
         // otilgan sovg'a har safar rasmning boshqa joyiga
         const rnd = [Math.random() * 62, Math.random() * 60];
@@ -22305,8 +22305,8 @@ if (document.readyState === "loading") {
         const start = [A.left + A.width / 2 - size * k / 2, A.top + A.height / 2 - size * k / 2];
         const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:9999;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
         window.__fxPaint(e, p.e, size);
-        const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k})`;
-        e.animate([{ transform: at(start) }, { transform: at([(start[0] + end[0]) / 2, (start[1] + end[1]) / 2 - 30]) }, { transform: at(end) }], { duration: 3000, easing: "ease-in-out", fill: "forwards" }).onfinish = () => { window.__fxLand({ to: p.to, e: p.e, slot: slot, at: rnd }); e.remove(); land(); burst(end[0] + size / 2, end[1] + size / 2, it.fx); };
+        const at = q => `translate(${q[0]}px,${q[1]}px) scale(1)`;
+        e.animate([{ transform: at(start) }, { transform: at([(start[0] + end[0]) / 2, (start[1] + end[1]) / 2 - 30]) }, { transform: at(end) }], { duration: 2000, easing: "linear", fill: "forwards" }).onfinish = () => { window.__fxLand({ to: p.to, e: p.e, slot: slot, at: rnd }); e.remove(); land(); burst(end[0] + size / 2, end[1] + size / 2, it.fx); };
     };
     const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
     const picture = async f => { const src = await read(f); if (f.type === "image/gif") { if (f.size > 150000) throw new Error("GIF 150 KB dan kichik bo'lsin"); return src; }
