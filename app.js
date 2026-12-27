@@ -22296,7 +22296,7 @@ if (document.readyState === "loading") {
             box.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .15 }, { transform: "scale(1.05)", opacity: 1, offset: .9 }, { transform: "scale(1)", opacity: 0 }], { duration: 6000 }).onfinish = () => box.remove();
             return;
         }
-        const slot = p.slot || it.slot || "throw", size = slot === "head" ? 44 : slot === "cup" ? 34 : 22;
+        const slot = p.slot || it.slot || "throw", size = slot === "head" ? 38 : slot === "cup" ? 40 : 35;
         const C = to.getBoundingClientRect(), k = C.width / (to.offsetWidth || C.width) || 1, box = window.__picBox(to), A = (from.querySelector(".seat-avatar") || from).getBoundingClientRect();
         // otilgan sovg'a har safar rasmning boshqa joyiga
         const rnd = [Math.random() * 62, Math.random() * 60];
