@@ -19982,8 +19982,8 @@ if (document.readyState === "loading") {
         });
         box.appendChild(head); box.appendChild(bar);
         if (kind !== "smile") {
-            const tabs = box.appendChild($("div", "display:flex;gap:5px;padding:2px 8px;font-size:12px;font-weight:800"));
-            [["", "Hammasi"], ["prem", "💎 Premium"], ["gif", "GIF"], ["anim", "✨ Animatsion"]].forEach(t => {
+            const tabs = box.appendChild($("div", "display:flex;flex-wrap:wrap;gap:5px;padding:2px 8px;font-size:12px;font-weight:800"));
+            [["", "Hammasi"], ["prem", "💎 Premium"], ["gif", "GIF"], ["anim", "✨ Animatsion"]].concat((window.__custom || []).filter(c => c.k === "cat").map(c => [c.id, c.n])).forEach(t => {
                 const x = tabs.appendChild($("button", "flex:1;padding:6px 2px;border-radius:10px;background:" + (t[0] ? "#eee" : "#ffd86b"), t[1]));
                 x.onclick = () => { Array.from(tabs.children).forEach(y => { y.style.background = y === x ? "#ffd86b" : "#eee"; }); grid.querySelectorAll("[data-cat]").forEach(g => { g.style.display = !t[0] || g.dataset.cat === t[0] ? "" : "none"; }); };
             });
@@ -20023,24 +20023,6 @@ if (document.readyState === "loading") {
         document.body.appendChild(back);
         return box;
     }
-    function giveWindow(kind, label, preset) {
-        const box = win(label + " berish");
-        const id = box.appendChild(el("input", field)); id.type = "number"; id.placeholder = "O'yinchi ID raqami"; if (preset) id.value = preset;
-        const amount = box.appendChild(el("input", field)); amount.type = "number"; amount.placeholder = "Miqdor (ayirish uchun -100)";
-        const give = async all => {
-            const pid = all ? 0 : Number(id.value), n = Math.trunc(Number(amount.value));
-            if ((!all && !(pid > 0)) || !n) { if (window.showToast) showToast("ID va miqdorni yozing"); return; }
-            if (all && !window.confirm("HAMMAGA " + n + " berilsinmi?")) return;
-            const r = await window.sb.rpc("shisha_admin_give", { p_auth_key: window.__SHISHA_AUTH_KEY, p_player_id: pid, p_kind: kind, p_amount: n });
-            if (window.showToast) showToast(r.error ? "Xato: " + r.error.message : r.data ? r.data + " ta o'yinchiga berildi" : "Bunday ID topilmadi");
-        };
-        const one = box.appendChild(el("button", tile + ";width:100%;margin-top:6px;background:#059669", "ID ga berish")); one.onclick = () => give(false);
-        const minus = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:#be123c", "➖ ID dan ayirish"));
-        minus.onclick = () => { const n = Math.abs(Math.trunc(Number(amount.value))); if (!n) { if (window.showToast) showToast("Miqdorni yozing"); return; } amount.value = -n; give(false).then(() => { amount.value = ""; }); };
-        const zero = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:#475569", "0️⃣ ID ni 0 qilish"));
-        zero.onclick = () => { if (!(Number(id.value) > 0)) { if (window.showToast) showToast("ID yozing"); return; } if (!window.confirm("ID " + id.value + ": " + label + " 0 qilinsinmi?")) return; amount.value = -1000000000; give(false).then(() => { amount.value = ""; }); };
-        const all = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:#b45309", "Hammaga berish")); all.onclick = () => give(true);
-    }
     window.openAdminMenu = function (pid) {
         if (!isAdmin()) return;
         const box = win("👑 Admin panel");
@@ -20051,7 +20033,6 @@ if (document.readyState === "loading") {
             d.appendChild(el("summary", "padding:12px 0;font-weight:800;font-size:15px", title));
             rows.forEach(r => { const b = d.appendChild(el("button", "display:block;width:100%;text-align:left;padding:13px;margin-bottom:8px;border-radius:14px;background:#334155;color:#fff;font-weight:700;font-size:13px", r[0] + "  ›")); b.onclick = r[1]; });
         };
-        const gifts = [["hearts", "❤️ Bon berish"], ["music", "🎵 Musiqa berish"], ["smile", "😊 Smayl berish"], ["uxaj", "💞 Uxaj berish"], ["kiss", "💋 O'pish berish"]].map(k => [k[1], () => giveWindow(k[0], k[1].replace(" berish", ""), pid)]);
         const X = window.adminExtra(win, el, field, tile);
         group(pid ? "👤 O'yinchi ID " + pid : "👤 O'yinchi (ID orqali)", [["🎁 Berish va ID o'zgartirish", () => X.give(pid)]].concat([["📜 Bon tarixi", () => X.history(pid)], ["🚫 Ban / bandan chiqarish", () => X.ban(pid)]], pid ? [["🛡 Moder qilish / olish", async () => { const on = window.confirm("Moder qilinsinmi? (Bekor = moderlikni olish)"); const r = await window.sb.rpc("shisha_set_role", { p_auth_key: window.__SHISHA_AUTH_KEY, p_player_id: pid, p_moder: on }); if (window.showToast) showToast(r.error ? "Xato: " + r.error.message : "Saqlandi"); }], ["✏️ Profilini tahrirlash", () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.openAdminEditProfileModal(pid); }]] : []));
         group("📢 E'lon va yangilik", [["📢 E'lon yuborish", open("broadcast")], ["📰 Yangilik va qoidalar", open("content")]]);
@@ -20767,9 +20748,20 @@ if (document.readyState === "loading") {
         const label = t => mk(box, "div", "font-size:12px;margin-top:6px", t);
         const pick = opts => { const x = mk(box, "select", field); opts.forEach(o => { mk(x, "option", "", o[1]).value = o[0]; }); return x; };
         const input = type => { const x = mk(box, "input", field); x.type = type; return x; };
+        label("Yangi bo'lim nomi"); const catName = input("text"); catName.maxLength = 20;
+        mk(box, "button", tile + ";width:100%;background:#0f766e", "📁 Bo'lim qo'shish").onclick = async () => {
+            const n = catName.value.trim(); if (!n) { if (window.showToast) showToast("Bo'lim nomini yozing"); return; }
+            await save(window.__custom.concat({ k: "cat", id: "c" + Date.now(), n: n })); window.itemsWindow(win, el, field, tile);
+        };
+        window.__custom.filter(c => c.k === "cat").forEach(c => {
+            mk(box, "button", tile + ";width:100%;margin-top:6px;background:#475569", "🗑 " + c.n).onclick = async () => {
+                if (!window.confirm(c.n + " bo'limi o'chirilsinmi?")) return;
+                await save(window.__custom.filter(x => x !== c)); window.itemsWindow(win, el, field, tile);
+            };
+        });
         label("Rasm / GIF"); const file = input("file"); file.accept = "image/*";
         label("Narxi (bon)"); const price = input("number");
-        label("Bo'lim"); const cat = pick([["", "Oddiy"], ["prem", "Premium"], ["gif", "GIF"], ["anim", "Animatsion (chatda)"]]);
+        label("Bo'lim"); const cat = pick([["", "Oddiy"], ["prem", "Premium"], ["gif", "GIF"], ["anim", "Animatsion (chatda)"]].concat(window.__custom.filter(c => c.k === "cat").map(c => [c.id, c.n])));
         label("Qayerga tushadi"); const slot = pick([["head", "1 — Tepa chap (qiya)"], ["headr", "2 — Tepa o'ng (qiya)"], ["cupl", "3 — Past chap"], ["cup", "4 — Past o'ng"], ["throw", "5 — Rasmga otiladi"], ["full", "6 — Rasm ustida GIF (o'ynab o'chadi)"]]);
         label("O'lchami"); const zoom = pick([["1", "O'rta"], ["0.75", "Kichik"], ["1.35", "Katta"]]);
         label("Ovoz"); const snd = pick(SOUNDS);
@@ -20789,6 +20781,7 @@ if (document.readyState === "loading") {
             } catch (err) { if (window.showToast) showToast(err.message || "Fayl o'qilmadi"); }
         };
         window.__custom.forEach((c, i) => {
+            if (c.k === "cat") return;
             const row = mk(box, "div", "display:flex;align-items:center;gap:6px;margin-top:8px;background:#1e293b;border-radius:12px;padding:8px");
             window.__fxPaint(mk(row, "span", "width:36px;font-size:26px"), c.e, 34); mk(row, "span", "flex:1;font-size:12px", `${c.p} bon · ${c.cat || "oddiy"}`);
             const move = d => { const l = window.__custom.slice(), j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; save(l); };
@@ -20864,6 +20857,6 @@ html body #bo-result-note,html body #bo-arc-top-holder,html body #bo-arc-bot-hol
 window.renderAdminPanel = function () {
     setTimeout(function () {
         if (typeof closeFeatureModal === "function") closeFeatureModal();
-        if (window.ShishaAdmin) window.ShishaAdmin.open();
+        if (window.openAdminMenu) window.openAdminMenu();
     }, 0);
 };
