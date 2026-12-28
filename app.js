@@ -446,6 +446,9 @@ const GAME_STATE = {
     _subTapCount: 0,
     _subTapTimer: null
 };
+// hamma qism bitta holatni o'qisin (aks holda stol almashganda 1-stolga qaytarib yuborardi)
+window.GAME_STATE = GAME_STATE;
+
 
 // === YANGI O'YINCHIGA 1 MARTA 7 000 BON BERISH ===
 function ensureStartingBonusOnce(isBrandNewSnapshot) {
