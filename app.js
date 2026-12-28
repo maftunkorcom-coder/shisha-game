@@ -9199,7 +9199,7 @@ function syncKlipVisibilityUI(startSecOpt) {
     const zoom = Number(st.klipZoom) || 1;
     const playing = Boolean(st.isPlayingKlip);
     const txt = st.activeMusicTrack || cfg.defaultMixTrack || "Musiqa";
-    const who = st.activeMusicOwner || (st.currentUser && st.currentUser.name) || "Stol";
+    const who = st.activeMusicOwner || "Stol";
     const senderObj = _klipFindPlayer(who);
     const currentVideoId = extractYtVideoId(_klipVideoId || st.activeMusicVideoId || "");
 
@@ -9384,6 +9384,7 @@ function _handleIncomingKlipEvent(payload) {
     const sender = String(payload.sender || st.activeMusicOwner || "O'yinchi").slice(0, 60);
     const startSec = Math.max(0, Math.floor(Number(payload.startSec) || 0));
 
+    if (payload.sender && payload.sender !== "Stol") st.activeMusicOwner = sender;
     if (action === "play" && _klipVideoId === vid && st.klipActive) {
         _klipElapsedBeforePause = startSec;
         _klipStartedAt = Date.now() - startSec * 1000;
@@ -9499,7 +9500,7 @@ function triggerKlipBroadcast(trackName, senderName, mode = "video", videoId = "
     const st = _klipState();
     const cfg = _klipConfig();
     const cleanTrack = String(trackName || "").trim() || cfg.defaultMixTrack || "Musiqa";
-    const cleanSender = String(senderName || "").trim() || (st.currentUser && st.currentUser.name) || "Stol";
+    const cleanSender = String(senderName || "").trim() || "Stol";
 
     let resolvedId = extractYtVideoId(videoId);
     if (!resolvedId) resolvedId = extractYtVideoId(cleanTrack);
@@ -9552,7 +9553,7 @@ function toggleKlip() {
 
     if (!st.klipActive) {
         if (existingVid) {
-            triggerKlipBroadcast(st.activeMusicTrack || "YouTube klip", st.activeMusicOwner || (st.currentUser && st.currentUser.name) || "Stol", "video", existingVid, { skipBroadcast: true });
+            triggerKlipBroadcast(st.activeMusicTrack || "YouTube klip", st.activeMusicOwner || "Stol", "video", existingVid, { skipBroadcast: true });
         } else {
             triggerKlipBroadcast(cfg.defaultMixTrack || "Musiqa", cfg.defaultMixSender || "Stol", "cassette");
         }
@@ -19919,7 +19920,7 @@ if (document.readyState === "loading") {
         {
             const gs = window.GAME_STATE || GAME_STATE, box = document.getElementById("klip-overlay-card");
             const shown = box && !box.classList.contains("hidden") ? (document.getElementById("klip-sender-name") || {}).textContent : "";
-            const dj = String(shown || (gs.activeMusicVideoId || gs.isPlayingKlip || gs.klipActive ? gs.activeMusicOwner : "") || "").trim();
+            const dj = String((gs.activeMusicVideoId || gs.isPlayingKlip || gs.klipActive ? gs.activeMusicOwner : "") || shown || "").trim();
             const hit = dj && targets.find(n => n.trim() === dj);
             const say = m => { if (window.showToast) showToast(m); };
             if (hit && window.sb) window.sb.rpc("shisha_music_hit", { p_auth_key: window.__SHISHA_AUTH_KEY, p_name: hit })
