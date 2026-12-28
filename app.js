@@ -9511,6 +9511,7 @@ function triggerKlipBroadcast(trackName, senderName, mode = "video", videoId = "
 
     st.activeMusicTrack = cleanTrack;
     st.activeMusicOwner = cleanSender;
+    if (cleanSender !== "Stol") window.__dj = { n: cleanSender, t: Date.now(), table: Number(st.activeTable) || 1 };
     st.isPlayingKlip = true;
     st.klipActive = true;
     st.klipMode = safeMode;
@@ -19755,6 +19756,23 @@ if (document.readyState === "loading") {
         document.querySelectorAll(`[data-bg="${k}"]`).forEach(x => x.lastElementChild.textContent = Number(x.dataset.n) === n ? "✓ Tanlangan" : owns(Number(x.dataset.n)) ? "Sizniki" : PRICE + " ♥️");
     };
     const vol = k => { try { const v = localStorage.getItem(k); return v === null ? 100 : Number(v); } catch (_) { return 100; } };
+    // klipning haqiqiy davomiyligi YouTube pleyeridan olinadi
+    window.addEventListener("message", ev => {
+        const f = document.querySelector("#klip-overlay-card iframe"); if (!f || ev.source !== f.contentWindow) return;
+        let d; try { d = JSON.parse(ev.data); } catch (_) { return; }
+        const i = d && d.info; if (!i || typeof i !== "object") return;
+        if (i.duration > 0) f.dataset.dur = i.duration;
+        const dur = Number(f.dataset.dur) || 0, dj = window.__dj;
+        if (i.playerState === 0 && dj) dj.until = Date.now();
+        if (!dur || typeof i.currentTime !== "number") return;
+        if (dj && i.playerState !== 0) dj.until = Date.now() + (dur - i.currentTime) * 1000;
+        const card = document.getElementById("klip-overlay-card");
+        let t = document.getElementById("klip-time");
+        if (!t) { t = card.appendChild(document.createElement("div")); t.id = "klip-time"; t.style.cssText = "position:absolute;left:6px;bottom:4px;z-index:5;padding:1px 6px;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;pointer-events:none"; }
+        const mm = n => Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
+        t.textContent = mm(i.currentTime) + " / " + mm(dur);
+    });
+    setInterval(() => { const f = document.querySelector("#klip-overlay-card iframe"); if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); }, 2000);
     function musicVolume() {
         const v = vol("vol_music");
         document.querySelectorAll("audio,video").forEach(m => { m.volume = v / 100; });
@@ -19920,12 +19938,15 @@ if (document.readyState === "loading") {
         {
             const gs = window.GAME_STATE || GAME_STATE, box = document.getElementById("klip-overlay-card");
             const shown = box && !box.classList.contains("hidden") ? (document.getElementById("klip-sender-name") || {}).textContent : "";
-            const dj = String((gs.activeMusicVideoId || gs.isPlayingKlip || gs.klipActive ? gs.activeMusicOwner : "") || shown || "").trim();
+            // oxirgi klip egasi eslab qolinadi (oyna yopilsa ham), 6 daqiqagacha, shu stolda
+            const rec = window.__dj && window.__dj.table === (Number(gs.activeTable) || 1) ? window.__dj : null;
+            const last = rec && Date.now() < (rec.until || rec.t + 360000) ? rec.n : "";
+            const dj = String(rec ? last : (gs.activeMusicVideoId || gs.isPlayingKlip || gs.klipActive ? gs.activeMusicOwner : "") || shown || "").trim();
             const hit = dj && targets.find(n => n.trim() === dj);
             const say = m => { if (window.showToast) showToast(m); };
             if (hit && window.sb) window.sb.rpc("shisha_music_hit", { p_auth_key: window.__SHISHA_AUTH_KEY, p_name: hit })
                 .then(r => say(r.error ? "🎵 Xato: " + r.error.message : r.data == null ? "🎵 Yozilmadi: " + hit : "🎵 " + hit + ": " + r.data));
-            else if (dj) say("🎵 Musiqa egasi: " + dj);
+            else say(dj ? "🎵 v101 egasi: " + dj : "🎵 v101: musiqa egasi topilmadi");
         }
         if (item[0] === "💋" || (window.__custom || []).some(c => c.e === item[0] && c.kiss)) targets.forEach(n => window.__statByName(n, "kiss"));
         if (kind === "smile") {
