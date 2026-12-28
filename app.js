@@ -17946,6 +17946,24 @@ if (document.readyState === "loading") {
         scheduleAutoSpin();
     }
 
+    // Sahna o'rtada qolib ketmasin: vaqti o'tsa yoki tanlov yopilgan bo'lsa, majburan yig'iladi
+    setInterval(function () {
+        const stages = document.querySelectorAll("#bo-center-stage");
+        if (!stages.length) return;
+        const limit = (BO_CONFIG.WAIT_SECONDS + 6) * 1000;
+        stages.forEach(function (st) {
+            if (!st.dataset.born) st.dataset.born = String(Date.now());
+            const age = Date.now() - Number(st.dataset.born);
+            if (st !== boState.stageEl || !boState.isChoiceOpen) { if (age > 1500) st.remove(); return; }
+            if (age > limit) finishAndReset(boState.target);
+        });
+        if (!document.getElementById("bo-center-stage")) {
+            document.querySelectorAll('#game-table .seat-slot[style*="hidden"]').forEach(function (e) { e.style.visibility = ""; });
+            const zone = document.querySelector("#game-table .bottle-zone");
+            if (zone) zone.classList.remove("bo-ui-hidden");
+        }
+    }, 1000);
+
     /* -------------------- 8. ULASH (ESKI FAYLLARGA TEGMASDAN) -------------------- */
     function hookGameFunctions() {
         if (typeof window.renderPlayers === "function" && !window.renderPlayers.__boWrapped) {
@@ -19946,7 +19964,6 @@ if (document.readyState === "loading") {
             const say = m => { if (window.showToast) showToast(m); };
             if (hit && window.sb) window.sb.rpc("shisha_music_hit", { p_auth_key: window.__SHISHA_AUTH_KEY, p_name: hit })
                 .then(r => say(r.error ? "🎵 Xato: " + r.error.message : r.data == null ? "🎵 Yozilmadi: " + hit : "🎵 " + hit + ": " + r.data));
-            else say(dj ? "🎵 v101 egasi: " + dj : "🎵 v101: musiqa egasi topilmadi");
         }
         if (item[0] === "💋" || (window.__custom || []).some(c => c.e === item[0] && c.kiss)) targets.forEach(n => window.__statByName(n, "kiss"));
         if (kind === "smile") {
