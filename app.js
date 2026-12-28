@@ -20017,6 +20017,8 @@ if (document.readyState === "loading") {
             if (window.showToast) showToast(r.error ? "Xato: " + r.error.message : r.data ? r.data + " ta o'yinchiga berildi" : "Bunday ID topilmadi");
         };
         const one = box.appendChild(el("button", tile + ";width:100%;margin-top:6px;background:#059669", "ID ga berish")); one.onclick = () => give(false);
+        const minus = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:#be123c", "➖ ID dan ayirish"));
+        minus.onclick = () => { const n = Math.abs(Math.trunc(Number(amount.value))); if (!n) { if (window.showToast) showToast("Miqdorni yozing"); return; } amount.value = -n; give(false).then(() => { amount.value = ""; }); };
         const all = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:#b45309", "Hammaga berish")); all.onclick = () => give(true);
     }
     window.openAdminMenu = function (pid) {
@@ -20805,7 +20807,7 @@ html body .bo-has-copy>:not(.seat-card){display:none!important}
 html body .bo-pair-card .seat-card.bo-copy{transform:none!important;margin:0 auto!important;overflow:visible!important}
 html body .bo-pair-mid{position:absolute!important;left:50%!important;top:8px!important;transform:translate(-50%,-50%)!important;z-index:9;background:none!important;border:0!important;box-shadow:none!important}
 html body .bo-pair-mid *{background:none!important;border:0!important;color:#fff!important;font-size:15px!important;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-html body .bo-actions-row{display:flex;justify-content:center;gap:18px!important;margin-top:34px!important}
+html body .bo-actions-row{display:flex;justify-content:center;gap:18px!important;margin-top:10px!important}
 html body .bo-actions-row.bo-ui-hidden{display:none!important}
 html body .bo-actions-row .bo-btn{width:92px;min-width:0!important;padding:7px 0!important;font-size:12px!important;border:0!important;border-radius:5px!important}
 html body #bo-btn-refuse{background:#c62f22!important}html body #bo-btn-kiss{background:#8fd13f!important}
