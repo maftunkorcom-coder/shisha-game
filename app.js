@@ -12917,6 +12917,7 @@ window.ONLINE_CONFIG = {
             const finalTable = Number(data.table_num) || num;
             if (typeof GAME_STATE !== "undefined") {
                 GAME_STATE.activeTable = finalTable;
+                if (window.scheduleSaveState) window.scheduleSaveState();
                 if (GAME_STATE.currentUser) {
                     GAME_STATE.currentUser.seatSlot = data.seat_slot || GAME_STATE.currentUser.seatSlot || null;
                     GAME_STATE.currentUser.tableNum = finalTable;
@@ -13056,7 +13057,7 @@ window.ONLINE_CONFIG = {
             }
             _showGate(false);
 
-            const defaultTable = Math.max(1, Math.min(600, Number(c.DEFAULT_TABLE) || 1));
+            const defaultTable = Math.max(1, Math.min(600, Number(window.GAME_STATE && window.GAME_STATE.activeTable) || Number(typeof GAME_STATE !== "undefined" && GAME_STATE.activeTable) || Number(c.DEFAULT_TABLE) || 1));
             const tgId = _tgUser ? String(_tgUser.id) : "";
             const tgUsername = _tgUser ? String(_tgUser.username || "") : "";
             const displayName = _tgUser
@@ -20064,29 +20065,6 @@ if (document.readyState === "loading") {
     document.head.appendChild(st);
 })();
 
-;/* ===== profil tugmalari: 4 tadan, admin uchun uzun "Admin panel" ===== */
-(function () {
-    setInterval(() => {
-        const modal = document.getElementById("profile-modal");
-        if (!modal || modal.classList.contains("hidden")) return;
-        const grids = modal.querySelectorAll(".modal-scroll .grid-cols-5");
-        if (!grids.length) return;
-        const main = grids[0];
-        for (let i = 1; i < grids.length; i++) { while (grids[i].firstElementChild) main.appendChild(grids[i].firstElementChild); grids[i].style.display = "none"; }
-        const old = document.getElementById("top-tab-admin-btn"); if (old) old.style.setProperty("display", "none", "important");
-        let big = document.getElementById("profile-admin-wide");
-        if (!big) {
-            big = document.createElement("button"); big.id = "profile-admin-wide"; big.type = "button"; big.textContent = "🛡 Admin panel";
-            big.onclick = () => {
-                const pid = Number((document.getElementById("modal-player-id") || {}).textContent.replace(/\D/g, "")) || 0;
-                modal.classList.add("hidden"); window.openAdminMenu(pid);
-            };
-            main.appendChild(big);
-        }
-        big.style.display = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin ? "block" : "none";
-    }, 300);
-})();
-
 ;/* ===== kirish ekrani ===== */
 (function () {
     if (document.getElementById("splash")) return;
@@ -20840,3 +20818,11 @@ html body #bo-result-note,html body #bo-arc-top-holder,html body #bo-arc-bot-hol
     const load = async () => { if (!window.sb) return; const r = await window.sb.rpc("shisha_get_items"); if (!r.error && Array.isArray(r.data)) window.__custom = r.data; };
     setTimeout(load, 3000); setInterval(load, 120000);
 })();
+
+;/* ===== tuzatish: renderAdminPanel aniqlanmagan edi ===== */
+window.renderAdminPanel = function () {
+    setTimeout(function () {
+        if (typeof closeFeatureModal === "function") closeFeatureModal();
+        if (window.ShishaAdmin) window.ShishaAdmin.open();
+    }, 0);
+};
