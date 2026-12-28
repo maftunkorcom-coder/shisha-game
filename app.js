@@ -20716,7 +20716,10 @@ if (document.readyState === "loading") {
         const local = slot === "throw" ? null : window.__spot(slot, box, size);
         const end = local ? [C.left + local[0] * k, C.top + local[1] * k] : [C.left + rnd[0] / 100 * C.width, C.top + rnd[1] / 100 * C.height];
         const start = [A.left + A.width / 2 - size * k / 2, A.top + A.height / 2 - size * k / 2];
+        // qotmaslik uchun: bir vaqtda ko'pi bilan 6 ta sovg'a uchadi, qolgani darhol joyiga tushadi
+        if (document.querySelectorAll(".gift-fly").length >= 6) { window.__fxLand({ to: p.to, e: p.e, slot: slot, at: rnd }); return; }
         const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:9999;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
+        e.className = "gift-fly";
         window.__fxPaint(e, p.e, size);
         const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k})`;
         e.animate([{ transform: at(start) }, { transform: at([(start[0] + end[0]) / 2, (start[1] + end[1]) / 2 - 30]) }, { transform: at(end) }], { duration: 3000, easing: "ease-in-out", fill: "forwards" }).onfinish = () => { window.__fxLand({ to: p.to, e: p.e, slot: slot, at: rnd }); e.remove(); land(); burst(end[0] + size / 2, end[1] + size / 2, it.fx); };
@@ -20777,11 +20780,11 @@ if (document.readyState === "loading") {
             if (copy) copy.remove();
             copy = seat.cloneNode(true);
             copy.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); copy.removeAttribute("id");
-            copy.dataset.sig = sig; copy.classList.add("bo-copy"); copy.style.visibility = "visible";
+            copy.dataset.sig = sig; copy.classList.add("bo-copy"); copy.style.visibility = "visible"; copy.style.opacity = "1"; copy.style.pointerEvents = "";
             pc.classList.add("bo-has-copy"); pc.insertBefore(copy, pc.firstChild);
             if (first && copy.animate) { const to = copy.getBoundingClientRect(); copy.animate([{ translate: `${from.left - to.left}px ${from.top - to.top}px` }, { translate: "0px 0px" }], { duration: 450, easing: "ease-out" }); }
         });
-        seats.forEach(c => { const v = used.includes(c) ? "hidden" : ""; if (c.style.visibility !== v) c.style.visibility = v; });
+        seats.forEach(c => { const v = used.includes(c) ? "0" : ""; if (c.style.opacity !== v) { c.style.opacity = v; c.style.pointerEvents = v ? "none" : ""; } });
         const act = document.querySelector(".bo-actions-row"), row = document.querySelector(".bo-pair-row");
         if (!act || !row) return;
         const stage = row.closest("[data-top]");
