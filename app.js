@@ -16707,6 +16707,14 @@ if (document.readyState === "loading") {
         return { added: true, blocked: false, count: nextVal };
     }
 
+    window.__kissUp = function (name) {
+        const c = Array.from(document.querySelectorAll(".seat-card")).find(x => x.dataset.name === name && x.querySelector(".bo-kiss-badge"));
+        if (!c) return;
+        const id = c.querySelector(".bo-kiss-badge").getAttribute("data-bo-kiss-for");
+        tableKiss(id, true);
+        updateKissBadgeEverywhere(id, tableKiss(id), name);
+    };
+
     function updateKissBadgeEverywhere(playerId, count, playerName) {
         const safeCount = String(Math.max(0, Number(count) || 0));
         const badges = document.querySelectorAll('.bo-kiss-badge[data-bo-kiss-for="' + safeCssEscape(playerId) + '"]');
@@ -19908,8 +19916,9 @@ if (document.readyState === "loading") {
         if (!card(u.name)) { if (window.showToast) showToast("Avval stolga o'tiring"); return; }
         if (!free) u.hearts -= cost;
         if (kind === "gift") {
-            const card_ = document.getElementById("klip-overlay-card"), dj = (document.getElementById("klip-sender-name") || {}).textContent;
-            if (card_ && !card_.classList.contains("hidden") && dj && targets.includes(dj.trim())) window.addMusicPoint(dj.trim());
+            // musiqa qo'ygan odamga sovg'a: oyna yig'ilgan bo'lsa ham hisoblanadi
+            const gs = window.GAME_STATE || GAME_STATE, dj = gs.activeMusicVideoId ? String(gs.activeMusicOwner || "").trim() : "";
+            if (dj && targets.some(n => n.trim() === dj)) window.__statByName(dj, "music");
         }
         if (item[0] === "💋" || (window.__custom || []).some(c => c.e === item[0] && c.kiss)) targets.forEach(n => window.__statByName(n, "kiss"));
         if (kind === "smile") {
@@ -20721,6 +20730,7 @@ if (document.readyState === "loading") {
     window.__giftShow = function (p, card) {
         const it = (window.__custom || []).find(c => c.e === p.e) || {};
         const to = card(p.to), from = card(p.from) || to; if (!to) return;
+        if (window.__kissUp && (p.e === "💋" || (window.__custom || []).some(c => c.e === p.e && c.kiss))) window.__kissUp(p.to);
         if (typeof addChatMessage === "function") addChatMessage({ sender: p.from, text: `🎁 ${p.from} → ${p.to}`, isSystem: true });
         window.giftSound("rustle");
         const land = () => window.giftSound(it.snd, it.file);
