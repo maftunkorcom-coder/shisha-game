@@ -19873,7 +19873,7 @@ if (document.readyState === "loading") {
             list.forEach(t => {
                 if (c.querySelector(`.fx-fly[data-b="${t.born}"]`)) return;
                 const x = $("span", `position:absolute;z-index:6;pointer-events:none;font-size:20px;left:${t.x}%;top:${t.y}%;transform:rotate(${t.r}deg)`);
-                x.className = "fx-fly"; x.dataset.b = String(t.born); window.__fxPaint(x, t.e, 22); c.style.position = "relative"; c.appendChild(x);
+                x.className = "fx-fly"; x.dataset.b = String(t.born); const zz = Number(((window.__custom || []).find(v => v.e === t.e) || {}).z) || 1; x.style.fontSize = 20 * zz + "px"; window.__fxPaint(x, t.e, 22 * zz); c.style.position = "relative"; c.appendChild(x);
             });
         });
     }
@@ -19917,8 +19917,11 @@ if (document.readyState === "loading") {
         if (!free) u.hearts -= cost;
         if (kind === "gift") {
             // musiqa qo'ygan odamga sovg'a: oyna yig'ilgan bo'lsa ham hisoblanadi
-            const gs = window.GAME_STATE || GAME_STATE, dj = gs.activeMusicVideoId ? String(gs.activeMusicOwner || "").trim() : "";
-            if (dj && targets.some(n => n.trim() === dj)) window.__statByName(dj, "music");
+            const gs = window.GAME_STATE || GAME_STATE, box = document.getElementById("klip-overlay-card");
+            const shown = box && !box.classList.contains("hidden") ? (document.getElementById("klip-sender-name") || {}).textContent : "";
+            const dj = String(shown || (gs.activeMusicVideoId || gs.isPlayingKlip || gs.klipActive ? gs.activeMusicOwner : "") || "").trim();
+            const hit = dj && targets.find(n => n.trim() === dj || dj.includes(n.trim()));
+            if (hit) window.__statByName(hit, "music").then(ok => { if (window.showToast) showToast(ok ? "🎵 " + hit + " +1" : "🎵 Yozilmadi: " + hit); });
         }
         if (item[0] === "💋" || (window.__custom || []).some(c => c.e === item[0] && c.kiss)) targets.forEach(n => window.__statByName(n, "kiss"));
         if (kind === "smile") {
@@ -20136,9 +20139,9 @@ if (document.readyState === "loading") {
 (function () {
     const state = () => typeof GAME_STATE !== "undefined" ? GAME_STATE : null;
     window.__statByName = async function (name, metric) {
-        if (!window.sb || !window.ShishaOnline || !name) return;
+        if (!window.sb || !window.ShishaOnline || !name) return false;
         const r = await window.sb.rpc("shisha_profile_stats", { p_player_id: 0, p_name: name });
-        if (!r.error && r.data && r.data.id) window.ShishaOnline.recordStat(r.data.id, metric);
+        return !r.error && r.data && r.data.id ? window.ShishaOnline.recordStat(r.data.id, metric) : false;
     };
     window.addMusicPoint = function (name) {
         const u = state() && GAME_STATE.currentUser; if (!u) return;
@@ -20730,7 +20733,6 @@ if (document.readyState === "loading") {
     window.__giftShow = function (p, card) {
         const it = (window.__custom || []).find(c => c.e === p.e) || {};
         const to = card(p.to), from = card(p.from) || to; if (!to) return;
-        if (window.__kissUp && (p.e === "💋" || (window.__custom || []).some(c => c.e === p.e && c.kiss))) window.__kissUp(p.to);
         if (typeof addChatMessage === "function") addChatMessage({ sender: p.from, text: `🎁 ${p.from} → ${p.to}`, isSystem: true });
         window.giftSound("rustle");
         const land = () => window.giftSound(it.snd, it.file);
@@ -20769,6 +20771,7 @@ if (document.readyState === "loading") {
             e.style.transform = at([start[0] + (goal[0] - start[0]) * q, start[1] + (goal[1] - start[1]) * q]);
             if (q < 1) return requestAnimationFrame(step);
             window.__fxLand({ to: p.to, e: p.e, slot: slot, at: rnd }); e.remove(); land();
+            if (window.__kissUp && (p.e === "💋" || (window.__custom || []).some(c => c.e === p.e && c.kiss))) window.__kissUp(p.to);
         };
         e.style.transform = at(start); requestAnimationFrame(step);
     };
