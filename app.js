@@ -19915,13 +19915,16 @@ if (document.readyState === "loading") {
         }
         if (!card(u.name)) { if (window.showToast) showToast("Avval stolga o'tiring"); return; }
         if (!free) u.hearts -= cost;
-        if (kind === "gift") {
-            // musiqa qo'ygan odamga sovg'a: oyna yig'ilgan bo'lsa ham hisoblanadi
+        // musiqa qo'ygan odamga nima otilsa ham, musiqa tugaguncha har otishga +1
+        {
             const gs = window.GAME_STATE || GAME_STATE, box = document.getElementById("klip-overlay-card");
             const shown = box && !box.classList.contains("hidden") ? (document.getElementById("klip-sender-name") || {}).textContent : "";
             const dj = String(shown || (gs.activeMusicVideoId || gs.isPlayingKlip || gs.klipActive ? gs.activeMusicOwner : "") || "").trim();
-            const hit = dj && targets.find(n => n.trim() === dj || dj.includes(n.trim()));
-            if (hit) window.__statByName(hit, "music").then(ok => { if (window.showToast) showToast(ok ? "🎵 " + hit + " +1" : "🎵 Yozilmadi: " + hit); });
+            const hit = dj && targets.find(n => n.trim() === dj);
+            const say = m => { if (window.showToast) showToast(m); };
+            if (hit && window.sb) window.sb.rpc("shisha_music_hit", { p_auth_key: window.__SHISHA_AUTH_KEY, p_name: hit })
+                .then(r => say(r.error ? "🎵 Xato: " + r.error.message : r.data == null ? "🎵 Yozilmadi: " + hit : "🎵 " + hit + ": " + r.data));
+            else if (dj) say("🎵 Musiqa egasi: " + dj);
         }
         if (item[0] === "💋" || (window.__custom || []).some(c => c.e === item[0] && c.kiss)) targets.forEach(n => window.__statByName(n, "kiss"));
         if (kind === "smile") {
