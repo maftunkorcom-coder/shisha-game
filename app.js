@@ -20581,7 +20581,7 @@ if (document.readyState === "loading") {
             mk(col, "div", "font-size:21px;font-weight:900;color:#e11d6b", "I LOVE ♥");
             const price = Number(d.love || 0) + 1, mine = me() && Number(me().pid) === Number(d.love_by);
             const b = mk(col, "button", gold + ";width:100%;padding:7px", own || mine ? num(d.love) + (mine ? " · Sizniki ♥" : "") : `${num(d.love)} · olish ${num(price)} ♥️`);
-            if (own && d.love_name) mk(col, "button", "margin-top:5px;padding:4px 16px;border-radius:12px;background:#ffe4e6;color:#be123c;font-weight:800;font-size:12px", "Rad etish").onclick = async () => { const r = await window.sb.rpc("shisha_refuse_love", { p_auth_key: window.__SHISHA_AUTH_KEY }); if (!r.error) at = 0; };
+            if (own && d.love_name) mk(col, "button", "margin-top:5px;padding:4px 16px;border-radius:12px;background:#ffe4e6;color:#be123c;font-weight:800;font-size:12px", `Rad etish ${d.love} ♥️`).onclick = async () => { if (!window.confirm(d.love + " ♥️ to'lab rad etasizmi?")) return; if (await window.social.pay("shisha_refuse_love", {}, Number(d.love) || 0)) at = 0; };
             if (!own && !mine) b.onclick = async () => {
                 const u = me(); if (!u || (Number(u.hearts) || 0) < price) return window.showToast && showToast(price + " ♥️ kerak");
                 if (!window.confirm(price + " ♥️ ga I LOVE olasizmi?")) return;
