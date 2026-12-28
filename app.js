@@ -20019,6 +20019,8 @@ if (document.readyState === "loading") {
         const one = box.appendChild(el("button", tile + ";width:100%;margin-top:6px;background:#059669", "ID ga berish")); one.onclick = () => give(false);
         const minus = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:#be123c", "➖ ID dan ayirish"));
         minus.onclick = () => { const n = Math.abs(Math.trunc(Number(amount.value))); if (!n) { if (window.showToast) showToast("Miqdorni yozing"); return; } amount.value = -n; give(false).then(() => { amount.value = ""; }); };
+        const zero = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:#475569", "0️⃣ ID ni 0 qilish"));
+        zero.onclick = () => { if (!(Number(id.value) > 0)) { if (window.showToast) showToast("ID yozing"); return; } if (!window.confirm("ID " + id.value + ": " + label + " 0 qilinsinmi?")) return; amount.value = -1000000000; give(false).then(() => { amount.value = ""; }); };
         const all = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:#b45309", "Hammaga berish")); all.onclick = () => give(true);
     }
     window.openAdminMenu = function (pid) {
@@ -20189,18 +20191,29 @@ if (document.readyState === "loading") {
         const X = {
             give(pid) {
                 const box = win("🎁 Berish"), id = idInput(box, pid);
-                const fields = [["hearts", "❤️ Bon"], ["music", "🎵 Musiqa"], ["smile", "😊 Smayl"], ["uxaj", "💞 Uxaj"], ["kiss", "💋 O'pish"]].map(k => {
+                const fields = [["hearts", "❤️ Bon"], ["music", "🎵 Musiqa"], ["smile", "😊 Smayl"], ["uxaj", "💞 Uxaj"], ["kiss", "💋 O'pish"], ["love", "♥️ I LOVE"]].map(k => {
                     const row = box.appendChild(el("div", "display:flex;align-items:center;gap:8px")); row.appendChild(el("span", "width:90px;font-size:13px;font-weight:700", k[1]));
                     const i = row.appendChild(el("input", field)); i.type = "number"; i.placeholder = "0"; return [k[0], i];
                 });
-                const give = async target => {
-                    const list = fields.map(f => [f[0], Math.trunc(Number(f[1].value))]).filter(f => f[1]);
+                const info = line(box, "ID yozing");
+                box.insertBefore(info, id.nextSibling);
+                const show = async () => {
+                    const pid = Number(id.value); if (!(pid > 0)) { info.textContent = "ID yozing"; return; }
+                    const r = await rpc("shisha_profile_stats", { p_player_id: pid, p_name: "" }), d = r.data;
+                    if (Number(id.value) !== pid) return;
+                    info.textContent = d ? `${d.name} · ID ${d.id} · ${d.role || ""}\n💋 ${d.kiss}  🎵 ${d.music}  😊 ${d.smile}  💞 ${d.uxaj}\n♥️ I LOVE ${d.love}  ❤️ sarflagan ${d.spent}  ⏱ ${Math.floor(d.online / 60)} daq` : "Bunday ID topilmadi";
+                };
+                id.oninput = show; show();
+                const give = async (target, sign = 1) => {
+                    const list = fields.map(f => [f[0], sign * (sign < 0 ? Math.abs(Math.trunc(Number(f[1].value))) : Math.trunc(Number(f[1].value)))]).filter(f => f[1]);
                     if (target === null || !list.length || (target !== 0 && !(target > 0))) { if (window.showToast) showToast("ID va miqdorni yozing"); return; }
                     if (target === 0 && !window.confirm("HAMMAGA berilsinmi?")) return;
-                    for (const f of list) { const r = await rpc("shisha_admin_give", { p_auth_key: key(), p_player_id: target, p_kind: f[0], p_amount: f[1] }); if (r.error) return; if (!r.data) { if (window.showToast) showToast("ID topilmadi"); return; } }
-                    if (window.showToast) showToast("Berildi");
+                    for (const f of list) { const r = f[0] === "love" ? await rpc("shisha_admin_love", { p_auth_key: key(), p_player_id: target, p_amount: f[1] }) : await rpc("shisha_admin_give", { p_auth_key: key(), p_player_id: target, p_kind: f[0], p_amount: f[1] }); if (r.error) return; if (!r.data) { if (window.showToast) showToast("ID topilmadi"); return; } }
+                    if (window.showToast) showToast(sign < 0 ? "Ayirildi" : "Berildi");
+                    show();
                 };
                 btn(box, "Shu ID ga", "#059669", () => give(Number(id.value) || null));
+                btn(box, "➖ Shu ID dan ayirish", "#be123c", () => give(Number(id.value) || null, -1));
                 btn(box, "O'zimga", "#2563eb", () => give(Number(GAME_STATE.currentUser.pid) || null));
                 btn(box, "Hammaga", "#b45309", () => give(0));
                 const nid = box.appendChild(el("input", field + ";margin-top:16px")); nid.type = "number"; nid.placeholder = "Yangi ID raqami";
@@ -20742,14 +20755,18 @@ if (document.readyState === "loading") {
         label("Qayerga tushadi"); const slot = pick([["throw", "Rasmga otiladi"], ["head", "Boshga"], ["cup", "Pastki burchak (ichimlik)"]]);
         label("Ovoz"); const snd = pick(SOUNDS);
         label("yoki o'z mp3 ovozingiz (80 KB gacha)"); const mp3 = input("file"); mp3.accept = "audio/*";
-        const test = mk(box, "button", tile + ";width:100%;background:#2563eb", "▶ Ovozni eshitish"); test.onclick = async () => window.giftSound(snd.value, mp3.files[0] ? await read(mp3.files[0]) : "");
+        label("yoki oldin yuklangan mp3");
+        const saved = window.__custom.filter((c, i, l) => c.file && l.findIndex(x => x.file === c.file) === i);
+        const old = pick([["", "Tanlanmagan"]].concat(saved.map((c, i) => [String(i), c.fileName || "MP3 " + (i + 1)])));
+        const chosen = async () => mp3.files[0] ? await read(mp3.files[0]) : old.value !== "" ? saved[Number(old.value)].file : "";
+        const test = mk(box, "button", tile + ";width:100%;background:#2563eb", "▶ Ovozni eshitish"); test.onclick = async () => window.giftSound(snd.value, await chosen());
         label("Effekt"); const fx = pick(EFF);
         mk(box, "button", tile + ";width:100%;margin-top:8px;background:#059669", "Qo'shish").onclick = async () => {
             try {
                 const p = Math.trunc(Number(price.value));
                 if (!file.files[0] || price.value === "" || !(p >= 0)) throw new Error("Rasm va narxni kiriting");
                 if (mp3.files[0] && mp3.files[0].size > 80000) throw new Error("mp3 80 KB dan kichik bo'lsin");
-                await save(window.__custom.concat({ k: "gift", e: await picture(file.files[0]), p: p, cat: cat.value, prem: cat.value === "prem", slot: slot.value, snd: snd.value, file: mp3.files[0] ? await read(mp3.files[0]) : "", fx: fx.value }));
+                await save(window.__custom.concat({ k: "gift", e: await picture(file.files[0]), p: p, cat: cat.value, prem: cat.value === "prem", slot: slot.value, snd: snd.value, file: await chosen(), fileName: mp3.files[0] ? mp3.files[0].name : old.value !== "" ? saved[Number(old.value)].fileName || "" : "", fx: fx.value }));
             } catch (err) { if (window.showToast) showToast(err.message || "Fayl o'qilmadi"); }
         };
         window.__custom.forEach((c, i) => {
@@ -20807,7 +20824,7 @@ html body .bo-has-copy>:not(.seat-card){display:none!important}
 html body .bo-pair-card .seat-card.bo-copy{transform:none!important;margin:0 auto!important;overflow:visible!important}
 html body .bo-pair-mid{position:absolute!important;left:50%!important;top:8px!important;transform:translate(-50%,-50%)!important;z-index:9;background:none!important;border:0!important;box-shadow:none!important}
 html body .bo-pair-mid *{background:none!important;border:0!important;color:#fff!important;font-size:15px!important;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-html body .bo-actions-row{display:flex;justify-content:center;gap:18px!important;margin-top:10px!important}
+html body .bo-actions-row{display:flex;justify-content:center;gap:18px!important;margin-top:-8px!important}
 html body .bo-actions-row.bo-ui-hidden{display:none!important}
 html body .bo-actions-row .bo-btn{width:92px;min-width:0!important;padding:7px 0!important;font-size:12px!important;border:0!important;border-radius:5px!important}
 html body #bo-btn-refuse{background:#c62f22!important}html body #bo-btn-kiss{background:#8fd13f!important}
