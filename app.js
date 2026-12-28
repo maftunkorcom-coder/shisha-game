@@ -1790,13 +1790,6 @@ function _pfToast(msg) {
     else console.info("[Toast]", msg);
 }
 
-function _pfSafeGrad(cls) {
-    if (typeof safeGradientClass === "function") return safeGradientClass(cls);
-    const s = String(cls || "");
-    if (/^from-[a-z0-9-]+(\s+via-[a-z0-9-]+)?\s+to-[a-z0-9-]+$/i.test(s.trim())) return s.trim();
-    return "from-pink-500 to-purple-600";
-}
-
 function _pfIsSafeImg(src) {
     if (typeof isSafeImageSrc === "function") return isSafeImageSrc(src);
     const s = String(src || "").trim();
@@ -1826,13 +1819,6 @@ function _pfCanEdit(rec) {
     }
     const st = _pfGetState();
     return Boolean(st.isAdmin || _pfIsSelf(rec));
-}
-
-function _pfIsFriend(rec) {
-    if (!rec || _pfIsSelf(rec)) return false;
-    const me = _pfGetCurrentUser();
-    const inList = Array.isArray(me.friends) && me.friends.includes(rec.name);
-    return Boolean(rec.isFriend || inList);
 }
 
 
@@ -2076,170 +2062,7 @@ function openProfileByName(name) {
     else openProfileModal(name || me.name, me.emoji, me.color);
 }
 
-function openProfileModal(name, emoji, color) {
-    _bindProfileDelegationOnce();
-    const modal = document.getElementById("profile-modal");
-    if (!modal) return;
-    const st = _pfGetState();
-    const rec = getProfileRecord(name || _pfGetDefaultName(), emoji, color);
-    if (rec.isBlocked && !st.isAdmin && !_pfIsSelf(rec)) {
-        _pfToast(`🚫 ${rec.name} bloklangan! Profilini ochib bo'lmaydi.`);
-        return;
-    }
-    _pfRestoreLocalBackup(rec);
-    st.activeProfileName = rec.name;
-    closeBioEditor();
-
-    const canEdit = _pfCanEdit(rec);
-    const bannerImg = document.getElementById("modal-banner-img");
-    const nameEl = document.getElementById("modal-name");
-    const levelEl = document.getElementById("modal-level");
-    const badgeEl = document.getElementById("modal-status-badge");
-    const countryEl = document.getElementById("modal-country");
-    const ageEl = document.getElementById("modal-age");
-    const pidEl = document.getElementById("modal-player-id");
-    const quoteEl = document.getElementById("modal-quote");
-    const bioEl = document.getElementById("modal-bio");
-    const bioEditBtn = document.getElementById("modal-bio-edit-btn");
-    const otkazBtn = document.getElementById("modal-uxaj-otkaz-btn");
-    const ramkaBtn = document.getElementById("modal-banner-ramka-btn");
-    const vipEl = document.getElementById("modal-vip-badge");
-    const topEl = document.getElementById("modal-top-badge");
-    const friendLbl = document.getElementById("profile-friend-label");
-    const adminTabBtn = document.getElementById("top-tab-admin-btn");
-    const topTabsGrid = document.getElementById("profile-top-tabs");
-
-    const srcUrl = (rec.customAvatar && _pfIsSafeImg(rec.customAvatar))
-        ? rec.customAvatar
-        : (rec.banner && _pfIsSafeImg(rec.banner))
-            ? rec.banner
-            : `https://placehold.co/640x420/261248/f472b6?text=${encodeURIComponent(rec.name || "PLAYER")}`;
-    if (bannerImg) bannerImg.src = srcUrl;
-
-    try {
-        const activeNickKey = typeof syncNickFrameExpiry === "function" ? syncNickFrameExpiry(rec) : (rec.nickFrame || "none");
-        const nickObj = typeof getNickFrameByKey === "function" ? getNickFrameByKey(activeNickKey) : null;
-        if (nameEl) {
-            nameEl.textContent = (nickObj && nickObj.badge ? nickObj.badge + " " : "") + rec.name;
-            if (typeof applyNickFrameClass === "function") applyNickFrameClass(nameEl, activeNickKey);
-        }
-    } catch (err) {
-        if (nameEl) nameEl.textContent = rec.name;
-        console.warn("Nick frame warning:", err);
-    }
-
-    if (levelEl) levelEl.textContent = `Level: ${rec.level || 1}`;
-    if (badgeEl) badgeEl.textContent = rec.statusBadge || "⭐ Faol";
-    if (countryEl) countryEl.textContent = `🌍 ${rec.country || "O'zbekiston"}`;
-    if (ageEl) ageEl.textContent = `🎂 ${rec.age || 21} yosh`;
-    if (pidEl) pidEl.textContent = Number(rec.pid) > 0 ? `id.${rec.pid}` : `id.—`;
-    if (quoteEl) quoteEl.textContent = rec.quote || "";
-    if (bioEl) {
-        bioEl.textContent = String(rec.bio || "").slice(0, 100);
-        bioEl.classList.add("truncate");
-        bioEl.classList.remove("whitespace-normal", "break-words");
-    }
-    if (bioEditBtn) bioEditBtn.classList.toggle("hidden", !canEdit);
-    if (otkazBtn) otkazBtn.classList.toggle("hidden", !canEdit || rec.uxajEmpty || !rec.uxajHolder);
-    if (ramkaBtn) ramkaBtn.classList.toggle("hidden", !canEdit);
-    if (vipEl) vipEl.classList.toggle("hidden", !rec.vip);
-    if (topEl) topEl.classList.toggle("hidden", !rec.top);
-    if (friendLbl) {
-        friendLbl.textContent = _pfIsSelf(rec)
-            ? "Profil"
-            : (_pfIsFriend(rec) ? "Do'st ✓" : "Do'stlashish");
-    }
-
-    if (adminTabBtn && topTabsGrid) {
-        if (st.isAdmin) {
-            adminTabBtn.classList.remove("hidden");
-            topTabsGrid.className = "grid grid-cols-5 gap-1";
-        } else {
-            adminTabBtn.classList.add("hidden");
-            topTabsGrid.className = "grid grid-cols-4 gap-1";
-        }
-    }
-
-    // Birorta bo'lim xato bersa ham profil oynasi baribir ochiladi
-    try { renderStatusFourMetrics(rec); } catch (e) { console.warn("metrics err:", e); }
-    try { if (typeof renderUxajAndLockBoxes === "function") renderUxajAndLockBoxes(rec); } catch (e) { console.warn("uxaj err:", e); }
-    try { if (typeof applyBannerFrameUI === "function") applyBannerFrameUI(rec); } catch (e) { console.warn("banner err:", e); }
-    const _tc = document.getElementById("profile-top-tab-content"); if (_tc) { _tc.classList.add("hidden"); _tc.innerHTML = ""; }
-
-    modal.classList.remove("hidden");
-}
-
-function renderStatusFourMetrics(rec) {
-    const m = rec.stsMetrics || { kiss: 0, kissRank: 999, music: 0, musicRank: 999, smile: 0, smileRank: 999, kick: 0, kickRank: 999 };
-    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val ?? 0); };
-    const tog = (id, hide) => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", Boolean(hide)); };
-    set("modal-stat-kiss-count", String(m.kiss || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " ")); set("modal-stat-kiss-rank", `O'rin ( ${m.kissRank || 999} )`); tog("modal-stat-kiss-top", (m.kissRank || 999) > 10);
-    set("modal-stat-music-count", String(m.music || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " ")); set("modal-stat-music-rank", `O'rin ( ${m.musicRank || 999} )`); tog("modal-stat-music-top", (m.musicRank || 999) > 10);
-    set("modal-stat-smile-count", String(m.smile || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " ")); set("modal-stat-smile-rank", `O'rin ( ${m.smileRank || 999} )`); tog("modal-stat-smile-top", (m.smileRank || 999) > 10);
-    set("modal-stat-kick-count", String(Number(rec.likes555) || 0 || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " ")); set("modal-stat-kick-rank", `O'rin ( ${m.kickRank || 999} )`); tog("modal-stat-kick-top", (m.kickRank || 999) > 10);
-}
-
-function inspectStatMetric(kind) {
-    const rec = getProfileRecord(_pfGetDefaultName());
-    const m = rec.stsMetrics || {};
-    const map = {
-        kiss: `💋 O'pish: ${m.kiss || 0} (#${m.kissRank || 999} reyting)`,
-        music: `🎵 Muzika: ${m.music || 0} (#${m.musicRank || 999} reyting)`,
-        smile: `😊 Smayl: ${m.smile || 0} (#${m.smileRank || 999} reyting)`,
-        kick: `💞 Uxaj: ${m.kick || 0} (#${m.kickRank || 999} reyting)`
-    };
-    _pfToast(map[kind] || "Statistika");
-}
-
-function toggleBioExpand() {
-    const bioEl = document.getElementById("modal-bio");
-    if (!bioEl) return;
-    bioEl.classList.toggle("truncate");
-    bioEl.classList.toggle("whitespace-normal");
-    bioEl.classList.toggle("break-words");
-}
-
-function updateBioCharCounter() {
-    const input = document.getElementById("bio-editor-input");
-    const counter = document.getElementById("bio-char-counter");
-    if (!input || !counter) return;
-    if (input.value.length > 100) input.value = input.value.slice(0, 100);
-    counter.textContent = `${input.value.length}/100`;
-}
-
-function openBioEditor() {
-    const rec = getProfileRecord(_pfGetDefaultName());
-    if (!_pfCanEdit(rec)) { _pfToast("🔒 Faqat o'z statusingizni tahrirlashingiz mumkin!"); return; }
-    const box = document.getElementById("bio-editor-box");
-    const input = document.getElementById("bio-editor-input");
-    if (!box || !input) return;
-    input.value = String(rec.bio || "").slice(0, 100);
-    updateBioCharCounter();
-    box.classList.remove("hidden");
-    input.focus();
-}
-
-function closeBioEditor() {
-    const box = document.getElementById("bio-editor-box");
-    if (box) box.classList.add("hidden");
-}
-
-function saveBioStatus() {
-    const rec = getProfileRecord(_pfGetDefaultName());
-    if (!_pfCanEdit(rec)) { _pfToast("🔒 Ruxsat yo'q!"); return; }
-    const input = document.getElementById("bio-editor-input");
-    const bioEl = document.getElementById("modal-bio");
-    if (!input || !bioEl) return;
-    const trimmed = input.value.trim().slice(0, 100);
-    if (!trimmed) { _pfToast("Status bo'sh bo'lmasin"); return; }
-    rec.bio = trimmed;
-    _pfSyncAcrossRefs(rec, rec.name);
-    bioEl.textContent = trimmed;
-    closeBioEditor();
-    _pfSave();
-    _pfSyncProfileCloud(rec, rec.name);
-    _pfToast("✅ Status saqlandi");
-}
+function openProfileModal(name, emoji, color) {}
 
 function _safeCloseFeatureModal() {
     if (typeof closeFeatureModal === "function") {
@@ -2735,22 +2558,7 @@ function buyTableFrame(key, days) { buyUnifiedFrame("stol", key, days || 30); }
 function openNickFramePreview(key) { openBannerFrameShop("nik"); if (key) previewUnifiedFrame("nik", key); }
 function buyNickFrame(key, days) { buyUnifiedFrame("nik", key, days || 30); }
 
-function selectProfileTopTab(tabNum) {
-    const n = Number(tabNum) || 1;
-    const st = _rmkGetState();
-    const rec = typeof getProfileRecord === "function" ? getProfileRecord(_pfGetDefaultName()) : _rmkGetMe();
-    if (n === 1) { openBannerFrameShop("stol"); return; }
-    if (n === 2) { openBannerFrameShop("nik"); return; }
-    if (n === 3 && st.isAdmin && typeof openAdminEditProfileModal === "function") {
-        openAdminEditProfileModal(rec.name); return;
-    }
-    if (n === 4 && typeof startKickVote === "function") {
-        startKickVote(rec.name); return;
-    }
-    if (n === 5 && typeof togglePlayerBlock === "function") {
-        togglePlayerBlock(rec.name); return;
-    }
-}
+function selectProfileTopTab(tabNum) {}
 
 if (typeof document !== "undefined") {
     if (document.readyState === "loading") {
@@ -2810,29 +2618,6 @@ function ensureDmStore(name) {
         st.dmThreads[key] = [];
     }
     return st.dmThreads[key];
-}
-
-function openDmModal(rec) {
-    if (!rec || !rec.name) return;
-    const st = _pfGetState();
-    st.activeDmTarget = rec.name;
-    ensureDmStore(rec.name);
-    const modal = document.getElementById("dm-chat-modal");
-    const title = document.getElementById("dm-target-name");
-    const av = document.getElementById("dm-target-emoji");
-    if (title) title.textContent = rec.name;
-    if (av) {
-        av.className = `w-8 h-8 rounded-full bg-gradient-to-br ${_pfSafeGrad(rec.color)} border border-white/40 flex items-center justify-center text-base flex-shrink-0 overflow-hidden`;
-        if (rec.customAvatar && _pfIsSafeImg(rec.customAvatar)) {
-            av.innerHTML = `<img src="${_pfEsc(rec.customAvatar)}" alt="" class="w-full h-full object-cover" />`;
-        } else {
-            av.textContent = rec.emoji || "🙂";
-        }
-    }
-    renderDmMessages();
-    if (modal) modal.classList.remove("hidden");
-    const inp = document.getElementById("dm-chat-input");
-    if (inp) setTimeout(() => inp.focus(), 60);
 }
 
 function closeDmModal() {
@@ -3718,65 +3503,6 @@ function _uxEsc(v) {
         .replace(/'/g, "&#39;");
 }
 
-function _uxTimeNow() {
-    const d = new Date();
-    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-}
-
-function _uxSafeCall(fnName, ...args) {
-    try {
-        const fn = window[fnName];
-        if (typeof fn === "function") return fn(...args);
-    } catch (err) {
-        console.warn(`[uxaj-safe] ${fnName} err:`, err);
-    }
-    return undefined;
-}
-
-function _getHistoryStorageKey(rec) {
-    return String((rec && (rec.pid || rec.id || rec.name)) || "default").toLowerCase();
-}
-
-function _loadActionHistory(rec) {
-    if (!rec) return [];
-    if (!Array.isArray(rec.history)) rec.history = [];
-    try {
-        const all = JSON.parse(localStorage.getItem(_UXAJ_HISTORY_KEY) || "{}");
-        const saved = all[_getHistoryStorageKey(rec)];
-        if (Array.isArray(saved) && saved.length > rec.history.length) {
-            rec.history = saved.slice(0, 100);
-        }
-    } catch (_) {}
-    return rec.history;
-}
-
-function _saveActionHistory(rec) {
-    if (!rec || !Array.isArray(rec.history)) return;
-    try {
-        const all = JSON.parse(localStorage.getItem(_UXAJ_HISTORY_KEY) || "{}");
-        all[_getHistoryStorageKey(rec)] = rec.history.slice(0, 100);
-        localStorage.setItem(_UXAJ_HISTORY_KEY, JSON.stringify(all));
-    } catch (_) {}
-}
-
-function _logProfileAction(rec, type, text, actorName) {
-    if (!rec) return;
-    _loadActionHistory(rec);
-    const me = (typeof _pfGetCurrentUser === "function") ? _pfGetCurrentUser() : { name: "O'yinchi" };
-    const entry = {
-        type: String(type || "action"),
-        actor: String(actorName || me.name || "O'yinchi"),
-        target: String(rec.name || "O'yinchi"),
-        text: String(text || ""),
-        time: _uxTimeNow(),
-        ts: Date.now()
-    };
-    rec.history.unshift(entry);
-    if (rec.history.length > 100) rec.history = rec.history.slice(0, 100);
-    _saveActionHistory(rec);
-    return entry;
-}
-
 function closeUxajActionModal() {
     const el = document.getElementById("uxaj-action-modal");
     if (el) el.classList.add("hidden");
@@ -3870,340 +3596,7 @@ function openUxajActionModal(opts) {
     el.classList.remove("hidden");
 }
 
-function _getLockPrice(key, fallback) {
-    try {
-        if (typeof GAME_CONFIG !== "undefined" && GAME_CONFIG && GAME_CONFIG.lockPrices) {
-            const v = Number(GAME_CONFIG.lockPrices[key]);
-            if (Number.isFinite(v) && v >= 0) return v;
-        }
-    } catch (_) {}
-    return fallback;
-}
-
-function openUxajHolderProfile() {
-    const rec = getProfileRecord(_pfGetDefaultName());
-    if (!rec.uxajHolder || rec.uxajEmpty) { _pfToast("Hozircha I Love egasi yo'q!"); return; }
-    _uxSafeCall("openProfileByName", rec.uxajHolder);
-}
-
-function declineUxajHolder() {
-    const rec = getProfileRecord(_pfGetDefaultName());
-    if (!_pfCanEdit(rec)) { _pfToast("🔒 Faqat profil egasi Otkaz qila oladi!"); return; }
-    if (!rec.uxajHolder || rec.uxajEmpty) { _pfToast("Hozircha I Love egasi yo'q!"); return; }
-    const old = rec.uxajHolder;
-    rec.uxajHolder = null;
-    rec.uxajEmpty = true;
-    const msg = `💔 ${rec.name} "${old}" ning I Love juftligini bekor qildi.`;
-    _logProfileAction(rec, "uxaj_decline", msg, rec.name);
-    _pfSyncAcrossRefs(rec, rec.name);
-    renderUxajAndLockBoxes(rec);
-    _pfSave();
-    _pfSyncProfileCloud(rec, rec.name);
-    if (typeof addChatMessage === "function") {
-        addChatMessage({ text: msg, isSystem: true });
-    }
-    _pfToast(`"${old}" dan otkaz qilindi`);
-    openUxajActionModal({
-        icon: "💔",
-        title: "Otkaz qilindi",
-        message: `${rec.name} "${old}" dan I Love ni bekor qildi.`,
-        count: Number(rec.likes555) || 0,
-        showRepeat: false,
-        history: rec.history
-    });
-}
-
-function incrementProfile555() {
-    const rec = getProfileRecord(_pfGetDefaultName());
-    const me = _pfGetCurrentUser();
-
-    // Bo'sh bo'lsa o'yinchi I Love o'rnini egallashi mumkin
-    if (rec.uxajEmpty || !rec.uxajHolder) {
-        if (rec.uxajLocked) { _pfToast("🔒 Bu profilda Uxaj qulflangan!"); return; }
-        if (_pfIsSelf(rec)) { _pfToast("O'z profilingizga I Love olib bo'lmaydi!"); return; }
-        rec.uxajHolder = me.name;
-        rec.uxajEmpty = false;
-        rec.likes555 = (Number(rec.likes555) || 0) + 1;
-        if (!rec.stsMetrics) rec.stsMetrics = { kiss: 0, kissRank: 999, music: 0, musicRank: 999, smile: 0, smileRank: 999, kick: 0, kickRank: 999 };
-        rec.stsMetrics.kick = (Number(rec.stsMetrics.kick) || 0) + 1;
-        const msg = `💞 ${me.name} ${rec.name} dan Uxaj (I Love) oldi!`;
-        _logProfileAction(rec, "uxaj_take", `${msg} (#${rec.likes555})`, me.name);
-        _pfSyncAcrossRefs(rec, rec.name);
-        renderUxajAndLockBoxes(rec);
-        try { renderStatusFourMetrics(rec); } catch (_) {}
-        _pfSave();
-        _pfSyncProfileCloud(rec, rec.name);
-        if (typeof addChatMessage === "function") {
-            addChatMessage({ text: `${msg} (${rec.likes555})`, isSystem: true });
-        }
-        _pfToast(`💞 ${rec.name} ga I Love olindi! (${rec.likes555})`);
-        openUxajActionModal({
-            icon: "💞",
-            title: "Uxaj olindi!",
-            message: `${me.name} ${rec.name} ga Uxaj (I Love) oldi!`,
-            count: rec.likes555,
-            showRepeat: true,
-            repeatLabel: `💞 Yana olish (${rec.likes555 + 1})`,
-            onRepeat: incrementProfile555,
-            history: rec.history
-        });
-        return;
-    }
-
-    const prevHolder = rec.uxajHolder;
-    rec.likes555 = (Number(rec.likes555) || 0) + 1;
-    if (!rec.stsMetrics) rec.stsMetrics = { kiss: 0, kissRank: 999, music: 0, musicRank: 999, smile: 0, smileRank: 999, kick: 0, kickRank: 999 };
-    rec.stsMetrics.kick = (Number(rec.stsMetrics.kick) || 0) + 1;
-    const c = document.getElementById("modal-555-count");
-    const nxt = document.getElementById("modal-uxaj-next-count");
-    if (c) c.textContent = String(rec.likes555);
-    if (nxt) nxt.textContent = String(rec.likes555 + 1);
-    const msg = `❤️ ${me.name} ${rec.name} ga I Love berdi! (Oldingi egasi: ${prevHolder})`;
-    _logProfileAction(rec, "uxaj_like", `❤️ ${me.name} → ${rec.name} I Love (#${rec.likes555})`, me.name);
-    _pfSyncAcrossRefs(rec, rec.name);
-    try { renderStatusFourMetrics(rec); } catch (_) {}
-    _pfSave();
-    _pfSyncProfileCloud(rec, rec.name);
-    if (typeof addChatMessage === "function") {
-        addChatMessage({ text: `❤️ ${me.name} ${rec.name} ga I Love bosdi! (${rec.likes555})`, isSystem: true });
-    }
-    _pfToast(`❤️ 555 bosildi! Jami: ${rec.likes555}`);
-    openUxajActionModal({
-        icon: "❤️",
-        title: "I Love yozildi!",
-        message: `${me.name} ${rec.name} ga I Love bosdi! (Uxaj egasi: ${prevHolder})`,
-        count: rec.likes555,
-        showRepeat: true,
-        repeatLabel: `❤️ Yana olish (${rec.likes555 + 1})`,
-        onRepeat: incrementProfile555,
-        history: rec.history
-    });
-}
-
-function toggleProfileFriend() {
-    const rec = getProfileRecord(_pfGetDefaultName());
-    if (_pfIsSelf(rec)) { _pfToast("Bu o'zingizning profilingiz!"); return; }
-    const me = _pfGetCurrentUser();
-    if (!Array.isArray(me.friends)) me.friends = [];
-    const currentlyFriend = _pfIsFriend(rec);
-    const nextState = !currentlyFriend;
-
-    rec.isFriend = nextState;
-    if (nextState) {
-        if (!me.friends.includes(rec.name)) me.friends.push(rec.name);
-        if (Array.isArray(rec.friends) && !rec.friends.includes(me.name)) rec.friends.push(me.name);
-    } else {
-        me.friends = me.friends.filter(f => f !== rec.name);
-        if (Array.isArray(rec.friends)) rec.friends = rec.friends.filter(f => f !== me.name);
-    }
-
-    const logText = nextState
-        ? `🤝 ${me.name} va ${rec.name} do'stlashdi.`
-        : `👋 ${me.name} ${rec.name} ni do'stlikdan chiqardi.`;
-    _logProfileAction(rec, nextState ? "friend_add" : "friend_remove", logText, me.name);
-
-    const lbl = document.getElementById("profile-friend-label");
-    if (lbl) lbl.textContent = nextState ? "Do'st ✓" : "Do'stlashish";
-    _pfSyncAcrossRefs(rec, rec.name);
-    _pfSave();
-    _pfSyncProfileCloud(me, me.name);
-    _pfSyncProfileCloud(rec, rec.name);
-    _pfToast(nextState ? `✅ ${rec.name} bilan do'stlashdingiz!` : `Do'stlikdan chiqarildi: ${rec.name}`);
-}
-
-function selectProfileSubTab(tabNum) {
-    const st = _pfGetState();
-    const num = Number(tabNum) || 1;
-    const rec = getProfileRecord(_pfGetDefaultName());
-
-    const highlight = (activeNum) => {
-        st.activeProfileSubTab = activeNum;
-        document.querySelectorAll("#profile-subtabs .profile-subtab-btn").forEach(btn => {
-            btn.classList.toggle("active", Number(btn.dataset.subtab) === activeNum);
-        });
-    };
-
-    if (num === 1) {
-        highlight(1);
-        toggleProfileFriend();
-    } else if (num === 2) {
-        if (_pfIsSelf(rec) && !st.isAdmin) {
-            _pfToast("O'zingizga shaxsiy xabar yozib bo'lmaydi!");
-            return;
-        }
-        if (!_pfIsFriend(rec) && !st.isAdmin && !_pfIsSelf(rec)) {
-            _pfToast("🔒 Shaxsiy xabar yozish uchun avval Do'stlashish tugmasini bosing!");
-            return;
-        }
-        highlight(2);
-        if (typeof openDmModal === "function") openDmModal(rec);
-    } else if (num === 3) {
-        highlight(3);
-        if (typeof openGiftBonModal === "function") openGiftBonModal(rec);
-    } else if (num === 4) {
-        if (!_pfCanEdit(rec)) {
-            _pfToast("🔒 Faqat o'z profilingizni sozlashingiz mumkin!");
-            return;
-        }
-        highlight(4);
-        if (typeof openProfileSettingsModal === "function") openProfileSettingsModal(rec);
-    } else if (num === 5) {
-        highlight(5);
-        window.__ytDedicateTarget = rec && rec.name ? rec.name : "";
-        if (typeof openYtMusicModal === "function") {
-            openYtMusicModal("popular");
-            if (window.__ytDedicateTarget) _pfToast(`🎵 ${window.__ytDedicateTarget} uchun YouTube klip tanlang`);
-        } else if (typeof openMusicDedicateModal === "function") {
-            openMusicDedicateModal(rec);
-        }
-    }
-}
-
-function renderUxajAndLockBoxes(rec) {
-    _loadActionHistory(rec);
-    const miniAv = document.getElementById("modal-mini-avatar");
-    const uxajTitle = document.getElementById("modal-uxaj-title");
-    const holderName = document.getElementById("modal-uxaj-holder");
-    const rankEl = document.getElementById("modal-uxaj-rank");
-    const otkazBtn = document.getElementById("modal-uxaj-otkaz-btn");
-    const btnTake = document.getElementById("btn-take-uxaj");
-    const btnLabel = document.getElementById("modal-uxaj-btn-label");
-    const nextCount = document.getElementById("modal-uxaj-next-count");
-    const likes555 = document.getElementById("modal-555-count");
-    const btnUxaj = document.getElementById("btn-lock-uxaj");
-    const lblUxaj = document.getElementById("lbl-lock-uxaj");
-    const btnKiss = document.getElementById("btn-lock-kiss");
-    const lblKiss = document.getElementById("lbl-lock-kiss");
-    const uPrice = _getLockPrice("uxajLock", 30);
-    const kPrice = _getLockPrice("kissBlock", 25);
-    const baseCount = Number(rec.likes555) || 0;
-
-    if (rec.uxajEmpty || !rec.uxajHolder) {
-        if (miniAv) {
-            miniAv.className = "w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/15 flex items-center justify-center text-2xl font-extrabold text-slate-400 flex-shrink-0 shadow-md transition-all duration-300 active:scale-95 overflow-hidden";
-            miniAv.textContent = rec.uxajLocked ? "🔒" : "🤍";
-            miniAv.title = rec.uxajLocked ? "Uxaj qulflangan" : "I Love olish uchun bosing";
-        }
-        if (uxajTitle) uxajTitle.textContent = rec.uxajLocked ? "Qulflangan" : "Bo'sh";
-        if (holderName) holderName.textContent = "";
-        if (rankEl) rankEl.textContent = rec.uxajLocked ? "Egasi qulflagan" : "Hozircha egasi yo'q";
-        if (otkazBtn) otkazBtn.classList.add("hidden");
-        if (btnTake) btnTake.classList.remove("opacity-60");
-        if (btnLabel) btnLabel.textContent = rec.uxajLocked ? "🔒 Yopiq" : "I Love olish";
-    } else {
-        const hObj = findPlayerRecord(rec.uxajHolder);
-        if (miniAv) {
-            const grad = hObj ? _pfSafeGrad(hObj.color) : "from-emerald-900 to-slate-900";
-            miniAv.className = `w-14 h-14 rounded-2xl bg-gradient-to-br ${grad} border border-emerald-400/40 flex items-center justify-center text-2xl font-extrabold text-white flex-shrink-0 shadow-md transition-all duration-300 active:scale-95 overflow-hidden`;
-            if (hObj && hObj.customAvatar && _pfIsSafeImg(hObj.customAvatar)) {
-                miniAv.innerHTML = `<img src="${_pfEsc(hObj.customAvatar)}" alt="" class="w-full h-full object-cover" />`;
-            } else {
-                miniAv.textContent = hObj ? (hObj.emoji || "💕") : "💕";
-            }
-            miniAv.title = `${rec.uxajHolder} profilini ochish`;
-        }
-        if (uxajTitle) uxajTitle.textContent = "I Love ";
-        if (holderName) holderName.textContent = rec.uxajHolder;
-        if (rankEl) rankEl.textContent = (hObj && hObj.rank) ? `${hObj.rank} reyting` : "";
-        if (otkazBtn) otkazBtn.classList.toggle("hidden", !_pfCanEdit(rec));
-        if (btnTake) btnTake.classList.remove("opacity-60");
-        if (btnLabel) btnLabel.textContent = "I Love";
-    }
-
-    if (likes555) likes555.textContent = String(baseCount);
-    if (nextCount) nextCount.textContent = String(baseCount + 1);
-    if (btnUxaj && lblUxaj) {
-        btnUxaj.classList.toggle("border-amber-400/70", Boolean(rec.uxajLocked));
-        btnUxaj.classList.toggle("bg-amber-500/20", Boolean(rec.uxajLocked));
-        lblUxaj.textContent = rec.uxajLocked ? "OCHISH" : `${uPrice} ♥️`;
-    }
-    if (btnKiss && lblKiss) {
-        btnKiss.classList.toggle("border-rose-400/70", Boolean(rec.kissBlocked));
-        btnKiss.classList.toggle("bg-rose-500/20", Boolean(rec.kissBlocked));
-        lblKiss.textContent = rec.kissBlocked ? "OCHISH" : `${kPrice} ♥️`;
-    }
-    if (miniAv && typeof applyUxajFrameClass === "function") {
-        const uKey = (typeof syncFrameExpiry === "function") ? syncFrameExpiry(rec, "uxaj") : (rec && rec.uxajFrame ? rec.uxajFrame : "none");
-        applyUxajFrameClass(miniAv, uKey);
-        const outerBox = miniAv.parentElement;
-        if (outerBox) {
-            outerBox.classList.add("uxaj-outer-box");
-            const oKey = (typeof syncFrameExpiry === "function") ? syncFrameExpiry(rec, "uxaj_outer") : (rec && rec.uxajOuterFrame ? rec.uxajOuterFrame : "none");
-            if (typeof applyUxajOuterFrameClass === "function") applyUxajOuterFrameClass(outerBox, oKey);
-        }
-    }
-    if (btnUxaj && btnUxaj.parentElement) {
-        btnUxaj.parentElement.classList.add("uxaj-side-actions");
-    }
-    const oldSideBtn = document.getElementById("btn-uxaj-frame-shop");
-    if (oldSideBtn) oldSideBtn.remove();
-}
-
-function toggleUxajLock() {
-    const st = _pfGetState();
-    const me = _pfGetCurrentUser();
-    const rec = getProfileRecord(_pfGetDefaultName());
-    if (!_pfCanEdit(rec)) { _pfToast("🔒 Qulfni faqat profil egasi boshqaradi!"); return; }
-    const price = _getLockPrice("uxajLock", 30);
-    if (!rec.uxajLocked) {
-        if (!st.isAdmin && price > 0) {
-            if ((Number(me.hearts) || 0) < price) { _pfToast(`Yetarli ♥️ yo'q (kerak: ${price} ♥️)`); return; }
-            me.hearts = (Number(me.hearts) || 0) - price;
-            if (typeof syncBalanceUI === "function") syncBalanceUI();
-        }
-        rec.uxajLocked = true;
-        _logProfileAction(rec, "uxaj_lock", `🔒 ${rec.name} Uxaj ni qulfladi.`, me.name);
-        _pfToast("🔒 Uxaj qulflandi!");
-    } else {
-        rec.uxajLocked = false;
-        _logProfileAction(rec, "uxaj_unlock", `🔓 ${rec.name} Uxaj qulfini ochdi.`, me.name);
-        _pfToast("🔓 Uxaj qulfi ochildi!");
-    }
-    _pfSyncAcrossRefs(rec, rec.name);
-    _pfSave();
-    _pfSyncProfileCloud(rec, rec.name);
-    renderUxajAndLockBoxes(rec);
-    openUxajActionModal({
-        icon: rec.uxajLocked ? "🔒" : "🔓",
-        title: rec.uxajLocked ? "Uxaj qulflandi" : "Uxaj ochildi",
-        message: rec.uxajLocked ? `${rec.name} Uxaj bo'limini qulfladi.` : `${rec.name} Uxaj qulfini ochdi.`,
-        showRepeat: false,
-        history: rec.history
-    });
-}
-
-function toggleKissBlock() {
-    const st = _pfGetState();
-    const me = _pfGetCurrentUser();
-    const rec = getProfileRecord(_pfGetDefaultName());
-    if (!_pfCanEdit(rec)) { _pfToast("🔒 O'pish blokini faqat profil egasi boshqaradi!"); return; }
-    const price = _getLockPrice("kissBlock", 25);
-    if (!rec.kissBlocked) {
-        if (!st.isAdmin && price > 0) {
-            if ((Number(me.hearts) || 0) < price) { _pfToast(`Yetarli ♥️ yo'q (kerak: ${price} ♥️)`); return; }
-            me.hearts = (Number(me.hearts) || 0) - price;
-            if (typeof syncBalanceUI === "function") syncBalanceUI();
-        }
-        rec.kissBlocked = true;
-        _logProfileAction(rec, "kiss_block", `🔒 ${rec.name} O'pish ni blokladi.`, me.name);
-        _pfToast("🔒 O'pish bloklandi!");
-    } else {
-        rec.kissBlocked = false;
-        _logProfileAction(rec, "kiss_unblock", `🔓 ${rec.name} O'pish blokini ochdi.`, me.name);
-        _pfToast("🔓 O'pish bloki ochildi!");
-    }
-    _pfSyncAcrossRefs(rec, rec.name);
-    _pfSave();
-    _pfSyncProfileCloud(rec, rec.name);
-    renderUxajAndLockBoxes(rec);
-    openUxajActionModal({
-        icon: rec.kissBlocked ? "🔒" : "🔓",
-        title: rec.kissBlocked ? "O'pish bloklandi" : "O'pish ochildi",
-        message: rec.kissBlocked ? `${rec.name} O'pish ni blokladi.` : `${rec.name} O'pish blokini ochdi.`,
-        showRepeat: false,
-        history: rec.history
-    });
-}
+function selectProfileSubTab(tabNum) {}
 
 if (typeof window !== "undefined") {
     window.closeUxajActionModal = closeUxajActionModal;
@@ -4256,11 +3649,7 @@ if (typeof window !== "undefined") {
             input.value = "";
         }
 
-        function closeProfileModal() {
-            const modal = document.getElementById("profile-modal");
-            if (modal) modal.classList.add("hidden");
-            closeBioEditor();
-        }
+        function closeProfileModal() {}
 
         function closeFeatureModal() {
             const modal = document.getElementById("feature-modal");
@@ -21107,63 +20496,61 @@ if (document.readyState === "loading") {
         if (!r.error && dataFor === key) data = r.data;
         if (data && data.id) { const f = await window.sb.rpc("shisha_is_friend", { p_auth_key: window.__SHISHA_AUTH_KEY, p_target: data.id }); friend = !f.error && f.data === true; }
     }
+    let current = null;
+    const open = (name) => {
+        const rec = getProfileRecord(name || _pfGetDefaultName()), st = _pfGetState();
+        if (rec.isBlocked && !st.isAdmin && !_pfIsSelf(rec)) return window.showToast && showToast("Bu profil bloklangan");
+        st.activeProfileName = rec.name; current = rec.name; sig = ""; sync();
+    };
+    openProfileModal = window.openProfileModal = open;
+    closeProfileModal = window.closeProfileModal = () => { current = null; window.__pfTarget = null; drop(); dataFor = ""; };
     function sync() {
-        const modal = q("profile-modal");
-        if (!modal || !shown(modal)) { if (box) window.__pfTarget = null; drop(); dataFor = ""; return; }
-        const img = q("modal-banner-img"), meta = modal.querySelector(".profile-banner-bottom-meta");
-        const uxaj = modal.querySelector(".uxaj-outer-box"), all = Array.from(modal.querySelectorAll("button"));
-        const actions = Array.from(modal.querySelectorAll(".grid-cols-5 > button, .profile-top-tabs > button")).filter(shown);
-        const nick = meta && meta.firstElementChild;
-        const name = (typeof GAME_STATE !== "undefined" && GAME_STATE.activeProfileName) || (nick ? nick.textContent.trim().replace(/^\S+\s/, "") : "");
+        if (current === null) return;
+        const rec = getProfileRecord(current), name = rec.name, m = rec.stsMetrics || {};
         const target = window.__pfTarget && window.__pfTarget.name === name ? window.__pfTarget : null;
-        const id = target ? target.id : Number(text("modal-player-id").replace(/\D/g, "")) || 0;
+        const id = target ? target.id : Number(rec.pid) || 0;
+        const photoSrc = String((target && target.avatar) || rec.customAvatar || rec.avatarUrl || rec.banner || "");
+        const nickHtml = typeof getPlayerNickHtml === "function" ? getPlayerNickHtml(rec) : "";
         load(id, name);
         const d = data || {};
         const u0 = me() || {}, own = !target && (name === u0.name || (Number(u0.pid) > 0 && Number(u0.pid) === Number(d.id || id))) || (!!target && Number(target.id) === Number(u0.pid));
-        const next = [img && img.src, nick && nick.innerHTML, uxaj && uxaj.textContent, actions.map(a => a.textContent).join(), JSON.stringify(data), text("modal-bio"), modal.textContent.length, own, friend].join("|");
+        const next = [photoSrc.length, nickHtml, JSON.stringify(Object.assign({}, data, { online: window.fmtOnline((data || {}).online) })), rec.bio, rec.age, rec.country, JSON.stringify(m), own, friend].join("|");
         if (box && next === sig) return;
         const scroll = box ? box.firstElementChild.scrollTop : 0;
-        const before = box;
-        sig = next;
-        box = mk(document.body, "div", `position:fixed;inset:0;z-index:${(Number(getComputedStyle(modal).zIndex) || 50) + 1};background:rgba(20,8,35,.7);display:flex;align-items:center;justify-content:center;padding:8px`);
+        const before = box; sig = next;
+        box = mk(document.body, "div", "position:fixed;inset:0;z-index:51;background:rgba(20,8,35,.7);display:flex;align-items:center;justify-content:center;padding:8px");
         box.id = "pf2";
-        const closeBtn = all.find(b => /^[✕×]$/.test(b.textContent.trim()));
-        const close = () => { drop(); if (closeBtn) closeBtn.click(); else modal.classList.add("hidden"); };
+        const close = () => closeProfileModal();
         box.onclick = e => { if (e.target === box) close(); };
         const card = mk(box, "div", "width:100%;max-width:390px;max-height:95dvh;overflow-y:auto;background:linear-gradient(#fff7fb,#eef2ff);color:#3b2f55;border:3px solid #f0c85a;border-radius:28px;padding-bottom:10px");
         const photo = mk(card, "div", "position:relative;height:46dvh;background:#6a5acd center/cover no-repeat;color:#fff;text-align:center");
-        const src = (target && target.avatar) || (img && img.src) || "";
-        if (src) photo.style.backgroundImage = `url("${src.replace(/["\\]/g, "")}")`;
-        const wrap = modal.querySelector(".profile-banner-frame-wrap");
-        if (wrap) Array.from(wrap.classList).filter(c => c.startsWith("bf-") && c !== "bf-none").forEach(c => photo.classList.add(c));
+        if (/^(https:|data:image\/)/.test(photoSrc)) photo.style.backgroundImage = `url("${photoSrc.replace(/["\\]/g, "")}")`;
+        if (rec.bannerFrameKey && rec.bannerFrameKey !== "none" && rec.bannerFrameKey !== "default_lux") photo.classList.add("bf-" + rec.bannerFrameKey);
         const tag = (css, txt) => mk(photo, "span", "position:absolute;padding:5px 12px;border-radius:14px;font-weight:900;font-size:13px;" + css, txt);
-        if (shown(q("modal-vip-badge"))) tag("left:10px;top:10px;background:#f59e0b", "👑 VIP");
-        if (shown(q("modal-top-badge"))) tag("left:10px;top:45px;background:#ec4899", "🔥 TOP");
+        if (rec.isVip || rec.vip) tag("left:10px;top:10px;background:#f59e0b", "👑 VIP");
+        if (rec.isTop) tag("left:10px;top:45px;background:#ec4899", "🔥 TOP");
         if (d.role === "moder") tag("right:54px;top:10px;background:#2563eb", "🛡 Moder");
         mk(photo, "button", "position:absolute;right:9px;top:8px;width:34px;height:34px;border-radius:14px;background:#fff;color:#333;font-weight:900", "✕").onclick = close;
         const bottom = mk(photo, "div", "position:absolute;left:0;right:0;bottom:0;padding:30px 8px 8px;background:linear-gradient(transparent,rgba(20,8,40,.75));font-weight:800");
-        const nk = mk(bottom, "div", "font-size:19px"); if (nick) nk.appendChild(nick.cloneNode(true)); else nk.textContent = name;
-        mk(bottom, "div", "font-size:13px;margin-top:4px", "🌍 " + text("modal-country").replace(/^[^\p{L}]+/u, ""));
+        const nk = mk(bottom, "div", "font-size:19px"); if (nickHtml) nk.innerHTML = nickHtml; else nk.textContent = name;
+        mk(bottom, "div", "font-size:13px;margin-top:4px", "🌍 " + (rec.country || "O'zbekiston"));
         const row = mk(bottom, "div", "display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;gap:4px");
         const chip = t => mk(row, "span", "background:rgba(255,255,255,.22);padding:5px 9px;border-radius:12px", t);
-        chip("id." + (d.id || id || "—")); chip(text("modal-level") || "Level: 1"); chip(text("modal-age").replace(/^[^\d]+/, "") || "—");
-        const frameBtn = all.find(b => /Ramka/.test(b.textContent) && !b.closest(".grid-cols-5"));
-        if (frameBtn && own) mk(row, "button", "background:linear-gradient(90deg,#ec4899,#38bdf8);color:#fff;padding:5px 10px;border-radius:12px;font-weight:800", "💎 Ramka").onclick = () => frameBtn.click();
+        chip("id." + (d.id || id || "—")); chip("Level: " + (rec.level || 1)); chip((rec.age || 20) + " yosh");
+        if (own) mk(row, "button", "background:linear-gradient(90deg,#ec4899,#38bdf8);color:#fff;padding:5px 10px;border-radius:12px;font-weight:800", "💎 Ramka").onclick = () => openBannerFrameShop("banner");
         const soft = "margin:8px 9px 0;background:#fff;border-radius:18px;box-shadow:0 3px 12px rgba(110,80,170,.16)";
-        const bio = Array.from(modal.querySelectorAll(".modal-scroll > div")).find(x => /BIO/.test(x.textContent));
         const sts = mk(card, "button", "display:flex;justify-content:space-between;gap:8px;width:calc(100% - 18px);padding:11px 13px;text-align:left;" + soft);
-        mk(sts, "span", "min-width:0;word-break:break-word", "STS: " + text("modal-bio"));
-        if (own && typeof saveBioStatus === "function") { mk(sts, "span", "", "✏️"); sts.onclick = () => {
-            const v = window.prompt("Statusingiz (100 ta harfgacha):", text("modal-bio"));
-            const input = q("bio-editor-input");
-            if (v === null || !input) return;
-            input.value = v.slice(0, 100); saveBioStatus(); sig = "";
+        mk(sts, "span", "min-width:0;word-break:break-word", "STS: " + (rec.bio || ""));
+        if (own) { mk(sts, "span", "", "✏️"); sts.onclick = () => {
+            const v = window.prompt("Statusingiz (100 ta harfgacha):", rec.bio || "");
+            if (v === null) return;
+            rec.bio = v.slice(0, 100); if (typeof _pfSyncProfileCloud === "function") _pfSyncProfileCloud(rec, rec.name); if (window.scheduleSaveState) window.scheduleSaveState(); sig = "";
         }; }
         const two = () => mk(card, "div", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 9px 0");
-        const grid = two(), val = (k, idm) => data && d[k] !== undefined ? num(d[k]) : text(idm) || "0";
+        const grid = two(), val = k => num(data && d[k] !== undefined ? d[k] : m[k === "uxaj" ? "kick" : k]);
         const glow = r => r === 1 ? "background:linear-gradient(135deg,#fff3a6,#ffb800);border:2px solid #ff9d00;box-shadow:0 0 12px 3px #ffc400;font-weight:900;font-size:15px" : r === 2 ? "background:linear-gradient(135deg,#fff,#c9d6ea);border:2px solid #8ea6c8;box-shadow:0 0 9px 2px #b4c8e8;font-weight:900" : r === 3 ? "background:linear-gradient(135deg,#ffe3c8,#e59a5c);border:2px solid #c8743a;box-shadow:0 0 7px 1px #e59a5c" : "background:#fff;border:1.5px solid #f0c85a";
         const rank = (p, r) => { if (!r) return; const l = mk(p, "div", "font-size:12px;font-weight:700;margin-top:2px", "O'rin "); mk(l, "span", "display:inline-block;border-radius:8px;padding:0 9px;" + glow(Number(r)), r); };
-        [["💋", val("kiss", "modal-stat-kiss-count"), d.r_kiss, "#ffe3ea", "kiss"], ["🎵", val("music", "modal-stat-music-count"), d.r_music, "#dff3ff", "music"], ["😊", val("smile", "modal-stat-smile-count"), d.r_smile, "#fff1cc", "smile"], ["💞", val("uxaj", "modal-stat-kick-count"), d.r_uxaj, "#eee5ff", "uxaj"],
+        [["💋", val("kiss"), d.r_kiss, "#ffe3ea", "kiss"], ["🎵", val("music"), d.r_music, "#dff3ff", "music"], ["😊", val("smile"), d.r_smile, "#fff1cc", "smile"], ["💞", val("uxaj"), d.r_uxaj, "#eee5ff", "uxaj"],
          ["⏱", window.fmtOnline(d.online), d.r_online, "#def7e8", "online"], ["❤️", num(d.spent), d.r_spent, "#ffe0e0", "spent"]].forEach(c => {
             const b = mk(grid, "button", `display:flex;gap:9px;align-items:center;text-align:left;border-radius:18px;padding:9px 11px;background:${c[3]};box-shadow:0 3px 10px rgba(110,80,170,.14)`);
             mk(b, "span", "font-size:27px", c[0]); const v = mk(b, "div", ""); mk(v, "div", "font-size:16px;font-weight:900", c[1]); rank(v, c[2]);
@@ -21203,15 +20590,11 @@ if (document.readyState === "loading") {
             if (r.error || !r.data) return window.showToast && showToast(r.error ? "Xato: " + r.error.message : "Do'stlashib bo'lmadi");
             u.hearts -= 5000; friend = true; sig = ""; if (window.syncBalanceUI) window.syncBalanceUI(); if (window.scheduleSaveState) window.scheduleSaveState();
         };
-        let list = actions.map(o => ({ label: o.textContent.replace(/\s+/g, " ").trim(), run: () => o.click() }));
-        if (own) list = [{ label: "👥 Do'stlar", run: () => window.social.friends() }, { label: "💬 Xabarlar", run: () => window.social.friends(true) }, { label: "♥️ Bon so'rash", run: () => window.social.ask() }, { label: "📨 Chaqirish", run: () => window.social.invite() }].concat(list.filter(x => /Sozlama|Muzika|Admin/i.test(x.label)));
-        else {
-            list = list.filter(x => !/Sozlama|Profil|stlash/i.test(x.label));
-            list.splice(2, 0, { label: "👥 " + (friend ? "Do'stingiz" : "Do'stlashish"), run: addFriend });
-            list.forEach(x => { if (/Xabar/.test(x.label)) x.run = () => friend ? window.social.chat(d.id, name) : window.showToast && showToast("Xabar yozish uchun avval do'stlashing"); });
-            list = list.filter(x => !/Chiqarish|Blok/i.test(x.label));
-            list.push({ label: "📨 Chaqirish", run: () => window.social.invite(d.id) }, { label: "🥾 Tepish", run: () => window.social.kick(d.id) });
-        }
+        const admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin;
+        const music = { label: "🎵 Muzika", run: () => openMusicDedicateModal(rec) };
+        const list = own ? [{ label: "👥 Do'stlar", run: () => window.social.friends() }, { label: "💬 Xabarlar", run: () => window.social.friends(true) }, { label: "♥️ Bon so'rash", run: () => window.social.ask() }, { label: "📨 Chaqirish", run: () => window.social.invite() }, { label: "⚙️ Sozlama", run: () => openProfileSettingsModal(rec) }, music]
+            : [{ label: "💬 Xabar", run: () => friend ? window.social.chat(d.id, name) : window.showToast && showToast("Xabar yozish uchun avval do'stlashing") }, { label: "👥 " + (friend ? "Do'stingiz" : "Do'stlashish"), run: addFriend }, { label: "♥️ Bon berish", run: () => openGiftBonModal(rec) }, music, { label: "📨 Chaqirish", run: () => window.social.invite(d.id) }, { label: "🥾 Tepish", run: () => window.social.kick(d.id) }];
+        if (admin) list.push({ label: "🛡 Admin panel", run: () => { closeProfileModal(); window.openAdminMenu(d.id || id); } });
         list.forEach((o, i) => {
             const label = o.label, icon = (label.match(/\p{Extended_Pictographic}\uFE0F?/u) || ["•"])[0];
             const item = mk(foot, "button", "background:#fff;border-radius:16px;padding:8px 2px;font-size:11px;font-weight:800;box-shadow:0 3px 10px rgba(110,80,170,.14)");
@@ -21225,10 +20608,7 @@ if (document.readyState === "loading") {
         }
         card.scrollTop = scroll;
     }
-    setInterval(sync, 300);
-    const old = q("profile-modal");
-    if (old) new MutationObserver(sync).observe(old, { attributes: true, attributeFilter: ["class", "style"] });
-    const st = document.createElement("style"); st.textContent = "html body #profile-modal{opacity:0!important}"; document.head.appendChild(st);
+    setInterval(sync, 600);
 })();
 
 ;/* ===== do'stlar, xabar, bon so'rash, chaqirish, tepish ===== */
