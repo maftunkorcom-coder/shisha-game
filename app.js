@@ -19827,7 +19827,7 @@ if (document.readyState === "loading") {
     }
     // rasmning karta ichidagi o'rni (masshtabdan qat'i nazar)
     window.__picBox = c => { const a = c.querySelector(".seat-avatar") || c, A = a.getBoundingClientRect(), C = c.getBoundingClientRect(), k = C.width / (c.offsetWidth || C.width) || 1; return { x: (A.left - C.left) / k, y: (A.top - C.top) / k, w: A.width / k, h: A.height / k }; };
-    window.__spot = (slot, b, size) => slot === "head" ? [b.x - size * .42, b.y - size * .5] : slot === "cup" ? [b.x + b.w - size * .62, b.y + b.h - size * .72] : [b.x - 6, b.y + b.h * .45];
+    window.__spot = (slot, b, size) => slot === "full" ? [b.x, b.y] : slot === "head" ? [b.x - size * .42, b.y - size * .5] : slot === "headr" ? [b.x + b.w - size * .58, b.y - size * .5] : slot === "cupl" ? [b.x - size * .38, b.y + b.h - size * .72] : slot === "cup" ? [b.x + b.w - size * .62, b.y + b.h - size * .72] : [b.x - 6, b.y + b.h * .45];
     function dress() {
         document.querySelectorAll(".seat-card").forEach(c => {
             const w = worn[c.dataset.name]; if (!w) return;
@@ -19835,8 +19835,10 @@ if (document.readyState === "loading") {
             Object.keys(w).forEach(slot => {
                 let e = c.querySelector(".fx-" + slot);
                 if (!e) { e = $("span", "position:absolute;z-index:6;font-size:34px;pointer-events:none;" + (slot === "head" ? "left:-9px;top:-13px;transform:rotate(-20deg)" : slot === "cup" ? "right:-9px;top:40px" : "left:-7px;top:36px")); e.className = "fx-" + slot; c.appendChild(e); }
-                const size = slot === "head" ? 44 : 34, at = window.__spot(slot, window.__picBox(c), size);
-                e.style.cssText = `position:absolute;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px`;
+                const z = Number(((window.__custom || []).find(x => x.e === w[slot]) || {}).z) || 1;
+                const size = Math.round((slot.startsWith("head") ? 44 : 34) * z), at = window.__spot(slot, window.__picBox(c), size);
+                const tilt = slot === "head" ? "rotate(-20deg)" : slot === "headr" ? "rotate(20deg)" : "none";
+                e.style.cssText = `position:absolute;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px;transform:${tilt}`;
                 if (e.dataset.v !== w[slot]) { e.dataset.v = w[slot]; window.__fxPaint(e, w[slot], size); }
             });
         });
@@ -19866,7 +19868,11 @@ if (document.readyState === "loading") {
         });
     }
     setInterval(() => { tidy(); dress(); }, 500);
-    window.__fxLand = p => { if (p.slot === "throw") { splat.at = p.at; splat(p.to, p.e); splat.at = null; } else { (worn[p.to] = worn[p.to] || {})[p.slot] = p.e; dress(); } };
+    window.__fxLand = p => { if (p.slot === "full") {
+        const c = Array.from(document.querySelectorAll(".seat-card")).find(x => x.dataset.name === p.to); if (!c) return;
+        const b = window.__picBox(c), g = c.appendChild($("span", `position:absolute;z-index:8;pointer-events:none;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.w}px;font-size:${b.w - 8}px`));
+        c.style.position = "relative"; window.__fxPaint(g, p.e, b.w); setTimeout(() => g.remove(), 4000); return; }
+        if (p.slot === "throw") { splat.at = p.at; splat(p.to, p.e); splat.at = null; } else { (worn[p.to] = worn[p.to] || {})[p.slot] = p.e; dress(); } };
     window.__fxShow = function (p) {
         if (p.kind === "choice") {
             let n = 0; const go = () => { if (!(window.boRemoteChoice && window.boRemoteChoice(p.name, p.choice)) && n++ < 20) setTimeout(go, 300); }; go();
@@ -19930,11 +19936,23 @@ if (document.readyState === "loading") {
         const pick = (list, label) => { targets = list; title.textContent = "🎁 " + label + " (" + list.length + ")"; };
         if (kind !== "smile") {
             const plus = head.appendChild($("button", "background:#f59e0b;color:#fff;border-radius:50%;width:28px;height:28px;margin-left:auto;margin-right:8px;font-size:18px", "+"));
-            plus.onclick = () => { bar.style.display = bar.style.display === "none" ? "flex" : "none"; };
+            let marks = [];
+            const clear = () => { marks.forEach(m => m.remove()); marks = []; };
+            plus.onclick = () => {
+                const open = bar.style.display === "none"; bar.style.display = open ? "flex" : "none"; clear(); if (!open) return;
+                Array.from(bar.children).filter(c => /^[☐☑] /.test(c.textContent)).forEach(c => {
+                    const name = c.textContent.slice(2), seat = Array.from(document.querySelectorAll(".seat-card")).find(x => x.dataset.name === name); if (!seat) return;
+                    const r = seat.getBoundingClientRect(), m = document.body.appendChild(document.createElement("button"));
+                    const paint = () => { const on = c.textContent[0] === "☑"; m.textContent = on ? "✓" : "+"; m.style.background = on ? "#22c55e" : "#f59e0b"; };
+                    m.style.cssText = `position:fixed;left:${r.left + r.width / 2 - 18}px;top:${r.top + r.height / 2 - 18}px;width:36px;height:36px;border-radius:50%;color:#fff;font-size:22px;font-weight:900;z-index:9990;border:2px solid #fff`;
+                    m.onclick = ev => { ev.stopPropagation(); c.click(); paint(); }; paint(); marks.push(m);
+                });
+                const t = setInterval(() => { if (!bar.isConnected) { clear(); clearInterval(t); } }, 300);
+            };
             chip("Hammaga", () => pick(others(), "Hammaga"));
             chip("Qizlarga", () => pick(others().filter(n => gender(n) === "Ayol"), "Qizlarga"));
             chip("Bolalarga", () => pick(others().filter(n => gender(n) === "Erkak"), "Bolalarga"));
-            others().forEach(n => chip("☐ " + n, c => {
+            Array.from(new Set(Array.from(document.querySelectorAll(".seat-card")).map(c => c.dataset.name).filter(Boolean))).forEach(n => chip("☐ " + n, c => {
                 const on = c.textContent[0] === "☐";
                 c.textContent = (on ? "☑ " : "☐ ") + n;
                 pick(Array.from(bar.children).filter(k => k.textContent[0] === "☑").map(k => k.textContent.slice(2)), "Tanlanganlar");
@@ -20724,19 +20742,19 @@ if (document.readyState === "loading") {
             box.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .15 }, { transform: "scale(1.05)", opacity: 1, offset: .9 }, { transform: "scale(1)", opacity: 0 }], { duration: 6000 }).onfinish = () => box.remove();
             return;
         }
-        const slot = p.slot || it.slot || "throw", size = slot === "head" ? 44 : slot === "cup" ? 34 : 22;
+        const slot = p.slot || it.slot || "throw"; let size = Math.round((slot.startsWith("head") ? 44 : slot.startsWith("cup") ? 34 : 22) * (Number(it.z) || 1));
         const C = to.getBoundingClientRect(), k = C.width / (to.offsetWidth || C.width) || 1, box = window.__picBox(to), A = (from.querySelector(".seat-avatar") || from).getBoundingClientRect();
         // otilgan sovg'a har safar rasmning boshqa joyiga
         const rnd = [Math.random() * 62, Math.random() * 60];
+        if (slot === "full") size = Math.round(box.w);
         const local = slot === "throw" ? null : window.__spot(slot, box, size);
         const end = local ? [C.left + local[0] * k, C.top + local[1] * k] : [C.left + rnd[0] / 100 * C.width, C.top + rnd[1] / 100 * C.height];
         const start = [A.left + A.width / 2 - size * k / 2, A.top + A.height / 2 - size * k / 2];
-        // qotmaslik uchun: bir vaqtda ko'pi bilan 6 ta sovg'a uchadi, qolgani darhol joyiga tushadi
-        if (document.querySelectorAll(".gift-fly").length >= 6) { window.__fxLand({ to: p.to, e: p.e, slot: slot, at: rnd }); return; }
         const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:9999;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
         e.className = "gift-fly";
         window.__fxPaint(e, p.e, size);
-        const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k})`;
+        const deg = slot === "head" ? -20 : slot === "headr" ? 20 : 0, h = size / 2;
+        const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) rotate(${deg}deg) translate(${-h}px,${-h}px)`;
         e.animate([{ transform: at(start) }, { transform: at([(start[0] + end[0]) / 2, (start[1] + end[1]) / 2 - 30]) }, { transform: at(end) }], { duration: 3000, easing: "ease-in-out", fill: "forwards" }).onfinish = () => { window.__fxLand({ to: p.to, e: p.e, slot: slot, at: rnd }); e.remove(); land(); burst(end[0] + size / 2, end[1] + size / 2, it.fx); };
     };
     const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
@@ -20752,7 +20770,8 @@ if (document.readyState === "loading") {
         label("Rasm / GIF"); const file = input("file"); file.accept = "image/*";
         label("Narxi (bon)"); const price = input("number");
         label("Bo'lim"); const cat = pick([["", "Oddiy"], ["prem", "Premium"], ["gif", "GIF"], ["anim", "Animatsion (chatda)"]]);
-        label("Qayerga tushadi"); const slot = pick([["throw", "Rasmga otiladi"], ["head", "Boshga"], ["cup", "Pastki burchak (ichimlik)"]]);
+        label("Qayerga tushadi"); const slot = pick([["head", "1 — Tepa chap (qiya)"], ["headr", "2 — Tepa o'ng (qiya)"], ["cupl", "3 — Past chap"], ["cup", "4 — Past o'ng"], ["throw", "5 — Rasmga otiladi"], ["full", "6 — Rasm ustida GIF (o'ynab o'chadi)"]]);
+        label("O'lchami"); const zoom = pick([["1", "O'rta"], ["0.75", "Kichik"], ["1.35", "Katta"]]);
         label("Ovoz"); const snd = pick(SOUNDS);
         label("yoki o'z mp3 ovozingiz (80 KB gacha)"); const mp3 = input("file"); mp3.accept = "audio/*";
         label("yoki oldin yuklangan mp3");
@@ -20766,7 +20785,7 @@ if (document.readyState === "loading") {
                 const p = Math.trunc(Number(price.value));
                 if (!file.files[0] || price.value === "" || !(p >= 0)) throw new Error("Rasm va narxni kiriting");
                 if (mp3.files[0] && mp3.files[0].size > 80000) throw new Error("mp3 80 KB dan kichik bo'lsin");
-                await save(window.__custom.concat({ k: "gift", e: await picture(file.files[0]), p: p, cat: cat.value, prem: cat.value === "prem", slot: slot.value, snd: snd.value, file: await chosen(), fileName: mp3.files[0] ? mp3.files[0].name : old.value !== "" ? saved[Number(old.value)].fileName || "" : "", fx: fx.value }));
+                await save(window.__custom.concat({ k: "gift", e: await picture(file.files[0]), p: p, cat: cat.value, prem: cat.value === "prem", slot: slot.value, z: Number(zoom.value), snd: snd.value, file: await chosen(), fileName: mp3.files[0] ? mp3.files[0].name : old.value !== "" ? saved[Number(old.value)].fileName || "" : "", fx: fx.value }));
             } catch (err) { if (window.showToast) showToast(err.message || "Fayl o'qilmadi"); }
         };
         window.__custom.forEach((c, i) => {
@@ -20814,7 +20833,7 @@ if (document.readyState === "loading") {
     }
     setInterval(sync, 200);
     document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest(".bo-actions-row button"); if (b) { const a = b.parentElement; setTimeout(() => { a.dataset.done = "1"; a.style.visibility = "hidden"; }, 50); } });
-    const arrow = (bottom, red) => { const col = red ? "#ef6b73" : "#8ccf5c"; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='30' viewBox='0 0 96 30'><g ${bottom ? "transform='rotate(180 48 15)'" : ""}><path d='M10 24 Q48 -2 82 20' fill='none' stroke='${col}' stroke-width='5' stroke-linecap='round'/><path d='M91 27 L74 24 L85 12Z' fill='${col}'/></g></svg>`)}")`; };
+    const arrow = (bottom, red) => { const col = red ? "#ef6b73" : "#8ccf5c"; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='30' viewBox='0 0 96 30'><g ${bottom ? "transform='rotate(180 48 15)'" : ""}><path d='M10 24 Q48 -2 82 20' fill='none' stroke='${col}' stroke-width='5' stroke-linecap='round'/><path d='M91 27 L74 24 L85 12Z' fill='${col}'/></g><circle cx='48' cy='${bottom ? 20 : 10}' r='9' fill='${col}'/><text x='48' y='${bottom ? 24 : 14}' font-size='11' font-weight='900' text-anchor='middle' fill='white'>${red ? "✕" : "💋"}</text></svg>`)}")`; };
     let css = `html body .bo-choice-title{display:block!important;text-align:center;color:#fff!important;font-size:15px!important;background:none!important}
 html body .bo-pair-row{position:relative!important;display:flex!important;justify-content:center!important;align-items:flex-start!important;gap:8px!important;padding:26px 0 0!important}
 html body .bo-pair-row::before,html body .bo-pair-row::after{content:"";position:absolute;left:50%;width:96px;height:30px;transform:translateX(-50%);z-index:8;pointer-events:none;background:none}
