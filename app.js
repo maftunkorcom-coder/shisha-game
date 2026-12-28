@@ -16700,6 +16700,8 @@ if (document.readyState === "loading") {
         }
         const nextVal = (Number(p.stsMetrics.kiss) || 0) + 1;
         p.stsMetrics.kiss = nextVal;
+        const me = window.GAME_STATE && GAME_STATE.currentUser;
+        if (me && p.name === me.name && window.__statByName) window.__statByName(p.name, "kiss");
         tableKiss(p.id, true);
         updateKissBadgeEverywhere(p.id, nextVal, p.name);
         return { added: true, blocked: false, count: nextVal };
@@ -19909,6 +19911,7 @@ if (document.readyState === "loading") {
             const card_ = document.getElementById("klip-overlay-card"), dj = (document.getElementById("klip-sender-name") || {}).textContent;
             if (card_ && !card_.classList.contains("hidden") && dj && targets.includes(dj.trim())) window.addMusicPoint(dj.trim());
         }
+        if (item[0] === "💋" || (window.__custom || []).some(c => c.e === item[0] && c.kiss)) targets.forEach(n => window.__statByName(n, "kiss"));
         if (kind === "smile") {
             u.stsMetrics = u.stsMetrics || {}; u.stsMetrics.smile = (Number(u.stsMetrics.smile) || 0) + 1;
             if (window.ShishaOnline && Number(u.pid) > 0) window.ShishaOnline.recordStat(u.pid, "smile");
@@ -20123,12 +20126,17 @@ if (document.readyState === "loading") {
 ;/* ===== musiqa ochkosi, reyting, Bon bo'limi, aktiv bon sozlamasi ===== */
 (function () {
     const state = () => typeof GAME_STATE !== "undefined" ? GAME_STATE : null;
+    window.__statByName = async function (name, metric) {
+        if (!window.sb || !window.ShishaOnline || !name) return;
+        const r = await window.sb.rpc("shisha_profile_stats", { p_player_id: 0, p_name: name });
+        if (!r.error && r.data && r.data.id) window.ShishaOnline.recordStat(r.data.id, metric);
+    };
     window.addMusicPoint = function (name) {
         const u = state() && GAME_STATE.currentUser; if (!u) return;
         const rec = name && name !== u.name ? (typeof findPlayerRecord === "function" ? findPlayerRecord(name) : null) : u;
         if (!rec) return;
         rec.stsMetrics = rec.stsMetrics || {}; rec.stsMetrics.music = (Number(rec.stsMetrics.music) || 0) + 1;
-        if (window.ShishaOnline && Number(rec.pid) > 0) window.ShishaOnline.recordStat(rec.pid, "music");
+        window.__statByName(rec.name || name || u.name, "music");
     };
     const TABS = [["kiss", "💋", "O'pish"], ["music", "🎵", "Musiqa"], ["smile", "😊", "Smayl"], ["uxaj", "💞", "Uxaj"], ["spent", "❤️", "Sarflangan"], ["online", "⏱", "Faollik"]];
     let tab = "kiss";
@@ -20801,7 +20809,7 @@ if (document.readyState === "loading") {
             const row = mk(box, "div", "display:flex;align-items:center;gap:6px;margin-top:8px;background:#1e293b;border-radius:12px;padding:8px");
             window.__fxPaint(mk(row, "span", "width:36px;font-size:26px"), c.e, 34); mk(row, "span", "flex:1;font-size:12px", `${c.p} bon · ${c.cat || "oddiy"}`);
             const move = d => { const l = window.__custom.slice(), j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; save(l); };
-            [["↑", () => move(-1)], ["↓", () => move(1)], ["🗑", () => window.confirm("O'chirilsinmi?") && save(window.__custom.filter((_, j) => j !== i))]].forEach(a => { mk(row, "button", "padding:6px 10px;border-radius:9px;background:#475569", a[0]).onclick = a[1]; });
+            [[c.kiss ? "💋✓" : "💋", () => save(window.__custom.map((x, j) => j === i ? Object.assign({}, x, { kiss: !x.kiss }) : x))], ["↑", () => move(-1)], ["↓", () => move(1)], ["🗑", () => window.confirm("O'chirilsinmi?") && save(window.__custom.filter((_, j) => j !== i))]].forEach(a => { mk(row, "button", "padding:6px 10px;border-radius:9px;background:#475569", a[0]).onclick = a[1]; });
         });
     };
     setTimeout(() => { const st = document.createElement("style"); st.textContent = "html body .bo-pair-card .seat-card.bo-copy{transform:none!important;margin:0 auto!important}html body .bo-pair-row{gap:14px!important}"; document.head.appendChild(st); }, 400);
@@ -20831,7 +20839,7 @@ if (document.readyState === "loading") {
             pc.classList.add("bo-has-copy"); pc.insertBefore(copy, pc.firstChild);
             if (first && copy.animate) { const to = copy.getBoundingClientRect(); copy.animate([{ translate: `${from.left - to.left}px ${from.top - to.top}px` }, { translate: "0px 0px" }], { duration: 450, easing: "ease-out" }); }
         });
-        seats.forEach(c => { const v = used.includes(c) ? "0" : ""; if (c.style.opacity !== v) { c.style.opacity = v; c.style.pointerEvents = v ? "none" : ""; } });
+        seats.forEach(c => { const v = used.includes(c) ? "0" : "", p = c.parentElement, t = p && p.querySelectorAll(".seat-card").length === 1 ? p : c; if (t.style.opacity !== v) { t.style.opacity = v; t.style.pointerEvents = v ? "none" : ""; } });
         const act = document.querySelector(".bo-actions-row"), row = document.querySelector(".bo-pair-row");
         if (!act || !row) return;
         const stage = row.closest("[data-top]");
