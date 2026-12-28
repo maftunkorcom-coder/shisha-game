@@ -20481,11 +20481,11 @@ if (document.readyState === "loading") {
     async function load(id, name) {
         const key = id + "|" + name;
         if (dataFor === key && Date.now() - at < 6000) return;
-        if (dataFor !== key) data = null;
+        if (dataFor !== key) data = (window.__pfCache || {})[key] || null;
         dataFor = key; at = Date.now();
         if (!window.sb) return;
         const r = await window.sb.rpc("shisha_profile_stats", { p_player_id: id, p_name: name });
-        if (!r.error && dataFor === key) data = r.data;
+        if (!r.error && dataFor === key) { data = r.data; (window.__pfCache = window.__pfCache || {})[key] = r.data; }
         if (data && data.id) { const f = await window.sb.rpc("shisha_is_friend", { p_auth_key: window.__SHISHA_AUTH_KEY, p_target: data.id }); friend = !f.error && f.data === true; }
     }
     let current = null;
@@ -20718,9 +20718,13 @@ if (document.readyState === "loading") {
         const land = () => window.giftSound(it.snd, it.file);
         if (it.cat === "anim") {
             const chat = document.getElementById("chat-list").getBoundingClientRect();
-            const box = mk(document.body, "div", `position:fixed;left:${chat.left}px;top:${chat.top}px;width:${chat.width}px;height:${chat.height}px;z-index:9000;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:120px`);
-            window.__fxPaint(box, p.e, Math.min(chat.height, chat.width) * .85); land(); burst(chat.left + chat.width / 2, chat.top + chat.height / 2, it.fx || "✨");
-            box.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .15 }, { transform: "scale(1.05)", opacity: 1, offset: .9 }, { transform: "scale(1)", opacity: 0 }], { duration: 6000 }).onfinish = () => box.remove();
+            const n = document.querySelectorAll(".gift-note").length % 4;
+            const box = mk(document.body, "div", `position:fixed;right:6px;top:${chat.top - 34 + n * 58}px;max-width:88%;display:flex;align-items:center;gap:8px;padding:5px 14px 5px 6px;border-radius:30px;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font-size:13px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:50;pointer-events:none`);
+            box.className = "gift-note";
+            const pic = mk(box, "span", "width:46px;height:46px;flex:none;font-size:36px;line-height:46px;text-align:center"); window.__fxPaint(pic, p.e, 46);
+            mk(box, "span", "overflow:hidden;white-space:nowrap;text-overflow:ellipsis", `${p.from} → ${p.to}  ${it.p || ""} ♥️`);
+            land();
+            box.animate([{ transform: "translateX(110%)", opacity: 0 }, { transform: "translateX(0)", opacity: 1, offset: .1 }, { transform: "translateX(0)", opacity: 1, offset: .9 }, { transform: "translateX(110%)", opacity: 0 }], { duration: 5000 }).onfinish = () => box.remove();
             return;
         }
         const slot = p.slot || it.slot || "throw"; let size = Math.round((slot.startsWith("head") ? 44 : slot.startsWith("cup") ? 34 : 22) * (Number(it.z) || 1));
@@ -20731,7 +20735,7 @@ if (document.readyState === "loading") {
         const local = slot === "throw" ? null : window.__spot(slot, box, size);
         const end = local ? [C.left + local[0] * k, C.top + local[1] * k] : [C.left + rnd[0] / 100 * C.width, C.top + rnd[1] / 100 * C.height];
         const start = [A.left + A.width / 2 - size * k / 2, A.top + A.height / 2 - size * k / 2];
-        const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:9999;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
+        const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:50;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
         e.className = "gift-fly";
         window.__fxPaint(e, p.e, size);
         const deg = slot === "head" ? -20 : slot === "headr" ? 20 : 0, h = size / 2;
