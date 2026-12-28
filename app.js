@@ -20740,7 +20740,19 @@ if (document.readyState === "loading") {
         window.__fxPaint(e, p.e, size);
         const deg = slot === "head" ? -20 : slot === "headr" ? 20 : 0, h = size / 2;
         const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) rotate(${deg}deg) translate(${-h}px,${-h}px)`;
-        e.animate([{ transform: at(start) }, { transform: at([(start[0] + end[0]) / 2, (start[1] + end[1]) / 2 - 30]) }, { transform: at(end) }], { duration: 3000, easing: "ease-in-out", fill: "forwards" }).onfinish = () => { window.__fxLand({ to: p.to, e: p.e, slot: slot, at: rnd }); e.remove(); land(); burst(end[0] + size / 2, end[1] + size / 2, it.fx); };
+        // tekis uchish: 2 soniya, o'lchami o'zgarmaydi; o'yinchi joyi almashsa sovg'a yangi joyiga boradi
+        let t0 = 0, goal = end;
+        const step = now => {
+            t0 = t0 || now; const q = Math.min(1, (now - t0) / 2000), t = card(p.to);
+            if (t && t.isConnected) {
+                const r = t.getBoundingClientRect(), s2 = r.width / (t.offsetWidth || r.width) || 1, l = slot === "throw" ? null : window.__spot(slot, window.__picBox(t), size);
+                goal = l ? [r.left + l[0] * s2, r.top + l[1] * s2] : [r.left + rnd[0] / 100 * r.width, r.top + rnd[1] / 100 * r.height];
+            }
+            e.style.transform = at([start[0] + (goal[0] - start[0]) * q, start[1] + (goal[1] - start[1]) * q]);
+            if (q < 1) return requestAnimationFrame(step);
+            window.__fxLand({ to: p.to, e: p.e, slot: slot, at: rnd }); e.remove(); land();
+        };
+        e.style.transform = at(start); requestAnimationFrame(step);
     };
     const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
     const picture = async f => { const src = await read(f); if (f.type === "image/gif") { if (f.size > 150000) throw new Error("GIF 150 KB dan kichik bo'lsin"); return src; }
