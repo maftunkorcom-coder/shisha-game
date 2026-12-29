@@ -19958,10 +19958,12 @@ if (document.readyState === "loading") {
             const shown = box && !box.classList.contains("hidden") ? (document.getElementById("klip-sender-name") || {}).textContent : "";
             // oxirgi klip egasi eslab qolinadi (oyna yopilsa ham), 6 daqiqagacha, shu stolda
             const rec = window.__dj && window.__dj.table === (Number(gs.activeTable) || 1) ? window.__dj : null;
-            const last = rec && Date.now() < (rec.until || rec.t + 360000) ? rec.n : "";
-            const dj = String(rec ? last : (gs.activeMusicVideoId || gs.isPlayingKlip || gs.klipActive ? gs.activeMusicOwner : "") || shown || "").trim();
-            const hit = dj && targets.find(n => n.trim() === dj);
+            // reklama tugashi "qo'shiq tugadi" deb hisoblanmasin: hamma manbadan nom olinadi
+            const names = [shown, rec && Date.now() - rec.t < 360000 ? rec.n : "", gs.activeMusicOwner]
+                .map(n => String(n || "").trim()).filter(n => n && n !== "Stol");
+            const hit = targets.find(n => names.includes(n.trim()));
             const say = m => { if (window.showToast) showToast(m); };
+            if (!hit && kind === "gift") say("🎵 Musiqa egasi: " + (names[0] || "topilmadi"));
             if (hit && window.sb) window.sb.rpc("shisha_music_hit", { p_auth_key: window.__SHISHA_AUTH_KEY, p_name: hit })
                 .then(r => say(r.error ? "🎵 Xato: " + r.error.message : r.data == null ? "🎵 Yozilmadi: " + hit : "🎵 " + hit + ": " + r.data));
         }
