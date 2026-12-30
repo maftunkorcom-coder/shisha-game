@@ -2789,7 +2789,10 @@ function openGiftBonModal(rec, gameId) {
     if (amtEl)amtEl.bonTarget={rec,pid:Number(gameId||rec.pid||rec.player_id||0)};
     if (amtEl && prevEl) {
         amtEl.addEventListener("input", () => {
-            const v = Math.floor(Number(amtEl.value) || 0);
+            const v = Number(amtEl.value);
+            if(!Number.isSafeInteger(v)||v<2||v%2||v>remaining){
+                prevEl.textContent="Limit ichida juft son kiriting";return;
+            }
             prevEl.textContent = v > 0 ? `Sizdan: -${v} ♥️ • ${rec.name} ga: +${Math.floor(v * pct / 100)} ♥️` : "";
         });
     }
@@ -2819,6 +2822,7 @@ async function confirmGiftBon(targetName) {
     if(!connected && (window.__SHISHA_AUTH_KEY || api?.isActive?.() || api?.hasTgInitData?.()))
         return _pfToast("Serverga ulanishni kuting");
     if(connected && (!Number.isSafeInteger(pid)||pid<=0))return _pfToast("Qabul qiluvchi ID topilmadi");
+    if(!confirm("Sizdan −"+raw+" bon. "+rec.name+" ga +"+received+" bon (50%). Tasdiqlaysizmi?"))return;
     bonTransferBusy=true;inp.disabled=true;
     try {
         const res=await window.ShishaSync.sendBonGift({...rec,pid},raw,received);
@@ -6011,7 +6015,6 @@ function toggleSetting(key) {
     { id: "players", label: "👥 O'yinchilar" },
     { id: "broadcast", label: "💬 SMS/E'lon" },
     { id: "economy", label: "💎 Bon/VIP" },
-    { id: "shop", label: "🎁 Smayl/Sovg'a" },
 
     { id: "tables", label: "🪑 Stol/Musiqa" },
     { id: "content", label: "📰 Kontent" },
@@ -6019,12 +6022,6 @@ function toggleSetting(key) {
   ];
 
   function createUI() {
-    if (!document.getElementById("sa-fab")) {
-      const fab = document.createElement("button");
-      fab.id = "sa-fab"; fab.type = "button"; fab.title = "Admin Panel"; fab.innerHTML = "👑";
-      fab.onclick = () => window.openAdminMenu();
-      document.body.appendChild(fab);
-    }
     if (!document.getElementById("sa-overlay")) {
       const ov = document.createElement("div");
       ov.id = "sa-overlay";
@@ -6092,7 +6089,6 @@ function toggleSetting(key) {
     else if (currentTab === "players") body.innerHTML = renderPlayersTab();
     else if (currentTab === "broadcast") body.innerHTML = renderBroadcastTab();
     else if (currentTab === "economy") body.innerHTML = renderEconomyTab();
-    else if (currentTab === "shop") body.innerHTML = renderShopTab();
 
     else if (currentTab === "tables") body.innerHTML = renderTablesTab();
     else if (currentTab === "content") body.innerHTML = renderContentTab();
@@ -6337,25 +6333,6 @@ function toggleSetting(key) {
           <input class="sa-input" id="sa-pkg-badge" placeholder="Belgi (TOP/HIT)">
         </div>
         <button class="sa-btn green block" style="margin-top:8px;" data-sa-action="save-pkg">➕ Paket qo'shish / yangilash</button>
-      </div>
-    `;
-  }
-
-  function renderShopTab() {
-    return `
-      <div class="sa-card">
-        <h3>😄 Smayllar (${ADMIN_DATA.smiles.length})</h3>
-        ${ADMIN_DATA.smiles.map((s, idx) => `<div class="sa-list-item"><div style="font-size:14px;"><b>${esc(s.icon)}</b> ${esc(s.name)} <span class="sa-muted">• ${num(s.price)} Bon ${s.vipOnly ? "• 👑VIP" : ""} ${!s.active ? "• ⛔" : ""}</span></div><div class="sa-row"><button class="sa-btn sm" data-sa-action="toggle-smile" data-idx="${idx}">${s.active ? "O'chir" : "Yoq"}</button><button class="sa-btn sm red" data-sa-action="del-smile" data-idx="${idx}">🗑️</button></div></div>`).join("")}
-        <div class="sa-divider"></div>
-        <div class="sa-grid-3"><input class="sa-input" id="sa-sm-icon" placeholder="Emoji"><input class="sa-input" id="sa-sm-name" placeholder="Nomi"><input class="sa-input" id="sa-sm-price" type="number" placeholder="Narx"></div>
-        <div class="sa-row-between" style="margin-top:8px;"><label class="sa-muted"><input type="checkbox" id="sa-sm-vip"> Faqat VIP</label><button class="sa-btn green sm" data-sa-action="add-smile">➕ Qo'shish</button></div>
-      </div>
-      <div class="sa-card">
-        <h3>🎁 Sovg'alar (${ADMIN_DATA.gifts.length})</h3>
-        ${ADMIN_DATA.gifts.map((g, idx) => `<div class="sa-list-item"><div style="font-size:14px;"><b>${esc(g.icon)}</b> ${esc(g.name)} <span class="sa-muted">• ${num(g.price)} Bon ${!g.active ? "• ⛔" : ""}</span></div><div class="sa-row"><button class="sa-btn sm" data-sa-action="toggle-gift" data-idx="${idx}">${g.active ? "O'chir" : "Yoq"}</button><button class="sa-btn sm red" data-sa-action="del-gift" data-idx="${idx}">🗑️</button></div></div>`).join("")}
-        <div class="sa-divider"></div>
-        <div class="sa-grid-3"><input class="sa-input" id="sa-gf-icon" placeholder="Emoji"><input class="sa-input" id="sa-gf-name" placeholder="Nomi"><input class="sa-input" id="sa-gf-price" type="number" placeholder="Narx"></div>
-        <button class="sa-btn green block" style="margin-top:8px;" data-sa-action="add-gift">➕ Sovg'a qo'shish</button>
       </div>
     `;
   }
@@ -6646,14 +6623,7 @@ function toggleSetting(key) {
         Object.assign(found, { title, bon, price, badge }); if("hearts" in found) found.hearts=bon; _editingItemId = null; }
         else ADMIN_DATA.packages.push({ id: "pkg_" + Date.now(), title, bon, price, badge });
         await saveData("Paket saqlandi: " + title, { immediate: true, toast: true }); renderBody();
-      } else if (act === "toggle-smile") { const sm = ADMIN_DATA.smiles[Number(btn.getAttribute("data-idx"))]; if (sm) sm.active = !sm.active; await saveData("Smayl o'zgartirildi", { immediate: true, toast: true }); renderBody(); }
-      else if (act === "del-smile") { ADMIN_DATA.smiles.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Smayl o'chirildi", { immediate: true, toast: true }); renderBody(); }
-      else if (act === "add-smile") { const name = document.getElementById("sa-sm-name").value.trim(); if (!name) return; ADMIN_DATA.smiles.push({ id: "sm_" + Date.now(), icon: document.getElementById("sa-sm-icon").value.trim() || "✨", name, price: Number(document.getElementById("sa-sm-price").value) || 0, vipOnly: document.getElementById("sa-sm-vip").checked, active: true }); await saveData("Smayl qo'shildi", { immediate: true, toast: true }); renderBody(); }
-      else if (act === "toggle-gift") { const gf = ADMIN_DATA.gifts[Number(btn.getAttribute("data-idx"))]; if (gf) gf.active = !gf.active; await saveData("Sovg'a o'zgartirildi", { immediate: true, toast: true }); renderBody(); }
-      else if (act === "del-gift") { ADMIN_DATA.gifts.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Sovg'a o'chirildi", { immediate: true, toast: true }); renderBody(); }
-      else if (act === "add-gift") { const name = document.getElementById("sa-gf-name").value.trim(); if (!name) return; ADMIN_DATA.gifts.push({ id: "gf_" + Date.now(), icon: document.getElementById("sa-gf-icon").value.trim() || "🎁", name, price: Number(document.getElementById("sa-gf-price").value) || 0, active: true }); await saveData("Sovg'a qo'shildi", { immediate: true, toast: true }); renderBody(); }
-
-
+      }
       else if (act === "del-pt") { ADMIN_DATA.privateTables.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Stol o'chirildi", { immediate: true, toast: true }); renderBody(); }
       else if (act === "add-pt") { const tableNum = Number(document.getElementById("sa-pt-num").value) || 100 + ADMIN_DATA.privateTables.length + 1; ADMIN_DATA.privateTables.push({ id: "pt_" + Date.now(), tableNum, name: document.getElementById("sa-pt-name").value.trim() || ("Stol " + tableNum), password: document.getElementById("sa-pt-pass").value.trim(), ownerId: 1, maxSeats: 12, status: "active" }); await saveData("Stol ochildi", { immediate: true, toast: true }); renderBody(); }
       else if (act === "del-tr") { ADMIN_DATA.defaultTracks.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Trek o'chirildi", { immediate: true, toast: true }); renderBody(); }
@@ -10480,7 +10450,7 @@ window.ONLINE_CONFIG = {
         if (!msg) return;
         const time=msg.created_at ?? msg.createdAt ?? msg.sent_at ?? msg.timestamp ?? msg.ts;
         const mid=msg.id!=null?String(msg.id):time!=null?JSON.stringify([msg.player_id,msg.sender_name||msg.sender,time,msg.text]):"";
-        if (mid && _seenMsgIds.has(mid)) return;
+        if (mid && (_seenMsgIds.has(mid)||window.JMModeration?.removed(mid))) return;
         if (mid) {
             _seenMsgIds.add(mid);
             if (_seenMsgIds.size > MAX_SEEN_MSG_IDS) {
@@ -19031,7 +19001,21 @@ if (document.readyState === "loading") {
             const box = win("💬 " + name), list = mk(box, "div", "text-align:left;max-height:40dvh;overflow-y:auto;margin-top:8px");
             const text = field(box, "text", "Xabar yozing"); text.maxLength = 200;
             let loading=0;
-            const load = async () => { const ticket=++loading;const r = await rpc("shisha_msgs", { p_other: id }); if(ticket!==loading||!list.isConnected||!Array.isArray(r.data))return;list.textContent = ""; (r.data || []).forEach(m => mk(list, "div", `margin:4px 0;padding:7px 11px;border-radius:14px;word-break:break-word;background:${m.mine ? "#ffe3ee" : "#e4efff"};text-align:${m.mine ? "right" : "left"}`, m.text)); list.scrollTop = list.scrollHeight; };
+            let signature="";
+            const load=async()=>{
+                const ticket=++loading,r=await rpc("shisha_msgs",{p_other:id});
+                if(ticket!==loading||!list.isConnected||!Array.isArray(r.data))return;
+                const next=JSON.stringify(r.data);
+                if(next===signature)return;
+                const bottom=!signature||list.scrollHeight-list.scrollTop-list.clientHeight<45;
+                const top=list.scrollTop;
+                signature=next;list.replaceChildren();
+                for(const m of r.data){
+                    const row=mk(list,"div",`margin:4px 0;padding:7px 11px;border-radius:14px;word-break:break-word;background:${m.mine?"#ffe3ee":"#e4efff"};text-align:${m.mine?"right":"left"}`,m.text);
+                    if(m.mine===false&&m.text)window.JMModeration.report(row,id,m.text);
+                }
+                list.scrollTop=bottom?list.scrollHeight:top;
+            };
             mk(box,"button",gold,"Yuborish").onclick=()=>window.JMActions.once("msg-"+id,async()=>{
                 const draft=text.value;if(!draft.trim())return;
                 const r=await rpc("shisha_send",{p_kind:"msg",p_to:id,p_amount:0,p_text:draft.trim()});
@@ -19075,6 +19059,7 @@ if (document.readyState === "loading") {
             if(!box.isConnected||answered.has(q.id))return;
             const n=yes&&sum?Number(sum.value):0;
             if(yes&&sum&&(!window.JMActions.amount(n)||n>Number(me().hearts)))return toast("Juft son kiriting yoki balansni tekshiring");
+            if(yes&&sum&&!confirm("Balansingizdan "+n+" bon yechiladi. Qabul qiluvchiga "+n/2+" bon (50%) berilsinmi?"))return;
             let before=null,fee=0;
             if(q.kind==="love"&&!yes){
                 const check=await window.sb.rpc("shisha_profile_stats",{p_player_id:me().pid,p_name:""});
@@ -19091,9 +19076,11 @@ if (document.readyState === "loading") {
             answered.add(q.id);if(answered.size>256)answered.delete(answered.values().next().value);
             box.close();
             if(yes&&sum){
-                spend(n);
+                if(Number.isSafeInteger(r.data?.balance)&&r.data.balance>=0){
+                    me().hearts=r.data.balance;window.syncBalanceUI?.();window.scheduleSaveState?.();
+                }else spend(n);
                 if(r.data?.received!=null && Number(r.data.received)!==n/2)toast("Server summasi farq qiladi. Tarixni tekshiring");
-                else toast("Yuborildi · "+n+" bon");
+                else toast(r.data?.received!=null?"Qabul qilindi · "+n/2+" bon":"So‘rov bajarildi · "+n+" bon yechildi");
             }
             if(before){
                 if(r.data?.balance!=null && Number.isSafeInteger(r.data.balance) && r.data.balance>=0){
