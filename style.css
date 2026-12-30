@@ -2774,7 +2774,7 @@ html body #chat-list .chat-row-card:last-child {margin-bottom:0!important}
 html body #chat-list .chat-row-card,html body #chat-list .chat-row-card * {font-size:14px}
 html body #chat-list .chat-row-card:not(.jm-gift-row)>:first-child {width:42px!important;height:42px!important}
 html body #chat-list .jm-gift-row {
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(68px,.85fr) minmax(0,1fr);
+    display:flex!important;justify-content:flex-start;min-height:40px!important;padding:3px 9px!important;margin-bottom:4px!important;background:transparent!important;box-shadow:none!important;border:0!important;
     align-items:center;gap:5px;text-align:center;
 }
 html body #chat-list .jm-gift-row>:first-child {width:auto!important;height:auto!important;min-width:0}
@@ -2793,3 +2793,31 @@ html body #chat-list .jm-gift-count {color:#e98b25;font-size:14px;font-weight:90
 html body #chat-list .jm-gift-arrow {font-size:12px;line-height:1;opacity:.8}
 #chat-form {min-width:0;gap:8px}
 #chat-input {min-width:0}
+
+html body #chat-list .jm-gift-row .jm-gift-middle,.jm-recipients {display:flex;flex-direction:row;align-items:center;gap:5px}
+.jm-recipients {flex-wrap:wrap;min-width:0}
+.jm-gift-row .jm-gift-person,.jm-gift-row .jm-gift-middle {flex:none}
+.jm-gift-row .jm-gift-avatar,.jm-gift-row .jm-gift-picture {width:34px;height:34px;border-radius:6px}
+.jm-gift-row .jm-gift-picture {background:transparent}
+html body #chat-list .jm-gift-row .jm-gift-arrow {color:#60ad43;font-size:23px;font-weight:800}
+
+/* R14 — full-width chat */
+html body .app-shell>section:has(#chat-list){
+ margin:0!important;padding:0!important;width:100%;border:0!important;border-top:1px solid #a97f58!important;border-radius:0!important;box-shadow:none!important
+}
+html body .app-shell #chat-list{
+ width:100%!important;margin:0!important;padding:5px 4px 8px!important;
+ border:0!important;outline:none!important;border-radius:0!important;box-shadow:none!important
+}
+html body #chat-list .chat-row-card{padding:4px 6px!important;gap:6px;min-height:36px;margin-bottom:4px!important}
+html body #chat-list .chat-row-card:not(.jm-gift-row)>:first-child{width:34px!important;height:34px!important}
+html body #chat-list .jm-gift-row{min-height:30px!important;padding:2px 7px!important;margin-bottom:2px!important;gap:5px}
+html body #chat-list .jm-gift-row :is(.jm-gift-avatar,.jm-gift-picture){width:27px!important;height:27px!important;font-size:20px!important;border-radius:5px}
+html body #chat-list .jm-gift-row .jm-gift-arrow{font-size:18px!important;color:#78b948!important}
+html body #chat-list .jm-gift-row .jm-gift-count{font-size:11px!important;color:#ce7828!important}
+#chat-input{min-width:0;font-size:16px}
+@media(max-width:700px),(max-height:550px){
+ html body .app-shell.jm-writing{position:fixed;top:var(--jm-offset,0);height:var(--jm-screen,100dvh)}
+ .app-shell.jm-writing>main{flex-shrink:1;min-height:0;overflow:hidden}
+ .app-shell.jm-writing>section{flex:1 0 min(42%,200px)}
+}

@@ -209,7 +209,7 @@
     function groups(){
         const add=row(),name=input(add,"Yangi bo‘lim nomi");name.placeholder="Masalan, Kulgili";name.maxLength=28;
         button(add,"+ Ochish",()=>{
-            try {const next=categoryChange(list,k,null,name.value);save(next,()=>{cat=next.at(-1).id;view="items";q="";});}catch(e){notify(e.message);}
+            try {const next=categoryChange(list,k,null,name.value);save(next,()=>{cat=next[next.length-1].id;view="items";q="";});}catch(e){notify(e.message);}
         },"jc-btn jc-primary");
         const groups=list.filter(c=>c.k==="cat"&&scope(c)===k);
         if(!groups.length)make(page,"p","jc-hint","Yangi bo‘lim oching yoki tayyor bo‘limlardan foydalaning.");

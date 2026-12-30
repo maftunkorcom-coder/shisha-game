@@ -1073,30 +1073,48 @@ window.logoutAdminMode = logoutAdminMode;
 const _RMK_PRICES_STORAGE = "shisha_frame_prices_v1";
 const _RMK_DAY_MS = 24 * 60 * 60 * 1000;
 const _RMK_BASE_THEMES = [
-  { slug: "neon_pink",    name: "Neon Pushti",      badge: "💖", tag: "Neon",    p7: 120, p30: 350 },
-  { slug: "gold_empire",  name: "Oltin Imperiya",   badge: "👑", tag: "VIP",     p7: 250, p30: 750 },
-  { slug: "cyber_cyan",   name: "Kiber Sian",       badge: "⚡", tag: "Cyber",   p7: 140, p30: 420 },
-  { slug: "ruby_dragon",  name: "Yoqut Ajdar",      badge: "🐉", tag: "Fire",    p7: 200, p30: 600 },
-  { slug: "emerald_lux",  name: "Zumrad Luks",      badge: "💎", tag: "Lux",     p7: 160, p30: 480 },
-  { slug: "amethyst",     name: "Ametist Toj",      badge: "🔮", tag: "Royal",   p7: 180, p30: 540 },
-  { slug: "ice_diamond",  name: "Muz Olmos",        badge: "❄️", tag: "Ice",     p7: 170, p30: 510 },
-  { slug: "aurora_x",     name: "Aurora X",         badge: "🌌", tag: "Anim",    p7: 300, p30: 900 },
-  { slug: "obsidian_gld", name: "Obsidian Oltin",   badge: "🖤", tag: "Dark",    p7: 220, p30: 660 },
-  { slug: "sakura_bloom", name: "Sakura Guli",      badge: "🌸", tag: "Cute",    p7: 130, p30: 390 },
-  { slug: "fire_phoenix", name: "Olovli Feniks",    badge: "🔥", tag: "Fire",    p7: 240, p30: 720 },
-  { slug: "galaxy_star",  name: "Galaktika Yulduz", badge: "🌠", tag: "Anim",    p7: 280, p30: 840 },
-  { slug: "matrix_code",  name: "Matritsa Yashil",  badge: "🧩", tag: "Cyber",   p7: 150, p30: 450 },
-  { slug: "royal_rose",   name: "Qirollik Atirgul", badge: "🌹", tag: "Royal",   p7: 190, p30: 570 },
-  { slug: "thunder_bolt", name: "Chaqmoq Volt",     badge: "🌩️", tag: "Cyber",   p7: 210, p30: 630 },
-  { slug: "pearl_white",  name: "Marvarid Oq",      badge: "🤍", tag: "Lux",     p7: 160, p30: 480 },
-  { slug: "sunset_vip",   name: "Quyosh Botishi",   badge: "🌅", tag: "VIP",     p7: 200, p30: 600 },
-  { slug: "jade_dragon",  name: "Yashma Ajdar",     badge: "🐲", tag: "Rare",    p7: 210, p30: 630 },
-  { slug: "cosmic_gold",  name: "Kosmik Oltin",     badge: "✨", tag: "Legend",  p7: 320, p30: 960 },
-  { slug: "silver_elite", name: "Kumush Elita",     badge: "🥈", tag: "Classic", p7: 110, p30: 330 },
-  { slug: "toxic_neon",   name: "Toksik Neon",      badge: "☢️", tag: "Neon",    p7: 160, p30: 480 },
-  { slug: "velvet_crown", name: "Baxmal Toj",       badge: "🎭", tag: "Legend",  p7: 260, p30: 780 }
-];
+ ["sultan","Sulton toji","♛","Premium","ffe799","763308","e82e45"],
+ ["pulse","AI Pulse","⟡","AI","71fcff","103677","22cbff"],
+ ["iris","Ipak gullari","✿","Silk","ffd8e5","83154d","ff6ca6"],
+ ["atlas","Samarqand","❖","Atlas","ffdf93","05475e","13e0c7"],
+ ["nova","AI Nova","✧","AI","e1baff","3c147d","ff64ed"],
+ ["polar","Qutb nuri","✦","Crystal","ecffff","275b98","9bdcff"],
+ ["jade","Zumrad bog‘i","❦","Nature","e6ffa0","065241","3df9a2"],
+ ["eclipse","Tun oltini","☾","Premium","ffd88c","231630","bb7cff"]
+].map(([id,name,badge,tag,hi,lo,gem],i)=>{
+ const [p7,p30]=[[120,350],[250,750],[140,420],[200,600],[160,480],[180,540],[170,510],[300,900]][i];
+ return {slug:"lux-"+id,name,badge,tag,hi:"#"+hi,lo:"#"+lo,gem:"#"+gem,p7,p30};
+});
+function visibleFrame(key){
+ if(!key||key==="none"||key==="default_lux")return "none";
+ if(String(key).startsWith("jm-")||_RMK_BASE_THEMES.some(t=>t.slug===key))return key;
+ return _RMK_BASE_THEMES[Array.from(String(key)).reduce((v,c)=>v+c.charCodeAt(0),0)%8].slug;
+}
 
+(function installJewels(){
+ const ornaments=[
+  '<path d="M-15 -4L-7 1L0 -8L7 1L15 -4L11 7H-11Z"/><path d="M-10 4H10" stroke="#fff"/>',
+  '<path d="M-28 5H-16L-10 -2H10L16 5H28M-21 0H-15L-10 -5M21 0H15L10 -5" fill="none" stroke-width="2"/>',
+  Array.from({length:6},(_,i)=>'<ellipse cy="-5" rx="3.3" ry="5" transform="rotate('+i*60+')"/>').join(""),
+  '<path d="M0 -10L3 -5H8V0L11 3L5 5V9L0 7L-5 9V5L-11 3L-8 0V-5H-3Z"/>',
+  '<path d="M-24 -4L-7 0L0 -8L7 0L24 -4L12 6H-12Z"/><path d="M-18 1L-11 8M18 1L11 8" stroke-width="2"/>',
+  '<path d="M0 -10L3 -3L14 0L3 3L0 10L-3 3L-14 0L-3 -3Z"/>',
+  '<path d="M0 4Q-15 7 -19 -6Q-5 -6 0 4Q5 -6 19 -6Q15 7 0 4M0 5Q-8 -1 0 -10Q8 -1 0 5"/>',
+  '<path d="M-20 1Q0 -11 20 1Q0 13 -20 1Z"/><circle r="8"/>'
+ ];
+ const sheet=document.createElement("style");
+ sheet.textContent=_RMK_BASE_THEMES.map(({slug,hi,lo,gem},i)=>{
+ const stamp=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})" stroke="${lo}" fill="url(#m)">${ornaments[i]}<path d="M0 -5L5 0L0 5L-5 0Z" fill="${gem}" stroke="${hi}"/><path d="M-3 0L0 -4V1Z" fill="white" stroke="none"/></g>`;
+ const art=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" preserveAspectRatio="none"><defs><linearGradient id="m" x2="1" y2="1"><stop stop-color="${lo}"/><stop offset=".16" stop-color="${hi}"/><stop offset=".28" stop-color="white"/><stop offset=".42" stop-color="${lo}"/><stop offset=".68" stop-color="${hi}"/><stop offset=".82" stop-color="white"/><stop offset="1" stop-color="${lo}"/></linearGradient></defs>
+ <g fill="none" stroke-linejoin="round"><rect x="9" y="9" width="110" height="110" rx="14" stroke="${lo}" stroke-width="7"/><rect x="9" y="9" width="110" height="110" rx="14" stroke="url(#m)" stroke-width="5"/><rect x="13" y="13" width="102" height="102" rx="10" stroke="${hi}"/></g>
+ ${[0,90,180,270].map(r=>`<g transform="rotate(${r} 64 64)"><path d="M6 38Q0 2 38 6L22 12L12 22Z" fill="url(#m)" stroke="${lo}"/><path d="M6 15L10 10L21 7L16 16L7 21Z" fill="${gem}" stroke="${hi}"/><circle cx="11" cy="12" r="2" fill="white"/></g>`).join("")}
+ ${stamp(64,10,0)}${stamp(64,118,180)}</svg>`;
+ return `html body :is(.tf-${slug},.bf-${slug},.uf-${slug},.uof-${slug}){position:relative;border-color:transparent!important;box-shadow:0 0 8px ${gem}66!important}
+ html body :is(.tf-${slug},.bf-${slug},.uf-${slug},.uof-${slug})::after{content:""!important;position:absolute!important;inset:0!important;background:url("data:image/svg+xml,${encodeURIComponent(art)}") center/100% 100% no-repeat!important;pointer-events:none;z-index:5;border:0!important;animation:none!important}
+ html body .nf-${slug}{background:linear-gradient(115deg,${lo},#110f22 65%,${lo}) padding-box,linear-gradient(125deg,${gem},white,${hi},${gem}) border-box!important;border:1.5px solid transparent!important;border-radius:7px;color:${hi}!important;text-shadow:0 1px 2px #000;padding:1px 5px;box-shadow:0 1px 5px ${gem}66}`;
+ }).join("\n");
+ document.head.appendChild(sheet);
+})();
 const UNIFIED_FRAME_CATS = [
     { id: "nik",        label: "Nik",        title: "Nik ramkalari",        icon: "🏷️", field: "nickFrame",      expField: "nickFrameExpiresAt",      ownedField: "ownedNickFrames",      prefix: "nf-" },
     { id: "stol",       label: "Stol",       title: "Stol ramkalari",       icon: "🪑", field: "tableFrame",     expField: "tableFrameExpiresAt",     ownedField: "ownedTableFrames",     prefix: "tf-" },
@@ -1211,13 +1229,15 @@ function _stripPrefixClasses(el, prefix) {
 }
 
 function getTableFrameByKey(key) {
-    if (!key || key === "none") return { cls: "tf-orn-base", anim: "" };
-    if (String(key).indexOf("orn-") === 0) return { cls: "tf-" + key, anim: "" };
+
+
+    key=visibleFrame(key);
     const list = getUnifiedFramesByCat("stol");
     const item=list.find(f=>f.key===key)||list[0];
     return {...item,cls:item.css,anim:""};
 }
 function getNickFrameByKey(key) {
+    key=visibleFrame(key);
     const list = getUnifiedFramesByCat("nik");
     return list.find(f => f.key === key) || list[0];
 }
@@ -1238,7 +1258,7 @@ function syncFrameExpiry(rec, catId) {
         rec[meta.expField] = 0;
         return "none";
     }
-    return key;
+    return visibleFrame(key);
 }
 
 function syncNickFrameExpiry(rec) {
@@ -1634,7 +1654,33 @@ function spinBottle(forcedWinnerId, isRemote) {
 ;/* ===== js/05-chat/chat-render.js ===== */
 "use strict";
 // === Chat qatorlarini chizish va incremental append ===
-        function buildChatRowElement(msg) {
+        function chatPlayer(name,id){
+            const table=typeof players!=="undefined" && Array.isArray(players)?players:window.players||[];
+            const me=window.GAME_STATE?.currentUser;
+            const match=p=>p && (id ? String(p.pid||p.player_id||p.id)===String(id)||String(p.id)==="p-"+id : p.name===name);
+            return table.find(match)||(match(me)?me:null)||(window.ONLINE_PLAYERS||[]).find(match)||
+                (id?null:findPlayerRecord(name));
+        }
+        function chatPortrait(p){
+            const src=p?.customAvatar??p?.avatarUrl??p?.avatar_url;
+            return isSafeImageSrc(src)?src:"";
+        }
+        function refreshGiftFaces(g){
+            let changed=false;
+            function refresh(face,id){
+                const p=chatPlayer(face.name,id);
+                if(!p)return;
+                const src=chatPortrait(p),emoji=p.emoji||"🙂";
+                if(face.src!==src||face.emoji!==emoji){
+                    face.src=src;face.emoji=emoji;changed=true;
+                }
+            }
+            refresh(g.sender,g.fromId);
+            if(g.people)for(const a of g.people)refresh(a,a.playerId);
+            else refresh(g.receiver,g.toId);
+            return changed;
+        }
+        function buildChatRowElement(msg,senderRec) {
             if(msg.gift)return window.JMChat.giftRow(msg);
             const maxLen = Math.max(10, Number(GAME_CONFIG.chatMaxLength) || 100);
             const row = document.createElement("div");
@@ -1647,7 +1693,6 @@ function spinBottle(forcedWinnerId, isRemote) {
                 `;
                 return row;
             }
-            const senderRec = findPlayerRecord(msg.sender);
             const safeSender = escapeHtml(msg.sender);
             const safeTarget = msg.target ? escapeHtml(msg.target) : "";
             const safeColor = safeGradientClass((senderRec && senderRec.color) || msg.color);
@@ -1658,8 +1703,8 @@ function spinBottle(forcedWinnerId, isRemote) {
             const nickBadge = (nickObj && nickObj.badge) ? `${escapeHtml(nickObj.badge)} ` : "";
             const fObj = senderRec ? getTableFrameByKey(senderRec.tableFrame || "none") : null;
             const avatarFrameCls = fObj ? `${fObj.cls} ${fObj.anim || ""}` : "border border-white/40";
-            const avatarMedia = (senderRec && senderRec.customAvatar && isSafeImageSrc(senderRec.customAvatar))
-                ? `<img src="${escapeHtml(senderRec.customAvatar)}" alt="${safeSender}" loading="lazy" decoding="async" class="w-full h-full object-cover" />`
+            const avatarMedia = chatPortrait(senderRec)
+                ? `<img src="${escapeHtml(chatPortrait(senderRec))}" alt="${safeSender}" loading="lazy" decoding="async" class="w-full h-full object-cover" />`
                 : safeEmoji;
             const targetBadge = safeTarget
                 ? `<span class="text-pink-300 font-extrabold text-[10px]">→</span><button type="button" data-action="reply-player" data-name="${safeTarget}" class="px-1.5 py-[1px] rounded bg-cyan-500/20 border border-cyan-300/45 text-cyan-100 text-[9.5px] font-bold truncate max-w-[78px]">${safeTarget}</button>`
@@ -1694,15 +1739,19 @@ function spinBottle(forcedWinnerId, isRemote) {
             const desired=[];
             for(const msg of chatMessages){
                 if(!window.__chatKeep(msg))continue;
-                if(!msg.isSystem && findPlayerRecord(msg.sender)?.isBlocked)continue;
+                const sender=msg.isSystem?null:chatPlayer(msg.sender,msg.playerId||msg.player_id);
+                if(sender?.isBlocked)continue;
                 let entry=chatNodes.get(msg);
+                const portrait=chatPortrait(sender);
+                const frame=sender?syncNickFrameExpiry(sender):"none";
+                if(entry && (entry.portrait!==portrait || entry.emoji!==sender?.emoji || entry.frame!==frame))entry=null;
+                if(msg.gift && refreshGiftFaces(msg.gift))entry=null;
                 if(entry && msg.gift && entry.revision!==(msg._revision||0)){
                     const counter=entry.node.querySelector(".jm-gift-count");
-                    if(counter)counter.textContent="×"+msg.gift.count;
-                    entry.revision=msg._revision||0;
+                    if(counter){counter.textContent="×"+msg.gift.count;entry.revision=msg._revision||0;}
                 }
                 if(!entry || entry.revision!==(msg._revision||0)){
-                    entry={node:buildChatRowElement(msg),revision:msg._revision||0};
+                    entry={node:buildChatRowElement(msg,sender),portrait,emoji:sender?.emoji,frame,revision:msg._revision||0};
                     chatNodes.set(msg,entry);
                 }
                 desired.push(entry.node);
@@ -2468,7 +2517,7 @@ function _renderUnifiedShop() {
 
     const meta = getUnifiedCatMeta(_rmkActiveCat);
     const allItems = getUnifiedFramesByCat(_rmkActiveCat);
-    const items=allItems.filter((x,i)=>i<5||x.key.startsWith("jm-")||x.key===me[meta.field]);
+    const items=allItems;
     const equippedKey = syncFrameExpiry(me, _rmkActiveCat);
     const activeExp = Number(me[meta.expField]) || 0;
     const remTxt = activeExp > 0 ? formatRemainingFrameDays(activeExp) : "";
@@ -3584,9 +3633,11 @@ if (typeof window !== "undefined") {
                 emoji: GAME_STATE.currentUser.emoji,
                 color: GAME_STATE.currentUser.color,
                 target,
-                text: msgBody
+                text: msgBody,
+                playerId: GAME_STATE.currentUser.pid || null
             });
             input.value = "";
+            input.blur();
         }
 
         function closeFeatureModal() {
@@ -5898,10 +5949,6 @@ function toggleSetting(key) {
       .sa-status-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(234,179,8,.18); color: #fde047; border: 1px solid rgba(234,179,8,.4); }
       .sa-status-pill.ok { background: rgba(16,185,129,.2); color: #6ee7b7; border-color: rgba(16,185,129,.45); }
       .sa-close { width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.08); color: #fff; font-size: 18px; cursor: pointer; }
-      .sa-tabs { display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto; flex-shrink: 0; background: #0f172a; border-bottom: 1px solid rgba(255,255,255,.08); scrollbar-width: none; }
-      .sa-tabs::-webkit-scrollbar { display: none; }
-      .sa-tab { white-space: nowrap; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer; }
-      .sa-tab.active { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; border-color: #fde68a; }
       .sa-body { flex: 1; overflow-y: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
       .sa-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .sa-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -5979,7 +6026,6 @@ function toggleSetting(key) {
           <div class="sa-title"><span id="sa-current"></span><span id="sa-sb-status" class="sa-status-pill">🟡 Ulanmoqda</span></div>
           <button class="sa-close" id="sa-close-btn" aria-label="Yopish" type="button">✕</button>
         </div>
-        <div class="sa-tabs" id="sa-tabs"></div>
         <div class="sa-body" id="sa-body"></div>
       `;
       document.body.appendChild(ov);
@@ -5990,30 +6036,22 @@ function toggleSetting(key) {
     updateHeaderStatusPill();
   }
 
-  function renderTabs() {
-    const wrap = document.getElementById("sa-tabs");
-    if (!wrap) return;
-    wrap.innerHTML = TABS.map((t) =>
-      `<button type="button" class="sa-tab ${currentTab === t.id ? "active" : ""}" data-sa-tab="${t.id}">${t.label}</button>`
-    ).join("");
-    wrap.querySelectorAll("[data-sa-tab]").forEach((btn) => {
-      btn.onclick = () => { if (currentTab===btn.dataset.saTab) return; currentTab=btn.dataset.saTab; renderTabs(); renderBody(); if(currentTab==="players" || currentTab==="dashboard") loadPlayersFromSupabase(true); };
-    });
+  let listRequested=false;
+  function renderSectionTitle(){
     document.getElementById("sa-current").textContent=TABS.find(t=>t.id===currentTab)?.label||"Admin";
     document.getElementById("sa-body").scrollTop=0;
-    const active=wrap.querySelector(".active");
-    if (active) wrap.scrollLeft=Math.max(0,active.offsetLeft-wrap.offsetLeft-12);
   }
 
   function openPanel(tabId, keepTarget=false) {
     if (!checkIsAdmin()) { toast("⛔ Bu bo'lim faqat Admin (ID 1) uchun!"); return; }
     injectStyles(); createUI();
     document.getElementById("adm-win")?.remove();
+    listRequested=false;
     if(!keepTarget){selectedPlayerKey=null;searchQuery="";}
     currentTab=TABS.some(t=>t.id===tabId)?tabId:"dashboard";
     _panelOpen = true;
     document.getElementById("sa-overlay").classList.add("open");
-    renderTabs(); renderBody();
+    renderSectionTitle(); renderBody();
     testSupabaseConnection().then(() => {
       if (!_panelOpen) return;
       loadConfigFromSupabase(false);
@@ -6024,6 +6062,7 @@ function toggleSetting(key) {
 
   function closePanel() {
     _panelOpen = false;
+    selectedPlayerKey=null;listRequested=false;searchQuery="";
     flushConfigSync();
     const ov = document.getElementById("sa-overlay");
     if (ov) ov.classList.remove("open");
@@ -6170,7 +6209,7 @@ function toggleSetting(key) {
         </div>
         <button class="sa-btn gold block" style="margin-top:10px;" data-sa-action="save-player-edit">💾 O'yinchi o'zgarishlarini saqlash</button>
       </div>
-    ` : (filtered.length ? `<div class="sa-muted">Tahrirlash uchun ro‘yxatdan o‘yinchini tanlang.</div>` : "");
+    ` : ((ql||listRequested)&&filtered.length ? `<div class="sa-muted">Tahrirlash uchun ro‘yxatdan o‘yinchini tanlang.</div>` : "");
 
     return `
       <div class="sa-card">
@@ -6179,7 +6218,7 @@ function toggleSetting(key) {
           <button class="sa-btn blue sm" data-sa-action="refresh-players">🔄</button>
         </div>
         <div style="max-height:220px;overflow-y:auto;">
-          ${filtered.map((p) => {
+          ${!ql && !listRequested ? `<button type="button" class="sa-btn block" data-jm-list>Barcha o‘yinchilarni ko‘rsatish</button>` : selected ? "" : filtered.map((p) => {
             const pk = getPlayerKey(p);
             const isSel = selected && getPlayerKey(selected) === pk;
             return `<div class="sa-player-item ${isSel ? "selected" : ""}" data-sa-select-player="${esc(pk)}">
@@ -6195,6 +6234,7 @@ function toggleSetting(key) {
           }).join("") || `<div class="sa-muted">O'yinchi topilmadi.</div>`}
         </div>
       </div>
+      ${selected ? '<button class="sa-btn" type="button" data-jm-list>‹ Ro‘yxatga qaytish</button>' : ""}
       ${detailHtml}
     `;
   }
@@ -6418,7 +6458,7 @@ function toggleSetting(key) {
     saBodyEl.addEventListener("input", (ev) => {
       if(ev.target && ev.target.id!=="sa-p-search") saBodyEl.dataset.edited="1";
       if (ev.target && ev.target.id === "sa-p-search") {
-        searchQuery = ev.target.value;
+        listRequested=false;searchQuery = ev.target.value;
         selectedPlayerKey=null;
         renderBody();
         const inp = document.getElementById("sa-p-search");
@@ -6428,8 +6468,9 @@ function toggleSetting(key) {
 
     saBodyEl.addEventListener("click", async (ev) => {
       const gotoBtn = ev.target.closest("[data-sa-goto]");
-      if (gotoBtn) { currentTab = gotoBtn.getAttribute("data-sa-goto"); renderTabs(); renderBody(); if(currentTab==="players" || currentTab==="dashboard") loadPlayersFromSupabase(true); return; }
+      if (gotoBtn) { currentTab = gotoBtn.getAttribute("data-sa-goto"); renderSectionTitle(); renderBody(); if(currentTab==="players" || currentTab==="dashboard") loadPlayersFromSupabase(true); return; }
 
+      if(ev.target.closest("[data-jm-list]")){listRequested=true;selectedPlayerKey=null;renderBody();return;}
       const selItem = ev.target.closest("[data-sa-select-player]");
       if (selItem) { selectedPlayerKey = selItem.getAttribute("data-sa-select-player"); renderBody(); return; }
 
@@ -9110,21 +9151,6 @@ if (document.readyState === "loading") {
     }
   }
 
-  // Profil rasmi bosilganda smayllar bo'limi ochiladi
-  document.addEventListener("click", (e) => {
-    const modal = document.getElementById("pf2");
-    const img = document.getElementById("pf2-photo");
-    if (!modal || !img || !modal.contains(e.target)) return;
-    if (!img.contains(e.target)) return;
-    if (e.target.closest("button, a, input, label, #shisha-smayl-profile-bar")) return;
-    let r = img.getBoundingClientRect();
-    if (!r.width && img.parentElement) r = img.parentElement.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
-    e.preventDefault();
-    e.stopPropagation();
-    openPicker(_getState().activeProfileName || _getMe().name);
-  }, true);
-
   function init() {
     _injectStyles();
     _ensureFloatingTrigger();
@@ -10433,6 +10459,12 @@ window.ONLINE_CONFIG = {
         } else {
             window.players = mapped.slice();
         }
+        const visit=window.__tableKiss;
+        if(visit?.t===activeT && Array.isArray(rows)){
+            const present=new Set(mapped.map(p=>String(p.id)));
+            for(const id of Object.keys(visit.n))if(!present.has(id))delete visit.n[id];
+        }
+        window.JMChat.schedule(renderChat);
         try { if (typeof renderPlayers === "function") renderPlayers(); } catch (_) {}
     }
 
@@ -10456,7 +10488,7 @@ window.ONLINE_CONFIG = {
             text: String(msg.text || ""),
             isSystem: Boolean(msg.is_system || msg.isSystem),
             isAdmin:msg.is_admin===true || msg.isAdmin===true,
-            playerId: msg.player_id || null,
+            playerId: msg.player_id || msg.playerId || null,
             created_at: msg.created_at ?? msg.createdAt ?? msg.sent_at ?? msg.timestamp ?? msg.ts
         };
         if (!item.text) return;
@@ -10850,7 +10882,10 @@ window.ONLINE_CONFIG = {
             if (!sb || !_registered || !_authKey) {
                 if (sb || _registered || _authKey) return {ok:false,error:"Serverga ulanishni kuting"};
                 if (typeof GAME_STATE !== "undefined") {
+                    const changed=Number(GAME_STATE.activeTable)!==num;
                     GAME_STATE.activeTable = num;
+                    if(changed)_clearChatForTable();
+                    else window.resetVisitKisses?.();
                     if (GAME_STATE.currentUser) {
                         GAME_STATE.currentUser.tableNum = num;
                     }
@@ -10894,6 +10929,7 @@ window.ONLINE_CONFIG = {
             const finalTable = Number(data.table_num) || num;
             if (!Number.isInteger(finalTable) || finalTable<1 || finalTable>600) return {ok:false,error:"invalid_table"};
             if (typeof GAME_STATE !== "undefined") {
+                window.resetVisitKisses?.();
                 GAME_STATE.activeTable = finalTable;
 
                 if (GAME_STATE.currentUser) {
@@ -14632,7 +14668,7 @@ if (document.readyState === "loading") {
 
     function tableKiss(id, add) {
         const t = Number(typeof GAME_STATE !== "undefined" && GAME_STATE.activeTable) || 1;
-        if (!window.__tableKiss || window.__tableKiss.t !== t) window.__tableKiss = { t: t, n: {} };
+        if (!window.__tableKiss || window.__tableKiss.t !== t) window.__tableKiss = { t: t, n: Object.create(null) };
         const n = window.__tableKiss.n;
         if (add) n[id] = (n[id] || 0) + 1;
         return n[id] || 0;
@@ -14666,12 +14702,20 @@ if (document.readyState === "loading") {
         return { added: true, blocked: false, count: nextVal };
     }
 
-    window.__kissUp = function (name) {
-        const c = Array.from(document.querySelectorAll(".seat-card")).find(x => x.dataset.name === name && x.querySelector(".bo-kiss-badge"));
-        if (!c) return;
-        const id = c.querySelector(".bo-kiss-badge").getAttribute("data-bo-kiss-for");
-        tableKiss(id, true);
-        updateKissBadgeEverywhere(id, tableKiss(id), name);
+    window.resetVisitKisses = function () {
+        window.__tableKiss = null;
+        document.querySelectorAll(".bo-kiss-badge").forEach(el=>{
+            el.textContent="0";
+            el.style.display="none";
+        });
+    };
+    window.__kissUp = function (name, pid) {
+        const roster=getPlayers();
+        const player=pid ? roster.find(p=>String(p.pid||p.player_id||p.id)===String(pid)) :
+            roster.find(p=>p.name===name);
+        if(player?.id==null)return;
+        const n=tableKiss(player.id,true);
+        updateKissBadgeEverywhere(player.id,n,name);
     };
 
     function updateKissBadgeEverywhere(playerId, count, playerName) {
@@ -17754,22 +17798,8 @@ if (document.readyState === "loading") {
     };
     apply();
 
-    // Stol ramkalari: o'zimizning bezakli burchakli ramkalar [slug, nom, rang, to'q rang, burchak belgisi]
-    const FR = [["orn-base","Standart","#6b6b6b","#141414","✦"],["orn-shoh","Shohona oltin","#f6d365","#8a5a0a","♛"],["orn-yoqut","Yoqut","#ff4d6d","#6b0018","◆"],["orn-zumrad","Zumrad ilon","#3ddc84","#0b4d2a","✦"],["orn-muz","Muz kumush","#dff3ff","#4a6f9c","✶"],["orn-sevgi","Sevishganlar","#ff8fb1","#9d174d","♥"],["orn-olov","Olov","#ffb020","#b91c1c","▲"],
-        ["orn-tun","Tungi yulduz","#8ea2ff","#1e1b4b","★"],["orn-gul","Gulchambar","#ffc4d6","#3f7d3a","✿"],["orn-marvarid","Marvarid","#ffffff","#b8a48a","●"],["orn-karta","Qirol kartasi","#f8f8f8","#111111","♣"],["orn-musiqa","Musiqa","#c084fc","#3b0764","♫"],["orn-feruza","Feruza","#5eead4","#115e59","❖"]];
-    let css = `[class*="tf-orn"]{position:relative!important;overflow:visible!important}[class*="tf-orn"]::after{content:""!important;position:absolute!important;inset:-8px!important;pointer-events:none;z-index:3;border:0!important;box-shadow:none!important;animation:none!important;background-size:100% 100%!important}.profile-banner-frame-wrap[class*="tf-orn"]::after,.profile-banner-frame-wrap [class*="tf-orn"]::after{display:none!important}`;
-    FR.forEach(f => {
-        const corner = (x, y) => `<circle cx='${x}' cy='${y}' r='11' fill='${f[3]}' stroke='${f[2]}' stroke-width='2'/><text x='${x}' y='${y + 5}' font-size='14' text-anchor='middle' fill='${f[2]}'>${f[4]}</text>`;
-        const art = `<rect x='10' y='10' width='100' height='100' rx='7' fill='none' stroke='${f[3]}' stroke-width='10'/><rect x='10' y='10' width='100' height='100' rx='7' fill='none' stroke='${f[2]}' stroke-width='5'/><rect x='10' y='10' width='100' height='100' rx='7' fill='none' stroke='${f[3]}' stroke-width='2' stroke-dasharray='2 6'/>` + corner(12, 12) + corner(108, 12) + corner(12, 108) + corner(108, 108);
-        css += `.tf-${f[0]}::after{background:${svg(art, 120, 120)} center/100% 100% no-repeat!important}`;
-    });
-    css += `#tg-watermark-layer{display:none!important}.bo-panel,.bo-pair-card,.bo-center-stage{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important}.bo-panel::before,.bo-panel::after,.bo-pair-card::before,.bo-pair-card::after{display:none!important}`;
+    let css = `#tg-watermark-layer{display:none!important}.bo-panel,.bo-pair-card,.bo-center-stage{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important}.bo-panel::before,.bo-panel::after,.bo-pair-card::before,.bo-pair-card::after{display:none!important}`;
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-    const base = window.getUnifiedFramesByCat;
-    if (typeof base === "function") window.getUnifiedFramesByCat = function (cat) {
-        const list = base(cat);
-        return cat !== "stol" ? list : list.concat(FR.slice(1).map(f => ({ key: f[0], name: f[1], badge: f[4], tag: "Yangi", css: "tf-" + f[0], p7:getUnifiedFramePrice(cat,f[0],7), p30:getUnifiedFramePrice(cat,f[0],30) })));
-    };
 })();
 
 ;/* ===== smayl va sovg'alar: 1 marta bosish = panel, 2 marta = profil ===== */
@@ -17785,7 +17815,11 @@ if (document.readyState === "loading") {
     const worn = Object.create(null);
     const $ = (t, css, txt) => { const e = document.createElement(t); e.style.cssText = css; if (txt) e.textContent = txt; return e; };
     const me = () => (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser) || {};
-    const card = name => Array.from(document.querySelectorAll(".seat-card")).find(c=>c.dataset.name===name);
+    const playerKey=(name,id)=>id?"id:"+String(id):"name:"+name;
+    const decorKey=p=>playerKey(p.to,p.toId);
+    const seatKey=c=>playerKey(c.dataset.name,c.dataset.pid||c.dataset.id);
+    const card=(name,id)=>Array.from(document.querySelectorAll(".seat-card")).find(c=>
+        id ? seatKey(c)===playerKey(name,id)||c.dataset.id===String(id) : c.dataset.name===name);
     let actx;
     function sound(gift) {
         try {
@@ -17800,10 +17834,10 @@ if (document.readyState === "loading") {
     }
     // rasmning karta ichidagi o'rni (masshtabdan qat'i nazar)
     window.__picBox = c => { const a = c.querySelector(".seat-avatar") || c, A = a.getBoundingClientRect(), C = c.getBoundingClientRect(), k = C.width / (c.offsetWidth || C.width) || 1; return { x: (A.left - C.left) / k, y: (A.top - C.top) / k, w: A.width / k, h: A.height / k }; };
-    window.__spot = (slot, b, size) => slot === "full" ? [b.x, b.y] : slot === "head" ? [b.x - size * .42, b.y - size * .5] : slot === "headr" ? [b.x + b.w - size * .58, b.y - size * .5] : slot === "cupl" ? [b.x - size * .38, b.y + b.h - size * .72] : slot === "cup" ? [b.x + b.w - size * .62, b.y + b.h - size * .72] : [b.x - 6, b.y + b.h * .45];
+    window.__spot = (slot, b, size) => slot === "full" ? [b.x, b.y] : slot === "head" ? [b.x - size * .24, b.y - size * .28] : slot === "headr" ? [b.x + b.w - size * .76, b.y - size * .28] : slot === "cupl" ? [b.x - size * .38, b.y + b.h - size * .84] : slot === "cup" ? [b.x + b.w - size * .68, b.y + b.h - size * .84] : [b.x - 6, b.y + b.h * .45];
     function dress() {
         document.querySelectorAll(".seat-card").forEach(c => {
-            const w = worn[c.dataset.name]; if (!w) return;
+            const w = worn[seatKey(c)]||worn[playerKey(c.dataset.name)]; if (!w) return;
             if(c._jmWorn===w && c._jmWidth===c.offsetWidth && Object.keys(w).every(slot=>c.querySelector(".fx-"+slot)))return;
             c._jmWorn=w;c._jmWidth=c.offsetWidth;
             c.style.position = "relative";
@@ -17811,7 +17845,7 @@ if (document.readyState === "loading") {
                 let e = c.querySelector(".fx-" + slot);
                 if (!e) { e = $("span", "position:absolute;z-index:6;font-size:34px;pointer-events:none;" + (slot === "head" ? "left:-9px;top:-13px;transform:rotate(-20deg)" : slot === "cup" ? "right:-9px;top:40px" : "left:-7px;top:36px")); e.className = "fx-" + slot; c.appendChild(e); }
                 const z = Number(((window.__custom || []).find(x => x.k==="gift" && x.e === w[slot]) || {}).z) || 1;
-                const size = Math.round((slot.startsWith("head") ? 44 : 34) * z), at = window.__spot(slot, window.__picBox(c), size);
+                const size = Math.round((slot.startsWith("head") ? 34 : 26) * z), at = window.__spot(slot, window.__picBox(c), size);
                 const tilt = slot === "head" ? "rotate(-20deg)" : slot === "headr" ? "rotate(20deg)" : "none";
                 e.style.cssText = `position:absolute;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px;transform:${tilt}`;
                 if (e.dataset.v !== w[slot]) { e.dataset.v = w[slot]; window.__fxPaint(e, w[slot], size); }
@@ -17835,8 +17869,8 @@ if (document.readyState === "loading") {
     }
     window.__throwPoint=(b,size,at)=>[b.x+Math.max(0,b.w-size)*at[0],b.y+Math.max(0,b.h-size)*at[1]];
     function splat(p){
-        const list=thrown[p.to] ||= [];
-        const c=Array.from(document.querySelectorAll(".seat-card")).find(x=>x.dataset.name===p.to);
+        const list=thrown[decorKey(p)] ||= [];
+        const c=card(p.to,p.toId);
         const previous=list[list.length-1];
         if(previous){previous.replaced=Date.now();fadeOld(previous);}
         if(list.length>=3){
@@ -17850,14 +17884,18 @@ if (document.readyState === "loading") {
         list.push(t); if(c)mountThrow(c,t);
     }
     function tidy(){
-        const seats=new Map(Array.from(document.querySelectorAll(".seat-card"),c=>[c.dataset.name,c]));
+        const seats=new Map();
+        for(const c of document.querySelectorAll(".seat-card")){
+            seats.set(seatKey(c),c);
+            seats.set(playerKey(c.dataset.name),c);
+        }
         const now=Date.now();
         for(const n of new Set([...Object.keys(worn),...Object.keys(thrown)])){
             const c=seats.get(n);
             if(c)delete gone[n];
             else if(!gone[n])gone[n]=now;
             else if(now-gone[n]>6000){
-                if(typeof players!=="undefined"&&players.some(p=>p.name===n))continue;
+                if(typeof players!=="undefined"&&players.some(p=>playerKey(p.name,p.pid||p.id)===n||playerKey(p.name)===n))continue;
                 for(const slot of slots)latest.delete(JSON.stringify([n,slot]));
                 delete worn[n];delete thrown[n];delete gone[n];continue;}
             if(!thrown[n])continue;
@@ -17880,9 +17918,9 @@ if (document.readyState === "loading") {
         note(p,it){
             const slot=p.slot||it.slot||"throw";
             if(it.cat==="anim"||!slots.includes(slot))return;
-            const key=JSON.stringify([p.to,slot]),prev=latest.get(key);
+            const key=JSON.stringify([decorKey(p),slot]),prev=latest.get(key);
             if(prev)clearTimeout(prev.timer);
-            const rec={key,p:{to:p.to,e:p.e,slot,size:Math.round(22*(Number(it.z)||1)),at:[Math.random(),Math.random()]}};
+            const rec={key,p:{to:p.to,toId:p.toId,e:p.e,slot,size:Math.round(26*(Number(it.z)||1)),at:[Math.random(),Math.random()]}};
             latest.set(key,rec);
             if(window.JMRoom?.paused){commit(rec);window.JMRoom?.dirty?.();}
             else rec.timer=setTimeout(()=>commit(rec),2400);
@@ -17892,7 +17930,7 @@ if (document.readyState === "loading") {
             if(!rec)return window.__fxLand(p);
             if(latest.get(rec.key)===rec){clearTimeout(rec.timer);rec.p=p;commit(rec);}
             else if(p.slot==="throw" && latest.has(rec.key)){
-                const c=card(p.to);
+                const c=card(p.to,p.toId);
                 if(c){
                     const t={...p,born:Date.now(),replaced:Date.now()};
                     mountThrow(c,t);setTimeout(()=>t.node?.remove(),3050);
@@ -17914,9 +17952,10 @@ if (document.readyState === "loading") {
             window.JMChat.schedule(renderChat);
         },
         restore(items){
+            visualRoom=Number(GAME_STATE.activeTable);
             for(const p of items||[]){
                 if(!slots.includes(p.slot)||typeof p.to!=="string"||typeof p.e!=="string"||p.e.length>350000)continue;
-                const key=JSON.stringify([p.to,p.slot]);
+                const key=JSON.stringify([decorKey(p),p.slot]);
                 if(latest.has(key))continue;
                 const rec={key,p};latest.set(key,rec);commit(rec);
             }
@@ -17925,6 +17964,7 @@ if (document.readyState === "loading") {
     };
     let visualRoom=0;
     window.__clearGiftDecor=()=>{
+        window.resetVisitKisses?.();
         for(const r of latest.values())clearTimeout(r.timer);latest.clear();
         for(const x of [thrown,worn,gone])Object.keys(x).forEach(k=>delete x[k]);
         document.querySelectorAll(".seat-card .fx-fly,.seat-card .fx-head,.seat-card .fx-headr,.seat-card .fx-cup,.seat-card .fx-cupl,.seat-card .jm-full-gift").forEach(e=>e.remove());
@@ -17933,24 +17973,24 @@ if (document.readyState === "loading") {
     setInterval(() => {
         const room=Number(GAME_STATE.activeTable);
         if(visualRoom!==room){
-            if(visualRoom)window.__clearGiftDecor();
+            if(visualRoom){window.JMChat.resetVisual();window.__clearGiftDecor();}
             visualRoom=room;
         }
         if(!window.JMRoom?.paused && !document.hidden && (Object.keys(worn).length||Object.keys(thrown).length)){tidy();if(Object.keys(worn).length)dress();}
     },500);
     window.__fxLand = p => { if (p.slot === "full") {
-        const c = Array.from(document.querySelectorAll(".seat-card")).find(x => x.dataset.name === p.to); if (!c) return;
+        const c = card(p.to,p.toId); if (!c) return;
         c.querySelector(".jm-full-gift")?.remove();
         const b = window.__picBox(c), g = c.appendChild($("span", `position:absolute;z-index:8;pointer-events:none;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.w}px;font-size:${b.w - 8}px`));
         g.className="jm-full-gift";c.style.position = "relative"; window.__fxPaint(g, p.e, b.w); g.animate([{opacity:1},{opacity:0}],{delay:7000,duration:3000,fill:"forwards"}); setTimeout(() => g.remove(), 10000); return; }
-        if (p.slot === "throw") { splat(p); } else { worn[p.to]={...worn[p.to],[p.slot]:p.e}; dress(); } };
+        if (p.slot === "throw") { splat(p); } else { worn[decorKey(p)]={...worn[decorKey(p)],[p.slot]:p.e}; dress(); } };
     window.__fxShow = function (p) {
         if (p.kind === "choice") {
             let n = 0; const go = () => { if (!(window.boRemoteChoice && window.boRemoteChoice(p.name, p.choice)) && n++ < 20) setTimeout(go, 300); }; go();
             return;
         }
         if (p.kind === "gift") return window.__giftShow && window.__giftShow(p, card);
-        const to = card(p.to); if (!to || !p.e) return; 
+        const to = card(p.to,p.toId); if (!to || !p.e) return; 
         if(p.kind==="smile" && (String(p.e).startsWith("data:image/") || window.JMCatalog.get("smile",p.e,p.itemId))){
             window.JMCatalog.showSmile(to,p);return;
         }
@@ -17968,7 +18008,7 @@ if (document.readyState === "loading") {
         img.onload = () => show(true); img.onerror = () => show(false);
         img.src = `https://fonts.gstatic.com/s/e/notoemoji/latest/${code}/512.webp`;
     };
-    function send(kind, item, targets) {
+    function send(kind, item, targets, selected) {
         targets = [...new Set(targets.filter(Boolean))];
         const u = me(), admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin, cost = item[1] * targets.length;
         if (!targets.length) { if (window.showToast) showToast("Hech kim tanlanmadi"); return; }
@@ -17980,6 +18020,16 @@ if (document.readyState === "loading") {
             return;
         }
         if (!card(u.name)) { if (window.showToast) showToast("Avval stolga o'tiring"); return; }
+        const recipients=new Map();
+        for(const name of targets){
+            const chosen=selected.get(name);
+            const seat=chosen && card(name,chosen);
+            if(!seat||seat.dataset.name!==name){
+                window.showToast?.("O‘yinchi o‘zgardi. Qayta tanlang.");
+                return;
+            }
+            recipients.set(name,chosen);
+        }
         if (!free) u.hearts -= cost;
         if (kind === "gift") targets.forEach(to => window.JMStats.musicGift(to));
 
@@ -17990,16 +18040,17 @@ if (document.readyState === "loading") {
 
         if (window.syncBalanceUI) window.syncBalanceUI();
         if (window.scheduleSaveState) window.scheduleSaveState();
+        const batch=targets.length>1?(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random()):"";
         targets.forEach(to => {
             const own = item[3];
-            const p = { kind: kind, itemId:own?.id, e: item[0], from: u.name, to: to,
+            const p = { batch, kind: kind, itemId:own?.id, e: item[0], from: u.name, to: to,
                 eventId:globalThis.crypto?.randomUUID?.() || (Date.now()+"-"+Math.random()),
-                fromId:u.pid||u.id, toId:findPlayerRecord(to)?.pid||findPlayerRecord(to)?.id, slot: (own && own.slot) || (HATS.includes(item[0]) ? "head" : "☕🍺🍹🍾".includes(item[0]) ? "cup" : "throw") };
+                fromId:u.pid||u.id, toId:recipients.get(to), slot: (own && own.slot) || (HATS.includes(item[0]) ? "head" : "☕🍺🍹🍾".includes(item[0]) ? "cup" : "throw") };
             window.__fxShow(p);
             if (window.__fxSend) window.__fxSend(p);
         });
     }
-    function panel(kind, target) {
+    function panel(kind, target, targetId) {
         const old = document.getElementById("fx-panel"); if (old) old.remove();
         const box = $("div", "position:fixed;left:0;right:0;bottom:0;height:46%;z-index:9000;background:#fff;color:#333;border-radius:18px 18px 0 0;display:flex;flex-direction:column");
         box.id = "fx-panel";
@@ -18007,6 +18058,13 @@ if (document.readyState === "loading") {
         head.className="jc-head";
         const title = head.appendChild($("span", "", kind === "smile" ? "😊 Smayllar" : "🎁 Sovg'a: " + target));
         let targets = [target];
+        const selected=new Map();
+        for(const seat of document.querySelectorAll(".seat-card")){
+            const {name,pid,id}=seat.dataset;
+            if(name)selected.set(name,selected.has(name)?null:pid||id);
+        }
+        if(targetId)selected.set(target,targetId);
+        if(kind==="smile")selected.set(target,me().pid||me().id);
         const bar = $("div", "display:none;flex-wrap:wrap;gap:4px;padding:0 10px 6px;font-size:11px;font-weight:700;max-height:90px;overflow-y:auto");
         const others = () => [...new Set(Array.from(document.querySelectorAll(".seat-slot .seat-card, .bo-pair-card .bo-copy"), c=>c.dataset.name).filter(n=>n && n!==me().name))];
         const gender = n => String(((typeof findPlayerRecord === "function" && findPlayerRecord(n)) || {}).gender || "");
@@ -18014,8 +18072,8 @@ if (document.readyState === "loading") {
         const pick = (list, label) => { targets = list; title.textContent = "🎁 " + label + " (" + list.length + ")"; };
         if (kind !== "smile") {
             const plus = head.appendChild($("button", "background:#f59e0b;color:#fff;border-radius:50%;width:28px;height:28px;margin-left:auto;margin-right:8px;font-size:18px", "+"));
-            let marks = [];
-            const clear = () => { marks.forEach(m => m.remove()); marks = []; };
+            let marks = [], markTimer;
+            const clear = () => { clearInterval(markTimer);marks.forEach(m => m.remove()); marks = []; };
             box.clearMarks=clear;
             plus.onclick = () => {
                 const open = bar.style.display === "none"; bar.style.display = open ? "flex" : "none"; clear(); if (!open) return;
@@ -18026,7 +18084,7 @@ if (document.readyState === "loading") {
                     m.style.cssText = `position:fixed;left:${r.left + r.width / 2 - 18}px;top:${r.top + r.height / 2 - 18}px;width:36px;height:36px;border-radius:50%;color:#fff;font-size:22px;font-weight:900;z-index:9990;border:2px solid #fff`;
                     m.onclick = ev => { ev.stopPropagation(); c.click(); paint(); }; paint(); marks.push(m);
                 });
-                const t = setInterval(() => { if (!bar.isConnected) { clear(); clearInterval(t); } }, 300);
+                markTimer=setInterval(()=>{if(!bar.isConnected)clear();},300);
             };
             chip("Hammaga", () => pick(others(), "Hammaga"));
             chip("Qizlarga", () => pick(others().filter(n => gender(n) === "Ayol"), "Qizlarga"));
@@ -18037,7 +18095,7 @@ if (document.readyState === "loading") {
                 pick(Array.from(bar.children).filter(k => k.textContent[0] === "☑").map(k => k.textContent.slice(2)), "Tanlanganlar");
             }));
         }
-        const x = $("button", "background:#7cc242;color:#fff;border-radius:50%;width:28px;height:28px", "✕"); x.onclick = () => box.remove(); head.appendChild(x);
+        const x = $("button", "background:#7cc242;color:#fff;border-radius:50%;width:28px;height:28px", "✕"); x.onclick = () => {box.clearMarks?.();box.remove();}; head.appendChild(x);
         const grid = $("div", "overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 8px 20px");
         const kisses = Number((me().stsMetrics || {}).kiss) || 0;
         if (kind !== "smile") {
@@ -18045,11 +18103,16 @@ if (document.readyState === "loading") {
             yt.onclick = () => { box.remove(); window.openYtMusicModal?.("popular",target); };
         }
         box.appendChild(head);box.appendChild(bar);
-        window.JMCatalog.mount({box,head,grid,kind,target,kisses,send:it=>send(kind,it,targets)});
+        window.JMCatalog.mount({box,head,grid,kind,target,kisses,send:it=>send(kind,it,targets,selected)});
         box.appendChild(grid);document.body.appendChild(box);
         window.JMCatalog.refresh();
 
     }
+    window.jmProfileCatalog=(name,own)=>{
+        clearTimeout(timer);lastAt=0;
+        panel(own?"smile":"gift",name);
+        document.getElementById("fx-panel")?.setAttribute("data-profile-panel","1");
+    };
     let timer = null, last = "", lastAt = 0;
     document.addEventListener("click", ev => {
         const c = ev.target.closest && ev.target.closest(".seat-card");
@@ -18063,7 +18126,7 @@ if (document.readyState === "loading") {
             return;
         }
         clearTimeout(timer); last = name; lastAt = Date.now();
-        timer = setTimeout(() => { timer = null; panel(name === me().name ? "smile" : "gift", name); }, 280);
+        timer = setTimeout(() => { timer = null; panel(String(c.dataset.pid||c.dataset.id)===String(me().pid||me().id) ? "smile" : "gift", name,c.dataset.pid||c.dataset.id); }, 280);
     }, true);
 })();
 
@@ -18169,7 +18232,7 @@ if (document.readyState === "loading") {
         if(!m||!allowed(m))return false;
         const fresh=!Number.isFinite(m._born);
         if(!window.JMChat.recent(m))return false;
-        const admin=m.isAdmin || String(m.text||"").startsWith("(админ)");
+        const admin=m.isAdmin===true;
         if(fresh&&admin&&Date.now()-started>6000&&Date.now()-m._born<10000)
             window.bigNotice("📢 Admin e'loni",String(m.text).replace("(админ)","").trim());
         return true;
@@ -18462,7 +18525,7 @@ if (document.readyState === "loading") {
         if(!valid(n)){tell("Stol raqami 1–600 bo‘lishi kerak");return {ok:false};}
         if(pending || waiting){tell("Avval navbat yoki o‘tish tugashini kuting");return {ok:false,busy:true};}
         const root=activeRoot, close=()=>{if(root && live(root)) window.closeFeatureModal?.();};
-        if(n===current()){close();return {ok:true,tableNum:n};}
+        if(n===current()){window.resetVisitKisses?.();close();return {ok:true,tableNum:n};}
         if(!window.ShishaOnline?.isConnected?.()){tell("Serverga ulanishni kuting");return {ok:false};}
         pending=true;
         try {
@@ -18698,6 +18761,7 @@ if (document.readyState === "loading") {
     let box = null, sig = "", data = null, dataFor = "", at = 0, friend = false;
     let current = null, targetInfo = null, request = 0, timer = null, busy = false;
     function closeProfile() {
+        document.querySelector("#fx-panel[data-profile-panel]")?.remove();
         request++; clearInterval(timer); timer = null; busy = false;
         current = targetInfo = data = null; dataFor = sig = ""; at = 0; friend = false;
         box?.remove(); box = null; _pfGetState().activeProfileName = "";
@@ -18801,8 +18865,12 @@ if (document.readyState === "loading") {
         const card = mk(draft, "div", "width:100%;max-width:390px;max-height:95dvh;overflow-y:auto;background:linear-gradient(#fff7fb,#eef2ff);color:#3b2f55;border:3px solid #f0c85a;border-radius:28px;padding-bottom:10px");
         const photo = mk(card, "div", "position:relative;height:46dvh;background:#6a5acd center/cover no-repeat;color:#fff;text-align:center");
         photo.id = "pf2-photo";
+        photo.onclick=ev=>{
+            if(ev.target!==ev.currentTarget)return;
+            window.jmProfileCatalog(name,own);
+        };
         if (/^(https:|data:image\/)/.test(photoSrc)) photo.style.backgroundImage = `url("${photoSrc.replace(/["\\]/g, "")}")`;
-        if (rec.bannerFrameKey && rec.bannerFrameKey !== "none" && rec.bannerFrameKey !== "default_lux") photo.classList.add("bf-" + rec.bannerFrameKey);
+        if (rec.bannerFrameKey && rec.bannerFrameKey !== "none" && rec.bannerFrameKey !== "default_lux") photo.classList.add("bf-" + visibleFrame(rec.bannerFrameKey));
         const tag = (css, txt) => mk(photo, "span", "position:absolute;padding:5px 12px;border-radius:14px;font-weight:900;font-size:13px;" + css, txt);
         if (rec.isVip || rec.vip) tag("left:10px;top:10px;background:#f59e0b", "👑 VIP");
         if (rec.isTop) tag("left:10px;top:45px;background:#ec4899", "🔥 TOP");
@@ -19086,14 +19154,14 @@ if (document.readyState === "loading") {
         const it=window.JMCatalog.get("gift",p.e,p.itemId)||{};
         const sender=window.JMChat.avatar(p.from,p.fromId),receiver=window.JMChat.avatar(p.to,p.toId);
         addChatMessage({isSystem:true,sender:p.from,text:"🎁 "+p.from+" → "+p.to,
-            gift:{from:p.from,to:p.to,fromId:String(p.fromId||""),toId:String(p.toId||""),
+            gift:{batch:String(p.batch||"").slice(0,80),from:p.from,to:p.to,fromId:String(p.fromId||""),toId:String(p.toId||""),
             itemId:String(p.itemId||""),image:p.e,title:String(it.n||"").slice(0,48),count:1,sender,receiver}});
-        if (it.cat !== "anim" && window.__kissUp && (p.e === "💋" || it.kiss)) window.__kissUp(p.to);
+        if (p.e === "💋" || it.kiss) window.__kissUp?.(p.to,p.toId);
         const rec=window.jmDecor?.note(p,it);
         window.JMChat.visual(String(p.toId||p.to)+"|"+String(p.slot||it.slot||"throw"),(done,valid)=>showGiftVisual(p,card,it,done,valid,rec),[p.fromId||p.from,p.itemId||p.e]);
     };
     function showGiftVisual(p,card,it,done,valid,rec){
-        const to=card(p.to),from=card(p.from)||to;
+        const to=card(p.to,p.toId),from=card(p.from,p.fromId)||to;
         if(!valid() || !to){done();return;}
         const withAudio=Date.now()-lastGiftSound>850;
         if(withAudio){lastGiftSound=Date.now();if(!it.snd&&!it.file)window.giftSound("rustle");}
@@ -19113,7 +19181,7 @@ if (document.readyState === "loading") {
             setTimeout(()=>{box.remove();done();},5200);
             return;
         }
-        const slot = ["throw","head","headr","cup","cupl","full"].includes(p.slot||it.slot)?(p.slot||it.slot):"throw"; let size = Math.round((slot.startsWith("head") ? 44 : slot.startsWith("cup") ? 34 : 22) * (Number(it.z) || 1));
+        const slot = ["throw","head","headr","cup","cupl","full"].includes(p.slot||it.slot)?(p.slot||it.slot):"throw"; let size = Math.round((slot.startsWith("head") ? 34 : 26) * (Number(it.z) || 1));
         const C = to.getBoundingClientRect(), k = C.width / (to.offsetWidth || C.width) || 1, box = window.__picBox(to), A = (from.querySelector(".seat-avatar") || from).getBoundingClientRect();
         const rnd = rec?.p.at||[Math.random(), Math.random()];
         if(slot==="full")size=Math.round(box.w);
@@ -19130,7 +19198,7 @@ if (document.readyState === "loading") {
         const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) rotate(${deg}deg) translate(${-h}px,${-h}px)`;
         if(slot==="throw"){e.style.fontSize=(size-2)+"px";e.style.lineHeight=size+"px";}
         const duration=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?140:
-            window.JMChat.load().pending>2?700:1100;
+            window.JMChat.load().pending>2?480:780;
         const arc=duration<200?0:Math.min(64,Math.max(18,start[1]-6),24+Math.abs(start[0]-end[0])*.14);
         function glide(a,b,height,time){
             const frames=[];
@@ -19144,15 +19212,15 @@ if (document.readyState === "loading") {
         const arrive=()=>{
             try{
                 if(!e.isConnected||!valid())return;
-                const recipient=card(p.to);
+                const recipient=card(p.to,p.toId);
                 if(!recipient)return;
-                window.jmDecor.land(rec,{to:p.to,e:p.e,slot,at:rnd,size});
+                window.jmDecor.land(rec,{to:p.to,toId:p.toId,e:p.e,slot,at:rnd,size});
                 land(recipient.querySelector(".seat-avatar")||recipient);
             }finally{finish();}
         };
         glide(start,end,arc,duration).onfinish=()=>{
             if(!e.isConnected||!valid())return finish();
-            const c=card(p.to);if(!c)return finish();
+            const c=card(p.to,p.toId);if(!c)return finish();
             const r=c.getBoundingClientRect(),goal=target(r,window.__picBox(c),r.width/(c.offsetWidth||r.width)||1);
             if(Math.hypot(goal[0]-end[0],goal[1]-end[1])>3)glide(end,goal,0,180).onfinish=arrive;
             else arrive();

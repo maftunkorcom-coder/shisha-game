@@ -41,9 +41,24 @@
         while(ids.size>2048)ids.delete(ids.keys().next().value);
         return true;
     }
+    function lastMatch(rows,test){
+        for(let i=rows.length-1;i>=0;i--)if(test(rows[i]))return rows[i];
+    }
     function addGift(rows,m,now=Date.now()){
         const g=m.gift;
-        const last=rows.findLast(r=>r.gift && now-r._born<GROUP_MS &&
+        if(g.batch){
+            const row=lastMatch(rows,r=>r.gift?.batch===g.batch && now-r._born<GROUP_MS &&
+                r.gift.fromId===g.fromId && r.gift.from===g.from && r.gift.itemId===g.itemId && r.gift.image===g.image);
+            const key=g.toId||g.to;
+            if(row && row.gift.people.length<12 && !row.gift.people.some(a=>a.key===key)){
+                row.gift.people.push({...g.receiver,key,playerId:g.toId});
+                row._revision=(row._revision||0)+1;
+                return rows;
+            }
+            g.people=[{...g.receiver,key,playerId:g.toId}];
+            m._born=now;rows.push(m);return trim(rows,now);
+        }
+        const last=lastMatch(rows,r=>r.gift && !r.gift.batch && now-r._born<GROUP_MS &&
             r.gift.from===g.from && r.gift.to===g.to && r.gift.fromId===g.fromId && r.gift.toId===g.toId &&
             r.gift.image===g.image && r.gift.itemId===g.itemId);
         if(last){last.gift.count+=g.count;last._revision=(last._revision||0)+1;return rows;}
@@ -96,16 +111,18 @@
             if(typeof a.src==="string" && /^https?:\/\//i.test(a.src)){
                 const img=new Image(40,40);img.alt="";img.loading="lazy";img.decoding="async";img.onerror=()=>icon.replaceChildren(a.emoji);img.src=a.src;icon.replaceChildren(img);
             }else if(a.src)paint(icon,a.src,a.emoji,40);
-            add(box,"span","jm-gift-nick",a.name);
+            box.setAttribute("aria-label",a.name);
             box.title=a.name;
         }
         person(row,g.sender);
         const middle=add(row,"div","jm-gift-middle");
         const pic=add(middle,"span","jm-gift-picture");paint(pic,g.image,"🎁",36);
-        add(middle,"strong","jm-gift-count","×"+g.count);
-        const title=add(middle,"span","jm-gift-title",g.title||"Sovg‘a");title.title=g.title||"Sovg‘a";
-        add(middle,"span","jm-gift-arrow","→");
-        person(row,g.receiver);
+        pic.title=g.title||"Sovg‘a";
+        pic.setAttribute("aria-label",pic.title);
+        if(g.count>1)add(middle,"strong","jm-gift-count","×"+g.count);
+        add(middle,"span","jm-gift-arrow","»");
+        const recipients=add(row,"div","jm-recipients");
+        for(const a of g.people||[g.receiver])person(recipients,a);
         return row;
     }
     // The receipt is recorded before visual work enters this bounded queue.
@@ -138,4 +155,32 @@
     function resetVisual(){epoch++;pending.length=0;for(const finish of [...running])finish();document.querySelectorAll(".gift-fly,.gift-note,.jm-full-gift").forEach(e=>e.remove());}
     window.JMChat={MAX_ROWS,TTL,stamp,recent,trim,schedule,giftUnique,addGift,avatar,giftRow,visual,resetVisual,
         load:()=>({active,pending:pending.length})};
+})();
+
+// Keep the composer and the latest messages in the visible mobile viewport.
+;(()=>{
+ const input=document.getElementById("chat-input"),shell=document.querySelector(".app-shell");
+ if(!input||!shell)return;
+ const viewport=window.visualViewport;
+ let frame=0;
+ function resize(){
+    frame=0;
+    const typing=document.activeElement===input;
+    shell.classList.toggle("jm-writing",typing);
+    if(!typing){
+        shell.style.removeProperty("--jm-screen");
+        shell.style.removeProperty("--jm-offset");
+        return;
+    }
+    shell.style.setProperty("--jm-screen",Math.round(viewport?.height||innerHeight)+"px");
+    shell.style.setProperty("--jm-offset",Math.round(viewport?.offsetTop||0)+"px");
+    const list=document.getElementById("chat-list");
+    if(list)list.scrollTop=list.scrollHeight;
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(resize)}
+ input.addEventListener("focus",schedule);
+ input.addEventListener("blur",schedule);
+ viewport?.addEventListener("resize",schedule);
+ viewport?.addEventListener("scroll",schedule);
+ window.addEventListener("resize",schedule);
 })();
