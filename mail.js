@@ -1,7 +1,7 @@
 "use strict";
 window.JMMail=(()=>{
  const me=()=>window.GAME_STATE?.currentUser, toast=s=>window.showToast?.(s);
- const warning="Yozishmalarni xavfsizlik uchun admin o‘qishi mumkin. Rasm va ovoz faqat suhbatdoshlarga ochiq, 10 kundan keyin o‘chadi.";
+ const warning="Yozishmalarni xavfsizlik uchun admin o‘qishi mumkin. Rasm va ovoz faqat suhbatdoshlarga ochiq. Shikoyat yuborilgan faylni admin tekshirishi mumkin. Media 10 kundan keyin o‘chadi.";
  const errors={funds:"2000 ♥ kerak",duplicate:"So‘rov allaqachon yuborilgan",friend:"Avval do‘stlashing",stale:"Javob berilgan",gone:"Fayl o‘chirilgan",size:"Fayl 1 MB dan katta",limit:"24 soatda 20 ta fayl yuborish mumkin",format:"Fayl formati mos emas"};
  async function call(p_cmd,args={}){
   const key=window.__SHISHA_AUTH_KEY;
@@ -10,6 +10,23 @@ window.JMMail=(()=>{
   if(key!==window.__SHISHA_AUTH_KEY||r.error||!r.data||r.data.error||r.data.ok===false)
    throw Error(errors[r.data?.error]||"R17 xabarlar serverini tekshiring");
   return r.data;
+ }
+ async function reportCall(p_cmd,args={}){
+   const key=window.__SHISHA_AUTH_KEY;
+   if(!key||!window.sb)throw Error("Serverga ulanishni kuting");
+   const r=await window.sb.rpc("jm_mail_report19",{p_auth_key:key,p_cmd,...args});
+   if(key!==window.__SHISHA_AUTH_KEY||r.error||!r.data||r.data.error||r.data.ok===false)
+     throw Error(r.data?.error==="gone"?"Fayl o‘chirilgan yoki muddati tugagan":"Media shikoyatini tekshirib bo‘lmadi · R19 SQL");
+   return r.data;
+ }
+ function mediaNode(parent,r,play=false){
+   if(!["image/jpeg",...types].includes(r.kind)||typeof r.data!=="string"||r.data.length>1398104)return;
+   const img=r.kind==="image/jpeg",node=el(parent,img?"img":"audio",null,"jm-media");
+   node.src="data:"+r.kind+";base64,"+r.data;
+   node.draggable=false;node.oncontextmenu=e=>e.preventDefault();
+   if(img){node.alt="Xabardagi rasm";node.loading="lazy";}
+   else{node.controls=true;node.setAttribute("controlslist","nodownload");if(play)node.play().catch(()=>{});}
+   return node;
  }
  function el(p,tag,text,cls=""){
   const b=p.appendChild(document.createElement(tag));b.className=cls;if(text!=null)b.textContent=text;return b;
@@ -83,9 +100,11 @@ window.JMMail=(()=>{
   el(box,"div",warning+" Ovoz 60 soniyagacha. Kuniga 20 ta fayl, har biri 1 MB gacha.","jm-privacy");
   const list=el(box,"div",null,"jm-thread"),tools=el(box,"div",null,"jm-tools");
   const text=el(tools,"input");text.maxLength=500;text.placeholder="Xabar yozing…";
-  let signature="",seq=0,depth=1,legacy=[],recording,stream,stopTimer;
-  const stop=()=>{clearTimeout(stopTimer);if(recording?.state==="recording")recording.stop();stream?.getTracks().forEach(t=>t.stop())};
-  const observer=new MutationObserver(()=>{if(!box.isConnected){stop();box.querySelectorAll("audio").forEach(a=>a.pause());observer.disconnect()}});
+  let signature="",seq=0,depth=1,legacy=[],recording,stream,stopTimer,tickTimer,previewUrl,discard=false;
+  const status=el(box,"div",null,"jm-rec-status");status.hidden=true;status.setAttribute("role","status");
+  const clearPreview=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}status.replaceChildren();status.hidden=true;};
+  const stop=()=>{clearTimeout(stopTimer);clearInterval(tickTimer);if(recording?.state==="recording")recording.stop();stream?.getTracks().forEach(t=>t.stop());stream=null};
+  const observer=new MutationObserver(()=>{if(!box.isConnected){discard=true;stop();clearPreview();box.querySelectorAll("audio").forEach(a=>a.pause());observer.disconnect()}});
   observer.observe(box.parentElement.parentElement,{childList:true});
   async function send(kind,body){
     if(!box.isConnected||!body)return;
@@ -93,9 +112,9 @@ window.JMMail=(()=>{
     if(kind==="text"&&text.value.trim()===body)text.value="";
     await load();list.scrollTop=list.scrollHeight;
   }
-  async function upload(blob){
+  async function upload(blob,confirmed=false){
    if(!blob||blob.size>1048576)throw Error(errors.size);
-   if(!box.isConnected||!confirm("Yuborasizmi? Fayl 10 kundan keyin o‘chadi."))return;
+   if(!box.isConnected||(!confirmed&&!confirm("Yuborasizmi? Fayl 10 kundan keyin o‘chadi.")))return;
    const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result.split(",")[1]);fr.onerror=()=>no(Error("O‘qib bo‘lmadi"));fr.readAsDataURL(blob)});
    await send(blob.type.split(";")[0],data);
   }
@@ -103,20 +122,41 @@ window.JMMail=(()=>{
   picker.onchange=async()=>{try{if(picker.files[0])await upload(await picture(picker.files[0]))}catch(e){toast(e.message)}finally{picker.value=""}};
   btn(tools,"📷",()=>picker.click()).setAttribute("aria-label","Rasm tanlash");
   const mic=btn(tools,"🎙️",async()=>{
-    if(recording?.state==="recording")return stop();
+    if(recording?.state==="recording"){stop();return;}
     const type=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));
     if(!type||!navigator.mediaDevices?.getUserMedia)return toast("Bu qurilmada ovoz yozib bo‘lmaydi");
+    if(previewUrl&&!confirm("Oldingi ovoz bekor qilinsinmi?"))return;
+    clearPreview();discard=false;
+    status.hidden=false;status.textContent="Mikrofon ochilmoqda…";
     try{
       stream=await navigator.mediaDevices.getUserMedia({audio:true});
-      if(!box.isConnected)return stop();
+      if(!box.isConnected){discard=true;stop();return;}
       const rec=recording=new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:48000}),parts=[];
       rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
-      rec.onstop=()=>{if(recording!==rec)return;stop();mic.textContent="🎙️";if(parts.length)upload(new Blob(parts,{type})).catch(e=>toast(e.message))};
-      rec.start();mic.textContent="⏹";stopTimer=setTimeout(stop,60000);
-    }catch{stop();toast("Mikrofonga ruxsatni tekshiring")}
+      rec.onerror=()=>{discard=true;stop();clearPreview();toast("Ovoz yozilmadi · Qayta urinib ko‘ring")};
+      rec.onstop=()=>{
+        if(recording!==rec)return;
+        stop();recording=null;mic.textContent="🎙️";mic.classList.remove("jm-recording");mic.setAttribute("aria-pressed","false");
+        clearPreview();
+        if(discard||!box.isConnected||!parts.length)return;
+        const blob=new Blob(parts,{type});
+        if(blob.size>1048576){toast(errors.size);return;}
+        status.hidden=false;el(status,"b","Ovoz tayyor · Eshitib ko‘ring");
+        const player=el(status,"audio");player.controls=true;player.setAttribute("controlslist","nodownload");previewUrl=URL.createObjectURL(blob);player.src=previewUrl;
+        const actions=el(status,"div",null,"jm-rec-actions");
+        btn(actions,"Yuborish",async()=>{await upload(blob,true);clearPreview()});
+        btn(actions,"Bekor qilish",()=>{player.pause();clearPreview()});
+      };
+      rec.start(200);mic.textContent="⏹";mic.classList.add("jm-recording");mic.setAttribute("aria-pressed","true");
+      status.replaceChildren();const line=el(status,"b","● Yozilmoqda 00:00 / 01:00","jm-record-label");
+      const started=Date.now(),tick=()=>{const n=Math.min(60,Math.floor((Date.now()-started)/1000));line.textContent="● Yozilmoqda "+String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")+" / 01:00";};
+      btn(status,"Bekor qilish",()=>{discard=true;stop()});
+      tickTimer=setInterval(tick,200);stopTimer=setTimeout(stop,60000);
+    }catch{discard=true;stop();clearPreview();mic.classList.remove("jm-recording");toast("Mikrofonga ruxsatni tekshiring")}
   });
   mic.setAttribute("title","60 soniyagacha");
   mic.setAttribute("aria-label","Ovoz yozish yoki to‘xtatish · 60 soniya");
+  mic.setAttribute("aria-pressed","false");
   const submit=btn(tools,"➤",()=>send("text",text.value.trim()));
   text.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)submit.click()};
   function row(m){
@@ -125,9 +165,7 @@ window.JMMail=(()=>{
     else btn(b,m.kind==="image/jpeg"?"📷 Rasmni ochish":"🎧 Ovozni ochish",async button=>{
       const r=await call("media",{p_id:m.id});
       if(!button.isConnected||!["image/jpeg",...types].includes(r.kind))return;
-      const img=r.kind==="image/jpeg",node=el(b,img?"img":"audio");
-      node.src="data:"+r.kind+";base64,"+r.data;node.draggable=false;node.oncontextmenu=e=>e.preventDefault();
-      if(!img){node.controls=true;node.setAttribute("controlslist","nodownload");node.play().catch(()=>{})}
+      mediaNode(b,r,true);
       button.remove();
     });
     if(m.stamp)el(b,"small",fmt(m.stamp));
@@ -136,6 +174,10 @@ window.JMMail=(()=>{
       await call("delete",{p_id:m.id});b.remove();await load();
     },"jm-delete");
     if(!m.mine&&m.body)window.JMModeration.report(b,id,m.body);
+    if(!m.mine&&m.kind!=="text"&&m.id)btn(b,"⚑ Shikoyat",async button=>{
+      if(!confirm("Shu faylni admin tekshirishi uchun yuborasizmi? Admin faqat shikoyat qilingan faylni ko‘radi."))return;
+      await reportCall("report",{p_id:m.id});button.textContent="✓ Shikoyat yuborildi";toast("Shikoyat yuborildi");
+    },"jm-delete");
   }
   async function load(){
     const ticket=++seq;
@@ -167,7 +209,12 @@ window.JMMail=(()=>{
   const filters=el(box,"div"),peer=el(filters,"input"),room=privateMode?null:el(filters,"input");
   peer.placeholder="O‘yinchi ID";peer.type="number";
   if(room){room.type="number";room.placeholder="Stol №"}
-  let seq=0,before=null,query={},stack=[];
+  let seq=0,before=null,query={},stack=[],reports=false;
+  if(privateMode){
+    const tabs=el(box,"div",null,"jm-report-tabs");
+    btn(tabs,"Yozishmalar",()=>{reports=false;before=null;stack=[];return load()});
+    btn(tabs,"⚑ Media shikoyatlari",()=>{reports=true;before=null;stack=[];return load()});
+  }
   btn(filters,"Izlash",()=>{
    query={p_peer:Number(peer.value)||null,p_room:Number(room?.value)||null};before=null;stack=[];return load();
   });
@@ -176,9 +223,9 @@ window.JMMail=(()=>{
    if(!admin()||!box.isConnected)return;
    const t=++seq;
    try{
-    const {items}=await call(privateMode?"private":"public",{...query,p_before:before});
+    const {items}=reports?await reportCall("list",{p_peer:query.p_peer??null,p_before:before}):await call(privateMode?"private":"public",{...query,p_before:before});
     if(!box.isConnected||t!==seq||!admin())return;
-    status.textContent=(privateMode?"Xabarlar":"Stol chatlari · 24 soat")+" · "+items.length;
+    status.textContent=(reports?"Shikoyat qilingan media · 10 kun":privateMode?"Xabarlar":"Stol chatlari · 24 soat")+" · "+items.length;
     list.replaceChildren();nav.replaceChildren();
     for(const m of items){
      const row=el(list,"div",null,"jm-record");
@@ -186,7 +233,15 @@ window.JMMail=(()=>{
      el(row,"b",(m.sender||"Stol")+" #"+(m.a||"—")+" → "+target);
      el(row,"p",m.body??(m.kind==="image/jpeg"?"📷 Rasm":"🎙 Ovozli xabar"));
      el(row,"small",(m.room?"Stol "+m.room+" · ":"")+fmt(m.stamp));
-     if(m.removed)el(row,"small"," · O‘chirilgan");
+     if(reports){
+       el(row,"small"," · Shikoyat qilgan ID "+m.reporter);
+       btn(row,m.kind==="image/jpeg"?"📷 Rasmni ko‘rish":"🎧 Ovozni eshitish",async button=>{
+         const r=await reportCall("media",{p_id:m.id});
+         if(!button.isConnected||!admin())return;
+         if(mediaNode(row,r))button.remove();
+       });
+       btn(row,"Tekshirildi",async()=>{if(confirm("Shikoyat yopilsinmi?")){await reportCall("resolve",{p_id:m.id});await load()}});
+     }else if(m.removed)el(row,"small"," · O‘chirilgan");
      else if(!privateMode)btn(row,"O‘chirish",async()=>{
        if(!confirm("Stol chatidan o‘chirilsinmi?"))return;
        await window.JMModeration.erase(m.room,m.mid);
@@ -197,7 +252,7 @@ window.JMMail=(()=>{
     if(items.length===50)btn(nav,"Oldingi 50 ›",()=>{stack.push(before);before=items.at(-1).id;return load()});
    }catch(e){status.textContent=e.message}
   }
-  load();watch(box,async()=>{if(!before)await load()},10000);
+  load();watch(box,async()=>{if(!before&&!reports)await load()},10000);
  }
  return {archive,request,thread,contacts,notice,status:id=>call("status",{p_peer:id}).catch(()=>null)};
 })();

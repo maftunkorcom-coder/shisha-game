@@ -2926,3 +2926,30 @@ html body #chat-list .chat-row-card [class*="nf-lux-"] * {
 .jt-main:disabled{opacity:.55}
 .jt-info{text-align:center;margin:18px 0;font-size:15px}
 .jt-preview{width:100%;margin-top:12px}
+
+/* R19: gift overflow and nickname frames */
+
+html body .app-shell>header{position:relative;z-index:1!important;overflow:visible!important}
+html body #top-nav,html body #section-subtitle{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html body .app-shell>main{z-index:2;overflow:visible}
+html body #game-table.table-stage{contain:layout style!important;overflow:visible!important;border:0!important;box-shadow:none!important}
+html body #game-table .seat-slot,html body #game-table .seat-card{overflow:visible!important}
+html body #game-table .seat-card .seat-name{display:flex!important;align-items:center;justify-content:center;overflow:visible!important;line-height:1.25!important;padding:1px 0 4px!important;margin-top:2px!important;min-height:17px;flex:none!important}
+html body #game-table .seat-card .seat-name>*{max-width:82px;box-sizing:border-box;line-height:1.2!important;min-height:14px}
+html body #game-table .bo-center-stage,html body #game-table .bo-panel,html body #game-table .bo-pair-row,html body #game-table .bo-pair-card{overflow:visible!important;contain:none!important}
+html body #game-table .bo-pair-card .bo-copy .seat-name{padding-bottom:5px!important}
+html body .gift-fly{will-change:transform;backface-visibility:hidden}
+html body #game-table .fx-cup img,html body #game-table .fx-cupl img{object-position:center bottom}
+html body .app-shell.jm-writing>main{overflow:hidden!important}
+
+/* R19 recording and reported media */
+.jm-mail .jm-rec-status:not([hidden]){margin:8px 0;padding:10px;background:#fff2f2;border:1px solid #e9a1a1;border-radius:12px;color:#9d2343;text-align:left;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.jm-rec-status[hidden]{display:none!important}
+.jm-rec-status audio{width:100%;height:38px}
+.jm-mail .jm-rec-status .jm-record-label{font-variant-numeric:tabular-nums;flex:1}
+.jm-mail .jm-tools button.jm-recording{background:#d93450!important;color:#fff!important;box-shadow:0 0 0 3px #ffb2c1;animation:jm-rec-pulse 1.5s infinite}
+@keyframes jm-rec-pulse{50%{box-shadow:0 0 0 5px #ffcbd6}}
+.jm-rec-actions,.jm-report-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.jm-archive .jm-media,.jm-mail .jm-media{display:block;max-width:100%;border-radius:12px;margin:8px 0;user-select:none;-webkit-touch-callout:none}
+.jm-archive img.jm-media{max-height:45dvh;object-fit:contain}
+.jm-archive audio.jm-media{width:100%}

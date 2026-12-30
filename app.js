@@ -17738,7 +17738,12 @@ if (document.readyState === "loading") {
     }
     // rasmning karta ichidagi o'rni (masshtabdan qat'i nazar)
     window.__picBox = c => { const a = c.querySelector(".seat-avatar") || c, A = a.getBoundingClientRect(), C = c.getBoundingClientRect(), k = C.width / (c.offsetWidth || C.width) || 1; return { x: (A.left - C.left) / k, y: (A.top - C.top) / k, w: A.width / k, h: A.height / k }; };
-    window.__spot = (slot, b, size) => slot === "full" ? [b.x, b.y] : slot === "head" ? [b.x - size * .24, b.y - size * .28] : slot === "headr" ? [b.x + b.w - size * .76, b.y - size * .28] : slot === "cupl" ? [b.x - size * .38, b.y + b.h - size * .84] : slot === "cup" ? [b.x + b.w - size * .68, b.y + b.h - size * .84] : [b.x - 6, b.y + b.h * .45];
+    window.__spot = (slot,b,size) => {
+        if(slot==="full")return [b.x,b.y];
+        if(slot==="head"||slot==="headr")return [b.x+(slot==="headr"?b.w:0)-size*.5,b.y-size*.5];
+        if(slot==="cup"||slot==="cupl")return [b.x+(slot==="cup"?b.w:0)-size*(slot==="cup"?.41:.59),b.y+b.h-size];
+        return [b.x-6,b.y+b.h*.45];
+    };
     window.jmGiftSize=(slot,z)=>Math.round((slot.startsWith("head")?34:26)*Math.max(.75,Math.min(1.35,Number(z)||1)));
     const points=[[0,0],[1,1],[1,0],[0,1],[.5,0],[.5,1],[0,.5],[1,.5],[.5,.5]];
     const positions=new Map();
@@ -17758,9 +17763,10 @@ if (document.readyState === "loading") {
                 let e = c.querySelector(".fx-" + slot);
                 if (!e) { e = $("span", "position:absolute;z-index:6;font-size:34px;pointer-events:none;" + (slot === "head" ? "left:-9px;top:-13px;transform:rotate(-20deg)" : slot === "cup" ? "right:-9px;top:40px" : "left:-7px;top:36px")); e.className = "fx-" + slot; c.appendChild(e); }
                 const size = w[slot].size, at = window.__spot(slot, window.__picBox(c), size);
-                const tilt = slot === "head" ? "rotate(-20deg)" : slot === "headr" ? "rotate(20deg)" : "none";
+                const tilt = "none";
                 e.style.cssText = `position:absolute;display:grid;place-items:center;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px;transform:${tilt}`;
                 if (e._jmGift !== w[slot]) { e._jmGift = w[slot]; window.__fxPaint(e, w[slot].e, size); }
+                if(slot==="cup"||slot==="cupl"){const img=e.querySelector("img");if(img)img.style.objectPosition="center bottom";}
             });
         });
     }
@@ -17808,7 +17814,7 @@ if (document.readyState === "loading") {
             else if(!gone[n])gone[n]=now;
             else if(now-gone[n]>6000){
                 if(typeof players!=="undefined"&&players.some(p=>playerKey(p.name,p.pid||p.id)===n||playerKey(p.name)===n))continue;
-                for(const slot of slots)latest.delete(JSON.stringify([n,slot]));
+                for(const slot of slots){const key=JSON.stringify([n,slot]);latest.delete(key);lastLanded.delete(key);}
                 delete worn[n];delete thrown[n];delete gone[n];continue;}
             if(!thrown[n])continue;
             thrown[n]=thrown[n].filter(t=>{
@@ -17819,11 +17825,11 @@ if (document.readyState === "loading") {
             if(!thrown[n].length)delete thrown[n];
         }
     }
-    const latest=new Map();
+    const latest=new Map(),lastLanded=new Map();let giftOrder=0;
     const slots=["head","headr","cup","cupl","throw"];
     function commit(rec){
         if(rec.applied||latest.get(rec.key)!==rec)return;
-        rec.applied=true;
+        rec.applied=true;lastLanded.set(rec.key,rec.order||0);
         window.__fxLand(rec.p);
     }
     window.jmDecor={
@@ -17834,17 +17840,20 @@ if (document.readyState === "loading") {
             if(prev)clearTimeout(prev.timer);
             const validAt=Array.isArray(p.at)&&p.at.length===2&&p.at.every(v=>Number.isFinite(v)&&v>=0&&v<=1);
             const at=slot==="throw"?(validAt?p.at:nextPoint(decorKey(p))):[.5,.5];
-            const rec={key,p:{to:p.to,toId:p.toId,e:p.e,slot,size:window.jmGiftSize(slot,p.z??it.z),at}};
+            const rec={key,order:++giftOrder,p:{to:p.to,toId:p.toId,e:p.e,slot,size:window.jmGiftSize(slot,p.z??it.z),at}};
             latest.set(key,rec);
             if(window.JMRoom?.paused){commit(rec);window.JMRoom?.dirty?.();}
-            else rec.timer=setTimeout(()=>commit(rec),8000);
+            else rec.timer=setTimeout(()=>commit(rec),8000+(window.JMChat.load().pending||0)*200);
             return rec;
         },
-        start(rec){clearTimeout(rec.timer);rec.timer=setTimeout(()=>commit(rec),2500);},
+        start(rec){clearTimeout(rec.timer);rec.timer=setTimeout(()=>commit(rec),4500);},
         land(rec,p){
             if(!rec)return window.__fxLand(p);
             clearTimeout(rec.timer);
             if(latest.get(rec.key)===rec){rec.p=p;commit(rec);}
+            else if(p.slot!=="throw"&&latest.has(rec.key)&&(lastLanded.get(rec.key)||0)<rec.order){
+                lastLanded.set(rec.key,rec.order);window.__fxLand(p);
+            }
             else if(p.slot==="throw" && latest.has(rec.key)){
                 const c=card(p.to,p.toId);
                 if(c){
@@ -17881,7 +17890,7 @@ if (document.readyState === "loading") {
     let visualRoom=0;
     window.__clearGiftDecor=()=>{
         window.resetVisitKisses?.();
-        for(const r of latest.values())clearTimeout(r.timer);latest.clear();positions.clear();
+        for(const r of latest.values())clearTimeout(r.timer);latest.clear();lastLanded.clear();positions.clear();
         for(const x of [thrown,worn,gone])Object.keys(x).forEach(k=>delete x[k]);
         document.querySelectorAll(".seat-card .fx-fly,.seat-card .fx-head,.seat-card .fx-headr,.seat-card .fx-cup,.seat-card .fx-cupl,.seat-card .jm-full-gift").forEach(e=>e.remove());
         visualRoom=Number(GAME_STATE.activeTable);
@@ -18121,22 +18130,9 @@ if (document.readyState === "loading") {
 
 ;/* ===== kirish ekrani ===== */
 (function () {
-    document.getElementById("jmBoot")?.remove(); if(window.JMRoom?.recent()||document.getElementById("splash"))return;
-    const box = document.createElement("div"); box.id = "splash";
-    box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0b0714 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))";
-    box.style.backgroundImage=`url("${window.JMDesign.source("splash","")}")`;
-    box.style.pointerEvents="none";
-    box.setAttribute("aria-hidden","true");
-    document.body.appendChild(box);
-    const close=()=>{
-        if(!box.isConnected)return;
-        box.style.transition="opacity 220ms";
-        box.style.opacity="0";
-        setTimeout(()=>box.remove(),240);
-    };
-    if(document.readyState==="complete")close();
-    else window.addEventListener("load",close,{once:true});
-    setTimeout(close,400);
+    const done=()=>document.getElementById("jmBoot")?.remove();
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",done,{once:true});
+    else done();
 })();
 
 ;/* ===== chat: faqat yozishma, sovg'a, musiqa; 15 ta; 2 daqiqa. Admin e'loni alohida oynada ===== */
@@ -19102,20 +19098,28 @@ if (document.readyState === "loading") {
 
 ;/* ===== sovg'alar: uchish, ovoz, effekt, admin oynasi ===== */
 (function () {
-    const SOUNDS = [["rustle", "📖 Shitirlash"], ["kiss", "💋 O'pich"], ["crown", "👑 Toj"], ["car", "🚗 Mashina"], ["soska", "🍼 So'rg'ich"], ["chicken", "🐔 Tovuq"], ["rooster", "🐓 Xo'roz"], ["goat", "🐐 Echki"], ["cow", "🐄 Mol"], ["donkey", "🫏 Eshak"]];
+    const SOUNDS = [["car-soft","🚘 Mayin motor"],["drink-pop","🫧 Ichimlik"],["cup-clink","🍵 Choy piyola"],["heritage-pluck","✨ Cholg‘u jarangi"],["gift-glint","⭐ Mayin jarang"],["rustle", "📖 Shitirlash"], ["kiss", "💋 O'pich"], ["crown", "👑 Toj"], ["car", "🚗 Mashina"], ["soska", "🍼 So'rg'ich"], ["chicken", "🐔 Tovuq"], ["rooster", "🐓 Xo'roz"], ["goat", "🐐 Echki"], ["cow", "🐄 Mol"], ["donkey", "🫏 Eshak"]];
     const EFF = [["", "Effektsiz"], ["❤️", "Yurakchalar"], ["✨", "Uchqunlar"], ["🎉", "Konfetti"], ["💋", "O'pichlar"]];
     // [boshlanish, tugash chastotasi, davomiyligi, kutish, to'lqin]
     const TONES = { kiss: [[900, 2600, .09, 0, "sine"], [2200, 500, .12, .1, "sine"]], crown: [[1047, 1047, .3, 0], [1319, 1319, .3, .12], [1568, 1568, .3, .24], [2093, 2093, .6, .36]], car: [[60, 190, .9, 0, "sawtooth"], [420, 420, .18, .95, "square"], [420, 420, .3, 1.2, "square"]], soska: [[500, 800, .12, 0], [500, 800, .12, .3], [500, 800, .12, .6]], chicken: [[700, 500, .07, 0, "square"], [700, 500, .07, .14, "square"], [900, 450, .25, .3, "square"]], rooster: [[500, 900, .15, 0, "sawtooth"], [900, 900, .12, .2, "sawtooth"], [1000, 600, .6, .36, "sawtooth"]], goat: [[420, 380, .09, 0, "sawtooth"], [440, 390, .09, .1, "sawtooth"], [430, 370, .09, .2, "sawtooth"], [420, 340, .2, .3, "sawtooth"]], cow: [[160, 120, 1.1, 0, "sawtooth"]], donkey: [[600, 900, .3, 0, "sawtooth"], [300, 180, .5, .32, "sawtooth"], [600, 900, .3, .85, "sawtooth"], [300, 150, .6, 1.17, "sawtooth"]] };
+    Object.assign(TONES,{
+        "car-soft":[[70,145,.42,0,"triangle"],[145,88,.22,.42,"sine"]],
+        "drink-pop":[[420,920,.16,0,"sine"],[630,1300,.12,.13,"sine"],[950,520,.17,.22,"sine"]],
+        "cup-clink":[[2100,1650,.22,0,"sine"],[3100,2300,.13,.04,"sine"]],
+        "heritage-pluck":[[420,405,.23,0,"triangle"],[830,810,.18,.03,"sine"]],
+        "gift-glint":[[1400,1220,.18,0,"sine"],[2320,1800,.24,.09,"sine"]]
+    });
     let ac;
-    window.giftSound = function (name, data) {
+    window.giftSound = function (name, data, id) {
         let v = 100; try { const x = localStorage.getItem("vol_gift"); if (x !== null) v = Number(x); } catch (_) {}
         if (!v) return;
         try {
             if (data) { const au = new Audio(data); au.volume = v / 100; au.play().catch(() => {}); return; }
             ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
             const t0 = ac.currentTime, play = (node, gain, at, len) => { const g = ac.createGain(); g.gain.setValueAtTime(.001, t0 + at); g.gain.exponentialRampToValueAtTime(gain * v / 100, t0 + at + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + at + len); node.connect(g); g.connect(ac.destination); node.start(t0 + at); node.stop(t0 + at + len); };
-            if (!TONES[name]) { const buf = ac.createBuffer(1, ac.sampleRate * .35, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.abs(Math.sin(i / 900)); const n = ac.createBufferSource(), f = ac.createBiquadFilter(); n.buffer = buf; f.type = "highpass"; f.frequency.value = 2500; n.connect(f); play(f, .25, 0, .35); n.start(); return; }
-            TONES[name].forEach(n => { const o = ac.createOscillator(); o.type = n[4] || "sine"; o.frequency.setValueAtTime(n[0], t0 + n[3]); o.frequency.exponentialRampToValueAtTime(n[1], t0 + n[3] + n[2]); play(o, n[4] ? .1 : .25, n[3], n[2]); });
+            if (!TONES[name]) { const buf = ac.createBuffer(1, ac.sampleRate * .35, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.abs(Math.sin(i / 900)); const n = ac.createBufferSource(), f = ac.createBiquadFilter(); n.buffer = buf; f.type = "highpass"; f.frequency.value = 2500; n.connect(f); const g=ac.createGain();g.gain.setValueAtTime(.07*v/100,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.35);f.connect(g);g.connect(ac.destination);n.start(t0);n.stop(t0+.35);return; }
+            const variation=/^jm19-/.test(String(id||""))?1+((Number(String(id).split("-").pop())%9)-4)*.018:1;
+            TONES[name].forEach(n => { const o = ac.createOscillator(); o.type = n[4] || "sine"; o.frequency.setValueAtTime(n[0]*variation, t0 + n[3]); o.frequency.exponentialRampToValueAtTime(n[1]*variation, t0 + n[3] + n[2]); play(o, /^jm19-/.test(String(id||""))?.075:n[4] ? .1 : .25, n[3], n[2]); });
         } catch (_) {}
     };
     const mk = (p, tag, css, txt) => { const e = p.appendChild(document.createElement(tag)); e.style.cssText = css || ""; if (txt !== undefined) e.textContent = txt; return e; };
@@ -19170,19 +19174,20 @@ if (document.readyState === "loading") {
         const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:50;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
         e.className = "gift-fly";e.style.display="grid";e.style.placeItems="center";e.style.lineHeight=size+"px";
         window.__fxPaint(e, p.e, size);
-        const deg = slot === "head" ? -20 : slot === "headr" ? 20 : 0, h = size / 2;
+        const deg = 0, h = size / 2;
+        if(slot==="cup"||slot==="cupl"){const img=e.querySelector("img");if(img)img.style.objectPosition="center bottom";}
         const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) rotate(${deg}deg) translate(${-h}px,${-h}px)`;
         if(slot==="throw"){e.style.fontSize=(size-2)+"px";e.style.lineHeight=size+"px";}
         const duration=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?140:
-            1250;
-        const arc=duration<200?0:Math.min(30,Math.max(0,start[1]-6),10+Math.abs(start[0]-end[0])*.06);
+            1650;
+        const arc=duration<200?0:Math.min(slot.startsWith("head")?66:44,Math.max(0,Math.min(start[1],end[1])-5),20+Math.abs(start[0]-end[0])*.16);
         function glide(a,b,height,time){
             const frames=[];
-            for(let i=0;i<=16;i++){
-                const t=i/16;
-                frames.push({transform:at([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-4*height*t*(1-t)])});
+            for(let i=0;i<=24;i++){
+                const t=i/24;
+                frames.push({transform:at([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-height*Math.sin(Math.PI*t)])});
             }
-            return e.animate(frames,{duration:time,easing:"cubic-bezier(.32,.18,.68,.88)",fill:"forwards"});
+            return e.animate(frames,{duration:time,easing:"cubic-bezier(.28,.08,.35,1)",fill:"forwards"});
         }
         const finish=()=>{e.remove();done();};
         const arrive=()=>{
@@ -19191,14 +19196,16 @@ if (document.readyState === "loading") {
                 const recipient=card(p.to,p.toId);
                 if(!recipient)return;
                 window.jmDecor.land(rec,{to:p.to,toId:p.toId,e:p.e,slot,at:rnd,size});
-                land(recipient.querySelector(".seat-avatar")||recipient);
+                const landed=recipient.querySelector(".fx-"+slot);
+                const target=landed||recipient.querySelector(".seat-avatar")||recipient;
+                window.JMCatalog.animate(target,{...it,motion:landed?it.motion:""},withAudio);
             }finally{finish();}
         };
         glide(start,end,arc,duration).onfinish=()=>{
             if(!e.isConnected||!valid())return finish();
             const c=card(p.to,p.toId);if(!c)return finish();
             const r=c.getBoundingClientRect(),goal=target(r,window.__picBox(c),r.width/(c.offsetWidth||r.width)||1);
-            if(Math.hypot(goal[0]-end[0],goal[1]-end[1])>3)glide(end,goal,0,180).onfinish=arrive;
+            if(Math.hypot(goal[0]-end[0],goal[1]-end[1])>3)glide(end,goal,0,280).onfinish=arrive;
             else arrive();
         };
         setTimeout(()=>{if(e.isConnected)finish();},duration+1200);
@@ -19224,7 +19231,7 @@ if (document.readyState === "loading") {
         const cards=Array.from(table.querySelectorAll("#bo-center-stage .bo-pair-card"));
         for(const [id,t] of travelers){
             if(cards.includes(t.pc)&&t.anchor.isConnected)continue;
-            t.seat.classList.remove("bo-copy");
+            t.seat.classList.remove("bo-copy");t.seat._jmWidth=0;
             t.pc.classList.remove("bo-has-copy");
             if(t.anchor.isConnected){
                 t.anchor.closest(".seat-slot")?.classList.remove("jm-in-center");
@@ -19260,7 +19267,7 @@ if (document.readyState === "loading") {
             seat.replaceWith(anchor);
             pc.style.setProperty("--seat-width",w+"px");
             pc.classList.add("bo-has-copy");
-            seat.classList.add("bo-copy");
+            seat.classList.add("bo-copy");seat._jmWidth=0;
             pc.prepend(seat);
             window.jmDecorateSeat?.(seat,{id:seat.dataset.id});
             travelers.set(seat.dataset.id,t);

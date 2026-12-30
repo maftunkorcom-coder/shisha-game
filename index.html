@@ -13,10 +13,25 @@
     
     <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- CSS stillar (tartibini o'zgartirmang — ustuvorlik saqlanishi uchun) -->
-    <link rel="stylesheet" href="style.css?v=92-table">
-    <link rel="stylesheet" href="catalog.css?v=1">
+    <link rel="preconnect" href="https://telegram.org">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="stylesheet" href="style.css?v=19">
+    <link rel="stylesheet" href="catalog.css?v=19">
+    <link rel="preload" href="https://cdn.tailwindcss.com" as="script">
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" as="script">
+    <link rel="preload" href="app.js?v=19" as="script">
 </head>
 <body><div id="jmBoot">JM SPIN</div>
+<script>
+try{
+ const cover=localStorage.getItem("jm-splash")||localStorage.getItem("g_splash");
+ if(cover&&cover.length<=1200000&&/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(cover)){
+   const boot=document.getElementById("jmBoot");boot.style.backgroundImage='url("'+cover+'")';
+   boot.style.backgroundSize="cover";boot.style.backgroundPosition="center";boot.style.color="transparent";
+ }
+}catch{}
+</script>
 
     <div class="app-shell">
         <!-- 1. YUQORI PANEL: 8 ta teng bo'lim -->
@@ -332,20 +347,20 @@
 <script>window.Telegram?.WebApp?.ready?.()</script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="join.js?v=18a"></script>
-<script src="profile-stats.js?v=18a"></script>
-    <script src="design-assets.js?v=18a"></script>
-    <script src="design-catalog.js?v=18a"></script>
-    <script src="catalog.js?v=18a"></script>
-    <script src="staff-roles.js?v=18a"></script>
-    <script src="moderation.js?v=18a"></script>
-    <script src="admin-menu.js?v=18a"></script>
-    <script src="chat-runtime.js?v=18a"></script>
-    <script src="profile-actions.js?v=18a"></script>
-    <script src="room-life.js?v=18a"></script>
-    <script src="mail.js?v=18a"></script>
-    <script src="kick.js?v=18a"></script>
-    <script src="table-chat.js?v=18a"></script>
-    <script src="app.js?v=18a"></script>
+<script src="join.js?v=19"></script>
+<script src="profile-stats.js?v=19"></script>
+    <script src="design-assets.js?v=19"></script>
+    <script src="design-catalog.js?v=19"></script>
+    <script src="catalog.js?v=19"></script>
+    <script src="staff-roles.js?v=19"></script>
+    <script src="moderation.js?v=19"></script>
+    <script src="admin-menu.js?v=19"></script>
+    <script src="chat-runtime.js?v=19"></script>
+    <script src="profile-actions.js?v=19"></script>
+    <script src="room-life.js?v=19"></script>
+    <script src="mail.js?v=19"></script>
+    <script src="kick.js?v=19"></script>
+    <script src="table-chat.js?v=19"></script>
+    <script src="app.js?v=19"></script>
 </body>
 </html>

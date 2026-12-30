@@ -130,16 +130,16 @@
     let next=0;
     function pump(){
         wake=0;
-        if(document.hidden||!pending.length||active>=24)return;
+        if(document.hidden||!pending.length||active>=16)return;
         const task=pending.shift();
         active++;let done=false;
         const finish=()=>{if(done)return;done=true;clearTimeout(timeout);active--;running.delete(finish);requestPump()};
         const timeout=setTimeout(finish,6000);running.add(finish);
-        next=Date.now()+(pending.length>20?68:105);
+        next=Date.now()+(pending.length>20?95:125);
         try{task(()=>finish(),()=>task.epoch===epoch&&!document.hidden)}catch{finish()}
         requestPump();
     }
-    function requestPump(){if(!wake&&pending.length&&active<24&&!document.hidden)wake=setTimeout(pump,Math.max(0,next-Date.now()))}
+    function requestPump(){if(!wake&&pending.length&&active<16&&!document.hidden)wake=setTimeout(pump,Math.max(0,next-Date.now()))}
     function visual(key,run){
         const generation=epoch;
         const task=(finish,valid)=>run(finish,valid);

@@ -4,7 +4,46 @@
  const title=k=>k==="smile"?"Smayllar":"Sovg‘alar";
  const uid=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
  const scope=c=>c.scope==="smile"?"smile":"gift";
- const data=()=>window.__custom||[];
+ const PACK="jm19-gift-pack";
+ let cachedRows,cachedPack,cachedMerged,packOnServer=false;
+ function mergePack(rows){
+    const pack=window.JM19_GIFTS;
+    if(!Array.isArray(pack))return rows;
+    if(rows===cachedRows&&pack===cachedPack)return cachedMerged;
+    const byId=new Map(pack.filter(x=>x.k==="gift").map(x=>[x.id,x]));
+    const restored=rows.map(row=>{
+       if(row.packRef===true&&byId.has(row.id)){
+          const {packRef,...rest}=row;return {...rest,e:byId.get(row.id).e};
+       }return row;
+    });
+    cachedRows=rows;cachedPack=pack;
+    if(rows.some(x=>x.k==="pack"&&x.id===PACK))return cachedMerged=restored;
+    const ids=new Set(restored.map(x=>x.id));
+    return cachedMerged=[...pack.filter(x=>!ids.has(x.id)),...restored,{k:"pack",id:PACK}];
+ }
+ function compact(rows){
+    const map=new Map((window.JM19_GIFTS||[]).filter(x=>x.k==="gift").map(x=>[x.id,x]));
+    return rows.map(row=>{
+       if(row.k==="gift"&&map.has(row.id)&&map.get(row.id).e===row.e){
+          const {e,...rest}=row;return {...rest,packRef:true};
+       }return row;
+    });
+ }
+ const data=()=>mergePack(window.__custom||[]);
+ let packPromise;
+ function loadPack(){
+    if(window.JM19_GIFTS)return Promise.resolve();
+    if(packPromise)return packPromise;
+    packPromise=new Promise((resolve,reject)=>{
+       const script=document.createElement("script");
+       script.src="gift-pack.js?v=19";
+       script.onload=()=>{document.getElementById("fx-panel")?.refreshCatalog?.();resolve();};
+       script.onerror=()=>{packPromise=null;script.remove();reject(Error("Yangi sovg‘alar yuklanmadi"));};
+       document.head.appendChild(script);
+    });
+    return packPromise;
+ }
+ window.addEventListener("DOMContentLoaded",()=>setTimeout(()=>loadPack().catch(()=>{}),700),{once:true});
  const builtin={gift:[],smile:[]};
  const tabs=k=>[["base",title(k)],["prem","💎 Premium"],["gif","GIF"],...(k==="gift"?[["anim","✨ Animatsion"]]:[])];
  function categories(k,list=data()){
@@ -47,7 +86,7 @@
     const r=el.getBoundingClientRect();
     burst(r.left+r.width/2,r.top+r.height/2,item.fx);
     motion(el,item.motion);
-    if(withAudio&&(item.file||item.snd)) window.giftSound?.(item.snd,item.file);
+    if(withAudio&&(item.file||item.snd)) window.giftSound?.(item.snd,item.file,item.id);
  }
  function showSmile(to,p){
     const item=get("smile",p.e,p.itemId)||{};
@@ -75,7 +114,9 @@
     if(!window.sb)throw Error("Serverga ulanishni kuting");
     const r=await window.sb.rpc("shisha_get_items");
     if(r.error||!Array.isArray(r.data)||r.data.some(c=>!c||typeof c!=="object"))throw Error("Ro‘yxat yuklanmadi");
-    return r.data;
+    packOnServer=r.data.some(x=>x.k==="pack"&&x.id===PACK);
+    if(!window.JM19_GIFTS&&packOnServer)await loadPack().catch(()=>{});
+    return mergePack(r.data);
  }
  let freshUntil=0;
  async function refresh(){
@@ -85,6 +126,7 @@
     try {const list=await fetchList();if(token===version&&JSON.stringify(list)!==JSON.stringify(data()))publish(list);} catch {freshUntil=0;}
  }
  function mount({box,head,grid,kind,target,send,kisses}){
+    if(kind==="gift")loadPack().catch(()=>{});
     const bar=make(box,"div","jc-tabs");
     let cat="all";
     const isAdmin=admin();
@@ -167,7 +209,7 @@
     async function load(){
         notify("Yuklanmoqda…");page.replaceChildren();
         try {
-            list=await fetchList();if(!box.isConnected||!admin())return;
+            await loadPack();list=await fetchList();if(!box.isConnected||!admin())return;
             publish(list);draw();notify("");
         }catch(err){notify(err.message);button(page,"Qayta yuklash",load);}
     }
@@ -182,7 +224,7 @@
                 return;
             }
             if(!admin()||!box.isConnected)return;
-            const r=await window.sb.rpc("shisha_set_items",{p_auth_key:window.__SHISHA_AUTH_KEY,p_items:next});
+            const r=await window.sb.rpc("shisha_set_items",{p_auth_key:window.__SHISHA_AUTH_KEY,p_items:compact(next)});
             if(r.error||r.data===false||r.data?.ok===false)throw Error("Server saqlashni rad etdi.");
             const saved=await fetchList();
             const canon=v=>JSON.stringify(v,(_,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(key=>[key,x[key]])):x);
@@ -309,6 +351,9 @@
         if(!categories(k,list).some(x=>x[0]===cat))cat="all";
         menu(page,[["all","Hammasi"],...categories(k,list)],cat,id=>{cat=id;q="";draw();});
         const toolsRow=row();
+        if(k==="gift"&&!packOnServer&&list.some(c=>c.k==="pack"&&c.id===PACK)){
+            button(page,"44 yangi sovg‘ani serverda saqlash",()=>save(list.slice()),"jc-btn jc-primary");
+        }
         button(toolsRow,k==="gift"?"+ Sovg‘a":"+ Smayl",()=>edit(null),"jc-btn jc-primary jc-grow");
         button(toolsRow,"+ Bo‘lim",()=>{view="groups";draw();},"jc-btn jc-grow");
         const search=input(page,"Qidirish",q,"search");
@@ -339,7 +384,7 @@
     const canon=v=>JSON.stringify(v,(_,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
     if(canon(await fetchList())!==canon(before))throw Error("Ro‘yxat o‘zgardi, qayta yuklang");
     if(!admin())throw Error("Ruxsat yo‘q");
-    const r=await window.sb.rpc("shisha_set_items",{p_auth_key:window.__SHISHA_AUTH_KEY,p_items:next});
+    const r=await window.sb.rpc("shisha_set_items",{p_auth_key:window.__SHISHA_AUTH_KEY,p_items:compact(next)});
     if(r.error||r.data===false||r.data?.ok===false)throw Error("Server saqlamadi");
     const result=await fetchList();if(canon(result)!==canon(next))throw Error("Serverdagi ro‘yxat tasdiqlanmadi");
     publish(result);return result;
