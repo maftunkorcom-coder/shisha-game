@@ -1044,6 +1044,7 @@ window.logoutAdminMode = logoutAdminMode;
                 { id: "season",   label: "Sezon",  title: "Sezon (30 kun)" },
 
                 { id: "rating",   label: "🏆",     title: "Reyting" },
+                { id: "wheel", label: "🎡", title: "Sovg‘a barabani" },
                 { id: "menu",     label: "☰",      title: "Yangiliklar & H/K" },
                 { id: "settings", label: "⚙",      title: "Nastroyka" },
                 { id: "admin",    label: "🛡",     title: "Admin Panel", adminOnly: true },
@@ -1052,7 +1053,7 @@ window.logoutAdminMode = logoutAdminMode;
             const items = allItems.filter(it => !it.adminOnly || GAME_STATE.isAdmin === true);
             container.className = "flex items-stretch";
     const oldSide = document.getElementById("side-nav"); if (oldSide) oldSide.remove();
-    const ORDER = ["hearts", "rating", "menu", "settings", "lenta"];
+    const ORDER = ["hearts", "rating", "wheel", "menu", "settings", "lenta"];
     container.innerHTML = ORDER.map(id => allItems.find(it => it.id === id)).map(item => {
                 if (item.isBalance) {
                     return `<button type="button" data-action="open-nav" data-id="${escapeHtml(item.id)}" class="nav-tab py-1 flex flex-col items-center justify-center leading-none text-[9px] font-extrabold text-white active:scale-95" title="${escapeHtml(item.title)}"><span style="font-size:17px">♥️</span><span id="nav-hearts-count">${GAME_STATE.currentUser.hearts}</span></button>`;
@@ -1104,14 +1105,20 @@ function visibleFrame(key){
  ];
  const sheet=document.createElement("style");
  sheet.textContent=_RMK_BASE_THEMES.map(({slug,hi,lo,gem},i)=>{
- const stamp=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})" stroke="${lo}" fill="url(#m)">${ornaments[i]}<path d="M0 -5L5 0L0 5L-5 0Z" fill="${gem}" stroke="${hi}"/><path d="M-3 0L0 -4V1Z" fill="white" stroke="none"/></g>`;
+ const stamp=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${x===64?.7:1})" stroke="${lo}" fill="url(#m)">${ornaments[i]}<path d="M0 -5L5 0L0 5L-5 0Z" fill="${gem}" stroke="${hi}"/><path d="M-3 0L0 -4V1Z" fill="white" stroke="none"/></g>`;
  const art=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" preserveAspectRatio="none"><defs><linearGradient id="m" x2="1" y2="1"><stop stop-color="${lo}"/><stop offset=".16" stop-color="${hi}"/><stop offset=".28" stop-color="white"/><stop offset=".42" stop-color="${lo}"/><stop offset=".68" stop-color="${hi}"/><stop offset=".82" stop-color="white"/><stop offset="1" stop-color="${lo}"/></linearGradient></defs>
  <g fill="none" stroke-linejoin="round"><rect x="9" y="9" width="110" height="110" rx="14" stroke="${lo}" stroke-width="7"/><rect x="9" y="9" width="110" height="110" rx="14" stroke="url(#m)" stroke-width="5"/><rect x="13" y="13" width="102" height="102" rx="10" stroke="${hi}"/></g>
  ${[0,90,180,270].map(r=>`<g transform="rotate(${r} 64 64)"><path d="M6 38Q0 2 38 6L22 12L12 22Z" fill="url(#m)" stroke="${lo}"/><path d="M6 15L10 10L21 7L16 16L7 21Z" fill="${gem}" stroke="${hi}"/><circle cx="11" cy="12" r="2" fill="white"/></g>`).join("")}
- ${stamp(64,10,0)}${stamp(64,118,180)}</svg>`;
- return `html body :is(.tf-${slug},.bf-${slug},.uf-${slug},.uof-${slug}){position:relative;border-color:transparent!important;box-shadow:0 0 8px ${gem}66!important}
- html body :is(.tf-${slug},.bf-${slug},.uf-${slug},.uof-${slug})::after{content:""!important;position:absolute!important;inset:0!important;background:url("data:image/svg+xml,${encodeURIComponent(art)}") center/100% 100% no-repeat!important;pointer-events:none;z-index:5;border:0!important;animation:none!important}
- html body .nf-${slug}{background:linear-gradient(115deg,${lo},#110f22 65%,${lo}) padding-box,linear-gradient(125deg,${gem},white,${hi},${gem}) border-box!important;border:1.5px solid transparent!important;border-radius:7px;color:${hi}!important;text-shadow:0 1px 2px #000;padding:1px 5px;box-shadow:0 1px 5px ${gem}66}`;
+ ${stamp(64,12,0)}${stamp(64,116,180)}</svg>`;
+ // Large panels keep a constant-width edge. Only the avatar uses square artwork.
+ const jewel=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 22"><defs><linearGradient id="m"><stop stop-color="${lo}"/><stop offset=".5" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient></defs>${stamp(32,11,0)}</svg>`;
+ const gemUrl='url("data:image/svg+xml,'+encodeURIComponent(jewel)+'")';
+ const square=art.replace('0 0 128 128','5 5 118 118');
+ return `html body :is(.tf-${slug},.bf-${slug},.uf-${slug},.uof-${slug}){position:relative;isolation:isolate;border-color:transparent!important;box-shadow:0 0 6px ${gem}55!important}
+ html body :is(.tf-${slug},.bf-${slug},.uf-${slug},.uof-${slug})::after{content:""!important;position:absolute!important;inset:0!important;box-sizing:border-box;pointer-events:none;z-index:1;border:0!important;animation:none!important}
+ html body :is(.tf-${slug},.uf-${slug})::after{background:url("data:image/svg+xml,${encodeURIComponent(square)}") center/100% 100% no-repeat!important;border-radius:inherit}
+ html body :is(.bf-${slug},.uof-${slug})::after{border-radius:inherit;box-shadow:inset 0 0 0 1px ${lo},inset 0 0 0 3px ${hi},inset 0 0 0 4px ${gem},inset 0 0 0 5px ${lo};background:${gemUrl} center top/32px 11px no-repeat,${gemUrl} center bottom/32px 11px no-repeat!important}
+ html body .nf-${slug}{--jm-nick:${hi};background:linear-gradient(115deg,${lo},#110f22 65%,${lo}) padding-box,linear-gradient(125deg,${gem},white,${hi},${gem}) border-box!important;border:1.5px solid transparent!important;border-radius:7px;color:${hi}!important;text-shadow:0 1px 2px #000;padding:1px 5px;box-shadow:0 1px 5px ${gem}66}`;
  }).join("\n");
  document.head.appendChild(sheet);
 })();
@@ -1575,6 +1582,7 @@ function renderPlayers() {
     });
 
     table.appendChild(frag);
+    window.JMWheel?.decorate();
     window.jmSyncSeats?.();
 }
 
@@ -9689,7 +9697,7 @@ if (document.readyState === "loading") {
             const act = el.dataset.action;
 
             switch (act) {
-                case "open-nav": openNavModal(el.dataset.id); break;
+                case "open-nav": if(el.dataset.id==="wheel")window.JMWheel.open();else openNavModal(el.dataset.id); break;
                 case "open-admin-panel": if (GAME_STATE.isAdmin) openNavModal("admin"); break;
                 case "close-admin-pin": closeAdminPinModal(); break;
                 case "close-feature": closeFeatureModal(); break;
@@ -18614,9 +18622,10 @@ if (document.readyState === "loading") {
         people.filter(p => !filter || filter === gender(p)).forEach(p => {
             const lineRow = mk(root,"div",card);
             const row = mk(lineRow,"button","display:flex;flex:1;min-width:0;align-items:center;gap:6px");
+            row.className="jm-lenta-person";
             row.type="button"; row.setAttribute("aria-label",p.name+" profili");
             const fr = p.frames || {}, tf = fr.tableFrame || p.table_frame, nf = fr.nickFrame || p.nick_frame;
-            const wrap = mk(row, "span", "position:relative;width:56px;height:56px;flex-shrink:0;margin:6px");
+            const wrap = mk(row, "span", "position:relative;width:56px;height:56px;flex-shrink:0;margin:4px;border-radius:12px");
             square(wrap, p, "🙂");
             if (tf && tf !== "none" && typeof getTableFrameByKey === "function") wrap.className = (getTableFrameByKey(tf) || {}).cls || "";
             const nick = mk(row, "span", "flex:1;min-width:0;text-align:center;font-weight:800;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis");
@@ -18919,10 +18928,10 @@ if (document.readyState === "loading") {
             const love = mk(card, "div", "display:flex;gap:14px;align-items:center;padding:11px 13px;" + soft);
             const ph = mk(love, "div", "width:108px;height:108px;flex-shrink:0;border-radius:16px;border:3px solid #f0c85a;background:#f6d5e6 center/cover;display:flex;align-items:center;justify-content:center;font-size:44px");
             if (/^(https:|data:image\/)/.test(d.love_avatar || "")) ph.style.backgroundImage = `url("${d.love_avatar.replace(/["\\]/g, "")}")`; else ph.textContent = "🤍";
-            if(rec.uxajFrame && rec.uxajFrame!=="none")applyUxajFrameClass(ph,rec.uxajFrame);
-            if(rec.uxajOuterFrame && rec.uxajOuterFrame!=="none")applyUxajOuterFrameClass(love,rec.uxajOuterFrame);
+            if(rec.uxajFrame && rec.uxajFrame!=="none")applyUxajFrameClass(ph,visibleFrame(rec.uxajFrame));
+            if(rec.uxajOuterFrame && rec.uxajOuterFrame!=="none")applyUxajOuterFrameClass(love,visibleFrame(rec.uxajOuterFrame));
             const col = mk(love, "div", "flex:1;min-width:0;text-align:center");
-            const who = mk(col, "div", "font-weight:900;font-size:17px;overflow:hidden;text-overflow:ellipsis", d.love_name || "Hozircha egasi yo'q");
+            const who = mk(col, "div", "font-weight:900;font-size:clamp(13px,4vw,17px);overflow-wrap:anywhere;line-height:1.2", d.love_name || "Hozircha egasi yo'q");
             if (d.love_name && d.love_by) ph.onclick = who.onclick = () => window.openOtherProfile(d.love_by, d.love_name, d.love_avatar);
             mk(col, "div", "font-size:21px;font-weight:900;color:#e11d6b", "I LOVE ♥");
             love.dataset.love="1";

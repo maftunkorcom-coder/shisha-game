@@ -2821,3 +2821,37 @@ html body #chat-list .jm-gift-row .jm-gift-count{font-size:11px!important;color:
  .app-shell.jm-writing>main{flex-shrink:1;min-height:0;overflow:hidden}
  .app-shell.jm-writing>section{flex:1 0 min(42%,200px)}
 }
+
+/* R14.1 — separate frame edges from profile controls */
+#pf2 #pf2-photo {
+    isolation:isolate;
+    min-height:245px;
+    border-radius:24px 24px 0 0;
+    overflow:hidden!important;
+}
+#pf2 #pf2-photo > span, #pf2 #pf2-photo > button, #pf2 #pf2-photo > div {
+    z-index:6;
+}
+#pf2 #pf2-photo > button {z-index:8;right:13px!important;top:12px!important}
+#pf2 #pf2-photo > span {max-width:calc(50% - 46px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pf2 #pf2-photo > span[style*="right:"] {right:53px!important}
+#pf2 #pf2-photo > div {padding:30px 12px 14px!important}
+#pf2 #pf2-photo > div > div:last-child {flex-wrap:wrap;justify-content:space-around!important}
+#pf2 #pf2-photo > div > div:last-child > * {padding:4px 6px!important;font-size:clamp(11px,3vw,13px);white-space:nowrap}
+#pf2 [data-love] {isolation:isolate;gap:10px!important;padding:15px 12px!important}
+#pf2 [data-love] > div {position:relative;z-index:5}
+#pf2 [data-love] > div:first-child {width:clamp(72px,27vw,106px)!important;height:auto!important;aspect-ratio:1;border:0!important}
+#pf2 [data-love] > div:last-child {overflow-wrap:anywhere}
+#pf2 [data-love] button {white-space:normal;max-width:100%;line-height:1.25}
+html body #feature-modal-dialog .jm-lenta-person [class*="nf-lux-"],
+html body #chat-list .chat-row-card [class*="nf-lux-"],
+html body #chat-list .chat-row-card [class*="nf-lux-"] * {
+    color:var(--jm-nick,#fff)!important;
+    -webkit-text-fill-color:var(--jm-nick,#fff);
+    text-shadow:0 1px 2px #000!important
+}
+.jm-lenta-person [class*="nf-"], #pf2-photo [class*="nf-"] {
+    display:inline-block;vertical-align:middle;max-width:100%;box-sizing:border-box;
+    overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+.jm-lenta-person [class*="nf-"] {font-size:clamp(12px,3.7vw,16px);line-height:1.4}
