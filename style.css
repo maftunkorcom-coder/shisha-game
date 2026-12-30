@@ -135,8 +135,8 @@ body {
     background: rgba(236, 72, 153, 0.55);
 }
 
-/* ===== 02-stol-va-baraban.css ===== */
-/* === Stol atrofi: shisha aylanishi, ekvalayzer, 12 o'rinli oval, baraban === */
+/* ===== 02-stol.css ===== */
+/* === Stol atrofi: shisha aylanishi, ekvalayzer, 12 o'rinli oval === */
         /* Markaziy shisha aylanishi */
         #bottle {
             transition: transform 3.8s cubic-bezier(0.15, 0.85, 0.2, 1);
@@ -215,11 +215,7 @@ body {
             z-index: 10;
         }
 
-        /* Baraban */
-        #baraban-wheel {
-            transition: transform 4.2s cubic-bezier(0.14, 0.86, 0.22, 1);
-            transform-origin: center center;
-        }
+        
 
         @keyframes prizePop {
             0% { transform: scale(0.6); opacity: 0; }
@@ -2083,8 +2079,7 @@ button[onclick*="inspectStatMetric"]:active, .sts-lux-card:active {
         .chat-row-card {
             contain: layout style;
         }
-        #bottle.is-spinning,
-        #baraban-wheel.is-spinning {
+        #bottle.is-spinning {
             will-change: transform;
             backface-visibility: hidden;
         }
@@ -2737,3 +2732,64 @@ html body #chat-list [class*="tf-"]::after,html body #chat-list [class*="tf-"]::
 html body .yt-v37-tap-zone{display:none!important}
 html body #klip-overlay-card iframe{pointer-events:auto!important}
 html body .yt-v37-center-play{left:4px!important;top:4px!important;transform:none!important;width:24px!important;height:24px!important;font-size:11px!important}
+
+#game-table .seat-slot.jm-in-center, #game-table .seat-slot.jm-in-center * {
+  visibility:hidden!important; opacity:0!important; pointer-events:none!important; transition:none!important;
+}
+#game-table .bo-pair-card.bo-has-copy > :not(.bo-copy){display:none!important}
+
+/* JM SPIN: admin navigation */
+#adm-win{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#050818cc;padding:12px;color:#f8fafc}
+#adm-win .jm-admin-card{width:100%;max-width:440px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding:0 14px 16px;background:#111827;border:1px solid #a67b38;border-radius:20px;box-shadow:0 18px 60px #0007}
+#adm-win .jm-admin-head{position:sticky;top:0;display:flex;align-items:center;gap:10px;z-index:2;padding:12px 0;background:#111827;border-bottom:1px solid #ffffff17;margin-bottom:10px}
+#adm-win .jm-admin-head strong{flex:1;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+#adm-win .jm-admin-head button,#sa-overlay .jm-return{min-width:40px;min-height:40px;border-radius:12px;background:#28374d;color:#fff;font-weight:700;padding:0 10px;font-size:14px}
+#adm-win h3{margin:14px 0 7px;font-size:13px;color:#f6c764;font-weight:750}
+#adm-win .jm-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#adm-win .jm-admin-grid button{min-height:48px;line-height:1.32;text-align:left;font-weight:650;font-size:14px;background:#202e43;border:1px solid #35435a;color:#fff;border-radius:13px;padding:10px;overflow-wrap:anywhere}
+#adm-win [hidden]{display:none!important}
+#adm-win button:active{filter:brightness(1.3)}
+#adm-win button:disabled{opacity:.55}
+#adm-win :focus-visible,#sa-overlay :focus-visible{outline:2px solid #f9c863;outline-offset:1px}
+#sa-overlay .sa-header{gap:6px;padding:8px 10px}
+#sa-overlay .sa-title{font-size:14px;flex-wrap:wrap;justify-content:center}
+#sa-overlay .sa-tabs{scrollbar-width:thin}
+#sa-overlay .sa-body{min-height:0;overscroll-behavior:contain}
+#sa-overlay .sa-close{flex-shrink:0;min-height:40px;min-width:40px}
+#sa-overlay .sa-input,#sa-overlay .sa-select,#sa-overlay .sa-textarea{font-size:16px;min-width:0}
+@media(max-width:340px){#adm-win .jm-admin-grid button{font-size:13px;padding:7px}#sa-overlay .sa-grid-3{grid-template-columns:1fr}}
+
+/* R8: compact mobile chat with separate receipt rows. */
+html body #chat-list {
+    padding:10px 9px 12px!important;
+    scroll-behavior:auto!important;
+    overscroll-behavior:contain;
+}
+html body #chat-list > div {animation:none!important}
+html body #chat-list .chat-row-card {
+    width:100%!important;margin:0 0 7px!important;padding:6px 8px!important;
+    box-sizing:border-box;gap:7px;min-height:48px;
+}
+html body #chat-list .chat-row-card:last-child {margin-bottom:0!important}
+html body #chat-list .chat-row-card,html body #chat-list .chat-row-card * {font-size:14px}
+html body #chat-list .chat-row-card:not(.jm-gift-row)>:first-child {width:42px!important;height:42px!important}
+html body #chat-list .jm-gift-row {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(68px,.85fr) minmax(0,1fr);
+    align-items:center;gap:5px;text-align:center;
+}
+html body #chat-list .jm-gift-row>:first-child {width:auto!important;height:auto!important;min-width:0}
+.jm-gift-person,.jm-gift-middle {display:flex;flex-direction:column;align-items:center;min-width:0;gap:2px}
+.jm-gift-avatar,.jm-gift-picture {
+    display:grid;place-items:center;width:40px;height:40px;border-radius:10px;
+    background:rgba(155,100,200,.13);overflow:hidden;
+}
+html body #chat-list .jm-gift-avatar,html body #chat-list .jm-gift-picture {font-size:25px}
+.jm-gift-avatar img,.jm-gift-picture img {width:100%;height:100%;object-fit:contain}
+.jm-gift-avatar img {object-fit:cover}
+html body #chat-list .jm-gift-nick,html body #chat-list .jm-gift-title {
+    max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700
+}
+html body #chat-list .jm-gift-count {color:#e98b25;font-size:14px;font-weight:900}
+html body #chat-list .jm-gift-arrow {font-size:12px;line-height:1;opacity:.8}
+#chat-form {min-width:0;gap:8px}
+#chat-input {min-width:0}

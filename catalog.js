@@ -1,0 +1,346 @@
+"use strict";
+(() => {
+ const admin=()=>window.GAME_STATE?.isAdmin===true&&window.ShishaOnline?.serverAdmin?.()===true;
+ const title=k=>k==="smile"?"Smayllar":"Sovg‘alar";
+ const uid=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+ const scope=c=>c.scope==="smile"?"smile":"gift";
+ const data=()=>window.__custom||[];
+ const builtin={gift:[],smile:[]};
+ const tabs=k=>[["base",title(k)],["prem","💎 Premium"],["gif","GIF"],...(k==="gift"?[["anim","✨ Animatsion"]]:[])];
+ function categories(k,list=data()){
+    return tabs(k).concat(list.filter(c=>c.k==="cat"&&scope(c)===k).map(c=>[String(c.id),c.n]));
+ }
+ function entries(k,list=data()){
+    const custom=list.filter(c=>c.k===k&&c.e);
+    const overrides=new Map(custom.filter(c=>c.base).map(c=>[c.base,c]));
+    const base=builtin[k].map(([e,p,lock],idx)=>({k,e,p,lock,base:e,cat:"base",...overrides.get(e)}));
+    const items=base.concat(custom.filter(c=>!c.base));
+    const valid=new Set(categories(k,list).map(t=>t[0]));
+    return items.map((c,i)=>({...c,cat:valid.has(c.cat)?c.cat:c.prem?"prem":"base",order:Number.isFinite(c.order)?c.order:i,source:overrides.get(c.base)||c}))
+        .sort((a,b)=>a.order-b.order);
+ }
+ const get=(kind,e,id)=>data().find(c=>c.k===kind&&(id?c.id===id:c.e===e));
+ const make=(p,t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(t==="button")e.type="button";p.appendChild(e);return e;};
+ const button=(p,text,fn,cls="jc-btn")=>{const b=make(p,"button",cls,text);b.onclick=fn;return b;};
+ const image=(p,v,size=44)=>{
+    const holder=make(p,"span","jc-img");holder.style.width=holder.style.height=size+"px";
+    if(v)window.__fxPaint(holder,v,size);
+    return holder;
+ };
+ const effects=[["","Effektsiz"],["✨","Uchqun"],["🎉","Konfetti"],["⭐","Yulduzlar"],["🌸","Gullar"],["❄️","Qor"],["🫧","Pufaklar"],["❤️","Yuraklar"],["💋","O‘pichlar"]];
+ function burst(x,y,fx){
+    if(!fx||!effects.some(t=>t[0]===fx)||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+    for(let i=0;i<10;i++){
+        const e=make(document.body,"span","jc-particle",fx),a=i*Math.PI/5;
+        e.style.left=x+"px";e.style.top=y+"px";
+        const dx=Math.cos(a)*(38+i*3),dy=fx==="❄️"?35+i*6:fx==="🫧"?-40-i*6:Math.sin(a)*(40+i*3);
+        e.animate?.([{transform:"scale(.3)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) rotate("+(i*27)+"deg)",opacity:0}],{duration:900,fill:"both"});
+        setTimeout(()=>e.remove(),950);
+    }
+ }
+ function motion(el,mode){
+    const frames={bounce:["translateY(0)","translateY(-12px)","translateY(0)"],pulse:["scale(.8)","scale(1.16)","scale(.8)"],turn:["rotate(-18deg)","rotate(18deg)","rotate(-18deg)"]};
+    if(Object.hasOwn(frames,mode)&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+        el.animate?.(frames[mode].map(transform=>({transform})),{duration:780,iterations:3});
+ }
+ function animate(el,item,withAudio=true){
+    const r=el.getBoundingClientRect();
+    burst(r.left+r.width/2,r.top+r.height/2,item.fx);
+    motion(el,item.motion);
+    if(withAudio&&(item.file||item.snd)) window.giftSound?.(item.snd,item.file);
+ }
+ function showSmile(to,p){
+    const item=get("smile",p.e,p.itemId)||{};
+    const host=to.querySelector(".seat-avatar")||to;
+    host.querySelector(".jc-reaction")?.remove();
+    const e=make(host,"span","jc-reaction");
+    const size=Math.round((host.clientWidth||56)*Math.min(1.3,Math.max(.5,Number(item.z)||1))*.78);
+    const img=image(e,p.e,size);
+    img.style.fontSize=size*.83+"px";
+    if(item.base===p.e && p.e.length<=32){
+        const code=Array.from(p.e,ch=>ch.codePointAt(0).toString(16)).filter(h=>h!=="fe0f").join("_");
+        const animated=new Image(size,size);
+        animated.onload=()=>{if(img.isConnected)img.replaceChildren(animated);};
+        animated.src="https://fonts.gstatic.com/s/e/notoemoji/latest/"+code+"/512.webp";
+    }
+    animate(img,item);
+    setTimeout(()=>e.remove(),3500);
+ }
+ let version=0;
+ function publish(rows){
+    version++;window.__custom=rows;window.dispatchEvent(new Event("jm-catalog"));
+    document.getElementById("fx-panel")?.refreshCatalog?.();
+ }
+ async function fetchList(){
+    if(!window.sb)throw Error("Serverga ulanishni kuting");
+    const r=await window.sb.rpc("shisha_get_items");
+    if(r.error||!Array.isArray(r.data)||r.data.some(c=>!c||typeof c!=="object"))throw Error("Ro‘yxat yuklanmadi");
+    return r.data;
+ }
+ let freshUntil=0;
+ async function refresh(){
+    if(Date.now()<freshUntil)return;
+    freshUntil=Date.now()+8000;
+    const token=++version;
+    try {const list=await fetchList();if(token===version&&JSON.stringify(list)!==JSON.stringify(data()))publish(list);} catch {freshUntil=0;}
+ }
+ function mount({box,head,grid,kind,target,send,kisses}){
+    const bar=make(box,"div","jc-tabs");
+    let cat="all";
+    const isAdmin=admin();
+    if(isAdmin){
+        const b=button(head,"⚙ Admin",()=>{if(!admin())return;window.openAdminMenu(undefined,"items",kind,cat);},"jc-manage");
+        head.insertBefore(b,b.previousElementSibling);
+    }
+    function draw(){
+        const cats=categories(kind),items=entries(kind);
+        if(!cats.some(t=>t[0]===cat))cat="all";
+        bar.replaceChildren();
+        for(const [key,name] of [["all","Hammasi"],...cats]){
+            const b=button(bar,name,()=>{cat=key;grid.scrollTop=0;draw();},"jc-tab");
+            b.setAttribute("aria-pressed",String(cat===key));
+            if(cat===key)queueMicrotask(()=>{if(b.isConnected)bar.scrollLeft=Math.max(0,b.offsetLeft-bar.offsetLeft-24);});
+        }
+        grid.querySelectorAll(".jc-item,.jc-empty").forEach(b=>b.remove());
+        const visible=items.filter(c=>cat==="all"||c.cat===cat);
+        if(!visible.length)make(grid,"div","jc-empty","Bu bo‘lim hozircha bo‘sh");
+        for(const c of visible){
+            const lock=Number(c.lock)||0,locked=kisses<lock&&!admin();
+            const price=Math.max(0,Math.trunc(Number(c.p)||0));
+            const b=button(grid,"",()=>{if(!locked)send([c.e,price,lock,c]);},"jc-item");
+            b.disabled=locked;b.dataset.cat=c.cat;
+            if(c.prem||c.cat==="prem")b.classList.add("jc-prem");
+            if(c.n)b.title=c.n;
+            image(b,c.e,40);
+            make(b,"small","",locked?"🔒 "+lock:"❤️ "+price);
+        }
+    }
+    box.refreshCatalog=draw;box.showCategory=id=>{cat=id;draw();};box.dataset.kind=kind;draw();
+    if(kind==="smile"){
+        const credit=make(box,"details","jc-credit");make(credit,"summary","","Litsenziya");
+        make(credit,"span","","Google Noto Emoji · CC BY 4.0 · ");
+        const link=make(credit,"a","","creativecommons.org/licenses/by/4.0/");
+        link.href="https://creativecommons.org/licenses/by/4.0/";link.target="_blank";link.rel="noopener";
+    }
+ }
+ function swap(list,k,cat,i,step){
+    const all=entries(k,list),vis=all.filter(c=>cat==="all"||c.cat===cat);
+    const a=vis[i],b=vis[i+step];if(!a||!b)return list;
+    const pos=all.indexOf(a),other=all.indexOf(b);
+    [all[pos],all[other]]=[b,a];
+    const next=list.slice();
+    all.forEach((c,order)=>{
+        const idx=list.indexOf(c.source);
+        if(idx>=0)next[idx]={...list[idx],order};
+        else if(c.base && c.order!==order){const {source,...entry}=c;next.push({...entry,order});}
+    });
+    return next;
+ }
+ const clean=s=>s.toLowerCase().replace(/['‘’ʻʼ]/g,"").trim();
+ function categoryChange(list,k,key,name){
+    name=name.trim();
+    if(!name||name.length>28)throw Error("Bo‘lim nomi 1–28 ta belgidan iborat bo‘lsin");
+    if(clean(name)==="hammasi"||categories(k,list).some(([id,n])=>id!==key&&clean(n)===clean(name)))throw Error("Bu nomdagi bo‘lim bor");
+    const row={k:"cat",scope:k,id:key||"c"+uid(),n:name};
+    return key?list.map(c=>c.k==="cat"&&scope(c)===k&&c.id===key?{...c,n:name}:c):[...list,row];
+ }
+ function removeCat(list,k,key){
+    return list.filter(c=>!(c.k==="cat"&&scope(c)===k&&c.id===key)).map(c=>c.k===k&&c.cat===key?{...c,cat:"base",prem:false}:c);
+ }
+ async function editor(win,kind="gift",category="all"){
+    if(!admin())return;
+    let k=kind==="smile"?"smile":"gift",cat=category||"all",list=[],saving=false,view="items",q="";
+    const box=win("Sovg‘a va smayl"),root=make(box,"div","jc-editor");
+    const notify=t=>{notice.textContent=t;};
+    const notice=make(root,"div","jc-msg","Yuklanmoqda…");notice.setAttribute("role","status");
+    const page=make(root,"div");
+    const tools=window.JMItemTools;
+    const row=(p=page)=>make(p,"div","jc-row");
+    const label=(p,t)=>make(p,"label","jc-label",t);
+    const input=(p,t,v="",type="text")=>{const f=make(label(p,t),"input","jc-field");f.type=type;f.value=v;return f;};
+    const select=(p,t,opts,v)=>{
+        const f=make(label(p,t),"select","jc-field");
+        opts.forEach(([id,name])=>{const o=make(f,"option","",name);o.value=id;});
+        if(opts.some(o=>String(o[0])===String(v))) f.value=v;
+        return f;
+    };
+    async function load(){
+        notify("Yuklanmoqda…");page.replaceChildren();
+        try {
+            list=await fetchList();if(!box.isConnected||!admin())return;
+            publish(list);draw();notify("");
+        }catch(err){notify(err.message);button(page,"Qayta yuklash",load);}
+    }
+    async function save(next,after){
+        if(saving||!box.isConnected||!admin())return;
+        saving=true;page.inert=true;notify("Saqlanmoqda…");
+        try{
+            const before=await fetchList();
+            if(JSON.stringify(before)!==JSON.stringify(list)){
+                notify("Ro‘yxat boshqa joyda o‘zgardi. Avval qayta yuklang.");
+                if(!page.querySelector(".jc-reload"))button(page,"Qayta yuklash",load,"jc-btn jc-reload");
+                return;
+            }
+            if(!admin()||!box.isConnected)return;
+            const r=await window.sb.rpc("shisha_set_items",{p_auth_key:window.__SHISHA_AUTH_KEY,p_items:next});
+            if(r.error||r.data===false||r.data?.ok===false)throw Error("Server saqlashni rad etdi.");
+            const saved=await fetchList();
+            const canon=v=>JSON.stringify(v,(_,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(key=>[key,x[key]])):x);
+            if(canon(saved)!==canon(next))throw Error("Saqlash tasdiqlanmadi. Ro‘yxatni qayta yuklang.");
+            list=saved;publish(list);
+            if(!box.isConnected)return;
+            after?.();draw();notify("Saqlandi");
+        }catch(err){notify(err.message||"Ulanish xatosi");}
+        finally{saving=false;page.inert=false;}
+    }
+    const menu=(p,options,value,fn)=>{
+        const wrap=make(p,"div","jc-tabs");
+        options.forEach(([id,name])=>{
+            const b=button(wrap,name,()=>fn(id),"jc-tab");b.setAttribute("aria-pressed",String(id===value));
+            if(id===value)queueMicrotask(()=>{if(b.isConnected)wrap.scrollLeft=Math.max(0,b.offsetLeft-wrap.offsetLeft-24);});
+        });
+    };
+    function arrows(parent,i,len,move){
+        for(const [dir,txt] of [[-1,"↑"],[1,"↓"]]){
+            const b=button(parent,txt,()=>move(dir));b.disabled=i+dir<0||i+dir>=len;
+            b.setAttribute("aria-label",dir<0?"Yuqoriga":"Pastga");
+        }
+    }
+    function groups(){
+        const add=row(),name=input(add,"Yangi bo‘lim nomi");name.placeholder="Masalan, Kulgili";name.maxLength=28;
+        button(add,"+ Ochish",()=>{
+            try {const next=categoryChange(list,k,null,name.value);save(next,()=>{cat=next.at(-1).id;view="items";q="";});}catch(e){notify(e.message);}
+        },"jc-btn jc-primary");
+        const groups=list.filter(c=>c.k==="cat"&&scope(c)===k);
+        if(!groups.length)make(page,"p","jc-hint","Yangi bo‘lim oching yoki tayyor bo‘limlardan foydalaning.");
+        groups.forEach((c,i)=>{
+            const r=row();button(r,c.n,()=>{cat=c.id;view="items";q="";draw();},"jc-btn jc-grow");
+            arrows(r,i,groups.length,dir=>{
+                const next=list.slice(),a=list.indexOf(c),b=list.indexOf(groups[i+dir]);[next[a],next[b]]=[next[b],next[a]];save(next);
+            });
+            button(r,"✎",()=>{
+                const name=window.prompt("Bo‘lim nomi",c.n);if(name===null)return;
+                try{save(categoryChange(list,k,c.id,name));}catch(e){notify(e.message);}
+            }).setAttribute("aria-label","Nomini o‘zgartirish");
+            button(r,"×",()=>{
+                if(window.confirm(c.n+" bo‘limi o‘chirilsinmi? Ichidagi rasmlar asosiy bo‘limga o‘tadi."))save(removeCat(list,k,c.id));
+            },"jc-btn jc-danger").setAttribute("aria-label","Bo‘limni o‘chirish");
+        });
+    }
+    function edit(c){
+        notify("");page.replaceChildren();box.scrollTop=0;
+        const top=row();button(top,"‹ Ro‘yxat",draw);
+        make(top,"strong","",c?"Tahrirlash":k==="gift"?"Sovg‘a qo‘shish":"Smayl qo‘shish");
+        const base=!!c?.base;
+        let src=c?.e||"",pending=false;
+        const sample=make(page,"div","jc-sample"),pic=image(sample,src,76);
+        const name=input(page,"Nomi",c?.n||"");name.maxLength=36;
+        if(!base){
+            const file=input(page,"Rasm yoki GIF","","file");file.accept="image/jpeg,image/png,image/gif,image/webp";
+            file.onchange=async()=>{
+                const f=file.files[0];if(!f)return;
+                pending=true;file.disabled=true;
+                try{
+                    if(!/^image\/(png|jpeg|gif|webp)$/.test(f.type)||f.size>8000000)throw Error("JPG, PNG, WEBP yoki GIF tanlang (8 MB gacha)");
+                    const url=await tools.picture(f);
+                    const check=new Image();check.src=url;await check.decode();
+                    src=url;window.__fxPaint(pic,src,76);notify("");if(!name.value)name.value=f.name.replace(/\.[^.]+$/,"").slice(0,36);
+                }catch(e){notify(e.message);file.value="";}
+                finally{pending=false;file.disabled=false;}
+            };
+        }
+        const fields=make(page,"div","jc-fields");
+        const group=select(fields,"Bo‘lim",categories(k,list),c?.cat||(cat==="all"?"base":cat));
+        const price=input(fields,"Narxi (bon)",c?.p??(k==="smile"?2:0),"number");price.min="0";price.step="1";
+        const size=select(fields,"O‘lcham",[["0.75","Kichik"],["1","O‘rta"],["1.35","Katta"]],c?.z??1);
+        const slot=k==="gift"?select(fields,"Joylashuv",[["throw","Rasmga"],["head","Tepa chap"],["headr","Tepa o‘ng"],["cupl","Past chap"],["cup","Past o‘ng"],["full","To‘liq rasm"]],c?.slot):null;
+        const fx=select(fields,"Effekt",effects,c?.fx);
+        const move=select(fields,"Harakat",[["","Oddiy"],["bounce","Sakrash"],["pulse","Kattalashish"],["turn","Tebranish"]],c?.motion);
+        const snd=select(fields,"Ovoz",[["","Ovozsiz"],...tools.sounds],c?.snd||"");
+        const saved=[...new Map(list.filter(x=>x.file).map(x=>[x.file,x])).values()];
+        const prev=select(page,"Saqlangan ovoz",[["","Tanlanmagan"],...saved.map((x,i)=>[String(i),x.fileName||"MP3 "+(i+1)])],c?.file?String(saved.findIndex(x=>x.file===c.file)):"");
+        const audio=input(page,"MP3 (80 KB gacha)","","file");audio.accept="audio/mpeg,.mp3";
+        const sound=async()=>{
+            const f=audio.files?.[0];
+            if(f && (f.size>80000 || !/\.mp3$/i.test(f.name)))throw Error("80 KB gacha MP3 tanlang");
+            const selected=prev.value!==""?saved[Number(prev.value)]:null;
+            return {file:f?await tools.read(f):selected?.file||"",fileName:f?f.name:selected?.fileName||"",snd:snd.value};
+        };
+        snd.onchange=()=>{prev.value="";audio.value="";};
+        prev.onchange=()=>{audio.value="";};
+        function preview(){
+            pic.style.width=pic.style.height=Math.round(76*Number(size.value))+"px";
+            pic.style.fontSize=Math.round(58*Number(size.value))+"px";
+            motion(pic,move.value);
+        }
+        size.onchange=preview;move.onchange=preview;preview();
+        if(k==="gift"){
+            const toggle=make(page,"label","jc-switch"),check=make(toggle,"input");check.type="checkbox";check.checked=!!c?.kiss;
+            make(toggle,"span","","💋 Hisoblagich");toggle.dataset.kiss="1";
+        }
+        const actions=make(page,"div","jc-actions");
+        button(actions,"▷ Sinash",async()=>{
+            try {sample.scrollIntoView?.({block:"center"});animate(pic,{...await sound(),fx:fx.value,motion:move.value});}catch(e){notify(e.message);}
+        });
+        button(actions,"Saqlash",async()=>{
+            if(pending||saving)return;
+            try {
+                if(!src)throw Error("Rasm yoki GIF tanlang");
+                const p=Number(price.value);
+                if(price.value===""||!Number.isSafeInteger(p)||p<0)throw Error("Narx butun, manfiy bo‘lmagan son bo‘lsin");
+                if(list.some(x=>x.k===k&&x!==c?.source&&x.e===src))throw Error("Bu rasm allaqachon bor. Uni tahrirlang.");
+                const item={...c,id:c?.id||uid(),k,e:src,n:name.value.trim(),p,cat:group.value,prem:group.value==="prem",z:Number(size.value),fx:fx.value,motion:move.value,...await sound()};
+                delete item.source;
+                if(slot){item.slot=slot.value;item.kiss=!!page.querySelector("[data-kiss] input")?.checked;}
+                if(!c)item.order=Math.max(-1,...entries(k,list).map(x=>x.order))+1;
+                const next=list.slice(),i=c?list.indexOf(c.source):-1;
+                if(i>=0)next[i]=item;else next.push(item);
+                await save(next,()=>{cat=item.cat;q="";box.scrollTop=0;const picker=document.getElementById("fx-panel");if(picker?.dataset.kind===k)picker.showCategory?.(cat);});
+            }catch(e){notify(e.message);}
+        },"jc-btn jc-primary");
+    }
+    function draw(){
+        page.replaceChildren();notify("");
+        menu(page,[["smile","😊 Smayllar"],["gift","🎁 Sovg‘alar"]],k,key=>{k=key;cat="all";q="";draw();});
+        menu(page,[["items","Ro‘yxat"],["groups","Bo‘limlar"]],view,v=>{view=v;draw();});
+        if(view==="groups"){groups();return;}
+        if(!categories(k,list).some(x=>x[0]===cat))cat="all";
+        menu(page,[["all","Hammasi"],...categories(k,list)],cat,id=>{cat=id;q="";draw();});
+        const toolsRow=row();
+        button(toolsRow,k==="gift"?"+ Sovg‘a":"+ Smayl",()=>edit(null),"jc-btn jc-primary jc-grow");
+        button(toolsRow,"+ Bo‘lim",()=>{view="groups";draw();},"jc-btn jc-grow");
+        const search=input(page,"Qidirish",q,"search");
+        const results=make(page,"div");
+        function show(){
+            results.replaceChildren();
+            const items=entries(k,list).filter(c=>cat==="all"||c.cat===cat);
+            let shown=0;
+            items.forEach((c,i)=>{
+                if(q&&!clean((c.n||"")+" "+(c.base||"")).includes(clean(q)))return;
+                shown++;
+                const r=row(results);
+                const b=button(r,"",()=>edit(c),"jc-entry");
+                image(b,c.e,40);
+                make(b,"span","",(c.n||"№ "+(i+1))+" · "+(c.p||0)+" ♥");
+                if(!q)arrows(r,i,items.length,d=>save(swap(list,k,cat,i,d)));
+                button(r,"✎",()=>edit(c)).setAttribute("aria-label","Tahrirlash");
+                if(!c.base)button(r,"×",()=>{if(window.confirm("Bu element o‘chirilsinmi?"))save(list.filter(x=>x!==c.source));},"jc-btn jc-danger").setAttribute("aria-label","O‘chirish");
+            });
+            if(!shown)make(results,"p","jc-hint",q?"Topilmadi":"Bo‘lim hozircha bo‘sh");
+        }
+        search.oninput=()=>{q=search.value;show();};show();
+    }
+    await load();
+ }
+ async function write(before,next){
+    if(!admin())throw Error("Ruxsat yo‘q");
+    const canon=v=>JSON.stringify(v,(_,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+    if(canon(await fetchList())!==canon(before))throw Error("Ro‘yxat o‘zgardi, qayta yuklang");
+    if(!admin())throw Error("Ruxsat yo‘q");
+    const r=await window.sb.rpc("shisha_set_items",{p_auth_key:window.__SHISHA_AUTH_KEY,p_items:next});
+    if(r.error||r.data===false||r.data?.ok===false)throw Error("Server saqlamadi");
+    const result=await fetchList();if(canon(result)!==canon(next))throw Error("Serverdagi ro‘yxat tasdiqlanmadi");
+    publish(result);return result;
+ }
+ window.JMCatalog={read:fetchList,write,editor,mount,refresh,animate,showSmile,get,register:(k,items)=>{builtin[k]=items;}};
+})();

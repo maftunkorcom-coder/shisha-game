@@ -1,4 +1,5 @@
 
+
 ;(function () {
     try {
         if (localStorage.getItem("reset_season") === "2") return;
@@ -78,12 +79,12 @@ const DEFAULT_CONFIG = {
     chatPlaceholder: "Yozish xabar...",
     chatMaxLength: 100,
     chatCooldownMs: 1200,
-    chatHistoryMax: 24,
+    chatHistoryMax: 30,
     chatGiftTtlMs: 5000,
     defaultMixTrack: "Yulduz Usmonova — Sog'indingmi?",
     defaultMixSender: "",
     startingBonusHearts: 7000,
-    spinExchange: { spinsPerPack: 20, heartsCost: 100 },
+
     lockPrices: { uxajLock: 30, kissBlock: 25 },
     dailyBonLimit: 100000,
     bonReceivePercent: 50,
@@ -100,7 +101,7 @@ const DEFAULT_CONFIG = {
     autoStatsIntervalSec: 25,
     newsList: [
         "Yangi 30 kunlik Sezon mukofotlari ishga tushdi!",
-        "Baraban bo'limida 15 ta yangi sovg'a qo'shildi.",
+
         "Yangi o'yinchilarga 7 000 bon start bonusi beriladi!"
     ],
     rulesText: "Chatda hurmat bilan muloqot qiling. Spam, haqorat va reklama tarqatish taqiqlanadi.",
@@ -128,10 +129,8 @@ function buildDefaultSeasonRewards(isPaid) {
         if (isPaid) {
             arr.push({ day: d, label: d % 5 === 0 ? `${d * 15} ♥️ + 👑` : `${d * 4} ♥️`, type: "hearts", amount: d % 5 === 0 ? d * 15 : d * 4 });
         } else {
-            arr.push(d % 5 === 0
-                ? { day: d, label: `${d * 5} ♥️`, type: "hearts", amount: d * 5 }
-                : { day: d, label: `${d} Chipta`, type: "spins", amount: d }
-            );
+            if (d % 5 === 0) arr.push({ day: d, label: `${d * 5} ♥️`, type: "hearts", amount: d * 5 });
+
         }
     }
     return arr;
@@ -152,7 +151,7 @@ const DEFAULT_CURRENT_USER = {
     color: "from-violet-500 to-purple-600",
     hearts: 7000,
     startingBonusClaimed: false,
-    barabanSpins: 5,
+
     hasPaidSeason: false,
     tableFrame: "none",
     nickFrame: "none",
@@ -189,24 +188,6 @@ const DEFAULT_CURRENT_USER = {
 const DEFAULT_PLAYERS = []; // Faqat real onlayn o'yinchilar!
 
 const DEFAULT_MESSAGES = []; // Soxta chat xabarlari olib tashlandi!
-
-const DEFAULT_BARABAN_PRIZES = [
-    { id: 1,  label: "10 ♥️",    type: "hearts", amount: 10,  color: "#ec4899" },
-    { id: 2,  label: "1 Chipta", type: "spins",  amount: 1,   color: "#8b5cf6" },
-    { id: 3,  label: "25 ♥️",    type: "hearts", amount: 25,  color: "#3b82f6" },
-    { id: 4,  label: "Atirgul",  type: "gift",   amount: 1,   color: "#f43f5e" },
-    { id: 5,  label: "50 ♥️",    type: "hearts", amount: 50,  color: "#06b6d4" },
-    { id: 6,  label: "Stiker",   type: "gift",   amount: 1,   color: "#a855f7" },
-    { id: 7,  label: "15 ♥️",    type: "hearts", amount: 15,  color: "#10b981" },
-    { id: 8,  label: "2 Chipta", type: "spins",  amount: 2,   color: "#f59e0b" },
-    { id: 9,  label: "100 ♥️",   type: "hearts", amount: 100, color: "#ef4444" },
-    { id: 10, label: "Yurakcha", type: "gift",   amount: 1,   color: "#ec4899" },
-    { id: 11, label: "5 ♥️",     type: "hearts", amount: 5,   color: "#6366f1" },
-    { id: 12, label: "Toj 👑",   type: "gift",   amount: 1,   color: "#eab308" },
-    { id: 13, label: "30 ♥️",    type: "hearts", amount: 30,  color: "#14b8a6" },
-    { id: 14, label: "3 Chipta", type: "spins",  amount: 3,   color: "#8b5cf6" },
-    { id: 15, label: "200 ♥️",   type: "hearts", amount: 200, color: "#f97316" }
-];
 
 const DEFAULT_RATING_DATA = {
     "O'pish": [],
@@ -391,7 +372,7 @@ let TABLE_FRAMES = deepClone(DEFAULT_TABLE_FRAMES);
 let NICK_FRAMES = deepClone(DEFAULT_NICK_FRAMES);
 let players = []; // Faqat real onlayn o'yinchilar (Supabase orqali yuklanadi)
 let initialMessages = [];
-let barabanPrizes = deepClone(DEFAULT_BARABAN_PRIZES);
+
 let ratingData = deepClone(DEFAULT_RATING_DATA);
 let YT_POPULAR_TRACKS = deepClone(DEFAULT_YT_POPULAR);
 let chatMessages = [];
@@ -420,9 +401,7 @@ const GAME_STATE = {
     currentRotation: 0,
     isSpinning: false,
     isPlayingKlip: true,
-    barabanRotation: 0,
-    isBarabanSpinning: false,
-    barabanHideTimer: null,
+
     activeProfileName: "",
     activeProfileTopTab: 1,
     activeProfileSubTab: 1,
@@ -496,7 +475,7 @@ function buildSnapshot() {
         nickFrames: NICK_FRAMES,
         players: [],
         initialMessages: [],
-        barabanPrizes,
+
         ratingData,
         ytPopular: YT_POPULAR_TRACKS,
         currentUser: GAME_STATE.currentUser,
@@ -546,7 +525,7 @@ function applyLoadedSnapshot(data) {
     if (!data || typeof data !== "object") return;
     if (data.config && typeof data.config === "object") {
         GAME_CONFIG = Object.assign(deepClone(DEFAULT_CONFIG), deepClone(data.config));
-        GAME_CONFIG.spinExchange = Object.assign(deepClone(DEFAULT_CONFIG.spinExchange), data.config.spinExchange || {});
+
         GAME_CONFIG.lockPrices = Object.assign(deepClone(DEFAULT_CONFIG.lockPrices), data.config.lockPrices || {});
         if (!Array.isArray(GAME_CONFIG.newsList)) GAME_CONFIG.newsList = deepClone(DEFAULT_CONFIG.newsList);
         if (!Array.isArray(GAME_CONFIG.musicTracks)) GAME_CONFIG.musicTracks = deepClone(DEFAULT_CONFIG.musicTracks);
@@ -569,14 +548,14 @@ function applyLoadedSnapshot(data) {
         const isOldDefaults = data.packages.length === 5 && data.packages.every((p, i) => p && p.id === ("p" + (i + 1)));
         PACKAGES = isOldDefaults ? deepClone(DEFAULT_PACKAGES) : deepClone(data.packages);
     }
-    if (Array.isArray(data.seasonFree) && data.seasonFree.length === 30) SEASON_FREE = deepClone(data.seasonFree);
+    if (Array.isArray(data.seasonFree) && data.seasonFree.length === 30) SEASON_FREE = deepClone(data.seasonFree).filter(x => x && ["hearts","gift"].includes(x.type));
     if (Array.isArray(data.seasonPaid) && data.seasonPaid.length === 30) SEASON_PAID = deepClone(data.seasonPaid);
     if (Array.isArray(data.bannerFrames) && data.bannerFrames.length) BANNER_FRAMES = deepClone(data.bannerFrames);
     if (Array.isArray(data.tableFrames) && data.tableFrames.length) TABLE_FRAMES = deepClone(data.tableFrames);
     if (Array.isArray(data.nickFrames) && data.nickFrames.length) NICK_FRAMES = deepClone(data.nickFrames);
     players = [];
     initialMessages = [];
-    if (Array.isArray(data.barabanPrizes) && data.barabanPrizes.length >= 2) barabanPrizes = deepClone(data.barabanPrizes);
+
     if (data.ratingData && typeof data.ratingData === "object" && Object.keys(data.ratingData).length) ratingData = deepClone(data.ratingData);
     if (Array.isArray(data.ytPopular)) YT_POPULAR_TRACKS = deepClone(data.ytPopular);
     if (data.currentUser && typeof data.currentUser === "object") {
@@ -740,13 +719,14 @@ function showToast(msg) {
 }
 
 function syncBalanceUI() {
+    window.jmSampleBalance?.();
     const navHearts = document.getElementById("nav-hearts-count");
     const subHearts = document.getElementById("sub-hearts");
-    const subSpins = document.getElementById("sub-spins");
+
     const subTable = document.getElementById("sub-table");
     if (navHearts) navHearts.textContent = String(GAME_STATE.currentUser.hearts);
     if (subHearts) subHearts.textContent = String(GAME_STATE.currentUser.hearts);
-    if (subSpins) subSpins.textContent = String(GAME_STATE.currentUser.barabanSpins);
+
     if (subTable) subTable.textContent = String(GAME_STATE.activeTable);
 }
 
@@ -877,6 +857,7 @@ function savePinLockState() {
 }
 
 function isAdminIdentityAllowed() {
+  if(window.ShishaOnline?.serverAdmin?.()!==true)return false;
   const allowList = (typeof SECURITY_CONFIG !== "undefined" && Array.isArray(SECURITY_CONFIG.ALLOWED_ADMIN_TG_IDS))
     ? SECURITY_CONFIG.ALLOWED_ADMIN_TG_IDS.map(String).filter(Boolean)
     : [];
@@ -981,6 +962,7 @@ function submitAdminPin(event) {
   }
   const val = inp.value.trim();
   if (!val) return;
+  if (!window.ShishaOnline?.serverAdmin?.()) return _akToast("Admin huquqi tasdiqlanmadi");
   if (verifyAdminPin(val)) {
     gs.isAdmin = true;
     gs.adminPinFailCount = 0;
@@ -1041,28 +1023,7 @@ window.logoutAdminMode = logoutAdminMode;
         // === DATA SERVICE ===
         const DataService = {
             async fetchPackages() { return PACKAGES; },
-            async exchangeHeartsForSpins(user) {
-                const { spinsPerPack, heartsCost } = GAME_CONFIG.spinExchange;
-                if (user.hearts < heartsCost) return { ok: false, error: `Yetarli ♥️ yo'q (kerak: ${heartsCost} ♥️)` };
-                user.hearts -= heartsCost;
-                user.barabanSpins += Number(spinsPerPack) || 0;
-                scheduleSaveState();
-                return { ok: true, hearts: user.hearts, spins: user.barabanSpins };
-            },
-            async logSpinPrize(prize) {
-                const amt = Math.max(1, Number(prize.amount) || 1);
-                if (prize.type === "hearts") {
-                    GAME_STATE.currentUser.hearts += amt;
-                } else if (prize.type === "spins") {
-                    GAME_STATE.currentUser.barabanSpins += amt;
-                } else {
-                    if (!GAME_STATE.currentUser.inventory) GAME_STATE.currentUser.inventory = {};
-                    GAME_STATE.currentUser.inventory[prize.label] = (Number(GAME_STATE.currentUser.inventory[prize.label]) || 0) + amt;
-                    GAME_STATE.currentUser.gifts = (Number(GAME_STATE.currentUser.gifts) || 0) + amt;
-                }
-                scheduleSaveState();
-                return true;
-            },
+
             async sendBroadcast(text) {
                 const msg = `[ADMIN]: ${text}`;
                 if (window.ShishaOnline && window.ShishaOnline.isConnected()) {
@@ -1081,7 +1042,7 @@ window.logoutAdminMode = logoutAdminMode;
             const allItems = [
                 { id: "hearts",   label: `${GAME_STATE.currentUser.hearts}`, title: "Paketlar", isBalance: true },
                 { id: "season",   label: "Sezon",  title: "Sezon (30 kun)" },
-                { id: "baraban",  label: "🎡",     title: "Baraban" },
+
                 { id: "rating",   label: "🏆",     title: "Reyting" },
                 { id: "menu",     label: "☰",      title: "Yangiliklar & H/K" },
                 { id: "settings", label: "⚙",      title: "Nastroyka" },
@@ -1091,7 +1052,7 @@ window.logoutAdminMode = logoutAdminMode;
             const items = allItems.filter(it => !it.adminOnly || GAME_STATE.isAdmin === true);
             container.className = "flex items-stretch";
     const oldSide = document.getElementById("side-nav"); if (oldSide) oldSide.remove();
-    const ORDER = ["hearts", "rating", "baraban", "menu", "settings", "lenta"];
+    const ORDER = ["hearts", "rating", "menu", "settings", "lenta"];
     container.innerHTML = ORDER.map(id => allItems.find(it => it.id === id)).map(item => {
                 if (item.isBalance) {
                     return `<button type="button" data-action="open-nav" data-id="${escapeHtml(item.id)}" class="nav-tab py-1 flex flex-col items-center justify-center leading-none text-[9px] font-extrabold text-white active:scale-95" title="${escapeHtml(item.title)}"><span style="font-size:17px">♥️</span><span id="nav-hearts-count">${GAME_STATE.currentUser.hearts}</span></button>`;
@@ -1193,7 +1154,8 @@ function getUnifiedFramePrice(catId, key, days) {
         if (Number.isFinite(v) && v >= 0) return v;
     }
     const base = _RMK_BASE_THEMES.find(t => t.slug === key);
-    if (!base) return 0;
+    if (!base && window.JMDesign?.frames(catId).some(f=>f.key===key)) return 0;
+    if (!base) return catId==="stol" && String(key).startsWith("orn-") ? (isMonth?1500:500) : 0;
     return isMonth ? base.p30 : base.p7;
 }
 
@@ -1212,8 +1174,8 @@ function setUnifiedCategoryDefaultPrices(catId, p7, p30) {
     const custom = _loadCustomFramePrices();
     const v7 = Math.max(0, Math.floor(Number(p7) || 0));
     const v30 = Math.max(0, Math.floor(Number(p30) || 0));
-    _RMK_BASE_THEMES.forEach(t => {
-        custom[`${catId}:${t.slug}`] = { p7: v7, p30: v30 };
+    getUnifiedFramesByCat(catId).filter(t=>t.key!=="none").forEach(t=>{
+        custom[`${catId}:${t.key}`] = { p7: v7, p30: v30 };
     });
     _saveCustomFramePrices(custom);
 }
@@ -1238,7 +1200,7 @@ function getUnifiedFramesByCat(catId) {
         p7: getUnifiedFramePrice(catId, t.slug, 7),
         p30: getUnifiedFramePrice(catId, t.slug, 30)
     }));
-    return [noneItem, ...items];
+    return [noneItem, ...items, ...(window.JMDesign?.frames(catId)||[])];
 }
 
 function _stripPrefixClasses(el, prefix) {
@@ -1252,7 +1214,8 @@ function getTableFrameByKey(key) {
     if (!key || key === "none") return { cls: "tf-orn-base", anim: "" };
     if (String(key).indexOf("orn-") === 0) return { cls: "tf-" + key, anim: "" };
     const list = getUnifiedFramesByCat("stol");
-    return list.find(f => f.key === key) || list[0];
+    const item=list.find(f=>f.key===key)||list[0];
+    return {...item,cls:item.css,anim:""};
 }
 function getNickFrameByKey(key) {
     const list = getUnifiedFramesByCat("nik");
@@ -1270,7 +1233,7 @@ function syncFrameExpiry(rec, catId) {
     const meta = getUnifiedCatMeta(catId);
     const key = rec[meta.field] || "none";
     const exp = Number(rec[meta.expField]) || 0;
-    if (key && key !== "none" && exp > 0 && Date.now() > exp) {
+    if (key && key !== "none" && exp > 0 && Date.now() >= exp) {
         rec[meta.field] = "none";
         rec[meta.expField] = 0;
         return "none";
@@ -1389,7 +1352,7 @@ function syncAllFramesEverywhere(rec) {
     if (_rmkSyncTimer) clearTimeout(_rmkSyncTimer);
     _rmkSyncTimer = setTimeout(() => {
         _rmkSyncTimer = null;
-        try { if (typeof renderTable === "function") renderTable(); } catch (_) {}
+        try { if (typeof renderPlayers === "function") renderPlayers(); } catch (_) {}
         try { if (typeof renderChat === "function") renderChat(); } catch (_) {}
         try { if (typeof renderOnlineStrip === "function") renderOnlineStrip(); } catch (_) {}
     }, 120);
@@ -1505,6 +1468,11 @@ function renderPlayers() {
     const gs = _getStolGS();
     const frag = document.createDocumentFragment();
 
+    const attachedGifts=new Map();
+    table.querySelectorAll(".seat-slot .seat-card").forEach(seat=>{
+        const nodes=seat.querySelectorAll(":scope > [class^='fx-'], :scope > .jm-full-gift");
+        if(nodes.length)attachedGifts.set(seat.dataset.id,{name:seat.dataset.name,nodes});
+    });
     table.querySelectorAll(".seat-slot, .empty-seat, .empty-seat-slot").forEach(el => el.remove());
 
     const rawList = _getStolPlayersArr().filter(p => p && p.name);
@@ -1555,7 +1523,8 @@ function renderPlayers() {
         slot.style.top = `${y}%`;
         slot.style.zIndex = String(10 + slotNum);
 
-        const avatarFrameCls = _stolFrameCls(p.tableFrame || "none");
+        const avatarFrameCls = _stolFrameCls(syncFrameExpiry(p,"stol"));
+        syncFrameExpiry(p,"nik");
         const safeColor = _stolSafeGrad(p.color);
         const safeName = _stolEsc(p.name);
         const safeId = _stolEsc(p.id);
@@ -1576,10 +1545,17 @@ function renderPlayers() {
                 </div>
             </div>
         `;
+        const gifts=attachedGifts.get(String(p.id));
+        if(gifts && gifts.name===p.name){
+            const seat=slot.querySelector(".seat-card");
+            seat.style.position="relative";
+            for(const node of gifts.nodes)seat.appendChild(node);
+        }
         frag.appendChild(slot);
     });
 
     table.appendChild(frag);
+    window.jmSyncSeats?.();
 }
 
 let _spinFinishTimer = null;
@@ -1659,6 +1635,7 @@ function spinBottle(forcedWinnerId, isRemote) {
 "use strict";
 // === Chat qatorlarini chizish va incremental append ===
         function buildChatRowElement(msg) {
+            if(msg.gift)return window.JMChat.giftRow(msg);
             const maxLen = Math.max(10, Number(GAME_CONFIG.chatMaxLength) || 100);
             const row = document.createElement("div");
             if (msg.isSystem) {
@@ -1705,40 +1682,47 @@ function spinBottle(forcedWinnerId, isRemote) {
             return row;
         }
 
+        const chatNodes=new WeakMap();
         function renderChat() {
-            const list = document.getElementById("chat-list");
-            if (!list) return;
-            const frag = document.createDocumentFragment();
-            chatMessages.forEach(msg => {
-                if (!msg.isSystem) {
-                    const rec = findPlayerRecord(msg.sender);
-                    if (rec && rec.isBlocked) return;
+            const list=document.getElementById("chat-list");
+            if(!list)return;
+            const bottom=list.scrollHeight-list.clientHeight-list.scrollTop<72;
+            const oldTop=list.scrollTop;
+            const anchor=[...list.children].find(n=>n.offsetTop+n.offsetHeight>oldTop);
+            const offset=anchor?anchor.offsetTop-oldTop:0;
+            chatMessages=window.JMChat.trim(chatMessages);
+            const desired=[];
+            for(const msg of chatMessages){
+                if(!window.__chatKeep(msg))continue;
+                if(!msg.isSystem && findPlayerRecord(msg.sender)?.isBlocked)continue;
+                let entry=chatNodes.get(msg);
+                if(entry && msg.gift && entry.revision!==(msg._revision||0)){
+                    const counter=entry.node.querySelector(".jm-gift-count");
+                    if(counter)counter.textContent="×"+msg.gift.count;
+                    entry.revision=msg._revision||0;
                 }
-                frag.appendChild(buildChatRowElement(msg));
-            });
-            list.innerHTML = "";
-            list.appendChild(frag);
-            list.scrollTop = list.scrollHeight;
+                if(!entry || entry.revision!==(msg._revision||0)){
+                    entry={node:buildChatRowElement(msg),revision:msg._revision||0};
+                    chatNodes.set(msg,entry);
+                }
+                desired.push(entry.node);
+            }
+            const kept=new Set(desired);
+            for(const node of [...list.children])if(!kept.has(node))node.remove();
+            desired.forEach((node,i)=>{if(list.children[i]!==node)list.insertBefore(node,list.children[i]||null);});
+            if(bottom)list.scrollTop=list.scrollHeight;
+            else if(anchor?.isConnected)list.scrollTop=Math.max(0,anchor.offsetTop-offset);
+            else list.scrollTop=Math.min(oldTop,list.scrollHeight);
         }
 
         function addChatMessage(msg) {
-            if (!window.__chatKeep(msg)) return;
-            const maxHist = Math.max(8, Math.min(100, Number(GAME_CONFIG.chatHistoryMax) || 24));
-            chatMessages.push(msg);
-            const list = document.getElementById("chat-list");
-            if (chatMessages.length > maxHist) {
-                chatMessages = chatMessages.slice(-maxHist);
-                if (list) {
-                    while (list.children.length >= maxHist && list.firstChild) list.removeChild(list.firstChild);
-                }
+            if(!window.__chatKeep(msg))return;
+            if(msg.gift)chatMessages=window.JMChat.addGift(chatMessages,msg);
+            else{
+                chatMessages.push(msg);
+                chatMessages=window.JMChat.trim(chatMessages);
             }
-            if (list) {
-                const blocked = !msg.isSystem && (() => { const r = findPlayerRecord(msg.sender); return r && r.isBlocked; })();
-                if (!blocked) {
-                    list.appendChild(buildChatRowElement(msg));
-                    list.scrollTop = list.scrollHeight;
-                }
-            }
+            window.JMChat.schedule(renderChat);
         }
 
         function replyToPlayer(name) {
@@ -1839,6 +1823,10 @@ function _pfSaveLocalBackup(rec) {
             bio: rec.bio || "",
             quote: rec.quote || ""
         };
+        for(const c of UNIFIED_FRAME_CATS){
+            all[k][c.field]=rec[c.field]||"none";
+            all[k][c.expField]=Number(rec[c.expField])||0;
+        }
         localStorage.setItem(_PF_BACKUP_KEY, JSON.stringify(all));
     } catch (_) {}
 }
@@ -1849,10 +1837,12 @@ function _pfRestoreLocalBackup(rec) {
         const k = String(rec.pid || rec.id || rec.name || "default").toLowerCase();
         const b = all[k];
         if (!b) return rec;
-        if (b.tableFrame && b.tableFrame !== "none") rec.tableFrame = b.tableFrame;
-        if (b.nickFrame && b.nickFrame !== "none") rec.nickFrame = b.nickFrame;
-        if (b.bannerFrameKey && b.bannerFrameKey !== "default_lux") rec.bannerFrameKey = b.bannerFrameKey;
-        if (b.uxajFrame && b.uxajFrame !== "none") rec.uxajFrame = b.uxajFrame;
+        for(const c of UNIFIED_FRAME_CATS){
+            if(!rec[c.field] && b[c.field] && Number(b[c.expField])>Date.now()){
+                rec[c.field]=b[c.field];rec[c.expField]=b[c.expField];
+            }
+            syncFrameExpiry(rec,c.id);
+        }
         if (Array.isArray(b.ownedUxajFrames) && b.ownedUxajFrames.length) {
             rec.ownedUxajFrames = Array.from(new Set([...(rec.ownedUxajFrames || ["none"]), ...b.ownedUxajFrames]));
         }
@@ -1951,6 +1941,7 @@ function _pfSyncAcrossRefs(rec, oldName) {
         "uxajLocked", "kissBlocked", "likes555", "hearts", "gifts", "level",
         "vip", "top", "isBlocked", "statusBadge", "stsMetrics", "uxajFrame", "ownedUxajFrames"
     ];
+    for(const c of UNIFIED_FRAME_CATS)fields.push(c.field,c.expField,c.ownedField);
     const copyFields = (dst) => {
         if (!dst || dst === rec) return;
         fields.forEach(k => {
@@ -2062,8 +2053,6 @@ function openProfileByName(name) {
     else openProfileModal(name || me.name, me.emoji, me.color);
 }
 
-function openProfileModal(name, emoji, color) {}
-
 function _safeCloseFeatureModal() {
     if (typeof closeFeatureModal === "function") {
         closeFeatureModal();
@@ -2089,7 +2078,7 @@ function _safeToggleBlockFallback(name) {
     if (typeof renderChat === "function") renderChat();
     if (rec.isBlocked) {
         if (typeof closeProfileModal === "function") closeProfileModal();
-        else { const m = document.getElementById("profile-modal"); if (m) m.classList.add("hidden"); }
+
         _pfToast(`🚫 ${rec.name} bloklandi!`);
     } else {
         if (typeof selectProfileTopTab === "function") selectProfileTopTab(5);
@@ -2152,30 +2141,6 @@ function _bindProfileDelegationOnce() {
     document.addEventListener("click", (ev) => {
         const target = ev.target;
         if (!target || typeof target.closest !== "function") return;
-
-        // 1) Yuqori tablar (#profile-top-tabs [data-toptab])
-        const topBtn = target.closest("#profile-top-tabs [data-toptab]");
-        if (topBtn) {
-            ev.stopImmediatePropagation();
-            const n = Number(topBtn.dataset.toptab);
-            if (n === 1 && typeof openSquareFrameShopModal === "function") {
-                document.querySelectorAll("#profile-top-tabs .profile-subtab-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.toptab) === 1));
-                openSquareFrameShopModal("table");
-            } else if (n === 2 && typeof openSquareFrameShopModal === "function") {
-                document.querySelectorAll("#profile-top-tabs .profile-subtab-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.toptab) === 2));
-                openSquareFrameShopModal("nick");
-            } else if (typeof selectProfileTopTab === "function") selectProfileTopTab(n);
-            return;
-        }
-
-        // 2) Pastki tablar (#profile-subtabs [data-subtab])
-        const subBtn = target.closest("#profile-subtabs [data-subtab]");
-        if (subBtn) {
-            ev.stopImmediatePropagation();
-            const n = Number(subBtn.dataset.subtab);
-            if (typeof selectProfileSubTab === "function") selectProfileSubTab(n);
-            return;
-        }
 
         // 3) data-action tugmalar (modallar, ramka do'koni, bon, sozlama, muzika)
         const actEl = target.closest("[data-action]");
@@ -2388,9 +2353,10 @@ function saveFramesToServer(me) {
     UNIFIED_FRAME_CATS.forEach(c => {
         [c.field, c.expField, c.ownedField].forEach(f => { if (me[f] !== undefined) frames[f] = me[f]; });
     });
-    window.sb.rpc("shisha_set_frames", { p_auth_key: key, p_frames: frames }).then(r => {
-        if (r && r.error && typeof showToast === "function") showToast("Ramka serverga saqlanmadi");
-    });
+    const failed=()=>window.showToast?.("Ramka serverga saqlanmadi");
+    return Promise.resolve(window.sb.rpc("shisha_set_frames",{p_auth_key:key,p_frames:frames})).then(r=>{
+        if(r?.error||r?.data===false||r?.data?.ok===false)failed();
+    }).catch(failed);
 }
 
 function buyUnifiedFrame(catId, key, days) {
@@ -2398,6 +2364,9 @@ function buyUnifiedFrame(catId, key, days) {
     const st = _rmkGetState();
     const meta = getUnifiedCatMeta(catId);
     const d = Number(days) >= 30 ? 30 : 7;
+    if(meta.id!==catId||!getUnifiedFramesByCat(catId).some(f=>f.key===key))return;
+    const last=buyUnifiedFrame.last;
+    if(last?.me===me&&last.cat===catId&&last.key===key&&Date.now()-last.at<1000)return;
     const price = key === "none" ? 0 : getUnifiedFramePrice(catId, key, d);
 
     if (key !== "none" && !st.isAdmin) {
@@ -2409,8 +2378,10 @@ function buyUnifiedFrame(catId, key, days) {
         if (typeof syncBalanceUI === "function") syncBalanceUI();
     }
 
+    buyUnifiedFrame.last={me,cat:catId,key,at:Date.now()};
+    const start=me[meta.field]===key ? Math.max(Date.now(),Number(me[meta.expField])||0) : Date.now();
     me[meta.field] = key;
-    me[meta.expField] = key === "none" ? 0 : (Date.now() + d * 24 * 60 * 60 * 1000);
+    me[meta.expField] = key === "none" ? 0 : start+d*_RMK_DAY_MS;
     if (!Array.isArray(me[meta.ownedField])) me[meta.ownedField] = ["none"];
     if (!me[meta.ownedField].includes(key)) me[meta.ownedField].push(key);
 
@@ -2420,6 +2391,7 @@ function buyUnifiedFrame(catId, key, days) {
     if (typeof _pfSyncProfileCloud === "function") _pfSyncProfileCloud(me, me.name);
     if (typeof syncAllFramesEverywhere === "function") syncAllFramesEverywhere(me);
     saveFramesToServer(me);
+    window.jmRefreshProfileFrames?.();
 
     const fObj = getUnifiedFramesByCat(catId).find(x => x.key === key);
     _rmkToast(key === "none" ? "✅ Standart ramkaga qaytarildi" : `✅ "${fObj ? fObj.name : key}" (${d === 30 ? "1 oylik" : "7 kunlik"}) faollashtirildi!`);
@@ -2457,6 +2429,7 @@ function _renderAdminPricePanel(bodyEl) {
 }
 
 function saveAdminCatPrices(catId) {
+    if(!window.ShishaOnline?.serverAdmin?.())return;
     const st = _rmkGetState();
     if (!st.isAdmin) { _rmkToast("🔒 Faqat Admin uchun!"); return; }
     const p7 = document.getElementById(`adm-p7-${catId}`)?.value ?? 150;
@@ -2468,7 +2441,7 @@ function saveAdminCatPrices(catId) {
 function _renderUnifiedShop() {
     const m = _ensureUnifiedShopModal();
     const me = _rmkGetMe();
-    const st = _rmkGetState();
+    const st = {..._rmkGetState(),isAdmin:window.ShishaOnline?.serverAdmin?.()===true};
     const balEl = m.querySelector("#rmk-shop-balance");
     const tabsEl = m.querySelector("#rmk-shop-tabs");
     const prevEl = m.querySelector("#rmk-shop-preview");
@@ -2486,6 +2459,7 @@ function _renderUnifiedShop() {
         tabsEl.innerHTML = `<div class="${cls}">${html}</div>`;
     }
 
+    if (_rmkActiveCat === "admin" && !st.isAdmin) _rmkActiveCat="nik";
     if (_rmkActiveCat === "admin") {
         if (prevEl) prevEl.innerHTML = "";
         if (bodyEl) _renderAdminPricePanel(bodyEl);
@@ -2493,7 +2467,8 @@ function _renderUnifiedShop() {
     }
 
     const meta = getUnifiedCatMeta(_rmkActiveCat);
-    const items = getUnifiedFramesByCat(_rmkActiveCat);
+    const allItems = getUnifiedFramesByCat(_rmkActiveCat);
+    const items=allItems.filter((x,i)=>i<5||x.key.startsWith("jm-")||x.key===me[meta.field]);
     const equippedKey = syncFrameExpiry(me, _rmkActiveCat);
     const activeExp = Number(me[meta.expField]) || 0;
     const remTxt = activeExp > 0 ? formatRemainingFrameDays(activeExp) : "";
@@ -2715,7 +2690,7 @@ window.__receiveIncomingDm = function (fromName, msgObj) {
     }
 };
 
-function openGiftBonModal(rec) {
+function openGiftBonModal(rec, gameId) {
     const st = _pfGetState();
     if (_pfIsSelf(rec) && !st.isAdmin) {
         _pfToast("O'zingizga bon yubora olmaysiz!");
@@ -2724,7 +2699,7 @@ function openGiftBonModal(rec) {
     const used = _safeGetDailyBonUsed();
     const cfg = (typeof GAME_CONFIG !== "undefined" && GAME_CONFIG) ? GAME_CONFIG : {};
     const limit = Math.max(0, Number(cfg.dailyBonLimit) || 100000);
-    const pct = Math.max(1, Math.min(100, Number(cfg.bonReceivePercent) || 50));
+    const pct = 50;
     const remaining = Math.max(0, limit - used);
     const minAmt = pct === 50 ? 2 : 1;
     const modal = document.getElementById("feature-modal");
@@ -2754,6 +2729,7 @@ function openGiftBonModal(rec) {
     modal.classList.remove("hidden");
     const amtEl = document.getElementById("gift-bon-amount");
     const prevEl = document.getElementById("gift-bon-preview");
+    if (amtEl)amtEl.bonTarget={rec,pid:Number(gameId||rec.pid||rec.player_id||0)};
     if (amtEl && prevEl) {
         amtEl.addEventListener("input", () => {
             const v = Math.floor(Number(amtEl.value) || 0);
@@ -2762,15 +2738,16 @@ function openGiftBonModal(rec) {
     }
 }
 
-function confirmGiftBon(targetName) {
-    const st = _pfGetState();
-    const me = _pfGetCurrentUser();
-    const rec = getProfileRecord(targetName);
-    if (_pfIsSelf(rec) && !st.isAdmin) { _pfToast("O'zingizga bon yubora olmaysiz!"); return; }
-    const inp = document.getElementById("gift-bon-amount");
+let bonTransferBusy=false;
+async function confirmGiftBon(targetName) {
+    const inp=document.getElementById("gift-bon-amount");
+    if(!inp?.bonTarget || bonTransferBusy || inp.disabled)return;
+    const {rec,pid}=inp.bonTarget;
+    const me=_pfGetCurrentUser();
+    if(!rec || rec===me || (pid>0 && Number(me.pid)===pid))return _pfToast("O‘zingizga bon yubora olmaysiz");
     const raw = Number(inp ? inp.value : 0);
     const cfg = (typeof GAME_CONFIG !== "undefined" && GAME_CONFIG) ? GAME_CONFIG : {};
-    const pct = Math.max(1, Math.min(100, Number(cfg.bonReceivePercent) || 50));
+    const pct = 50;
     const minAmt = pct === 50 ? 2 : 1;
 
     if (!Number.isInteger(raw) || raw < minAmt) { _pfToast(`Kamida ${minAmt} butun son kiriting!`); return; }
@@ -2779,31 +2756,30 @@ function confirmGiftBon(targetName) {
     const used = _safeGetDailyBonUsed();
     if (used + raw > limit) { _pfToast(`Kunlik limit (${limit}) dan oshib ketdi!`); return; }
     if ((Number(me.hearts) || 0) < raw) { _pfToast(`Yetarli ♥️ yo'q! Balans: ${Number(me.hearts) || 0}`); return; }
-    const received = Math.floor(raw * pct / 100);
-    if (received <= 0) { _pfToast("Yuborish miqdori juda kichik!"); return; }
-
-    me.hearts = (Number(me.hearts) || 0) - raw;
-    rec.hearts = (Number(rec.hearts) || 0) + received;
-    rec.gifts = (Number(rec.gifts) || 0) + received;
-    _safeAddDailyBonUsed(raw);
-    _pfSyncAcrossRefs(rec, rec.name);
-    if (typeof syncBalanceUI === "function") syncBalanceUI();
-    _pfSave();
-    _pfSyncProfileCloud(me, me.name);
-
+    const received=Math.floor(raw*pct/100);
+    if(!Number.isSafeInteger(raw)||received<1)return _pfToast("Miqdorni tekshiring");
+    const api=window.ShishaOnline, connected=!!api?.isConnected?.();
+    if(!connected && (window.__SHISHA_AUTH_KEY || api?.isActive?.() || api?.hasTgInitData?.()))
+        return _pfToast("Serverga ulanishni kuting");
+    if(connected && (!Number.isSafeInteger(pid)||pid<=0))return _pfToast("Qabul qiluvchi ID topilmadi");
+    bonTransferBusy=true;inp.disabled=true;
     try {
-        if (window.ShishaSync && typeof window.ShishaSync.sendBonGift === "function") {
-            window.ShishaSync.sendBonGift(rec, raw, received);
-        }
-    } catch (err) {
-        console.warn("ShishaSync sendBonGift warning:", err);
-    }
-
-    if (typeof addChatMessage === "function") {
-        addChatMessage({ text: `♥️ ${me.name} → ${rec.name} ga ${received} bon yubordi (-${raw} ♥️)!`, isSystem: true });
-    }
-    _safeCloseFeatureModal();
-    _pfToast(`✅ ${rec.name} ga +${received} ♥️ o'tdi!`);
+        const res=await window.ShishaSync.sendBonGift({...rec,pid},raw,received);
+        if(!res?.ok)return _pfToast(res?.error||"O‘tkazma tasdiqlanmadi");
+        if(me!==_pfGetCurrentUser())return;
+        const amount=res.received;
+        me.hearts=Math.max(0,Number(me.hearts)-raw);
+        rec.hearts=(Number(rec.hearts)||0)+amount;
+        rec.gifts=(Number(rec.gifts)||0)+amount;
+        _safeAddDailyBonUsed(raw);
+        syncBalanceUI();saveGameStateNow();
+        if(!connected)_pfSyncAcrossRefs(rec,rec.name);
+        inp.bonTarget=null;
+        if(document.getElementById("gift-bon-amount")===inp)_safeCloseFeatureModal();
+        _pfToast((connected?"✅ ":"Sinov · ")+rec.name+" ga +"+amount+" bon");
+        if(typeof addChatMessage==="function")addChatMessage({text:"♥️ "+me.name+" → "+rec.name+" ga "+amount+" bon yubordi (-"+raw+" ♥️)!",isSystem:true});
+    } catch { _pfToast("Holatni tekshirib bo‘lmadi. Qayta yuborishdan oldin balansni tekshiring"); }
+    finally {bonTransferBusy=false;inp.disabled=false;}
 }
 
 ;/* ===== js/06-profil/profil-sozlamalari.js ===== */
@@ -3004,19 +2980,7 @@ function saveProfileSettings(oldName) {
     propagatePlayerRename(oldName, newNick);
     _pfSyncAcrossRefs(rec, oldName);
 
-    const nObj = typeof getNickFrameByKey === "function" && typeof syncNickFrameExpiry === "function"
-        ? getNickFrameByKey(syncNickFrameExpiry(rec))
-        : null;
-    const nameEl = document.getElementById("modal-name");
-    if (nameEl) nameEl.textContent = (nObj && nObj.badge ? nObj.badge + " " : "") + rec.name;
-    const ageBox = document.getElementById("modal-age");
-    if (ageBox) ageBox.textContent = `🎂 ${rec.age} yosh`;
-    const cBox = document.getElementById("modal-country");
-    if (cBox) cBox.textContent = `🌍 ${rec.country}`;
-    const qBox = document.getElementById("modal-quote");
-    if (qBox) qBox.textContent = rec.quote || "";
-    const bImg = document.getElementById("modal-banner-img");
-    if (bImg && rec.customAvatar && _pfIsSafeImg(rec.customAvatar)) bImg.src = rec.customAvatar;
+    window.refreshVisibleProfile?.(oldName, rec.name);
 
     _pfSave();
     _pfSyncProfileCloud(rec, oldName);
@@ -3027,41 +2991,17 @@ function saveProfileSettings(oldName) {
 }
 
 function openMusicDedicateModal(rec) {
-    const cfgTracks = (typeof GAME_CONFIG !== "undefined" && GAME_CONFIG && Array.isArray(GAME_CONFIG.musicTracks) && GAME_CONFIG.musicTracks.length)
-        ? GAME_CONFIG.musicTracks
-        : ((typeof DEFAULT_CONFIG !== "undefined" && DEFAULT_CONFIG && Array.isArray(DEFAULT_CONFIG.musicTracks) && DEFAULT_CONFIG.musicTracks.length)
-            ? DEFAULT_CONFIG.musicTracks
-            : _FALLBACK_MUSIC_TRACKS);
-
-    const modal = document.getElementById("feature-modal");
-    const title = document.getElementById("feature-modal-title");
-    const body = document.getElementById("feature-modal-body");
-    if (!modal || !title || !body) return;
-
-    title.textContent = `🎵 Muzika yuborish — ${rec.name}`;
-    body.innerHTML = `
-        <div class="space-y-2 text-xs">
-            ${cfgTracks.map(t => `
-                <button type="button" data-action="send-music-to" data-name="${_pfEsc(rec.name)}" data-track="${_pfEsc(t)}" class="w-full p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 flex items-center justify-between text-left active:scale-95 transition">
-                    <span class="font-bold text-white truncate">🎶 ${_pfEsc(t)}</span>
-                    <span class="text-[10px] font-extrabold text-purple-300 shrink-0 ml-2">Qo'yish</span>
-                </button>
-            `).join("")}
-        </div>
-    `;
-    modal.classList.remove("hidden");
+    window.closeProfileModal?.();
+    window.openYtMusicModal("search",rec?.name||GAME_STATE.currentUser.name);
 }
 
 function sendMusicToPlayer(targetName, trackName) {
     const st = _pfGetState();
     const me = _pfGetCurrentUser();
-    st.activeMusicOwner = targetName;
+    st.activeMusicOwner = me.name;
     st.activeMusicTrack = trackName;
-    if (me.stsMetrics) me.stsMetrics.music = (Number(me.stsMetrics.music) || 0) + 1;
-    const rec = getProfileRecord(targetName);
-    if (rec && !_pfIsSelf(rec) && rec.stsMetrics) {
-        rec.stsMetrics.music = (Number(rec.stsMetrics.music) || 0) + 1;
-    }
+    void window.JMStats.point(me.name,"music");
+
     try {
         if (typeof triggerKlipBroadcast === "function") {
             triggerKlipBroadcast(trackName, me.name, "cassette");
@@ -3649,20 +3589,16 @@ if (typeof window !== "undefined") {
             input.value = "";
         }
 
-        function closeProfileModal() {}
-
         function closeFeatureModal() {
+            window.SHISHA_BON_UI?.leave();
             const modal = document.getElementById("feature-modal");
+            window.LentaModule?.stopRefresh?.();
             if (modal) modal.classList.add("hidden");
-            clearTimeout(GAME_STATE.barabanHideTimer);
+
         }
 
         function switchTable(num) {
-            GAME_STATE.activeTable = Math.max(1, Math.min(600, Number(num) || 7));
-            renderTopNav();
-            scheduleSaveState();
-            closeFeatureModal();
-            showToast(`Stol ${GAME_STATE.activeTable} ga o'tdingiz`);
+            return window.LentaModule.enter(Number(num));
         }
 
 ;/* ===== js/04-lenta/lenta.js ===== */
@@ -3783,7 +3719,7 @@ if (typeof window !== "undefined") {
   function isAdminUser() {
     const gs = getGameState();
     const me = getCurrentUser();
-    return Boolean(gs.isAdmin || window.IS_ADMIN || me.pid === 1);
+    return window.ShishaOnline?.serverAdmin?.()===true && gs.isAdmin===true;
   }
 
   function esc(str) {
@@ -3885,8 +3821,8 @@ if (typeof window !== "undefined") {
 
     const fm = document.getElementById("feature-modal");
     if (fm) fm.classList.add("hidden");
-    const pm = document.getElementById("profile-modal");
-    if (pm) pm.classList.add("hidden");
+    window.closeProfileModal?.();
+
 
     if (typeof window.renderTopNav === "function") try { window.renderTopNav(); } catch (_) {}
     if (typeof window.applyGlobalConfigUI === "function") try { window.applyGlobalConfigUI(); } catch (_) {}
@@ -3965,37 +3901,18 @@ if (typeof window !== "undefined") {
             const bodyEl = document.getElementById("feature-modal-body");
             if (!modal || !titleEl || !bodyEl) return;
 
+            window.LentaModule?.stopRefresh?.();
+            window.SHISHA_BON_UI?.leave();
             if (id === "hearts") {
                 titleEl.textContent = "🎁 Bon va Paketlar";
-                const pkgs = await DataService.fetchPackages();
-                renderBonSectionInto(bodyEl, pkgs);
+                renderBonSectionInto(bodyEl, PACKAGES);
             } else if (id === "season") {
                 titleEl.textContent = "📅 Sezon (30 kun)";
                 renderSeasonModalBody(bodyEl);
-            } else if (id === "baraban") {
-                titleEl.textContent = "🎡 Baraban";
-                const ex = GAME_CONFIG.spinExchange;
-                bodyEl.innerHTML = `
-                    <div class="flex flex-col items-center gap-3">
-                        <div class="w-full p-2 rounded-xl bg-white/5 border border-white/15 flex items-center justify-between text-[11px]">
-                            <span class="font-bold text-slate-200">Chiptalar: <strong id="baraban-spins-count" class="text-amber-300 text-sm">${GAME_STATE.currentUser.barabanSpins}</strong></span>
-                            <button type="button" data-action="exchange-spins" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold active:scale-95 transition">${ex.heartsCost} ♥️ → ${ex.spinsPerPack}</button>
-                        </div>
-                        <div class="relative w-[240px] h-[240px] flex items-center justify-center">
-                            <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[18px] border-t-amber-300 drop-shadow"></div>
-                            <svg id="baraban-wheel" viewBox="0 0 260 260" class="w-[240px] h-[240px] rounded-full border-4 border-amber-300/80 shadow-xl" style="transition: transform 4s cubic-bezier(0.12, 0.8, 0.14, 1); transform: rotate(${GAME_STATE.barabanRotation}deg);">
-                                ${buildBarabanSvgSlices()}
-                                <circle cx="130" cy="130" r="24" fill="#0f172a" stroke="#fbbf24" stroke-width="3"></circle>
-                                <text x="130" y="135" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="800">🎡</text>
-                            </svg>
-                        </div>
-                        <button type="button" id="baraban-spin-btn" data-action="spin-baraban" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-pink-500 to-purple-600 text-white font-extrabold text-sm shadow-lg active:scale-95 transition">Aylantirish (1 chipta)</button>
-                        <div id="baraban-result" class="hidden w-full text-center p-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-100 text-xs font-extrabold"></div>
-                    </div>
-                `;
+
             } else if (id === "rating") {
                 titleEl.textContent = "🏆 Reyting";
-                renderRatingModalBody(bodyEl);
+                window.renderRatingModalBody(bodyEl);
             } else if (id === "menu") {
                 titleEl.textContent = "☰ Yangiliklar & H/K";
                 bodyEl.innerHTML = `
@@ -4029,7 +3946,7 @@ if (typeof window !== "undefined") {
                 `;
             } else if (id === "admin") {
                 titleEl.textContent = "🛡 ID 1 Admin Panel";
-                renderAdminPanel(bodyEl);
+                return window.openAdminMenu();
             } else if (id === "lenta") {
                 titleEl.textContent = "👥 Lenta & Stollar";
                 renderLentaModalBody(bodyEl);
@@ -4073,9 +3990,10 @@ if (typeof window !== "undefined") {
             if (set.has(d)) { showToast(`${d}-kun sovg'asi olingan`); return; }
             const list = type === "free" ? SEASON_FREE : SEASON_PAID;
             const item = list.find(x => Number(x.day) === d);
+            if (!item || !["hearts","gift"].includes(item.type)) return;
             const amt = Math.max(1, Number(item && item.amount) || d * 2);
-            if (item && item.type === "spins") GAME_STATE.currentUser.barabanSpins += amt;
-            else if (item && item.type === "gift") {
+
+            if (item && item.type === "gift") {
                 GAME_STATE.currentUser.gifts += amt;
                 GAME_STATE.currentUser.inventory[item.label] = (Number(GAME_STATE.currentUser.inventory[item.label]) || 0) + amt;
             } else {
@@ -4087,1903 +4005,6 @@ if (typeof window !== "undefined") {
             showToast(`✅ ${d}-kun mukofoti: ${item ? item.label : amt}`);
             renderSeasonModalBody(document.getElementById("feature-modal-body"));
         }
-
-;/* ===== js/08-baraban/baraban.js ===== */
-"use strict";
-// === Omad g'ildiragi (Baraban) v2 — shisha-game / JmSpinGameBot ===
-// Admin boshqaruvi (sovg'alar, bo'limlar, narx, jackpot ehtimolligi),
-// qotmaydigan uzluksiz aylantirish, har yutuq yonishi, jackpot effekti
-// va pastda doimiy turuvchi G'olib profili kartasi.
-(function () {
-  const BARABAN_STORAGE_KEY = "shisha_baraban_state_v1";
-  const DEFAULT_EXCHANGE = {
-    priceBon: 100,       // 1 paket narxi (Bon / yurak)
-    spinsPerPack: 1,     // 1 paketda nechta chipta
-    spinTicketCost: 1    // 1 aylantirish necha chipta
-  };
-  const DEFAULT_MIN_SPINS_JACKPOT = 25;
-  const MAX_PRIZES = 32;
-  const MIN_PRIZES = 2;
-
-  const ICONS = {
-    help: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-    gear: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-    close: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
-    plus: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
-    ticket: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>',
-    crown: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>',
-    trash: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>',
-    edit: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-    copy: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>'
-  };
-
-  // --- Standart 14 bo'limli baraban (1000 Bon juda kam tushadi: og'irlik 0.5 / 109.5 ≈ 0.46%) ---
-  const BUILTIN_DEFAULT_PRIZES = [
-    { id: "p_jp",   label: "1000 Bon",  short: "1000", icon: "❤️", type: "bon",   value: 1000, weight: 0.5, color: "#f59e0b", isJackpot: true },
-    { id: "p_sp1a", label: "+1 chipta", short: "+1",   icon: "🎲", type: "spins", value: 1,    weight: 10,  color: "#0ea5e9", isJackpot: false },
-    { id: "p_b3a",  label: "3 Bon",     short: "3",    icon: "❤️", type: "bon",   value: 3,    weight: 17,  color: "#0f766e", isJackpot: false },
-    { id: "p_b5a",  label: "5 Bon",     short: "5",    icon: "🪙", type: "bon",   value: 5,    weight: 15,  color: "#10b981", isJackpot: false },
-    { id: "p_ks3",  label: "3 O'pish",  short: "3",    icon: "💋", type: "kiss",  value: 3,    weight: 8,   color: "#0d9488", isJackpot: false },
-    { id: "p_b25a", label: "25 Bon",    short: "25",   icon: "❤️", type: "bon",   value: 25,   weight: 7,   color: "#059669", isJackpot: false },
-    { id: "p_b10",  label: "10 Bon",    short: "10",   icon: "🪙", type: "bon",   value: 10,   weight: 13,  color: "#14b8a6", isJackpot: false },
-    { id: "p_x2",   label: "x2 Bonus",  short: "x2",   icon: "⭐", type: "x2",    value: 2,    weight: 4,   color: "#8b5cf6", isJackpot: false },
-    { id: "p_sp1b", label: "+1 chipta", short: "+1",   icon: "🎲", type: "spins", value: 1,    weight: 9,   color: "#0284c7", isJackpot: false },
-    { id: "p_b100", label: "100 Bon",   short: "100",  icon: "🔥", type: "bon",   value: 100,  weight: 2,   color: "#ec4899", isJackpot: false },
-    { id: "p_sp3",  label: "+3 chipta", short: "+3",   icon: "🎁", type: "spins", value: 3,    weight: 3,   color: "#6366f1", isJackpot: false },
-    { id: "p_b25b", label: "25 Bon",    short: "25",   icon: "🪙", type: "bon",   value: 25,   weight: 6,   color: "#0f766e", isJackpot: false },
-    { id: "p_em3",  label: "3 Stiker",  short: "3",    icon: "😊", type: "emoji", value: 3,    weight: 5,   color: "#0d9488", isJackpot: false },
-    { id: "p_b5b",  label: "5 Bon",     short: "5",    icon: "❤️", type: "bon",   value: 5,    weight: 10,  color: "#10b981", isJackpot: false }
-  ];
-
-  // --- Ichki holat ---
-  let stateCache = null;
-  let currentContainer = null;
-  let activeDrawer = null;     // null | "buy" | "help" | "admin"
-  let adminTab = "prizes";     // "prizes" | "settings"
-  let editingPrizeId = null;   // null | "NEW" | prizeId
-  let activeSpinToken = 0;     // Anti-freeze va double-finish himoyasi
-  let finishTimerId = null;
-  let lastWinSliceIndex = -1;
-  let confettiRafId = null;
-
-  function cloneSafe(obj) {
-    return JSON.parse(JSON.stringify(obj));
-  }
-
-  function safeEscape(str) {
-    if (typeof window.escapeHtml === "function") return window.escapeHtml(String(str ?? ""));
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  function safeColor(color, fallback) {
-    const fb = fallback || "#10b981";
-    if (typeof window.safeHexColor === "function") {
-      try { return window.safeHexColor(color, fb); } catch (_) {}
-    }
-    const s = String(color || "").trim();
-    if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(s)) return s;
-    return fb;
-  }
-
-  function safeImgUrl(val) {
-    if (typeof val !== "string") return "";
-    const s = val.trim();
-    if (!s) return "";
-    if (/^(https?:\/\/|data:image\/[a-zA-Z0-9+.-]+;base64,|\/|\.\/|\.\.\/)/i.test(s)) return s;
-    if (/\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(s) && !/[\s<>"'`]/.test(s)) return s;
-    return "";
-  }
-
-  function toast(msg, type) {
-    if (typeof window.showToast === "function") {
-      try { window.showToast(msg, type); return; } catch (_) {}
-    }
-    const host = (currentContainer && currentContainer.querySelector("#brbToastHost")) || document.getElementById("brbToastHost");
-    if (!host) return;
-    const el = document.createElement("div");
-    el.className = "brb-toast " + (type ? "brb-toast--" + type : "");
-    el.textContent = msg;
-    host.innerHTML = "";
-    host.appendChild(el);
-    clearTimeout(host._t);
-    host._t = setTimeout(() => el.remove(), 2900);
-  }
-
-  function genId() {
-    return "p_" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
-  }
-
-  function inferPrizeMeta(raw, idx) {
-    const o = raw && typeof raw === "object" ? raw : {};
-    const label = String(o.label || o.name || o.title || "Sovg'a").trim();
-    const numMatch = label.match(/(\d+)/);
-    const val = Number.isFinite(Number(o.value ?? o.amount)) && Number(o.value ?? o.amount) > 0
-      ? Math.floor(Number(o.value ?? o.amount))
-      : (numMatch ? Math.floor(Number(numMatch[1])) : 1);
-
-    let type = String(o.type || "").toLowerCase().trim();
-    if (!["bon", "spins", "kiss", "emoji", "x2", "gift", "custom"].includes(type)) {
-      if (/chipta|spin|imkon/i.test(label)) type = "spins";
-      else if (/x2|ikkibarobar|double/i.test(label)) type = "x2";
-      else if (/o['`’]?pish|kiss|lab/i.test(label)) type = "kiss";
-      else if (/stiker|emoji/i.test(label)) type = "emoji";
-      else if (/bon|yurak|heart|coin|tanga/i.test(label) || /^\d+$/.test(label)) type = "bon";
-      else type = "custom";
-    }
-
-    const icon = String(o.icon || o.emoji || (
-      type === "bon" ? (val >= 1000 ? "❤️" : val >= 100 ? "🔥" : "🪙") :
-      type === "spins" ? "🎲" :
-      type === "kiss" ? "💋" :
-      type === "x2" ? "⭐" :
-      type === "emoji" ? "😊" : "🎁"
-    )).trim();
-
-    const isJackpot = Boolean(o.isJackpot) || (type === "bon" && val >= 1000 && o.isJackpot !== false);
-    const weight = Number(o.weight);
-    const safeWeight = Number.isFinite(weight) && weight > 0
-      ? weight
-      : (isJackpot ? 0.5 : (type === "bon" && val >= 100 ? 2 : 10));
-    const shortTxt = String(o.short || (
-      type === "x2" ? "x2" :
-      type === "spins" ? `+${val}` :
-      numMatch ? numMatch[1] : label.slice(0, 6)
-    )).trim().slice(0, 8);
-
-    const defaultPalette = ["#0f766e", "#10b981", "#059669", "#14b8a6", "#0d9488"];
-    return {
-      id: String(o.id || `p_${idx ?? 0}_${genId()}`),
-      label: label.slice(0, 28),
-      short: shortTxt,
-      icon,
-      type,
-      value: val,
-      weight: Math.max(0.1, Math.min(1000, Math.round(safeWeight * 100) / 100)),
-      color: safeColor(o.color, isJackpot ? "#f59e0b" : defaultPalette[(idx ?? 0) % defaultPalette.length]),
-      isJackpot
-    };
-  }
-
-  function getExternalGameState() {
-    if (!window.GAME_STATE) {
-      window.GAME_STATE = {
-        activeTable: 1,
-        bon: 500,
-        isBarabanSpinning: false,
-        barabanRotation: 0,
-        currentUser: { id: 1, name: "Admin", emoji: "😎", gender: "male", barabanSpins: 5, bon: 500 }
-      };
-    }
-    const gs = window.GAME_STATE;
-    if (!gs.currentUser && gs.user) gs.currentUser = gs.user;
-    if (!gs.currentUser) {
-      gs.currentUser = { id: 1, name: "O'yinchi", emoji: "🙂", gender: "male", barabanSpins: 0 };
-    }
-    if (!Number.isFinite(Number(gs.currentUser.barabanSpins))) gs.currentUser.barabanSpins = 0;
-    if (!Number.isFinite(Number(gs.barabanRotation))) gs.barabanRotation = 0;
-    return gs;
-  }
-
-  function getExternalDefaultConfigExchange() {
-    const gc = window.GAME_CONFIG && window.GAME_CONFIG.spinExchange ? window.GAME_CONFIG.spinExchange : {};
-    const price = Number(gc.priceBon ?? gc.heartsCost ?? gc.bonCost ?? gc.cost ?? gc.price ?? DEFAULT_EXCHANGE.priceBon);
-    const spins = Number(gc.spinsPerPack ?? gc.spins ?? DEFAULT_EXCHANGE.spinsPerPack);
-    return {
-      priceBon: Number.isFinite(price) && price > 0 ? Math.floor(price) : DEFAULT_EXCHANGE.priceBon,
-      spinsPerPack: Number.isFinite(spins) && spins > 0 ? Math.floor(spins) : DEFAULT_EXCHANGE.spinsPerPack,
-      spinTicketCost: DEFAULT_EXCHANGE.spinTicketCost
-    };
-  }
-
-  function applyConfigExchangeToGame(ex) {
-    if (!window.GAME_CONFIG) window.GAME_CONFIG = {};
-    const prev = window.GAME_CONFIG.spinExchange || {};
-    window.GAME_CONFIG.spinExchange = {
-      ...prev,
-      priceBon: ex.priceBon,
-      heartsCost: ex.priceBon,
-      bonCost: ex.priceBon,
-      cost: ex.priceBon,
-      price: ex.priceBon,
-      hearts: ex.priceBon,
-      spinsPerPack: ex.spinsPerPack,
-      spins: ex.spinsPerPack,
-      spinTicketCost: ex.spinTicketCost
-    };
-  }
-
-  function loadState(force) {
-    if (stateCache && !force) return stateCache;
-    const extDefEx = getExternalDefaultConfigExchange();
-    const fallback = {
-      prizes: cloneSafe(BUILTIN_DEFAULT_PRIZES),
-      exchange: { ...extDefEx },
-      jackpotWinner: null,
-      totalSpins: 0,
-      spinsSinceJackpot: 0,
-      minSpinsForJackpot: DEFAULT_MIN_SPINS_JACKPOT,
-      x2Pending: false,
-      history: []
-    };
-
-    try {
-      const raw = localStorage.getItem(BARABAN_STORAGE_KEY);
-      if (!raw) {
-        stateCache = fallback;
-        syncGlobalPrizes(stateCache.prizes);
-        applyConfigExchangeToGame(stateCache.exchange);
-        return stateCache;
-      }
-      const parsed = JSON.parse(raw);
-      const prizesArr = Array.isArray(parsed.prizes) && parsed.prizes.length >= MIN_PRIZES
-        ? parsed.prizes.slice(0, MAX_PRIZES).map((p, i) => inferPrizeMeta(p, i))
-        : cloneSafe(BUILTIN_DEFAULT_PRIZES);
-
-      const exRaw = parsed.exchange && typeof parsed.exchange === "object" ? parsed.exchange : {};
-      const exchange = {
-        priceBon: Number(exRaw.priceBon) > 0 ? Math.floor(Number(exRaw.priceBon)) : extDefEx.priceBon,
-        spinsPerPack: Number(exRaw.spinsPerPack) > 0 ? Math.floor(Number(exRaw.spinsPerPack)) : extDefEx.spinsPerPack,
-        spinTicketCost: Number(exRaw.spinTicketCost) > 0 ? Math.floor(Number(exRaw.spinTicketCost)) : 1
-      };
-
-      stateCache = {
-        prizes: prizesArr,
-        exchange,
-        jackpotWinner: parsed.jackpotWinner && typeof parsed.jackpotWinner === "object" ? parsed.jackpotWinner : null,
-        totalSpins: Math.max(0, Math.floor(Number(parsed.totalSpins) || 0)),
-        spinsSinceJackpot: Math.max(0, Math.floor(Number(parsed.spinsSinceJackpot) || 0)),
-        minSpinsForJackpot: Number.isFinite(Number(parsed.minSpinsForJackpot))
-          ? Math.max(0, Math.floor(Number(parsed.minSpinsForJackpot)))
-          : DEFAULT_MIN_SPINS_JACKPOT,
-        x2Pending: Boolean(parsed.x2Pending),
-        history: Array.isArray(parsed.history) ? parsed.history.slice(0, 12) : []
-      };
-    } catch (_) {
-      stateCache = fallback;
-    }
-
-    syncGlobalPrizes(stateCache.prizes);
-    applyConfigExchangeToGame(stateCache.exchange);
-    return stateCache;
-  }
-
-  function saveState(st) {
-    stateCache = st;
-    syncGlobalPrizes(st.prizes);
-    applyConfigExchangeToGame(st.exchange);
-    try {
-      localStorage.setItem(BARABAN_STORAGE_KEY, JSON.stringify(st));
-    } catch (_) {}
-  }
-
-  function syncGlobalPrizes(list) {
-    try { window.barabanPrizes = list; } catch (_) {}
-    try {
-      if (typeof barabanPrizes !== "undefined" && Array.isArray(barabanPrizes)) {
-        barabanPrizes.length = 0;
-        for (const item of list) barabanPrizes.push(item);
-      }
-    } catch (_) {}
-  }
-
-  // --- Foydalanuvchi, balans, admin va ramka yordamchilari ---
-  function getTelegramUser() {
-    try {
-      return window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
-        ? window.Telegram.WebApp.initDataUnsafe.user || null
-        : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function resolveFramePreset(rawKey) {
-    if (!rawKey) return "";
-    const k = String(rawKey).toLowerCase();
-    if (/gold|oltin|royal|crown|king|vip|premium/.test(k)) return "gold";
-    if (/rainbow|kamalak|rgb|holo/.test(k)) return "rainbow";
-    if (/fire|olov|flame|lava|red|qizil/.test(k)) return "fire";
-    if (/ice|muz|diamond|cyan|aqua|blue/.test(k)) return "ice";
-    if (/neon|cyber|violet|purple|binafsha/.test(k)) return "neon";
-    if (/rose|pink|pushti|heart|yurak|sakura/.test(k)) return "rose";
-    if (/emerald|green|yashil|mint/.test(k)) return "emerald";
-    return "";
-  }
-
-  function getCurrentUserSnapshot() {
-    const gs = getExternalGameState();
-    const u = gs.currentUser || gs.user || {};
-    const tg = getTelegramUser();
-    const id = u.id ?? u.userId ?? (tg && tg.id) ?? 1;
-    const name = String(u.name || u.nick || u.username || (tg && [tg.first_name, tg.last_name].filter(Boolean).join(" ")) || "O'yinchi").trim();
-    const photoCandidates = [u.photoUrl, u.photo_url, u.avatarUrl, u.avatar_url, u.avatar, u.photo, u.img, tg && tg.photo_url];
-    let photoUrl = "";
-    for (const c of photoCandidates) {
-      const valid = safeImgUrl(c);
-      if (valid) { photoUrl = valid; break; }
-    }
-    const emojiRaw = (typeof u.emoji === "string" && u.emoji.trim()) ? u.emoji.trim() :
-      ((typeof u.avatar === "string" && !safeImgUrl(u.avatar) && u.avatar.trim().length <= 8) ? u.avatar.trim() : "🙂");
-    const rawFrame = u.avatarFrame || u.avatar_frame || u.frame || u.ramka || "";
-    const frameUrl = safeImgUrl(u.frameUrl || u.frame_url || (typeof rawFrame === "string" ? rawFrame : "") || (rawFrame && rawFrame.url) || "");
-    const frameKey = frameUrl ? "" : String((rawFrame && typeof rawFrame === "object") ? (rawFrame.id || rawFrame.key || rawFrame.name || "") : rawFrame).toLowerCase();
-    const nickFrameKey = String(u.nickFrame || u.nick_frame || u.nameFrame || frameKey || "").toLowerCase();
-
-    return {
-      id,
-      name,
-      emoji: emojiRaw,
-      photoUrl,
-      frameKey,
-      frameUrl,
-      nickFrameKey,
-      role: u.role || (Number(id) === 1 ? "admin" : "user")
-    };
-  }
-
-  function isAdminUser() {
-    const u = getCurrentUserSnapshot();
-    return Number(u.id) === 1 || u.role === "admin" || Boolean(window.IS_ADMIN);
-  }
-
-  function getBalance() {
-    const gs = getExternalGameState();
-    const u = gs.currentUser || {};
-    if (typeof u.bon === "number") return u.bon;
-    if (typeof u.hearts === "number") return u.hearts;
-    if (typeof gs.bon === "number") return gs.bon;
-    if (typeof gs.hearts === "number") return gs.hearts;
-    return 0;
-  }
-
-  function setBalance(nextVal) {
-    const gs = getExternalGameState();
-    const val = Math.max(0, Math.floor(Number(nextVal) || 0));
-    if (gs.currentUser) {
-      if (typeof gs.currentUser.bon === "number" || typeof gs.currentUser.hearts !== "number") {
-        gs.currentUser.bon = val;
-      }
-      if (typeof gs.currentUser.hearts === "number") {
-        gs.currentUser.hearts = val;
-      }
-    }
-    if (typeof gs.bon === "number") gs.bon = val;
-    if (typeof gs.hearts === "number") gs.hearts = val;
-    callSyncBalance();
-  }
-
-  function getSpins() {
-    const gs = getExternalGameState();
-    return Math.max(0, Math.floor(Number(gs.currentUser && gs.currentUser.barabanSpins) || 0));
-  }
-
-  function setSpins(nextVal) {
-    const gs = getExternalGameState();
-    const val = Math.max(0, Math.floor(Number(nextVal) || 0));
-    if (gs.currentUser) gs.currentUser.barabanSpins = val;
-    callSyncBalance();
-  }
-
-  function callSyncBalance() {
-    if (typeof window.syncBalanceUI === "function") {
-      try { window.syncBalanceUI(); } catch (_) {}
-    }
-    if (typeof window.updateBonDisplay === "function") {
-      try { window.updateBonDisplay(getBalance()); } catch (_) {}
-    }
-    const spinsEl = document.getElementById("baraban-spins-count");
-    if (spinsEl) spinsEl.textContent = String(getSpins());
-    const bonEl = document.getElementById("brbBonCount");
-    if (bonEl) bonEl.textContent = getBalance().toLocaleString();
-  }
-
-  function withTimeout(promise, ms) {
-    return new Promise((resolve) => {
-      let settled = false;
-      const t = setTimeout(() => { if (!settled) { settled = true; resolve({ timedOut: true }); } }, ms);
-      Promise.resolve(promise).then(
-        (res) => { if (!settled) { settled = true; clearTimeout(t); resolve({ ok: true, res }); } },
-        (err) => { if (!settled) { settled = true; clearTimeout(t); resolve({ ok: false, err }); } }
-      );
-    });
-  }
-
-  // --- Weighted Random (1000 Bon osonlikcha tushmaydi!) ---
-  function getEffectiveWeights(state) {
-    const list = state.prizes;
-    const jpLocked = state.minSpinsForJackpot > 0 && state.spinsSinceJackpot < state.minSpinsForJackpot;
-    return list.map((p) => {
-      if (p.isJackpot && jpLocked) return 0;
-      const w = Number(p.weight);
-      return Number.isFinite(w) && w > 0 ? w : 1;
-    });
-  }
-
-  function getChancePercentMap(list) {
-    const total = list.reduce((sum, p) => sum + (Number(p.weight) > 0 ? Number(p.weight) : 0), 0);
-    if (total <= 0) return list.map(() => 0);
-    return list.map((p) => ((Number(p.weight) > 0 ? Number(p.weight) : 0) / total) * 100);
-  }
-
-  function pickWeightedIndex(state) {
-    const weights = getEffectiveWeights(state);
-    const total = weights.reduce((a, b) => a + b, 0);
-    if (total <= 0) {
-      return Math.floor(Math.random() * state.prizes.length);
-    }
-    let roll = Math.random() * total;
-    for (let i = 0; i < weights.length; i++) {
-      if (weights[i] <= 0) continue;
-      roll -= weights[i];
-      if (roll <= 0) return i;
-    }
-    for (let i = weights.length - 1; i >= 0; i--) {
-      if (weights[i] > 0) return i;
-    }
-    return 0;
-  }
-
-  // --- SVG Wheel Generator (yangi 300x300 ham, eski 260x260 DOM ham mos!) ---
-  function buildBarabanSvgSlices(customList, highlightIdx, forceNewGeom) {
-    const st = loadState();
-    const list = Array.isArray(customList) && customList.length >= 2 ? customList : st.prizes;
-    const n = list.length;
-    const angle = 360 / n;
-    const isNew = Boolean(forceNewGeom || document.querySelector(".brb-stage"));
-    const cx = isNew ? 150 : 130;
-    const cy = isNew ? 150 : 130;
-    const r = isNew ? 140 : 124;
-    const icoSize = n >= 18 ? 14 : (n >= 14 ? 17 : 20);
-    const txtSize = n >= 20 ? 9 : (n >= 15 ? 10.5 : (n >= 12 ? 12 : 13.5));
-
-    return list.map((p, i) => {
-      const startA = ((i * angle - 90) * Math.PI) / 180;
-      const endA = (((i + 1) * angle - 90) * Math.PI) / 180;
-      const x1 = cx + r * Math.cos(startA), y1 = cy + r * Math.sin(startA);
-      const x2 = cx + r * Math.cos(endA), y2 = cy + r * Math.sin(endA);
-      const largeArc = angle > 180 ? 1 : 0;
-      const mid = i * angle + angle / 2;
-      const fillCol = safeColor(p.color, p.isJackpot ? "#f59e0b" : "#10b981");
-      const shortTxt = safeEscape(String(p.short || p.label || "").slice(0, 8));
-      const ico = safeEscape(String(p.icon || "🎁"));
-      const textRot = mid >= 180 ? 90 : -90;
-      const isWin = i === highlightIdx;
-      const isJp = Boolean(p.isJackpot);
-
-      if (!isNew) {
-        return `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${fillCol}" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"></path>
-          <g transform="rotate(${mid.toFixed(2)} ${cx} ${cy})"><text x="${cx}" y="38" text-anchor="middle" fill="#fff" font-size="${n > 12 ? "9.5" : "11"}" font-weight="800" transform="rotate(-90 ${cx} 38)">${safeEscape(String(p.label || "").slice(0, 12))}</text></g>`;
-      }
-
-      return `<g class="brb-slice ${isJp ? "is-jackpot" : ""} ${isWin ? "is-win-glow" : ""}" id="brb-slice-${i}" data-slice-idx="${i}">
-        <path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
-              fill="${isJp ? "url(#brbJpGrad)" : fillCol}"
-              stroke="rgba(255,255,255,0.42)" stroke-width="${isJp ? 1.8 : 1.15}"></path>
-        <g transform="rotate(${mid.toFixed(2)} ${cx} ${cy})">
-          <text x="${cx}" y="38" text-anchor="middle" dominant-baseline="central" font-size="${icoSize}" style="pointer-events:none;">${ico}</text>
-          <text x="${cx}" y="76" text-anchor="middle" dominant-baseline="central"
-                fill="${isJp ? "#fff7ed" : "#ffffff"}" font-size="${txtSize}" font-weight="900"
-                transform="rotate(${textRot} ${cx} 76)"
-                style="pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,0.45);stroke-width:2.5px;">${shortTxt}</text>
-        </g>
-      </g>`;
-    }).join("");
-  }
-
-  function buildRimLightsHtml() {
-    const dots = [];
-    const total = 16;
-    const cx = 150, cy = 150, r = 146;
-    for (let i = 0; i < total; i++) {
-      const a = ((i * (360 / total)) * Math.PI) / 180;
-      const x = cx + r * Math.cos(a);
-      const y = cy + r * Math.sin(a);
-      dots.push(`<circle class="brb-led ${i % 2 === 0 ? "is-a" : "is-b"}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4"></circle>`);
-    }
-    return dots.join("");
-  }
-
-  // --- Yutuqni hisoblash va berish (double-grant himoyasi bilan!) ---
-  async function grantPrizeToPlayer(rawPrize, state) {
-    const me = getCurrentUserSnapshot();
-    const gs = getExternalGameState();
-    const multiplier = (state.x2Pending && rawPrize.type !== "x2" && !rawPrize.isJackpot) ? 2 : 1;
-    if (multiplier === 2) state.x2Pending = false;
-
-    const prize = {
-      ...rawPrize,
-      awardedValue: rawPrize.type === "x2" ? 2 : Math.floor((Number(rawPrize.value) || 1) * multiplier),
-      multiplier
-    };
-    const displayLabel = multiplier === 2
-      ? `${prize.awardedValue} ${prize.type === "bon" ? "Bon" : prize.type === "spins" ? "chipta" : prize.label} (x2!)`
-      : prize.label;
-
-    const beforeBon = getBalance();
-    const beforeSpins = getSpins();
-    let handledByDataService = false;
-
-    if (window.DataService && typeof window.DataService.logSpinPrize === "function") {
-      const res = await withTimeout(
-        window.DataService.logSpinPrize({ ...prize, value: prize.awardedValue, amount: prize.awardedValue, label: displayLabel }),
-        2400
-      );
-      if (res.ok && !res.timedOut) {
-        const afterBon = getBalance();
-        const afterSpins = getSpins();
-        if (afterBon !== beforeBon || afterSpins !== beforeSpins) {
-          handledByDataService = true;
-        }
-      }
-    }
-
-    if (!handledByDataService) {
-      if (prize.type === "bon") {
-        setBalance(beforeBon + prize.awardedValue);
-      } else if (prize.type === "spins") {
-        setSpins(beforeSpins + prize.awardedValue);
-      } else if (prize.type === "x2") {
-        state.x2Pending = true;
-      } else if (prize.type === "kiss") {
-        const u = gs.currentUser;
-        if (u) u.kisses = (Number(u.kisses) || 0) + prize.awardedValue;
-      } else if (prize.type === "emoji") {
-        const u = gs.currentUser;
-        if (u) u.emojiGifts = (Number(u.emojiGifts) || 0) + prize.awardedValue;
-      }
-    } else if (prize.type === "x2") {
-      state.x2Pending = true;
-    }
-
-    state.totalSpins += 1;
-    if (prize.isJackpot) {
-      state.spinsSinceJackpot = 0;
-      const winnerObj = {
-        ...me,
-        prizeLabel: displayLabel,
-        value: prize.awardedValue,
-        wonAt: Date.now()
-      };
-      state.jackpotWinner = winnerObj;
-      try {
-        window.dispatchEvent(new CustomEvent("shisha:jackpotWon", { detail: winnerObj }));
-      } catch (_) {}
-      if (typeof window.onBarabanJackpot === "function") {
-        try { window.onBarabanJackpot(winnerObj); } catch (_) {}
-      }
-      if (window.socket && typeof window.socket.emit === "function") {
-        try { window.socket.emit("baraban:jackpot", winnerObj); } catch (_) {}
-      }
-    } else {
-      state.spinsSinceJackpot += 1;
-    }
-
-    state.history.unshift({
-      label: displayLabel,
-      icon: prize.icon,
-      type: prize.type,
-      isJackpot: Boolean(prize.isJackpot),
-      at: Date.now()
-    });
-    if (state.history.length > 10) state.history = state.history.slice(0, 10);
-    saveState(state);
-
-    try {
-      window.dispatchEvent(new CustomEvent("shisha:barabanPrize", { detail: { prize, displayLabel, user: me } }));
-    } catch (_) {}
-
-    callSyncBalance();
-    return { prize, displayLabel, isJackpot: Boolean(prize.isJackpot), winner: prize.isJackpot ? state.jackpotWinner : null };
-  }
-
-  // --- Chipta sotib olish (Admin belgilagan narxda!) ---
-  async function exchangeForSpins(packCount) {
-    const packs = Math.max(1, Math.floor(Number(packCount) || 1));
-    const st = loadState();
-    const totalCost = st.exchange.priceBon * packs;
-    const totalSpins = st.exchange.spinsPerPack * packs;
-
-    const beforeBon = getBalance();
-    const beforeSpins = getSpins();
-
-    if (beforeBon < totalCost) {
-      toast(`Bon yetarli emas! Kerak: ${totalCost.toLocaleString()} Bon.`, "error");
-      return { ok: false, error: "Bon yetarli emas" };
-    }
-
-    let handled = false;
-    if (window.DataService && typeof window.DataService.exchangeHeartsForSpins === "function" && packs === 1) {
-      const r = await withTimeout(
-        window.DataService.exchangeHeartsForSpins(getExternalGameState().currentUser, { cost: totalCost, spins: totalSpins, packs }),
-        2400
-      );
-      if (r.ok && !r.timedOut && r.res && r.res.ok) {
-        const afterBon = getBalance();
-        const afterSpins = getSpins();
-        if (afterBon !== beforeBon || afterSpins !== beforeSpins) {
-          handled = true;
-        }
-      }
-    }
-
-    if (!handled) {
-      setBalance(beforeBon - totalCost);
-      setSpins(beforeSpins + totalSpins);
-    }
-
-    callSyncBalance();
-    try {
-      window.dispatchEvent(new CustomEvent("shisha:ticketsBought", { detail: { packs, cost: totalCost, spins: totalSpins } }));
-    } catch (_) {}
-    if (typeof window.onBarabanTicketPurchase === "function") {
-      try { window.onBarabanTicketPurchase({ packs, cost: totalCost, spins: totalSpins }); } catch (_) {}
-    }
-
-    toast(`+${totalSpins} chipta qo'shildi! (-${totalCost.toLocaleString()} Bon)`);
-    if (currentContainer && document.body.contains(currentContainer)) {
-      refreshDynamicParts(currentContainer);
-    }
-    return { ok: true, spins: getSpins(), added: totalSpins, cost: totalCost };
-  }
-
-  // --- Asosiy Aylantirish (qotmaydigan, cheksiz ketma-ket ishlaydi!) ---
-  function spinBaraban() {
-    const gs = getExternalGameState();
-    const st = loadState();
-    if (gs.isBarabanSpinning) return;
-
-    const needTickets = Math.max(1, Number(st.exchange.spinTicketCost) || 1);
-    if (getSpins() < needTickets) {
-      toast(`Chipta yetarli emas (${needTickets} ta kerak)!`, "warn");
-      if (currentContainer && document.body.contains(currentContainer)) {
-        activeDrawer = "buy";
-        updateDrawerArea(currentContainer);
-      }
-      return;
-    }
-
-    const wheel = document.getElementById("baraban-wheel");
-    const btn = document.getElementById("baraban-spin-btn");
-    const resultEl = document.getElementById("baraban-result");
-    const stageEl = document.querySelector(".brb-stage");
-    const pointerEl = document.querySelector(".brb-pointer");
-    if (!wheel || !btn) return;
-
-    const list = st.prizes;
-    if (list.length < MIN_PRIZES) return;
-
-    if (lastWinSliceIndex >= 0) {
-      const prevWin = document.getElementById(`brb-slice-${lastWinSliceIndex}`);
-      if (prevWin) prevWin.classList.remove("is-win-glow");
-      lastWinSliceIndex = -1;
-    }
-
-    gs.isBarabanSpinning = true;
-    const myToken = ++activeSpinToken;
-    setSpins(getSpins() - needTickets);
-    btn.disabled = true;
-    btn.classList.add("is-spinning");
-    btn.textContent = "Aylanmoqda...";
-    if (resultEl) {
-      resultEl.classList.remove("is-visible", "is-jackpot-res");
-      resultEl.classList.add("hidden");
-    }
-
-    const idx = pickWeightedIndex(st);
-    const sector = 360 / list.length;
-    const isLeftPointer = stageEl && stageEl.getAttribute("data-pointer") === "left";
-    const pointerAngle = isLeftPointer ? 270 : 0; // Left 9 o'clock = 270° | Legacy Top = 0°
-    const mid = idx * sector + sector / 2;
-    const jitter = (Math.random() - 0.5) * (sector * 0.45);
-    const targetMod = (pointerAngle - (mid + jitter) + 720) % 360;
-    const curMod = ((gs.barabanRotation % 360) + 360) % 360;
-    const delta = (targetMod - curMod + 360) % 360;
-
-    gs.barabanRotation += 360 * 5 + delta;
-    wheel.classList.add("is-spinning");
-    wheel.style.transform = `translate3d(0,0,0) rotate(${gs.barabanRotation.toFixed(2)}deg)`;
-
-    let finalized = false;
-    async function finalizeSpin() {
-      if (finalized || myToken !== activeSpinToken) return;
-      finalized = true;
-      clearTimeout(finishTimerId);
-      finishTimerId = null;
-      wheel.removeEventListener("transitionend", onEnd);
-      wheel.classList.remove("is-spinning");
-
-      if (pointerEl) {
-        pointerEl.classList.remove("is-hit");
-        void pointerEl.offsetWidth;
-        pointerEl.classList.add("is-hit");
-      }
-
-      lastWinSliceIndex = idx;
-      const winSlice = document.getElementById(`brb-slice-${idx}`);
-      if (winSlice) winSlice.classList.add("is-win-glow");
-
-      let granted;
-      try {
-        granted = await grantPrizeToPlayer(list[idx], st);
-      } catch (_) {
-        granted = { prize: list[idx], displayLabel: list[idx].label, isJackpot: Boolean(list[idx].isJackpot), winner: null };
-      }
-
-      if (resultEl) {
-        resultEl.innerHTML = granted.isJackpot
-          ? `👑 KATTA YUTUQ! ${safeEscape(granted.displayLabel)}!`
-          : `✨ Siz yutdingiz: <b>${safeEscape(granted.prize.icon)} ${safeEscape(granted.displayLabel)}</b>`;
-        resultEl.classList.remove("hidden");
-        resultEl.classList.add("is-visible");
-        if (granted.isJackpot) resultEl.classList.add("is-jackpot-res");
-      }
-
-      toast(granted.isJackpot ? `👑 JACKPOT! ${granted.displayLabel}!` : `🎉 Yutuq: ${granted.displayLabel}`);
-
-      if (granted.isJackpot && granted.winner) {
-        launchJackpotCelebration(granted.winner, false);
-      }
-
-      // Darhol keyingi aylantirishga ochish (qotmaslik kafolati!)
-      gs.isBarabanSpinning = false;
-      btn.disabled = false;
-      btn.classList.remove("is-spinning");
-      btn.textContent = "Aylantirish";
-
-      if (currentContainer && document.body.contains(currentContainer)) {
-        refreshDynamicParts(currentContainer);
-        if (granted.isJackpot) {
-          const wCard = currentContainer.querySelector("#brbWinnerCard");
-          if (wCard) {
-            wCard.classList.add("is-just-won");
-            setTimeout(() => wCard.classList.remove("is-just-won"), 2200);
-          }
-        }
-      }
-    }
-
-    function onEnd(e) {
-      if (e.target === wheel && e.propertyName === "transform") {
-        finalizeSpin();
-      }
-    }
-
-    wheel.addEventListener("transitionend", onEnd);
-    finishTimerId = setTimeout(finalizeSpin, 3650);
-  }
-
-  // --- Jackpot Tabriklash Effekti (engil Canvas konfetti + overlay) ---
-  function renderAvatarBadge(user, sizeCls) {
-    const u = user || {};
-    const preset = resolveFramePreset(u.frameKey);
-    const frameCls = preset ? `brb-frame--${preset}` : "";
-    const initial = safeEscape((u.name || "?").trim().charAt(0).toUpperCase() || "?");
-    return `
-      <span class="brb-avatar brb-avatar--${sizeCls || "sm"} ${frameCls}">
-        <span class="brb-avatar-inner">
-          ${u.photoUrl
-            ? `<img class="brb-avatar-img" src="${safeEscape(u.photoUrl)}" alt="${safeEscape(u.name)}" referrerpolicy="no-referrer" />
-               <span class="brb-avatar-fb" style="display:none;">${safeEscape(u.emoji || initial)}</span>`
-            : `<span class="brb-avatar-fb">${safeEscape(u.emoji || initial)}</span>`
-          }
-        </span>
-        ${u.frameUrl ? `<img class="brb-avatar-frame-img" src="${safeEscape(u.frameUrl)}" alt="" />` : ""}
-      </span>
-    `;
-  }
-
-  function stopConfetti() {
-    if (confettiRafId) {
-      cancelAnimationFrame(confettiRafId);
-      confettiRafId = null;
-    }
-    const oldCanvas = document.getElementById("brbConfettiCanvas");
-    if (oldCanvas) oldCanvas.remove();
-  }
-
-  function startConfetti(durationMs) {
-    stopConfetti();
-    const canvas = document.createElement("canvas");
-    canvas.id = "brbConfettiCanvas";
-    canvas.className = "brb-confetti-canvas";
-    document.body.appendChild(canvas);
-
-    const ctx = canvas.getContext("2d");
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    function resize() {
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-
-    const colors = ["#fbbf24", "#f472b6", "#34d399", "#38bdf8", "#a855f7", "#fef08a", "#fb7185"];
-    const count = 72;
-    const particles = Array.from({ length: count }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: -20 - Math.random() * window.innerHeight * 0.4,
-      w: 6 + Math.random() * 6,
-      h: 4 + Math.random() * 5,
-      vx: (Math.random() - 0.5) * 4.2,
-      vy: 2.5 + Math.random() * 4.2,
-      rot: Math.random() * 360,
-      vr: (Math.random() - 0.5) * 10,
-      color: colors[Math.floor(Math.random() * colors.length)]
-    }));
-
-    const startTime = performance.now();
-    const maxTime = durationMs || 4600;
-
-    function tick(now) {
-      const elapsed = now - startTime;
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      const fade = elapsed > maxTime - 900 ? Math.max(0, (maxTime - elapsed) / 900) : 1;
-      ctx.globalAlpha = fade;
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.05;
-        p.rot += p.vr;
-        if (p.y > window.innerHeight + 30 && elapsed < maxTime - 1500) {
-          p.y = -20;
-          p.x = Math.random() * window.innerWidth;
-          p.vy = 2.5 + Math.random() * 3.5;
-        }
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.rot * Math.PI) / 180);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        ctx.restore();
-      }
-      if (elapsed < maxTime) {
-        confettiRafId = requestAnimationFrame(tick);
-      } else {
-        stopConfetti();
-      }
-    }
-    confettiRafId = requestAnimationFrame(tick);
-  }
-
-  function launchJackpotCelebration(winner, isPreview) {
-    startConfetti(4800);
-    const prev = document.getElementById("brbJackpotOverlay");
-    if (prev) prev.remove();
-
-    const overlay = document.createElement("div");
-    overlay.id = "brbJackpotOverlay";
-    overlay.className = "brb-jp-overlay";
-    overlay.innerHTML = `
-      <div class="brb-jp-card" role="dialog" aria-modal="true">
-        <div class="brb-jp-crown">👑</div>
-        <div class="brb-jp-badge">${isPreview ? "SINOV EFFEKTI" : "TABRIKLAYMIZ!"}</div>
-        <div class="brb-jp-title">KATTA YUTUQ!</div>
-        <div class="brb-jp-avatar-wrap">${renderAvatarBadge(winner, "lg")}</div>
-        <div class="brb-jp-name">${safeEscape(winner.name || "O'yinchi")}</div>
-        <div class="brb-jp-prize">❤️ ${safeEscape(winner.prizeLabel || "1000 Bon")}</div>
-        <div class="brb-jp-sub">
-          ${isPreview
-            ? "Bu sinov ko'rinishi — haqiqiy yutuqda profil pastdagi G'olib kartasiga tushadi."
-            : "Profilingiz pastdagi G'olib bo'limiga joylandi! O'yinni bemalol davom ettirishingiz mumkin."}
-        </div>
-        <button type="button" class="brb-jp-btn" id="brbJpContinueBtn">Davom etish</button>
-      </div>
-    `;
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay || e.target.id === "brbJpContinueBtn") {
-        overlay.classList.add("is-closing");
-        setTimeout(() => {
-          overlay.remove();
-          const wCard = document.getElementById("brbWinnerCard");
-          if (wCard && typeof wCard.scrollIntoView === "function") {
-            wCard.scrollIntoView({ behavior: "smooth", block: "end" });
-          }
-        }, 180);
-      }
-    });
-    document.body.appendChild(overlay);
-    requestAnimationFrame(() => overlay.classList.add("is-open"));
-  }
-
-  // --- CSS dizayn (dark glassmorphism + oltin baraban) ---
-  function injectStyles() {
-    if (document.getElementById("brbCustomStylesV2")) return;
-    const style = document.createElement("style");
-    style.id = "brbCustomStylesV2";
-    style.textContent = `
-      .brb-modal-overlay {
-        position: fixed; inset: 0; z-index: 9998;
-        background: rgba(5, 8, 17, 0.8);
-        backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-        display: flex; align-items: center; justify-content: center;
-        padding: 10px; opacity: 0; pointer-events: none;
-        transition: opacity .15s ease;
-      }
-      .brb-modal-overlay.is-open { opacity: 1; pointer-events: auto; }
-      .brb-modal-sheet {
-        width: 100%; max-width: 430px; max-height: 92vh;
-        display: flex; flex-direction: column;
-        background: linear-gradient(180deg, #121a2d 0%, #0b101d 100%);
-        border: 1px solid rgba(251, 191, 36, .24);
-        border-radius: 22px;
-        box-shadow: 0 24px 60px rgba(0,0,0,.65);
-        overflow: hidden;
-      }
-      .brb-modal-body {
-        padding: 10px 12px 12px;
-        overflow-y: auto; -webkit-overflow-scrolling: touch;
-      }
-
-      .brb-wrap {
-        display: flex; flex-direction: column; gap: 9px;
-        color: #f8fafc;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      }
-      .brb-wrap * { box-sizing: border-box; }
-
-      .brb-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-      .brb-title {
-        font-size: 16px; font-weight: 900;
-        background: linear-gradient(90deg, #fef08a, #f59e0b);
-        -webkit-background-clip: text; background-clip: text; color: transparent;
-      }
-      .brb-icon-group { display: flex; align-items: center; gap: 6px; }
-      .brb-ico-btn {
-        width: 31px; height: 31px; border-radius: 999px;
-        border: 1px solid rgba(255,255,255,.15);
-        background: rgba(255,255,255,.07);
-        color: #e2e8f0; display: inline-flex; align-items: center; justify-content: center;
-        cursor: pointer; -webkit-tap-highlight-color: transparent;
-      }
-      .brb-ico-btn.is-active { border-color: #fbbf24; color: #fde047; background: rgba(245,158,11,.18); }
-      .brb-ico-btn--admin { border-color: rgba(56,189,248,.4); color: #7dd3fc; }
-
-      .brb-stats-row {
-        display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        padding: 7px 10px; border-radius: 14px;
-        background: rgba(20, 27, 45, .86);
-        border: 1px solid rgba(255,255,255,.09);
-      }
-      .brb-chances-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #e2e8f0; }
-      .brb-chances-badge {
-        display: inline-flex; align-items: center; gap: 4px;
-        padding: 3px 4px 3px 8px; border-radius: 999px;
-        background: rgba(15, 23, 42, .92);
-        border: 1px solid rgba(52,211,153,.4);
-        color: #fff; font-weight: 900; font-size: 12.5px;
-      }
-      .brb-plus-btn {
-        width: 22px; height: 22px; border-radius: 50%; border: 0; cursor: pointer;
-        background: linear-gradient(135deg, #22c55e, #059669);
-        color: #fff; display: inline-flex; align-items: center; justify-content: center;
-      }
-      .brb-plus-btn:active { transform: scale(.9); }
-      .brb-bon-pill {
-        padding: 4px 10px; border-radius: 999px;
-        background: rgba(244, 63, 94, .14);
-        border: 1px solid rgba(251, 113, 133, .38);
-        color: #fecdd3; font-size: 12px; font-weight: 800;
-      }
-
-      .brb-drawer {
-        padding: 11px; border-radius: 15px;
-        background: rgba(10, 16, 30, .97);
-        border: 1px solid rgba(251, 191, 36, .38);
-        display: flex; flex-direction: column; gap: 8px;
-        animation: brbSlide .15s ease-out;
-      }
-      @keyframes brbSlide {
-        from { opacity: 0; transform: translateY(-5px); }
-        to   { opacity: 1; transform: translateY(0); }
-      }
-      .brb-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-      .brb-drawer-title { font-size: 12.5px; font-weight: 800; color: #fde047; }
-      .brb-note { font-size: 11px; color: #cbd5e1; line-height: 1.45; }
-      .brb-pack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-      .brb-pack-btn {
-        padding: 8px 6px; border-radius: 11px;
-        border: 1px solid rgba(52,211,153,.4);
-        background: linear-gradient(145deg, rgba(16,185,129,.2), rgba(5,150,105,.12));
-        color: #ecfdf5; text-align: center; cursor: pointer;
-        font-size: 11.5px; font-weight: 800;
-      }
-      .brb-pack-btn span { display: block; font-size: 10px; color: #fde68a; margin-top: 2px; font-weight: 700; }
-      .brb-pack-btn:active { transform: scale(.95); }
-
-      .brb-stage {
-        position: relative; width: 286px; height: 286px;
-        margin: 2px auto;
-        display: flex; align-items: center; justify-content: center;
-      }
-      .brb-wheel-glow {
-        position: absolute; inset: 8px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(251,191,36,.16) 0%, rgba(16,185,129,.12) 55%, transparent 72%);
-        pointer-events: none;
-      }
-      .brb-wheel-svg {
-        width: 282px; height: 282px; display: block; border-radius: 50%;
-        will-change: transform;
-        transform: translate3d(0,0,0) rotate(0deg);
-        transition: transform 3.35s cubic-bezier(0.12, 0.78, 0.14, 1);
-        filter: drop-shadow(0 10px 22px rgba(0,0,0,.5));
-      }
-      .brb-wheel-svg.is-spinning { filter: drop-shadow(0 12px 26px rgba(251,191,36,.28)); }
-
-      .brb-led { fill: #fef9c3; }
-      .brb-led.is-a { animation: brbLedBlink 1.1s infinite alternate; }
-      .brb-led.is-b { animation: brbLedBlink 1.1s .55s infinite alternate; }
-      @keyframes brbLedBlink {
-        from { opacity: .45; fill: #fde047; }
-        to   { opacity: 1;   fill: #ffffff; }
-      }
-
-      .brb-slice.is-win-glow path {
-        stroke: #ffffff !important; stroke-width: 3px !important;
-        filter: brightness(1.38) drop-shadow(0 0 10px #fde047);
-        animation: brbSlicePulse .65s ease-in-out infinite alternate;
-      }
-      @keyframes brbSlicePulse {
-        from { filter: brightness(1.22); }
-        to   { filter: brightness(1.62); }
-      }
-
-      .brb-hub-btn {
-        position: absolute; width: 58px; height: 58px; border-radius: 50%;
-        border: 3.5px solid #f59e0b;
-        background: radial-gradient(circle at 35% 30%, #ffffff, #e2e8f0 65%, #cbd5e1 100%);
-        box-shadow: 0 4px 16px rgba(0,0,0,.5), inset 0 2px 4px rgba(255,255,255,.9);
-        display: flex; align-items: center; justify-content: center;
-        font-size: 26px; cursor: pointer; z-index: 4;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .brb-hub-btn:active { transform: scale(.92); }
-
-      .brb-pointer {
-        position: absolute; left: -10px; top: 50%;
-        transform: translateY(-50%);
-        width: 44px; height: 42px; z-index: 6; pointer-events: none;
-        filter: drop-shadow(0 4px 8px rgba(0,0,0,.55));
-      }
-      .brb-pointer.is-hit { animation: brbPointerBounce .35s ease; }
-      @keyframes brbPointerBounce {
-        0% { transform: translateY(-50%) scale(1); }
-        45% { transform: translateY(-50%) translateX(5px) scale(1.1); }
-        100% { transform: translateY(-50%) scale(1); }
-      }
-
-      .brb-result {
-        text-align: center; padding: 7px 12px; border-radius: 12px;
-        font-size: 13px; font-weight: 800;
-        background: linear-gradient(90deg, rgba(16,185,129,.22), rgba(245,158,11,.25), rgba(16,185,129,.22));
-        border: 1px solid rgba(251,191,36,.65);
-        color: #fef9c3;
-        box-shadow: 0 0 16px rgba(251,191,36,.28);
-        animation: brbResultGlow .8s ease-in-out infinite alternate;
-      }
-      .brb-result.hidden { display: none; }
-      .brb-result.is-jackpot-res {
-        background: linear-gradient(90deg, #f59e0b, #ec4899, #f59e0b);
-        color: #fff; font-size: 14px;
-      }
-      @keyframes brbResultGlow {
-        from { box-shadow: 0 0 10px rgba(251,191,36,.22); }
-        to   { box-shadow: 0 0 22px rgba(251,191,36,.52); }
-      }
-
-      .brb-controls { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-      .brb-price-line { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #cbd5e1; }
-      .brb-x2-tag {
-        padding: 2px 7px; border-radius: 999px;
-        background: rgba(139,92,246,.3); border: 1px solid #a78bfa;
-        color: #ede9fe; font-size: 10.5px; font-weight: 800;
-      }
-      .brb-spin-btn {
-        width: 100%; max-width: 240px; padding: 11px 18px; border-radius: 14px;
-        border: 1px solid rgba(255,255,255,.32);
-        background: linear-gradient(135deg, #84cc16 0%, #10b981 100%);
-        color: #052e16; font-size: 15px; font-weight: 900;
-        box-shadow: 0 8px 20px rgba(16,185,129,.35);
-        cursor: pointer; -webkit-tap-highlight-color: transparent;
-        transition: transform .1s ease, filter .15s ease;
-      }
-      .brb-spin-btn:active { transform: scale(.96); }
-      .brb-spin-btn:disabled { opacity: .65; filter: saturate(.65); cursor: not-allowed; }
-
-      .brb-winner-card {
-        display: flex; align-items: center; gap: 10px;
-        padding: 8px 10px; border-radius: 14px;
-        background: linear-gradient(135deg, rgba(245,158,11,.14), rgba(15,23,42,.92));
-        border: 1px solid rgba(251,191,36,.42);
-        cursor: pointer; -webkit-tap-highlight-color: transparent;
-      }
-      .brb-winner-card.is-just-won {
-        box-shadow: 0 0 26px rgba(251,191,36,.75);
-        border-color: #fef08a;
-        animation: brbResultGlow .55s ease-in-out infinite alternate;
-      }
-      .brb-winner-card.is-empty {
-        border-style: dashed; border-color: rgba(148,163,184,.3);
-        background: rgba(15,23,42,.7); cursor: default;
-      }
-      .brb-winner-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
-      .brb-winner-lbl { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 900; color: #fde047; }
-      .brb-winner-txt { font-size: 11.5px; color: #f8fafc; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .brb-winner-time { font-size: 10px; color: #94a3b8; font-weight: 600; }
-
-      .brb-avatar {
-        position: relative; display: inline-flex; align-items: center; justify-content: center;
-        border-radius: 50%; padding: 2px; flex-shrink: 0;
-        background: linear-gradient(135deg, #fde047, #f59e0b);
-      }
-      .brb-avatar--sm { width: 42px; height: 42px; }
-      .brb-avatar--lg { width: 78px; height: 78px; padding: 3.5px; }
-      .brb-avatar-inner {
-        width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #1e293b;
-        display: flex; align-items: center; justify-content: center;
-      }
-      .brb-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .brb-avatar-fb { font-size: 18px; line-height: 1; }
-      .brb-avatar--lg .brb-avatar-fb { font-size: 36px; }
-      .brb-avatar-frame-img { position: absolute; inset: -14%; width: 128%; height: 128%; object-fit: contain; pointer-events: none; }
-      .brb-frame--neon { background: linear-gradient(135deg, #a855f7, #ec4899); }
-      .brb-frame--ice  { background: linear-gradient(135deg, #67e8f9, #3b82f6); }
-      .brb-frame--rose { background: linear-gradient(135deg, #fb7185, #ec4899); }
-      .brb-frame--fire { background: linear-gradient(135deg, #ef4444, #f97316, #fde047); }
-      .brb-frame--emerald { background: linear-gradient(135deg, #34d399, #10b981); }
-      .brb-frame--rainbow { background: conic-gradient(#f43f5e, #f59e0b, #22c55e, #3b82f6, #a855f7, #f43f5e); }
-
-      .brb-tabs { display: flex; gap: 5px; }
-      .brb-tab {
-        flex: 1; padding: 6px 8px; border-radius: 9px; font-size: 11px; font-weight: 800;
-        border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04);
-        color: #94a3b8; cursor: pointer;
-      }
-      .brb-tab.is-active { background: rgba(56,189,248,.22); border-color: #38bdf8; color: #fff; }
-      .brb-admin-list { max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
-      .brb-admin-row {
-        display: flex; align-items: center; gap: 6px; padding: 6px 7px; border-radius: 10px;
-        background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
-      }
-      .brb-swatch { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; border: 1px solid rgba(255,255,255,.35); }
-      .brb-admin-info { min-width: 0; flex: 1; }
-      .brb-admin-name { font-size: 11.5px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .brb-admin-meta { font-size: 10px; color: #94a3b8; font-weight: 600; }
-      .brb-mini-btn {
-        width: 26px; height: 26px; border-radius: 7px;
-        border: 1px solid rgba(255,255,255,.14); background: rgba(30,41,59,.9);
-        color: #e2e8f0; display: inline-flex; align-items: center; justify-content: center;
-        cursor: pointer; flex-shrink: 0;
-      }
-      .brb-mini-btn--del { color: #fda4af; border-color: rgba(244,63,94,.3); }
-      .brb-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-      .brb-field { display: flex; flex-direction: column; gap: 3px; }
-      .brb-field label { font-size: 10px; color: #94a3b8; font-weight: 700; }
-      .brb-input {
-        width: 100%; padding: 7px 8px; border-radius: 9px;
-        border: 1px solid rgba(255,255,255,.18); background: rgba(15,23,42,.95);
-        color: #fff; font-size: 11.5px; outline: none;
-      }
-      .brb-input:focus { border-color: #fbbf24; }
-      .brb-btn {
-        padding: 8px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800;
-        border: 1px solid rgba(255,255,255,.16); background: rgba(30,41,59,.95);
-        color: #fff; cursor: pointer;
-      }
-      .brb-btn--gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111827; border-color: rgba(255,255,255,.3); }
-      .brb-btn--pink { background: linear-gradient(135deg, #ec4899, #8b5cf6); border-color: rgba(255,255,255,.3); }
-
-      .brb-confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10020; }
-      .brb-jp-overlay {
-        position: fixed; inset: 0; z-index: 10015;
-        background: rgba(5, 8, 17, .76);
-        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-        display: flex; align-items: center; justify-content: center; padding: 18px;
-        opacity: 0; transition: opacity .18s ease;
-      }
-      .brb-jp-overlay.is-open { opacity: 1; }
-      .brb-jp-overlay.is-closing { opacity: 0; }
-      .brb-jp-card {
-        width: 100%; max-width: 330px; padding: 22px 18px 18px; border-radius: 24px;
-        background: radial-gradient(circle at top, #451a03 0%, #171e31 58%, #0b101d 100%);
-        border: 2px solid #fbbf24;
-        box-shadow: 0 0 42px rgba(251,191,36,.45), 0 22px 50px rgba(0,0,0,.7);
-        text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;
-        transform: scale(.9); transition: transform .22s cubic-bezier(.18,.89,.32,1.28);
-      }
-      .brb-jp-overlay.is-open .brb-jp-card { transform: scale(1); }
-      .brb-jp-crown { font-size: 40px; line-height: 1; }
-      .brb-jp-badge {
-        padding: 3px 10px; border-radius: 999px;
-        background: rgba(251,191,36,.2); border: 1px solid #fbbf24;
-        color: #fde047; font-size: 10.5px; font-weight: 900; letter-spacing: .06em;
-      }
-      .brb-jp-title { font-size: 22px; font-weight: 900; color: #fff; }
-      .brb-jp-avatar-wrap { margin: 4px 0; }
-      .brb-jp-name { font-size: 16px; font-weight: 900; color: #fef08a; }
-      .brb-jp-prize {
-        padding: 6px 14px; border-radius: 999px;
-        background: linear-gradient(135deg, #f59e0b, #ec4899);
-        color: #fff; font-size: 15px; font-weight: 900;
-        box-shadow: 0 0 18px rgba(236,72,153,.45);
-      }
-      .brb-jp-sub { font-size: 11.5px; color: #cbd5e1; line-height: 1.4; }
-      .brb-jp-btn {
-        width: 100%; margin-top: 6px; padding: 11px; border-radius: 13px; border: 0;
-        background: linear-gradient(135deg, #22c55e, #059669);
-        color: #fff; font-size: 14px; font-weight: 900; cursor: pointer;
-      }
-
-      #brbToastHost { position: sticky; bottom: 2px; z-index: 50; pointer-events: none; }
-      .brb-toast {
-        padding: 8px 11px; border-radius: 10px; font-size: 11.5px; font-weight: 700;
-        text-align: center; background: rgba(15,23,42,.97);
-        border: 1px solid rgba(52,211,153,.6); color: #ecfdf5;
-      }
-      .brb-toast--error { border-color: rgba(248,113,113,.75); color: #fef2f2; }
-      .brb-toast--warn  { border-color: rgba(251,191,36,.75); color: #fef3c7; }
-    `;
-    document.head.appendChild(style);
-  }
-
-  function formatTimeShort(ts) {
-    if (!ts) return "";
-    try {
-      const d = new Date(Number(ts));
-      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    } catch (_) {
-      return "";
-    }
-  }
-
-  function buildWinnerCardHtml(state) {
-    const w = state.jackpotWinner;
-    if (!w) {
-      return `
-        <div class="brb-winner-card is-empty" id="brbWinnerCard">
-          <div class="brb-avatar brb-avatar--sm"><span class="brb-avatar-inner"><span class="brb-avatar-fb">👑</span></span></div>
-          <div class="brb-winner-body">
-            <span class="brb-winner-lbl">G'olib</span>
-            <span class="brb-winner-txt">Hali katta yutuq olinmagan — birinchi bo'ling!</span>
-          </div>
-        </div>
-      `;
-    }
-    return `
-      <div class="brb-winner-card" id="brbWinnerCard" data-brb-action="open-winner-profile" title="Profilni ko'rish">
-        ${renderAvatarBadge(w, "sm")}
-        <div class="brb-winner-body">
-          <span class="brb-winner-lbl">${ICONS.crown} G'olib</span>
-          <span class="brb-winner-txt">${safeEscape(w.name)} katta yutuq oldi: ❤️ ${safeEscape(w.prizeLabel || "1000 Bon")}</span>
-          ${w.wonAt ? `<span class="brb-winner-time">Oxirgi yutuq: ${formatTimeShort(w.wonAt)}</span>` : ""}
-        </div>
-      </div>
-    `;
-  }
-
-  function buildAdminPrizeFormHtml(state) {
-    const editing = editingPrizeId === "NEW"
-      ? { id: "", label: "", short: "", icon: "🪙", type: "bon", value: 15, weight: 8, color: "#10b981", isJackpot: false }
-      : state.prizes.find(p => p.id === editingPrizeId);
-    if (!editing) return "";
-
-    return `
-      <div style="padding:8px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(56,189,248,.35);display:flex;flex-direction:column;gap:6px;">
-        <div class="brb-note" style="color:#7dd3fc;"><b>${editingPrizeId === "NEW" ? "Yangi sovg'a qo'shish" : "Sovg'ani tahrirlash"}</b></div>
-        <div class="brb-form-grid">
-          <div class="brb-field">
-            <label>Nomi (masalan: 50 Bon)</label>
-            <input id="brbEditLabel" class="brb-input" maxlength="26" value="${safeEscape(editing.label)}" placeholder="50 Bon" />
-          </div>
-          <div class="brb-field">
-            <label>Qisqa (barabanda)</label>
-            <input id="brbEditShort" class="brb-input" maxlength="8" value="${safeEscape(editing.short)}" placeholder="50" />
-          </div>
-          <div class="brb-field">
-            <label>Turi</label>
-            <select id="brbEditType" class="brb-input">
-              <option value="bon" ${editing.type === "bon" ? "selected" : ""}>Bon / Yurak</option>
-              <option value="spins" ${editing.type === "spins" ? "selected" : ""}>Chipta</option>
-              <option value="kiss" ${editing.type === "kiss" ? "selected" : ""}>O'pish</option>
-              <option value="emoji" ${editing.type === "emoji" ? "selected" : ""}>Emoji / Stiker</option>
-              <option value="x2" ${editing.type === "x2" ? "selected" : ""}>x2 Bonus</option>
-              <option value="gift" ${editing.type === "gift" ? "selected" : ""}>Maxsus sovg'a</option>
-            </select>
-          </div>
-          <div class="brb-field">
-            <label>Soni / Miqdori</label>
-            <input id="brbEditValue" type="number" min="1" class="brb-input" value="${editing.value}" />
-          </div>
-          <div class="brb-field">
-            <label>Emoji</label>
-            <input id="brbEditIcon" class="brb-input" maxlength="6" value="${safeEscape(editing.icon)}" placeholder="🪙" />
-          </div>
-          <div class="brb-field">
-            <label>Ehtimollik (og'irlik)</label>
-            <input id="brbEditWeight" type="number" min="0.1" max="500" step="0.1" class="brb-input" value="${editing.weight}" />
-          </div>
-          <div class="brb-field">
-            <label>Bo'lim rangi</label>
-            <input id="brbEditColor" type="color" class="brb-input" style="height:32px;padding:2px;" value="${safeColor(editing.color, "#10b981")}" />
-          </div>
-          <div class="brb-field" style="justify-content:center;">
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#fde047;margin-top:14px;">
-              <input id="brbEditJackpot" type="checkbox" ${editing.isJackpot ? "checked" : ""} />
-              Katta yutuq (Jackpot)
-            </label>
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="brb-btn brb-btn--gold" data-brb-action="save-prize" style="flex:1;">Saqlash</button>
-          <button type="button" class="brb-btn" data-brb-action="cancel-edit-prize">Bekor</button>
-        </div>
-      </div>
-    `;
-  }
-
-  function buildDrawerHtml(state) {
-    if (activeDrawer === "help") {
-      return `
-        <div class="brb-drawer-head">
-          <span class="brb-drawer-title">Qanday o'ynaladi?</span>
-          <button type="button" class="brb-mini-btn" data-brb-action="close-drawer">${ICONS.close}</button>
-        </div>
-        <div class="brb-note">
-          • <b>«Aylantirish»</b> yoki markazdagi yurakni bosing — baraban aylanadi va yutuq darhol hisobingizga qo'shiladi.<br>
-          • <b>Chipta (+)</b> tugmasi orqali <b>${state.exchange.priceBon.toLocaleString()} Bon</b> evaziga <b>${state.exchange.spinsPerPack} ta</b> chipta olasiz.<br>
-          • <b>x2 Bonus</b> keyingi oddiy yutuqni 2 barobar ko'paytiradi (katta yutuqqa qo'llanilmaydi).<br>
-          • <b>Katta yutuq (1000 Bon)</b> juda kam tushadi! Uni yutgan o'yinchi keyingi g'olib chiqquncha pastki <b>G'olib</b> kartasida turadi.
-        </div>
-      `;
-    }
-
-    if (activeDrawer === "buy") {
-      const p1 = state.exchange.priceBon;
-      const s1 = state.exchange.spinsPerPack;
-      return `
-        <div class="brb-drawer-head">
-          <span class="brb-drawer-title">Chipta sotib olish</span>
-          <button type="button" class="brb-mini-btn" data-brb-action="close-drawer">${ICONS.close}</button>
-        </div>
-        <div class="brb-note">
-          1 paket: <b>${s1} ta chipta</b> = <b style="color:#fde047;">${p1.toLocaleString()} Bon</b> •
-          Balansingiz: <b style="color:#6ee7b7;">${getBalance().toLocaleString()} Bon</b>
-        </div>
-        <div class="brb-pack-grid">
-          <button type="button" class="brb-pack-btn" data-brb-action="buy-pack" data-packs="1">
-            +${s1} chipta<span>${p1.toLocaleString()} Bon</span>
-          </button>
-          <button type="button" class="brb-pack-btn" data-brb-action="buy-pack" data-packs="5">
-            +${s1 * 5} chipta<span>${(p1 * 5).toLocaleString()} Bon</span>
-          </button>
-          <button type="button" class="brb-pack-btn" data-brb-action="buy-pack" data-packs="10">
-            +${s1 * 10} chipta<span>${(p1 * 10).toLocaleString()} Bon</span>
-          </button>
-        </div>
-      `;
-    }
-
-    if (activeDrawer === "admin" && isAdminUser()) {
-      const percents = getChancePercentMap(state.prizes);
-      const listHtml = state.prizes.map((p, i) => `
-        <div class="brb-admin-row">
-          <span class="brb-swatch" style="background:${safeColor(p.color)};"></span>
-          <div class="brb-admin-info">
-            <div class="brb-admin-name">${p.isJackpot ? "👑 " : ""}${safeEscape(p.icon)} ${safeEscape(p.label)}</div>
-            <div class="brb-admin-meta">Turi: ${safeEscape(p.type)} • Og'irlik: ${p.weight} (~${percents[i].toFixed(percents[i] < 1 ? 2 : 1)}%)</div>
-          </div>
-          <button type="button" class="brb-mini-btn" data-brb-action="edit-prize" data-id="${safeEscape(p.id)}" title="Tahrirlash">${ICONS.edit}</button>
-          <button type="button" class="brb-mini-btn" data-brb-action="dup-prize" data-id="${safeEscape(p.id)}" title="Bo'limni ko'paytirish (nusxa)">${ICONS.copy}</button>
-          <button type="button" class="brb-mini-btn brb-mini-btn--del" data-brb-action="del-prize" data-id="${safeEscape(p.id)}" title="O'chirish">${ICONS.trash}</button>
-        </div>
-      `).join("");
-
-      return `
-        <div class="brb-drawer-head">
-          <span class="brb-drawer-title">Admin boshqaruvi (ID 1)</span>
-          <button type="button" class="brb-mini-btn" data-brb-action="close-drawer">${ICONS.close}</button>
-        </div>
-        <div class="brb-tabs">
-          <button type="button" class="brb-tab ${adminTab === "prizes" ? "is-active" : ""}" data-brb-action="admin-tab" data-tab="prizes">Sovg'alar (${state.prizes.length})</button>
-          <button type="button" class="brb-tab ${adminTab === "settings" ? "is-active" : ""}" data-brb-action="admin-tab" data-tab="settings">Narx & Jackpot</button>
-        </div>
-        ${adminTab === "prizes" ? `
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="brb-btn brb-btn--gold" data-brb-action="new-prize" style="flex:1;">+ Sovg'a qo'shish</button>
-            <button type="button" class="brb-btn" data-brb-action="reset-prizes">Standart (14)</button>
-          </div>
-          ${editingPrizeId ? buildAdminPrizeFormHtml(state) : ""}
-          <div class="brb-admin-list">${listHtml}</div>
-          <div class="brb-note">Maksimal ${MAX_PRIZES} ta bo'lim. Nusxa tugmasi bo'lim sonini ko'paytiradi. 1000 Bon og'irligini <b>0.1–1</b> atrofida ushlang.</div>
-        ` : `
-          <div class="brb-form-grid">
-            <div class="brb-field">
-              <label>1 paket narxi (Bon)</label>
-              <input id="brbSetPrice" type="number" min="1" class="brb-input" value="${state.exchange.priceBon}" />
-            </div>
-            <div class="brb-field">
-              <label>1 paketdagi chipta soni</label>
-              <input id="brbSetPackSpins" type="number" min="1" class="brb-input" value="${state.exchange.spinsPerPack}" />
-            </div>
-            <div class="brb-field">
-              <label>1 aylantirish narxi (chipta)</label>
-              <input id="brbSetSpinCost" type="number" min="1" class="brb-input" value="${state.exchange.spinTicketCost}" />
-            </div>
-            <div class="brb-field">
-              <label>Jackpot oralig'i (min aylantirish)</label>
-              <input id="brbSetJpMin" type="number" min="0" class="brb-input" value="${state.minSpinsForJackpot}" />
-            </div>
-          </div>
-          <button type="button" class="brb-btn brb-btn--gold" data-brb-action="save-settings">Narx va qoidalarni saqlash</button>
-          <div class="brb-note">Jami aylantirishlar: <b>${state.totalSpins}</b> • Jackpotdan beri: <b>${state.spinsSinceJackpot}</b></div>
-          <button type="button" class="brb-btn brb-btn--pink" data-brb-action="preview-jackpot">🎉 Jackpot effektini sinash</button>
-        `}
-      `;
-    }
-    return "";
-  }
-
-  function updateDrawerArea(bodyEl) {
-    const st = loadState();
-    const el = bodyEl.querySelector("#brbDrawerArea");
-    if (!el) return;
-    if (!activeDrawer || (activeDrawer === "admin" && !isAdminUser())) {
-      el.style.display = "none";
-      el.className = "";
-      el.innerHTML = "";
-    } else {
-      el.style.display = "flex";
-      el.className = "brb-drawer";
-      el.innerHTML = buildDrawerHtml(st);
-    }
-    bodyEl.querySelector('[data-brb-action="toggle-help"]')?.classList.toggle("is-active", activeDrawer === "help");
-    bodyEl.querySelector('[data-brb-action="toggle-admin"]')?.classList.toggle("is-active", activeDrawer === "admin");
-  }
-
-  function refreshDynamicParts(bodyEl) {
-    if (!bodyEl) return;
-    const st = loadState();
-    const spinsEl = bodyEl.querySelector("#baraban-spins-count");
-    if (spinsEl) spinsEl.textContent = String(getSpins());
-    const bonEl = bodyEl.querySelector("#brbBonCount");
-    if (bonEl) bonEl.textContent = getBalance().toLocaleString();
-    const costEl = bodyEl.querySelector("#brbSpinCostTxt");
-    if (costEl) costEl.textContent = `${st.exchange.spinTicketCost} chipta`;
-    const x2El = bodyEl.querySelector("#brbX2Tag");
-    if (x2El) x2El.style.display = st.x2Pending ? "inline-flex" : "none";
-    const winnerSlot = bodyEl.querySelector("#brbWinnerSlot");
-    if (winnerSlot) winnerSlot.innerHTML = buildWinnerCardHtml(st);
-    updateDrawerArea(bodyEl);
-  }
-
-  function rerenderWheelSlices(bodyEl) {
-    const st = loadState();
-    const slicesG = bodyEl.querySelector("#baraban-slices");
-    if (slicesG) slicesG.innerHTML = buildBarabanSvgSlices(st.prizes, lastWinSliceIndex, true);
-  }
-
-  // --- Yagona doimiy event delegation ---
-  function bindEvents(bodyEl) {
-    if (bodyEl.dataset.brbBound === "1") return;
-    bodyEl.dataset.brbBound = "1";
-
-    bodyEl.addEventListener("click", (e) => {
-      if (e.target.closest("[data-brb-close]")) {
-        closeBarabanModal();
-        return;
-      }
-
-      const st = loadState();
-      const btn = e.target.closest("[data-brb-action]");
-      if (!btn) return;
-      const act = btn.getAttribute("data-brb-action");
-
-      if (act === "spin") {
-        spinBaraban();
-        return;
-      }
-
-      if (act === "close-drawer") {
-        activeDrawer = null;
-        editingPrizeId = null;
-        updateDrawerArea(bodyEl);
-        return;
-      }
-
-      if (act === "toggle-help") {
-        activeDrawer = activeDrawer === "help" ? null : "help";
-        updateDrawerArea(bodyEl);
-        return;
-      }
-
-      if (act === "toggle-buy") {
-        activeDrawer = activeDrawer === "buy" ? null : "buy";
-        updateDrawerArea(bodyEl);
-        return;
-      }
-
-      if (act === "toggle-admin") {
-        if (!isAdminUser()) return;
-        activeDrawer = activeDrawer === "admin" ? null : "admin";
-        editingPrizeId = null;
-        updateDrawerArea(bodyEl);
-        return;
-      }
-
-      if (act === "buy-pack") {
-        const packs = Number(btn.getAttribute("data-packs")) || 1;
-        exchangeForSpins(packs);
-        return;
-      }
-
-      if (act === "open-winner-profile") {
-        const w = st.jackpotWinner;
-        if (!w) return;
-        if (typeof window.openPlayerProfile === "function") {
-          try { window.openPlayerProfile(w); return; } catch (_) {}
-        }
-        toast(`👑 G'olib: ${w.name} — ${w.prizeLabel || "1000 Bon"}`);
-        return;
-      }
-
-      // === Admin amallari ===
-      if (!isAdminUser()) return;
-
-      if (act === "admin-tab") {
-        adminTab = btn.getAttribute("data-tab") || "prizes";
-        editingPrizeId = null;
-        updateDrawerArea(bodyEl);
-        return;
-      }
-
-      if (act === "new-prize") {
-        if (st.prizes.length >= MAX_PRIZES) {
-          toast(`Ko'pi bilan ${MAX_PRIZES} ta bo'lim bo'lishi mumkin!`, "warn");
-          return;
-        }
-        editingPrizeId = "NEW";
-        updateDrawerArea(bodyEl);
-        return;
-      }
-
-      if (act === "edit-prize") {
-        editingPrizeId = btn.getAttribute("data-id");
-        updateDrawerArea(bodyEl);
-        return;
-      }
-
-      if (act === "cancel-edit-prize") {
-        editingPrizeId = null;
-        updateDrawerArea(bodyEl);
-        return;
-      }
-
-      if (act === "save-prize") {
-        const label = String(bodyEl.querySelector("#brbEditLabel")?.value || "").trim();
-        const short = String(bodyEl.querySelector("#brbEditShort")?.value || "").trim();
-        const type = String(bodyEl.querySelector("#brbEditType")?.value || "bon");
-        const value = Math.max(1, Math.floor(Number(bodyEl.querySelector("#brbEditValue")?.value) || 1));
-        const icon = String(bodyEl.querySelector("#brbEditIcon")?.value || "🪙").trim();
-        const weight = Math.max(0.1, Math.min(500, Number(bodyEl.querySelector("#brbEditWeight")?.value) || 1));
-        const color = safeColor(bodyEl.querySelector("#brbEditColor")?.value, "#10b981");
-        const isJackpot = Boolean(bodyEl.querySelector("#brbEditJackpot")?.checked);
-
-        if (!label) {
-          toast("Sovg'a nomini kiriting!", "error");
-          return;
-        }
-
-        const entry = inferPrizeMeta({
-          id: editingPrizeId === "NEW" ? genId() : editingPrizeId,
-          label,
-          short: short || (type === "x2" ? "x2" : String(value)),
-          type, value, icon, weight, color, isJackpot
-        }, st.prizes.length);
-
-        if (editingPrizeId === "NEW") {
-          st.prizes.push(entry);
-          toast(`+${entry.label} bo'limi qo'shildi!`);
-        } else {
-          const i = st.prizes.findIndex(p => p.id === editingPrizeId);
-          if (i >= 0) st.prizes[i] = entry;
-          toast(`${entry.label} yangilandi!`);
-        }
-
-        lastWinSliceIndex = -1;
-        editingPrizeId = null;
-        saveState(st);
-        rerenderWheelSlices(bodyEl);
-        refreshDynamicParts(bodyEl);
-        return;
-      }
-
-      if (act === "dup-prize") {
-        if (st.prizes.length >= MAX_PRIZES) {
-          toast(`Ko'pi bilan ${MAX_PRIZES} ta bo'lim bo'lishi mumkin!`, "warn");
-          return;
-        }
-        const id = btn.getAttribute("data-id");
-        const orig = st.prizes.find(p => p.id === id);
-        if (!orig) return;
-        st.prizes.push({ ...cloneSafe(orig), id: genId() });
-        lastWinSliceIndex = -1;
-        saveState(st);
-        rerenderWheelSlices(bodyEl);
-        refreshDynamicParts(bodyEl);
-        toast(`"${orig.label}" nusxasi qo'shildi (${st.prizes.length} bo'lim).`);
-        return;
-      }
-
-      if (act === "del-prize") {
-        if (st.prizes.length <= MIN_PRIZES) {
-          toast(`Barabanda kamida ${MIN_PRIZES} ta bo'lim qolishi shart!`, "warn");
-          return;
-        }
-        const id = btn.getAttribute("data-id");
-        st.prizes = st.prizes.filter(p => p.id !== id);
-        lastWinSliceIndex = -1;
-        saveState(st);
-        rerenderWheelSlices(bodyEl);
-        refreshDynamicParts(bodyEl);
-        toast("Bo'lim o'chirildi.");
-        return;
-      }
-
-      if (act === "reset-prizes") {
-        st.prizes = cloneSafe(BUILTIN_DEFAULT_PRIZES);
-        lastWinSliceIndex = -1;
-        editingPrizeId = null;
-        saveState(st);
-        rerenderWheelSlices(bodyEl);
-        refreshDynamicParts(bodyEl);
-        toast("Standart 14 ta bo'lim tiklandi.");
-        return;
-      }
-
-      if (act === "save-settings") {
-        const price = Math.max(1, Math.floor(Number(bodyEl.querySelector("#brbSetPrice")?.value) || 100));
-        const packSpins = Math.max(1, Math.floor(Number(bodyEl.querySelector("#brbSetPackSpins")?.value) || 1));
-        const spinCost = Math.max(1, Math.floor(Number(bodyEl.querySelector("#brbSetSpinCost")?.value) || 1));
-        const jpMin = Math.max(0, Math.floor(Number(bodyEl.querySelector("#brbSetJpMin")?.value) || 0));
-
-        st.exchange = { priceBon: price, spinsPerPack: packSpins, spinTicketCost: spinCost };
-        st.minSpinsForJackpot = jpMin;
-        saveState(st);
-        refreshDynamicParts(bodyEl);
-        toast(`Narx saqlandi: ${price.toLocaleString()} Bon = ${packSpins} chipta.`);
-        return;
-      }
-
-      if (act === "preview-jackpot") {
-        launchJackpotCelebration({
-          ...getCurrentUserSnapshot(),
-          prizeLabel: "1000 Bon"
-        }, true);
-      }
-    });
-
-    bodyEl.addEventListener("error", (e) => {
-      const img = e.target;
-      if (!img || img.tagName !== "IMG") return;
-      if (img.classList.contains("brb-avatar-img")) {
-        img.style.display = "none";
-        const fb = img.parentElement && img.parentElement.querySelector(".brb-avatar-fb");
-        if (fb) fb.style.display = "inline";
-      } else if (img.classList.contains("brb-avatar-frame-img")) {
-        img.remove();
-      }
-    }, true);
-  }
-
-  // --- Asosiy Render ---
-  function renderBarabanModalBody(bodyEl) {
-    if (!bodyEl) return;
-    currentContainer = bodyEl;
-    injectStyles();
-
-    const gs = getExternalGameState();
-    if (gs.isBarabanSpinning && !finishTimerId) {
-      gs.isBarabanSpinning = false;
-    }
-
-    const st = loadState();
-    const curRot = Number(gs.barabanRotation) || 0;
-
-    bodyEl.innerHTML = `
-      <div class="brb-wrap" id="brbRoot">
-        <div class="brb-topbar">
-          <button type="button" class="brb-ico-btn" data-brb-action="toggle-help" aria-label="Yordam">${ICONS.help}</button>
-          <span class="brb-title">Omad g'ildiragi</span>
-          <div class="brb-icon-group">
-            ${isAdminUser() ? `<button type="button" class="brb-ico-btn brb-ico-btn--admin" data-brb-action="toggle-admin" aria-label="Admin sozlamalari">${ICONS.gear}</button>` : ""}
-            <button type="button" class="brb-ico-btn" data-brb-close="1" aria-label="Yopish">${ICONS.close}</button>
-          </div>
-        </div>
-
-        <div class="brb-stats-row">
-          <div class="brb-chances-pill">
-            <span>Imkoniyat:</span>
-            <span class="brb-chances-badge">
-              <span>🎲</span>
-              <span id="baraban-spins-count">${getSpins()}</span>
-              <button type="button" class="brb-plus-btn" data-brb-action="toggle-buy" aria-label="Chipta olish">${ICONS.plus}</button>
-            </span>
-          </div>
-          <span class="brb-bon-pill">❤️ <span id="brbBonCount">${getBalance().toLocaleString()}</span> Bon</span>
-        </div>
-
-        <div id="brbDrawerArea" style="display:none;"></div>
-
-        <div class="brb-stage" data-pointer="left">
-          <div class="brb-wheel-glow"></div>
-          <svg id="baraban-wheel" class="brb-wheel-svg" viewBox="0 0 300 300" style="transform: translate3d(0,0,0) rotate(${curRot.toFixed(2)}deg);">
-            <defs>
-              <linearGradient id="brbGoldRim" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fef08a"/>
-                <stop offset="45%" stop-color="#f59e0b"/>
-                <stop offset="100%" stop-color="#b45309"/>
-              </linearGradient>
-              <linearGradient id="brbJpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fbbf24"/>
-                <stop offset="55%" stop-color="#f97316"/>
-                <stop offset="100%" stop-color="#dc2626"/>
-              </linearGradient>
-            </defs>
-            <circle cx="150" cy="150" r="149" fill="url(#brbGoldRim)"></circle>
-            <circle cx="150" cy="150" r="141" fill="#0f172a"></circle>
-            <g id="baraban-slices">${buildBarabanSvgSlices(st.prizes, lastWinSliceIndex, true)}</g>
-            ${buildRimLightsHtml()}
-          </svg>
-          <button type="button" class="brb-hub-btn" data-brb-action="spin" aria-label="Aylantirish">🤍</button>
-          <svg class="brb-pointer" viewBox="0 0 48 44" aria-hidden="true">
-            <defs>
-              <linearGradient id="brbArrowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fef08a"/>
-                <stop offset="50%" stop-color="#f59e0b"/>
-                <stop offset="100%" stop-color="#b45309"/>
-              </linearGradient>
-            </defs>
-            <path d="M4 22 L20 6 L20 14 L44 22 L20 30 L20 38 Z" fill="url(#brbArrowGrad)" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M18 16 L36 22 L18 28 Z" fill="#fff7ed"/>
-          </svg>
-        </div>
-
-        <div id="baraban-result" class="brb-result hidden"></div>
-
-        <div class="brb-controls">
-          <div class="brb-price-line">
-            ${ICONS.ticket} Narx: <b id="brbSpinCostTxt">${st.exchange.spinTicketCost} chipta</b>
-            <span class="brb-x2-tag" id="brbX2Tag" style="display:${st.x2Pending ? "inline-flex" : "none"};">x2 FAOL!</span>
-          </div>
-          <button type="button" id="baraban-spin-btn" class="brb-spin-btn" data-brb-action="spin">Aylantirish</button>
-        </div>
-
-        <div id="brbWinnerSlot">${buildWinnerCardHtml(st)}</div>
-        <div id="brbToastHost"></div>
-      </div>
-    `;
-
-    bindEvents(bodyEl);
-    updateDrawerArea(bodyEl);
-  }
-
-  function ensureFallbackModal() {
-    let overlay = document.getElementById("brbAutoModalOverlay");
-    if (overlay) return overlay;
-    overlay = document.createElement("div");
-    overlay.id = "brbAutoModalOverlay";
-    overlay.className = "brb-modal-overlay";
-    overlay.innerHTML = `
-      <div class="brb-modal-sheet" role="dialog" aria-modal="true" aria-label="Omad g'ildiragi">
-        <div class="brb-modal-body" id="brbAutoModalBody"></div>
-      </div>
-    `;
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) closeBarabanModal();
-    });
-    document.body.appendChild(overlay);
-    return overlay;
-  }
-
-  function openBarabanModal() {
-    injectStyles();
-    const existingBody = document.getElementById("barabanModalBody") || document.getElementById("baraban-modal-body");
-    const existingModal = document.getElementById("barabanModal") || document.getElementById("baraban-modal") ||
-      (existingBody && existingBody.closest(".modal, .modal-overlay, [role='dialog']"));
-    if (existingBody && existingModal) {
-      renderBarabanModalBody(existingBody);
-      existingModal.style.display = "flex";
-      existingModal.classList.add("is-open", "open", "active", "show");
-      return;
-    }
-    const overlay = ensureFallbackModal();
-    renderBarabanModalBody(overlay.querySelector("#brbAutoModalBody"));
-    requestAnimationFrame(() => overlay.classList.add("is-open"));
-  }
-
-  function closeBarabanModal() {
-    const auto = document.getElementById("brbAutoModalOverlay");
-    if (auto) auto.classList.remove("is-open");
-    for (const id of ["barabanModal", "baraban-modal"]) {
-      const m = document.getElementById(id);
-      if (m) m.classList.remove("is-open", "open", "active", "show");
-    }
-  }
-
-  function bindOpenButton(selectorOrEl) {
-    const el = typeof selectorOrEl === "string" ? document.querySelector(selectorOrEl) : selectorOrEl;
-    if (!el || el.dataset.brbOpenBound === "1") return false;
-    el.dataset.brbOpenBound = "1";
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      openBarabanModal();
-    });
-    return true;
-  }
-
-  function syncJackpotWinner(winnerObj) {
-    if (!winnerObj || typeof winnerObj !== "object") return;
-    const st = loadState();
-    st.jackpotWinner = {
-      id: winnerObj.id ?? 0,
-      name: String(winnerObj.name || "O'yinchi"),
-      emoji: winnerObj.emoji || "🙂",
-      photoUrl: safeImgUrl(winnerObj.photoUrl || winnerObj.photo_url || winnerObj.avatar || ""),
-      frameKey: String(winnerObj.frameKey || winnerObj.frame || "").toLowerCase(),
-      frameUrl: safeImgUrl(winnerObj.frameUrl || ""),
-      prizeLabel: String(winnerObj.prizeLabel || "1000 Bon"),
-      value: Number(winnerObj.value) || 1000,
-      wonAt: Number(winnerObj.wonAt) || Date.now()
-    };
-    saveState(st);
-    if (currentContainer && document.body.contains(currentContainer)) {
-      const slot = currentContainer.querySelector("#brbWinnerSlot");
-      if (slot) slot.innerHTML = buildWinnerCardHtml(st);
-    }
-  }
-
-  window.addEventListener("storage", (e) => {
-    if (e.key === BARABAN_STORAGE_KEY) {
-      loadState(true);
-      if (currentContainer && document.body.contains(currentContainer)) {
-        rerenderWheelSlices(currentContainer);
-        refreshDynamicParts(currentContainer);
-      }
-    }
-  });
-
-  // --- Ishga tushirish va Global eksportlar ---
-  loadState();
-  window.buildBarabanSvgSlices = buildBarabanSvgSlices;
-  window.exchangeForSpins = exchangeForSpins;
-  window.spinBaraban = spinBaraban;
-  window.renderBarabanModalBody = renderBarabanModalBody;
-  window.openBarabanModal = openBarabanModal;
-  window.openBaraban = openBarabanModal;
-  window.closeBarabanModal = closeBarabanModal;
-
-  window.BarabanModule = {
-    loadState,
-    saveState,
-    spin: spinBaraban,
-    exchangeForSpins,
-    open: openBarabanModal,
-    close: closeBarabanModal,
-    render: renderBarabanModalBody,
-    bindOpenButton,
-    syncJackpotWinner,
-    previewJackpot: () => launchJackpotCelebration({ ...getCurrentUserSnapshot(), prizeLabel: "1000 Bon" }, true),
-    getChancePercents: () => {
-      const st = loadState();
-      const pcts = getChancePercentMap(st.prizes);
-      return st.prizes.map((p, i) => ({ id: p.id, label: p.label, weight: p.weight, percent: Number(pcts[i].toFixed(2)) }));
-    }
-  };
-})();
 
 ;/* ===== js/09-reyting-liga/reyting.js ===== */
 "use strict";
@@ -6439,7 +4460,7 @@ function toggleSetting(key) {
       newPlayerBon: 7000,
       clipPrice: 10,
       musicPrice: 6,
-      spinPrice: 50,
+
       privateTablePrice: 500,
       renamePrice: 100,
       vip7PriceSum: "50 000 so'm",
@@ -6476,16 +4497,7 @@ function toggleSetting(key) {
       { id: "gf_5", name: "Shaxsiy samolyot", icon: "✈️", price: 5000, active: true },
       { id: "gf_6", name: "Qirollik toji", icon: "👑", price: 10000, active: true }
     ],
-    barabanPrizes: [
-      { id: "bp_1", label: "50 Bon", type: "bon", value: 50, weight: 30, color: "#2b6cb0" },
-      { id: "bp_2", label: "100 Bon", type: "bon", value: 100, weight: 22, color: "#2f855a" },
-      { id: "bp_3", label: "200 Bon", type: "bon", value: 200, weight: 15, color: "#b7791f" },
-      { id: "bp_4", label: "500 Bon", type: "bon", value: 500, weight: 6, color: "#9b2c2c" },
-      { id: "bp_5", label: "1000 JACKPOT", type: "bon", value: 1000, weight: 1, color: "#744210" },
-      { id: "bp_6", label: "Bo'sh (Omad)", type: "none", value: 0, weight: 20, color: "#4a5568" },
-      { id: "bp_7", label: "1 kun VIP", type: "vip", value: 1, weight: 2, color: "#6b46c1" },
-      { id: "bp_8", label: "+1 Spin", type: "spin", value: 1, weight: 4, color: "#0987a0" }
-    ],
+
     privateTables: [
       { id: "pt_1", tableNum: 101, name: "VIP Lounge", password: "", ownerId: 1, maxSeats: 12, status: "active" }
     ],
@@ -6508,7 +4520,7 @@ function toggleSetting(key) {
       globalChatOpen: true,
       giftsEnabled: true,
       youtubeEnabled: true,
-      barabanEnabled: true,
+
       defaultFps: 60,
       liteGpuMode: false
     },
@@ -6600,15 +4612,21 @@ function toggleSetting(key) {
     gc.newPlayerBon = Number(ADMIN_DATA.economy.newPlayerBon) || 7000;
     gc.clipPrice = Number(ADMIN_DATA.economy.clipPrice) || 10;
     gc.musicPrice = Number(ADMIN_DATA.economy.musicPrice) || 6;
-    gc.spinPrice = Number(ADMIN_DATA.economy.spinPrice) || 50;
+
     gc.privateTablePrice = Number(ADMIN_DATA.economy.privateTablePrice) || 500;
     gc.renamePrice = Number(ADMIN_DATA.economy.renamePrice) || 100;
     gc.vip7PriceSum = ADMIN_DATA.economy.vip7PriceSum;
     gc.vip30PriceSum = ADMIN_DATA.economy.vip30PriceSum;
     gc.bonPackages = clone(ADMIN_DATA.packages);
+    // Untouched legacy settings used a different list from the six visible R5 cards.
+    gc.useLegacyBonDefaults = ADMIN_DATA.packages.length === DEFAULT_DATA.packages.length &&
+      ADMIN_DATA.packages.every((p,i)=>p && Object.keys(DEFAULT_DATA.packages[i]).every(key=>p[key]===DEFAULT_DATA.packages[i][key]) && !p.bonus && !p.bonusNum);
+    gc.useLegacyVipDefaults = !ADMIN_DATA.economy.vipPricesEdited &&
+      gc.vip7PriceSum===DEFAULT_DATA.economy.vip7PriceSum && gc.vip30PriceSum===DEFAULT_DATA.economy.vip30PriceSum;
+    window.SHISHA_BON_UI?.refreshPrices?.();
     gc.smilesCatalog = clone(ADMIN_DATA.smiles);
     gc.giftsCatalog = clone(ADMIN_DATA.gifts);
-    gc.barabanPrizes = clone(ADMIN_DATA.barabanPrizes);
+
     gc.dailyLeague = clone(ADMIN_DATA.dailyLeague);
     gc.content = clone(ADMIN_DATA.content);
     gc.system = clone(ADMIN_DATA.system);
@@ -6730,36 +4748,7 @@ function toggleSetting(key) {
   }
 
   function checkIsAdmin() {
-    try {
-      if (window.ShishaAdminAuth && typeof window.ShishaAdminAuth.isAdmin === "function") {
-        if (window.ShishaAdminAuth.isAdmin()) return true;
-      }
-    } catch (_) {}
-
-    const tg = getTelegramUser();
-    if (tg) {
-      if (String(tg.id) === ADMIN_TG_ID) return true;
-      if (tg.username && String(tg.username).replace(/^@/, "").toLowerCase() === ADMIN_USERNAME) return true;
-    }
-
-    const cu = getCurrentUser();
-    if (cu) {
-      const cuId = Number(cu.id);
-      const cuPid = Number(cu.pid || cu.player_id);
-      const cuTgId = String(cu.telegramId || cu.tgId || cu.tg_id || "");
-      const cuUser = String(cu.username || cu.tgUsername || cu.tg_username || "").replace(/^@/, "").toLowerCase();
-      if (cuId === ADMIN_GAME_ID || cuPid === ADMIN_GAME_ID) return true;
-      if (cuTgId === ADMIN_TG_ID) return true;
-      if (cuUser === ADMIN_USERNAME) return true;
-      if (cu.isAdmin === true || cu.role === "admin") return true;
-      if (String(cu.name || "").trim() === ADMIN_DISPLAY_NAME) return true;
-    }
-
-    try {
-      const host = location.hostname || "";
-      if (!tg && (host === "" || host === "localhost" || host === "127.0.0.1")) return true;
-    } catch (_) {}
-    return false;
+    return window.GAME_STATE?.isAdmin===true && window.ShishaOnline?.serverAdmin?.()===true;
   }
 
   function isSelfRecord(rec) {
@@ -7275,7 +5264,7 @@ function toggleSetting(key) {
       gender: row.gender || "",
       tableNum: Number(row.table_num || row.tableNum) || 0,
       seatSlot: row.seat_slot != null ? row.seat_slot : null,
-      barabanSpins: Number(row.baraban_spins != null ? row.baraban_spins : row.spins) || 0,
+
       stsMetrics: row.sts_metrics || row.stsMetrics || null,
       _remote: true,
       _raw: clone(row)
@@ -7324,7 +5313,7 @@ function toggleSetting(key) {
       lastSupabaseStatus = { ok: true, text: `Ulangan (shisha_get_all_online: ${remotePlayersCache.length} ta)`, count: remotePlayersCache.length, table: "shisha_get_all_online" };
       updateHeaderStatusPill();
       if (!silent) toast(`✅ Supabase'dan ${remotePlayersCache.length} ta o'yinchi yuklandi`);
-      if (_panelOpen && (currentTab === "players" || currentTab === "dashboard")) renderBody();
+      if (_panelOpen && (currentTab === "players" || currentTab === "dashboard")) refreshVisibleAdminBody();
       return remotePlayersCache;
     } catch (err) {
       lastSupabaseStatus = { ok: false, text: "Xato: " + fmtErr(err), count: 0, table: "" };
@@ -7360,7 +5349,7 @@ function toggleSetting(key) {
             applyConfigToGlobals();
             applyPlayerOverrides();
             refreshGameUI();
-            if (_panelOpen) renderBody();
+            if (_panelOpen) refreshVisibleAdminBody();
           }
           lastConfigSyncStatus = {
             ok: true,
@@ -7382,10 +5371,10 @@ function toggleSetting(key) {
       }
       configRpcReady = true;
       if (pubRes.data && typeof pubRes.data === "object" && Object.keys(pubRes.data).length > 0) {
-        ["economy", "dailyLeague", "packages", "smiles", "gifts", "barabanPrizes", "defaultTracks", "content", "system"].forEach((k) => {
+        ["economy", "dailyLeague", "packages", "smiles", "gifts", "defaultTracks", "content", "system"].forEach((k) => {
           if (pubRes.data[k] !== undefined) {
             if (Array.isArray(DEFAULT_DATA[k])) {
-              if (Array.isArray(pubRes.data[k]) && pubRes.data[k].length > 0) ADMIN_DATA[k] = clone(pubRes.data[k]);
+              if (Array.isArray(pubRes.data[k]) && (k==="packages" || pubRes.data[k].length > 0)) ADMIN_DATA[k] = clone(pubRes.data[k]);
             } else if (DEFAULT_DATA[k] && typeof DEFAULT_DATA[k] === "object") {
               ADMIN_DATA[k] = Object.assign({}, clone(DEFAULT_DATA[k]), pubRes.data[k]);
             }
@@ -7394,7 +5383,7 @@ function toggleSetting(key) {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ADMIN_DATA)); } catch (_) {}
         applyConfigToGlobals();
         refreshGameUI();
-        if (_panelOpen) renderBody();
+        if (_panelOpen) refreshVisibleAdminBody();
       }
       _hasLoadedRemoteConfig = true;
       updateHeaderStatusPill();
@@ -7968,7 +5957,7 @@ function toggleSetting(key) {
     { id: "broadcast", label: "💬 SMS/E'lon" },
     { id: "economy", label: "💎 Bon/VIP" },
     { id: "shop", label: "🎁 Smayl/Sovg'a" },
-    { id: "baraban", label: "🎡 Baraban" },
+
     { id: "tables", label: "🪑 Stol/Musiqa" },
     { id: "content", label: "📰 Kontent" },
     { id: "system", label: "⚙️ Tizim" }
@@ -7978,7 +5967,7 @@ function toggleSetting(key) {
     if (!document.getElementById("sa-fab")) {
       const fab = document.createElement("button");
       fab.id = "sa-fab"; fab.type = "button"; fab.title = "Admin Panel"; fab.innerHTML = "👑";
-      fab.onclick = () => openPanel("dashboard");
+      fab.onclick = () => window.openAdminMenu();
       document.body.appendChild(fab);
     }
     if (!document.getElementById("sa-overlay")) {
@@ -7986,14 +5975,16 @@ function toggleSetting(key) {
       ov.id = "sa-overlay";
       ov.innerHTML = `
         <div class="sa-header">
-          <div class="sa-title">👑 Admin Panel <span id="sa-sb-status" class="sa-status-pill">🟡 Ulanmoqda</span></div>
-          <button class="sa-close" id="sa-close-btn" type="button">✕</button>
+          <button class="jm-return" id="sa-menu-btn" type="button">‹ Menyu</button>
+          <div class="sa-title"><span id="sa-current"></span><span id="sa-sb-status" class="sa-status-pill">🟡 Ulanmoqda</span></div>
+          <button class="sa-close" id="sa-close-btn" aria-label="Yopish" type="button">✕</button>
         </div>
         <div class="sa-tabs" id="sa-tabs"></div>
         <div class="sa-body" id="sa-body"></div>
       `;
       document.body.appendChild(ov);
       document.getElementById("sa-close-btn").onclick = closePanel;
+      document.getElementById("sa-menu-btn").onclick = () => window.jmAdminBack();
       bindBodyEvents();
     }
     updateHeaderStatusPill();
@@ -8006,18 +5997,29 @@ function toggleSetting(key) {
       `<button type="button" class="sa-tab ${currentTab === t.id ? "active" : ""}" data-sa-tab="${t.id}">${t.label}</button>`
     ).join("");
     wrap.querySelectorAll("[data-sa-tab]").forEach((btn) => {
-      btn.onclick = () => { currentTab = btn.getAttribute("data-sa-tab"); renderTabs(); renderBody(); };
+      btn.onclick = () => { if (currentTab===btn.dataset.saTab) return; currentTab=btn.dataset.saTab; renderTabs(); renderBody(); if(currentTab==="players" || currentTab==="dashboard") loadPlayersFromSupabase(true); };
     });
+    document.getElementById("sa-current").textContent=TABS.find(t=>t.id===currentTab)?.label||"Admin";
+    document.getElementById("sa-body").scrollTop=0;
+    const active=wrap.querySelector(".active");
+    if (active) wrap.scrollLeft=Math.max(0,active.offsetLeft-wrap.offsetLeft-12);
   }
 
-  function openPanel(tabId) {
+  function openPanel(tabId, keepTarget=false) {
     if (!checkIsAdmin()) { toast("⛔ Bu bo'lim faqat Admin (ID 1) uchun!"); return; }
     injectStyles(); createUI();
-    if (tabId) currentTab = tabId;
+    document.getElementById("adm-win")?.remove();
+    if(!keepTarget){selectedPlayerKey=null;searchQuery="";}
+    currentTab=TABS.some(t=>t.id===tabId)?tabId:"dashboard";
     _panelOpen = true;
     document.getElementById("sa-overlay").classList.add("open");
     renderTabs(); renderBody();
-    testSupabaseConnection().then(() => { loadConfigFromSupabase(false); loadPlayersFromSupabase(true); updateHeaderStatusPill(); });
+    testSupabaseConnection().then(() => {
+      if (!_panelOpen) return;
+      loadConfigFromSupabase(false);
+      if (currentTab==="players" || currentTab==="dashboard") loadPlayersFromSupabase(true);
+      updateHeaderStatusPill();
+    });
   }
 
   function closePanel() {
@@ -8030,15 +6032,21 @@ function toggleSetting(key) {
   // =========================================================================
   // 8. TABLAR RENDERLARI
   // =========================================================================
+  function refreshVisibleAdminBody(){
+    const body=document.getElementById("sa-body");
+    if (!body || !_panelOpen || (body.contains(document.activeElement) && document.activeElement.matches("input,select,textarea")) || body.dataset.edited==="1") return;
+    renderBody();
+  }
   function renderBody() {
     const body = document.getElementById("sa-body");
     if (!body) return;
+    delete body.dataset.edited;
     if (currentTab === "dashboard") body.innerHTML = renderDashboard();
     else if (currentTab === "players") body.innerHTML = renderPlayersTab();
     else if (currentTab === "broadcast") body.innerHTML = renderBroadcastTab();
     else if (currentTab === "economy") body.innerHTML = renderEconomyTab();
     else if (currentTab === "shop") body.innerHTML = renderShopTab();
-    else if (currentTab === "baraban") body.innerHTML = renderBarabanTab();
+
     else if (currentTab === "tables") body.innerHTML = renderTablesTab();
     else if (currentTab === "content") body.innerHTML = renderContentTab();
     else if (currentTab === "system") body.innerHTML = renderSystemTab();
@@ -8067,7 +6075,7 @@ function toggleSetting(key) {
           <button class="sa-btn gold sm" data-sa-action="self-bon" data-amt="100000">+100 000 Bon</button>
           <button class="sa-btn purple sm" data-sa-action="self-vip" data-days="7">VIP 7 kun</button>
           <button class="sa-btn purple sm" data-sa-action="self-vip" data-days="-1">VIP Cheksiz</button>
-          <button class="sa-btn blue sm" data-sa-action="self-add-spins" data-amt="10">+10 Spin</button>
+
         </div>
         <div class="sa-row">
           <input class="sa-input" id="sa-self-custom-bon" type="number" placeholder="O'zingizga Bon miqdori" style="flex:1;">
@@ -8100,7 +6108,7 @@ function toggleSetting(key) {
       String(p.username || "").toLowerCase().includes(ql) ||
       String(p.name || "").toLowerCase().includes(ql)
     ));
-    const selected = selectedPlayerKey ? all.find((p) => getPlayerKey(p) === selectedPlayerKey) || filtered[0] : filtered[0];
+    const selected = selectedPlayerKey ? filtered.find(p=>getPlayerKey(p)===selectedPlayerKey) : null;
 
     const detailHtml = selected ? `
       <div class="sa-card" style="border-color:rgba(251,191,36,.45);">
@@ -8148,7 +6156,7 @@ function toggleSetting(key) {
           <div><label class="sa-label">Ism / Nik</label><input class="sa-input" id="sa-pe-name" value="${esc(selected.name || "")}"></div>
           <div><label class="sa-label">O'yin ID (pid)</label><input class="sa-input" id="sa-pe-pid" value="${esc(getPlayerDisplayId(selected) === "—" ? "" : getPlayerDisplayId(selected))}"></div>
           <div><label class="sa-label">Daraja (Level)</label><input class="sa-input" id="sa-pe-level" type="number" value="${esc(selected.level || 1)}"></div>
-          <div><label class="sa-label">Baraban Spinlari</label><input class="sa-input" id="sa-pe-spins" type="number" value="${esc(selected.barabanSpins || 0)}"></div>
+
           <div><label class="sa-label">555 Layklar</label><input class="sa-input" id="sa-pe-likes" type="number" value="${esc(selected.likes555 || 0)}"></div>
           <div><label class="sa-label">Sovg'alar</label><input class="sa-input" id="sa-pe-gifts" type="number" value="${esc(selected.gifts || 0)}"></div>
           <div><label class="sa-label">Mamlakat</label><input class="sa-input" id="sa-pe-country" value="${esc(selected.country || "")}"></div>
@@ -8162,7 +6170,7 @@ function toggleSetting(key) {
         </div>
         <button class="sa-btn gold block" style="margin-top:10px;" data-sa-action="save-player-edit">💾 O'yinchi o'zgarishlarini saqlash</button>
       </div>
-    ` : "";
+    ` : (filtered.length ? `<div class="sa-muted">Tahrirlash uchun ro‘yxatdan o‘yinchini tanlang.</div>` : "");
 
     return `
       <div class="sa-card">
@@ -8226,8 +6234,14 @@ function toggleSetting(key) {
     `;
   }
 
+  function currentPackages() {
+    if (!window.GAME_CONFIG?.useLegacyBonDefaults) return clone(ADMIN_DATA.packages);
+    return getEffectivePackages().map(({hearts,...p})=>({...p,bon:hearts,title:p.title || (hearts+" bon")}));
+  }
   function renderEconomyTab() {
-    const e = ADMIN_DATA.economy;
+    _editingItemId = null;
+    const vip = getEffectiveVipPackages();
+    const e = {...ADMIN_DATA.economy,vip7PriceSum:vip[0].price,vip30PriceSum:vip[1].price};
     const dl = ADMIN_DATA.dailyLeague;
     return `
       <div class="sa-card">
@@ -8236,7 +6250,7 @@ function toggleSetting(key) {
           <div><label class="sa-label">Yangi o'yinchi Bon</label><input class="sa-input" id="sa-ec-newbon" type="number" value="${esc(e.newPlayerBon)}"></div>
           <div><label class="sa-label">Klip qo'yish narxi</label><input class="sa-input" id="sa-ec-clip" type="number" value="${esc(e.clipPrice)}"></div>
           <div><label class="sa-label">Musiqa qo'yish narxi</label><input class="sa-input" id="sa-ec-music" type="number" value="${esc(e.musicPrice)}"></div>
-          <div><label class="sa-label">Baraban spin narxi</label><input class="sa-input" id="sa-ec-spin" type="number" value="${esc(e.spinPrice)}"></div>
+
           <div><label class="sa-label">Parolli stol narxi</label><input class="sa-input" id="sa-ec-ptable" type="number" value="${esc(e.privateTablePrice)}"></div>
           <div><label class="sa-label">Nik o'zgartirish narxi</label><input class="sa-input" id="sa-ec-rename" type="number" value="${esc(e.renamePrice)}"></div>
           <div><label class="sa-label">VIP 7 kun narxi (so'm)</label><input class="sa-input" id="sa-ec-vip7" value="${esc(e.vip7PriceSum)}"></div>
@@ -8257,7 +6271,7 @@ function toggleSetting(key) {
       </div>
       <div class="sa-card">
         <h3>💎 Bon paketlari</h3>
-        ${ADMIN_DATA.packages.map((pk, idx) => `
+        ${currentPackages().map((pk, idx) => `
           <div class="sa-list-item">
             <div style="flex:1;">
               <div style="font-weight:700;font-size:13px;">${esc(pk.title)} ${pk.badge ? `<span class="sa-badge vip">${esc(pk.badge)}</span>` : ""}</div>
@@ -8294,27 +6308,6 @@ function toggleSetting(key) {
         <div class="sa-divider"></div>
         <div class="sa-grid-3"><input class="sa-input" id="sa-gf-icon" placeholder="Emoji"><input class="sa-input" id="sa-gf-name" placeholder="Nomi"><input class="sa-input" id="sa-gf-price" type="number" placeholder="Narx"></div>
         <button class="sa-btn green block" style="margin-top:8px;" data-sa-action="add-gift">➕ Sovg'a qo'shish</button>
-      </div>
-    `;
-  }
-
-  function renderBarabanTab() {
-    const totalWeight = ADMIN_DATA.barabanPrizes.reduce((s, x) => s + (Number(x.weight) || 0), 0) || 1;
-    return `
-      <div class="sa-card">
-        <h3>🎡 Omad barabani yutuqlari</h3>
-        ${ADMIN_DATA.barabanPrizes.map((b, idx) => {
-          const pct = ((Number(b.weight) || 0) / totalWeight * 100).toFixed(1);
-          return `<div class="sa-list-item"><div style="flex:1;"><div style="font-size:13px;font-weight:700;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(b.color)};margin-right:6px;"></span>${esc(b.label)}</div><div class="sa-muted">${esc(b.type)} • ${esc(b.value)} • <b>${pct}%</b></div></div><button class="sa-btn sm red" data-sa-action="del-bp" data-idx="${idx}">🗑️</button></div>`;
-        }).join("")}
-        <div class="sa-divider"></div>
-        <div class="sa-grid-2">
-          <input class="sa-input" id="sa-bp-label" placeholder="Nomi (500 Bon)">
-          <select class="sa-select" id="sa-bp-type"><option value="bon">Bon</option><option value="vip">VIP (kun)</option><option value="spin">+Spin</option><option value="none">Bo'sh</option></select>
-          <input class="sa-input" id="sa-bp-val" type="number" placeholder="Qiymat">
-          <input class="sa-input" id="sa-bp-weight" type="number" placeholder="Og'irlik">
-        </div>
-        <button class="sa-btn gold block" style="margin-top:8px;" data-sa-action="add-bp">➕ Yutuq qo'shish</button>
       </div>
     `;
   }
@@ -8370,7 +6363,7 @@ function toggleSetting(key) {
         <div class="sa-switch-row"><span>Global chat ochiq</span><button class="sa-toggle ${s.globalChatOpen ? "on" : ""}" data-sa-toggle="sys-chat"></button></div>
         <div class="sa-switch-row"><span>Sovg'alar tizimi</span><button class="sa-toggle ${s.giftsEnabled ? "on" : ""}" data-sa-toggle="sys-gifts"></button></div>
         <div class="sa-switch-row"><span>YouTube musiqa / klip</span><button class="sa-toggle ${s.youtubeEnabled ? "on" : ""}" data-sa-toggle="sys-yt"></button></div>
-        <div class="sa-switch-row"><span>Omad barabani</span><button class="sa-toggle ${s.barabanEnabled ? "on" : ""}" data-sa-toggle="sys-baraban"></button></div>
+
         <div class="sa-switch-row"><span>Lite GPU rejimi</span><button class="sa-toggle ${s.liteGpuMode ? "on" : ""}" data-sa-toggle="sys-litegpu"></button></div>
         <label class="sa-label">Texnik ishlar matni</label><input class="sa-input" id="sa-sys-mtext" value="${esc(s.maintenanceText)}">
         <label class="sa-label">Standart FPS</label>
@@ -8415,7 +6408,7 @@ function toggleSetting(key) {
       const found = all.find((p) => getPlayerKey(p) === selectedPlayerKey);
       if (found) return found;
     }
-    return all[0] || null;
+    return null;
   }
 
   function bindBodyEvents() {
@@ -8423,8 +6416,10 @@ function toggleSetting(key) {
     if (!saBodyEl) return;
 
     saBodyEl.addEventListener("input", (ev) => {
+      if(ev.target && ev.target.id!=="sa-p-search") saBodyEl.dataset.edited="1";
       if (ev.target && ev.target.id === "sa-p-search") {
         searchQuery = ev.target.value;
+        selectedPlayerKey=null;
         renderBody();
         const inp = document.getElementById("sa-p-search");
         if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
@@ -8433,7 +6428,7 @@ function toggleSetting(key) {
 
     saBodyEl.addEventListener("click", async (ev) => {
       const gotoBtn = ev.target.closest("[data-sa-goto]");
-      if (gotoBtn) { currentTab = gotoBtn.getAttribute("data-sa-goto"); renderTabs(); renderBody(); return; }
+      if (gotoBtn) { currentTab = gotoBtn.getAttribute("data-sa-goto"); renderTabs(); renderBody(); if(currentTab==="players" || currentTab==="dashboard") loadPlayersFromSupabase(true); return; }
 
       const selItem = ev.target.closest("[data-sa-select-player]");
       if (selItem) { selectedPlayerKey = selItem.getAttribute("data-sa-select-player"); renderBody(); return; }
@@ -8451,7 +6446,7 @@ function toggleSetting(key) {
         else if (key === "sys-chat") ADMIN_DATA.system.globalChatOpen = !ADMIN_DATA.system.globalChatOpen;
         else if (key === "sys-gifts") ADMIN_DATA.system.giftsEnabled = !ADMIN_DATA.system.giftsEnabled;
         else if (key === "sys-yt") ADMIN_DATA.system.youtubeEnabled = !ADMIN_DATA.system.youtubeEnabled;
-        else if (key === "sys-baraban") ADMIN_DATA.system.barabanEnabled = !ADMIN_DATA.system.barabanEnabled;
+
         else if (key === "sys-litegpu") ADMIN_DATA.system.liteGpuMode = !ADMIN_DATA.system.liteGpuMode;
         await saveData("Kalit o'zgartirildi: " + key, { immediate: true, toast: true });
         renderBody();
@@ -8461,21 +6456,15 @@ function toggleSetting(key) {
       const btn = ev.target.closest("[data-sa-action]");
       if (!btn) return;
       const act = btn.getAttribute("data-sa-action");
+      if ((act.startsWith("p-") || act==="save-player-edit") && !getSelectedPlayer()) { toast("O‘yinchini qayta tanlang"); return; }
       const cu = getCurrentUser();
 
       if (act === "self-bon") await modifyPlayerBon(cu, "add", Number(btn.getAttribute("data-amt")), false);
       else if (act === "self-bon-custom-add") await modifyPlayerBon(cu, "add", Number((document.getElementById("sa-self-custom-bon") || {}).value), false);
       else if (act === "self-bon-custom-sub") await modifyPlayerBon(cu, "sub", Number((document.getElementById("sa-self-custom-bon") || {}).value), false);
       else if (act === "self-vip") await setPlayerVip(cu, Number(btn.getAttribute("data-days")));
-      else if (act === "self-add-spins") {
-        if (!cu) return;
-        const inc = Number(btn.getAttribute("data-amt")) || 1;
-        cu.barabanSpins = (Number(cu.barabanSpins) || 0) + inc;
-        saveOverride(cu, { barabanSpins: cu.barabanSpins }, { immediate: true });
-        refreshGameUI();
-        toast(`🎡 +${inc} spin qo'shildi`);
-        renderBody();
-      } else if (act === "refresh-all") {
+
+      else if (act === "refresh-all") {
         await testSupabaseConnection(); await loadConfigFromSupabase(true); await loadPlayersFromSupabase(false); renderBody();
       } else if (act === "refresh-players") await loadPlayersFromSupabase(false);
       else if (act === "p-bon-add" || act === "p-bon-sub" || act === "p-bon-set") {
@@ -8498,7 +6487,7 @@ function toggleSetting(key) {
           name: String(val("sa-pe-name") || sp.name).trim(),
           pid: Number(val("sa-pe-pid")) || sp.pid || sp.id,
           level: Number(val("sa-pe-level")) || 1,
-          barabanSpins: Number(val("sa-pe-spins")) || 0,
+
           likes555: Number(val("sa-pe-likes")) || 0,
           gifts: Number(val("sa-pe-gifts")) || 0,
           country: String(val("sa-pe-country") || "").trim(),
@@ -8571,10 +6560,12 @@ function toggleSetting(key) {
         }
       }
       else if (act === "save-economy") {
+        if(!["sa-ec-vip7","sa-ec-vip30"].every(id=>document.getElementById(id).value.trim())) return toast("VIP narxini kiriting");
+        ADMIN_DATA.economy.vipPricesEdited=true;
         ADMIN_DATA.economy.newPlayerBon = Number(document.getElementById("sa-ec-newbon").value) || 0;
         ADMIN_DATA.economy.clipPrice = Number(document.getElementById("sa-ec-clip").value) || 0;
         ADMIN_DATA.economy.musicPrice = Number(document.getElementById("sa-ec-music").value) || 0;
-        ADMIN_DATA.economy.spinPrice = Number(document.getElementById("sa-ec-spin").value) || 0;
+
         ADMIN_DATA.economy.privateTablePrice = Number(document.getElementById("sa-ec-ptable").value) || 0;
         ADMIN_DATA.economy.renamePrice = Number(document.getElementById("sa-ec-rename").value) || 0;
         ADMIN_DATA.economy.vip7PriceSum = document.getElementById("sa-ec-vip7").value.trim();
@@ -8586,21 +6577,24 @@ function toggleSetting(key) {
         ADMIN_DATA.dailyLeague.rewards = document.getElementById("sa-dl-rewards").value.split(",").map((x) => Number(x.trim())).filter((n) => !Number.isNaN(n) && n >= 0);
         await saveData("Kunlik liga saqlandi", { immediate: true, toast: true });
       } else if (act === "edit-pkg") {
-        const pk = ADMIN_DATA.packages[Number(btn.getAttribute("data-idx"))];
+        const pk = currentPackages()[Number(btn.getAttribute("data-idx"))];
         if (!pk) return;
         _editingItemId = pk.id;
         document.getElementById("sa-pkg-title").value = pk.title;
         document.getElementById("sa-pkg-bon").value = pk.bon;
         document.getElementById("sa-pkg-price").value = pk.price;
         document.getElementById("sa-pkg-badge").value = pk.badge || "";
-      } else if (act === "del-pkg") { ADMIN_DATA.packages.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Paket o'chirildi", { immediate: true, toast: true }); renderBody(); }
+      } else if (act === "del-pkg") { if(!confirm("Paket o‘chirilsinmi?")) return; ADMIN_DATA.packages=currentPackages(); ADMIN_DATA.packages.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Paket o'chirildi", { immediate: true, toast: true }); renderBody(); }
       else if (act === "save-pkg") {
         const title = document.getElementById("sa-pkg-title").value.trim();
         const bon = Number(document.getElementById("sa-pkg-bon").value) || 0;
         const price = document.getElementById("sa-pkg-price").value.trim();
         const badge = document.getElementById("sa-pkg-badge").value.trim();
-        if (!title || bon <= 0 || !price) { toast("Barcha maydonlarni to'ldiring!"); return; }
-        if (_editingItemId) { const found = ADMIN_DATA.packages.find((x) => x.id === _editingItemId); if (found) Object.assign(found, { title, bon, price, badge }); _editingItemId = null; }
+        if (!title || !Number.isSafeInteger(bon) || bon <= 0 || !price) { toast("Barcha maydonlarni to'ldiring!"); return; }
+        ADMIN_DATA.packages=currentPackages();
+        if (_editingItemId) { const found = ADMIN_DATA.packages.find((x) => x.id === _editingItemId); if(!found) return toast("Paket topilmadi");
+        if (found.bon!==bon && found.bonusNum && !confirm("Avvalgi bonus saqlanadi. Davom etasizmi?")) return;
+        Object.assign(found, { title, bon, price, badge }); if("hearts" in found) found.hearts=bon; _editingItemId = null; }
         else ADMIN_DATA.packages.push({ id: "pkg_" + Date.now(), title, bon, price, badge });
         await saveData("Paket saqlandi: " + title, { immediate: true, toast: true }); renderBody();
       } else if (act === "toggle-smile") { const sm = ADMIN_DATA.smiles[Number(btn.getAttribute("data-idx"))]; if (sm) sm.active = !sm.active; await saveData("Smayl o'zgartirildi", { immediate: true, toast: true }); renderBody(); }
@@ -8609,8 +6603,8 @@ function toggleSetting(key) {
       else if (act === "toggle-gift") { const gf = ADMIN_DATA.gifts[Number(btn.getAttribute("data-idx"))]; if (gf) gf.active = !gf.active; await saveData("Sovg'a o'zgartirildi", { immediate: true, toast: true }); renderBody(); }
       else if (act === "del-gift") { ADMIN_DATA.gifts.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Sovg'a o'chirildi", { immediate: true, toast: true }); renderBody(); }
       else if (act === "add-gift") { const name = document.getElementById("sa-gf-name").value.trim(); if (!name) return; ADMIN_DATA.gifts.push({ id: "gf_" + Date.now(), icon: document.getElementById("sa-gf-icon").value.trim() || "🎁", name, price: Number(document.getElementById("sa-gf-price").value) || 0, active: true }); await saveData("Sovg'a qo'shildi", { immediate: true, toast: true }); renderBody(); }
-      else if (act === "del-bp") { ADMIN_DATA.barabanPrizes.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Yutuq o'chirildi", { immediate: true, toast: true }); renderBody(); }
-      else if (act === "add-bp") { const label = document.getElementById("sa-bp-label").value.trim(); if (!label) return; ADMIN_DATA.barabanPrizes.push({ id: "bp_" + Date.now(), label, type: document.getElementById("sa-bp-type").value, value: Number(document.getElementById("sa-bp-val").value) || 0, weight: Math.max(1, Number(document.getElementById("sa-bp-weight").value) || 1), color: "#2b6cb0" }); await saveData("Yutuq qo'shildi", { immediate: true, toast: true }); renderBody(); }
+
+
       else if (act === "del-pt") { ADMIN_DATA.privateTables.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Stol o'chirildi", { immediate: true, toast: true }); renderBody(); }
       else if (act === "add-pt") { const tableNum = Number(document.getElementById("sa-pt-num").value) || 100 + ADMIN_DATA.privateTables.length + 1; ADMIN_DATA.privateTables.push({ id: "pt_" + Date.now(), tableNum, name: document.getElementById("sa-pt-name").value.trim() || ("Stol " + tableNum), password: document.getElementById("sa-pt-pass").value.trim(), ownerId: 1, maxSeats: 12, status: "active" }); await saveData("Stol ochildi", { immediate: true, toast: true }); renderBody(); }
       else if (act === "del-tr") { ADMIN_DATA.defaultTracks.splice(Number(btn.getAttribute("data-idx")), 1); await saveData("Trek o'chirildi", { immediate: true, toast: true }); renderBody(); }
@@ -8646,7 +6640,40 @@ function toggleSetting(key) {
   // =========================================================================
   // 10. TASHQI API
   // =========================================================================
+  async function saveBonPrices(values,titles=new Map()) {
+    const sb = getSupabaseClient(), key=getAuthKey();
+    if(!sb || !key || !checkIsAdmin() || !window.GAME_STATE?.isAdmin) throw Error("Admin ulanishini tekshiring");
+    if(_configSaving || _configLoadInFlight) throw Error("Sinxronlash tugashini kuting");
+    _configSaving=true;
+    try {
+      const res = await sb.rpc("shisha_get_admin_config",{p_auth_key:key});
+      if(res.error || res.data?.ok!==true) throw Error("Sozlamalar olinmadi");
+      const remote = res.data.data || {};
+      const before = mergeDefaults(DEFAULT_DATA,remote);
+      const signature = obj=>JSON.stringify([obj.packages.map(p=>[p.id,p.bon,p.price,p.title,p.badge,p.bonus,p.bonusNum]),obj.economy.vip7PriceSum,obj.economy.vip30PriceSum]);
+      if(signature(before)!==signature(ADMIN_DATA)) throw Error("Paketlar o‘zgargan. Qayta yuklang");
+      const packages=currentPackages();
+      packages.forEach(p=>{const id=String(p.id);
+        if(values.has(id))p.price=values.get(id);
+        if(titles.has(id))p.title=titles.get(id);});
+      const economy={...before.economy,vipPricesEdited:true,vip7PriceSum:values.get("vip_7d"),vip30PriceSum:values.get("vip_30d")};
+      const payload={...remote,packages,economy};
+      const result=await sb.rpc("shisha_save_admin_config",{p_auth_key:key,p_data:payload});
+      if(result.error || result.data===false || result.data?.ok===false) throw Error("Server narxlarni saqlamadi");
+      const check=await sb.rpc("shisha_get_admin_config",{p_auth_key:key});
+      if(check.error || !check.data?.ok || signature(check.data.data)!==signature(payload)) throw Error("Saqlash tasdiqlanmadi. Qayta tekshiring");
+      ADMIN_DATA.packages=packages;
+      ADMIN_DATA.economy={...ADMIN_DATA.economy,vip7PriceSum:economy.vip7PriceSum,vip30PriceSum:economy.vip30PriceSum,vipPricesEdited:true};
+      applyConfigToGlobals();
+      addLog("Paket narxlari yangilandi");
+      broadcastGlobalEvent({kind:"config"});
+    } finally {
+      _configSaving=false;
+      if(_configSavePending){_configSavePending=false;scheduleConfigSync();}
+    }
+  }
   window.ShishaAdmin = {
+    saveBonPrices,
     open: openPanel,
     close: closePanel,
     isAdmin: checkIsAdmin,
@@ -8661,9 +6688,11 @@ function toggleSetting(key) {
     refreshPlayers: loadPlayersFromSupabase,
     openAdminEditProfileModal: function (targetOrName) {
       const q = targetOrName && typeof targetOrName === "object" ? (targetOrName.pid || targetOrName.id || targetOrName.name) : targetOrName;
-      const found = findPlayerByQuery(q);
-      if (found) selectedPlayerKey = getPlayerKey(found);
-      openPanel("players");
+      const found = /^\d+$/.test(String(q)) ? getAllPlayersMerged().find(p=>getPlayerDisplayId(p)===String(q)) : findPlayerByQuery(q);
+      selectedPlayerKey=found ? getPlayerKey(found) : null;
+      searchQuery=found ? getPlayerDisplayId(found) : String(q||"");
+
+      openPanel("players",true);
     },
     isPlayerBlocked: function (p) {
       if (!p) return false;
@@ -10411,9 +8440,9 @@ function confirmPutYtMusic() {
         localStorage.setItem(getYtLockKey(), String(_ytLockUntilCache));
     } catch (_) {}
 
-    if (me.stsMetrics) {
-        me.stsMetrics.music = (Number(me.stsMetrics.music) || 0) + 1;
-    }
+    void window.JMStats.point(me.name,"music");
+
+
 
     // Yaqinda qo'yilganlar tarixiga saqlash
     const recent = _ytMergeUnique([[item], ytReadArr(YT_RECENT_KEY)]);
@@ -10864,19 +8893,22 @@ if (document.readyState === "loading") {
       }
     });
 
-    // 2) Profil oynasi rasmi ustiga (#modal-banner-img konteyneri)
-    const bannerImg = document.getElementById("modal-banner-img");
+    // Active profile photo
+    const bannerImg = document.getElementById("pf2-photo");
     if (bannerImg && bannerImg.parentElement) {
-      const wrap = bannerImg.parentElement;
-      wrap.querySelectorAll(".sg-banner-gif").forEach(el => el.remove());
+      const wrap = bannerImg;
+      const prior = wrap.querySelector(".sg-banner-gif");
       const gs = _getState();
       const activeProf = gs.activeProfileName || "";
       if (activeProf) {
         const found = _getActiveItemFor(activeProf, 0);
-        if (found && found.item) {
+        const item = found?.item;
+        if (prior && prior.dataset.item === String(item?.id) && item) return;
+        prior?.remove();
+        if (item) {
           const cs = window.getComputedStyle(wrap);
           if (cs.position === "static") wrap.style.position = "relative";
-          wrap.appendChild(_renderBannerBadge(found.item));
+          const badge = _renderBannerBadge(item); badge.dataset.item = String(item.id); wrap.appendChild(badge);
         }
       }
     }
@@ -10899,7 +8931,7 @@ if (document.readyState === "loading") {
   }
 
   function _burst(item) {
-    let el = document.getElementById("modal-banner-img");
+    let el = document.getElementById("pf2-photo");
     let r = el && el.getBoundingClientRect();
     if (el && (!r.width || !r.height) && el.parentElement) r = el.parentElement.getBoundingClientRect();
     if (!r || !r.width || !r.height) {
@@ -10934,7 +8966,7 @@ if (document.readyState === "loading") {
     _saveData(d);
 
     // Profil statistikasini oshirish
-    if (me.stsMetrics) me.stsMetrics.smile = (Number(me.stsMetrics.smile) || 0) + 1;
+    if (!(opts && opts.silent)) void window.JMStats.point(me.name,"smile");
 
     if (!(opts && opts.silent)) {
       const txt = _isSelfName(finalName)
@@ -10956,14 +8988,6 @@ if (document.readyState === "loading") {
     _saveData(d);
     _syncBadgesOnTableAndProfile();
     _toast("Doimiy GIF olib tashlandi");
-  }
-
-  // Profil ichidagi "Smayl va GIFlarim" paneli olib tashlangan
-  function _injectProfileBar() {
-    const modal = document.getElementById("profile-modal");
-    if (!modal) return;
-    const old = modal.querySelector("#shisha-smayl-profile-bar");
-    if (old) old.remove();
   }
 
   function _ensurePickerDom() {
@@ -11012,7 +9036,7 @@ if (document.readyState === "loading") {
         const pinChk = bd.querySelector("#sg-pin-check");
         const pin = Boolean(pinChk && pinChk.checked && _isSelfName(_pickerTargetName));
         playOnAvatar(_pickerTargetName, id, { pin });
-        if (_isSelfName(_pickerTargetName)) _injectProfileBar(_pickerTargetName);
+
         closePicker();
       }
     });
@@ -11071,21 +9095,8 @@ if (document.readyState === "loading") {
     document.body.appendChild(btn);
   }
 
-  // openProfileModal va renderPlayers ni xavfsiz o'rash (bir marta!)
+
   function _installHooks() {
-    if (typeof window.openProfileModal === "function" && !window.openProfileModal._sgWrapped) {
-      const origOpen = window.openProfileModal;
-      const wrapped = function (name, emoji, color) {
-        const res = origOpen.apply(this, arguments);
-        setTimeout(() => {
-          _injectProfileBar();
-          _syncBadgesOnTableAndProfile();
-        }, 30);
-        return res;
-      };
-      wrapped._sgWrapped = true;
-      window.openProfileModal = wrapped;
-    }
 
     if (typeof window.renderPlayers === "function" && !window.renderPlayers._sgWrapped) {
       const origRender = window.renderPlayers;
@@ -11101,9 +9112,10 @@ if (document.readyState === "loading") {
 
   // Profil rasmi bosilganda smayllar bo'limi ochiladi
   document.addEventListener("click", (e) => {
-    const modal = document.getElementById("profile-modal");
-    const img = document.getElementById("modal-banner-img");
+    const modal = document.getElementById("pf2");
+    const img = document.getElementById("pf2-photo");
     if (!modal || !img || !modal.contains(e.target)) return;
+    if (!img.contains(e.target)) return;
     if (e.target.closest("button, a, input, label, #shisha-smayl-profile-bar")) return;
     let r = img.getBoundingClientRect();
     if (!r.width && img.parentElement) r = img.parentElement.getBoundingClientRect();
@@ -11437,6 +9449,7 @@ if (document.readyState === "loading") {
     if (st.received[key].length > 120) st.received[key] = st.received[key].slice(0, 120);
     _saveStore(st);
 
+    window.JMStats.musicGift(to);
     // O'yin profil recordidagi gifts sonini oshiramiz
     if (typeof window.findPlayerRecord === "function") {
       try {
@@ -11458,14 +9471,6 @@ if (document.readyState === "loading") {
     const balEl = document.getElementById("sgf-bal-val");
     if (balEl) balEl.textContent = String(_getBon());
     return true;
-  }
-
-  // Profil ichidagi "Sovg'alar vitrinasi" bo'limi olib tashlangan
-  function _injectProfileShowcase() {
-    const modal = document.getElementById("profile-modal");
-    if (!modal) return;
-    const old = modal.querySelector("#shisha-gift-profile-box");
-    if (old) old.remove();
   }
 
   function _ensureShopDom() {
@@ -11589,27 +9594,12 @@ if (document.readyState === "loading") {
     document.body.appendChild(btn);
   }
 
-  function _installHooks() {
-    if (typeof window.openProfileModal === "function" && !window.openProfileModal._sgfWrapped) {
-      const origOpen = window.openProfileModal;
-      const wrapped = function () {
-        const res = origOpen.apply(this, arguments);
-        setTimeout(() => {
-          _injectProfileShowcase();
-        }, 45);
-        return res;
-      };
-      wrapped._sgfWrapped = true;
-      window.openProfileModal = wrapped;
-    }
-  }
-
   function init() {
     _injectStyles();
     _ensureFloatingTrigger();
-    _installHooks();
-    setTimeout(() => { _installHooks(); _ensureFloatingTrigger(); }, 650);
-    setTimeout(() => { _installHooks(); }, 1850);
+
+    setTimeout(_ensureFloatingTrigger, 650);
+
   }
 
   window.ShishaGifts = {
@@ -11698,8 +9688,8 @@ if (document.readyState === "loading") {
                 case "send-music-to": sendMusicToPlayer(el.dataset.name, el.dataset.track); break;
                 case "season-tab": GAME_STATE.activeSeasonTab = el.dataset.tab; renderSeasonModalBody(document.getElementById("feature-modal-body")); break;
                 case "claim-season": claimSeasonReward(el.dataset.day, el.dataset.tab); break;
-                case "exchange-spins": exchangeForSpins(); break;
-                case "spin-baraban": spinBaraban(); break;
+
+
                 case "rating-tab": GAME_STATE.activeRatingTab = el.dataset.tab; renderRatingModalBody(document.getElementById("feature-modal-body")); break;
                 case "toggle-setting": toggleSetting(el.dataset.key); break;
                 case "switch-table": switchTable(el.dataset.num); break;
@@ -11738,30 +9728,7 @@ if (document.readyState === "loading") {
                 case "adm-add-player":
                     if (GAME_STATE.isAdmin) addNewAdminPlayer();
                     break;
-                case "bon-claim-timer":
-                    if (window.BonManager) window.BonManager.claimTimer();
-                    break;
-                case "bon-reset-timer":
-                    if (window.BonManager) window.BonManager.resetTimer();
-                    break;
-                case "bon-claim-friday":
-                    if (window.BonManager) window.BonManager.claimFriday();
-                    break;
-                case "bon-claim-league":
-                    if (window.BonManager) window.BonManager.claimLeague();
-                    break;
-                case "bon-pick-pkg":
-                    if (window.BonManager) window.BonManager.openPackagePrompt(Number(el.dataset.hearts) || 0, el.dataset.bonus || "", el.dataset.price || "");
-                    break;
-                case "bon-pick-vip":
-                    if (window.BonManager) window.BonManager.openVipPrompt(el.dataset.vip || "VIP");
-                    break;
-                case "bon-contact-admin":
-                    if (window.BonManager) window.BonManager.openAdminContact();
-                    break;
-                case "bon-contact-mod":
-                    if (window.BonManager) window.BonManager.openModeratorContact();
-                    break;
+                // Bon actions are handled once by _ensureBonListeners.
                 case "adm-del-player":
                     if (GAME_STATE.isAdmin) {
                         const targetName = el.dataset.name;
@@ -11808,39 +9775,17 @@ if (document.readyState === "loading") {
                     scheduleSaveState();
                     showToast("✅ Sezon mukofotlari saqlandi!");
                     break;
-                case "adm-add-baraban":
-                    if (!GAME_STATE.isAdmin) break;
-                    barabanPrizes.push({ label: "100 ♥️", type: "hearts", amount: 100, color: "#ec4899" });
-                    renderAdminBarabanTab(document.getElementById("admin-tab-body"));
-                    break;
-                case "adm-del-baraban":
-                    if (!GAME_STATE.isAdmin) break;
-                    if (barabanPrizes.length <= 2) { showToast("Kamida 2 ta sektor bo'lishi shart!"); break; }
-                    barabanPrizes.splice(Number(el.dataset.idx), 1);
-                    renderAdminBarabanTab(document.getElementById("admin-tab-body"));
-                    break;
-                case "adm-save-baraban":
-                    if (!GAME_STATE.isAdmin) break;
-                    document.querySelectorAll("[data-br-i]").forEach(inp => {
-                        const i = Number(inp.dataset.brI), f = inp.dataset.brF;
-                        if (!barabanPrizes[i]) return;
-                        if (f === "amount") barabanPrizes[i][f] = Math.max(1, Number(inp.value) || 1);
-                        else if (f === "color") barabanPrizes[i][f] = safeHexColor(inp.value);
-                        else barabanPrizes[i][f] = inp.value.trim();
-                    });
-                    scheduleSaveState();
-                    showToast("✅ Baraban saqlandi!");
-                    break;
+
                 case "adm-add-rating-row":
                     if (!GAME_STATE.isAdmin) break;
                     if (!ratingData[el.dataset.cat]) ratingData[el.dataset.cat] = [];
                     ratingData[el.dataset.cat].push({ name: "Yangi", emoji: "⭐", score: 100 });
-                    renderAdminBarabanTab(document.getElementById("admin-tab-body"));
+
                     break;
                 case "adm-del-rating-row":
                     if (!GAME_STATE.isAdmin) break;
                     ratingData[el.dataset.cat]?.splice(Number(el.dataset.idx), 1);
-                    renderAdminBarabanTab(document.getElementById("admin-tab-body"));
+
                     break;
                 case "adm-save-rating":
                     if (!GAME_STATE.isAdmin) break;
@@ -12030,7 +9975,17 @@ window.ONLINE_CONFIG = {
     let _registered = false;
     let _presenceChannel = null;
     let _tableChannel = null;
-    let _activeChannelTable = 0;
+    let _activeChannelTable = 0, verifiedAdmin=false, recovering=false, lockedAccount="";
+    async function claimAccount(id){
+        if(!navigator.locks || !id || lockedAccount===id)return true;
+        return new Promise(resolve=>{
+            navigator.locks.request("jm-account-"+id,{ifAvailable:true},lock=>{
+                if(!lock){resolve(false);return;}
+                lockedAccount=id;resolve(true);
+                return new Promise(release=>window.addEventListener("pagehide",()=>{lockedAccount="";release()},{once:true}));
+            }).catch(()=>resolve(true));
+        });
+    }
     let _hbTimer = null;
     let _pollTimer = null;
     let _seenMsgIds = new Set();
@@ -12236,6 +10191,7 @@ window.ONLINE_CONFIG = {
             pid: pid,
             username: String(row.tg_username || row.username || ""),
             role: String(row.role || "user"),
+            roleTitle: String(row.role_title||"").slice(0,40),
             name: name,
             emoji: String(row.emoji || "🙂"),
             gender: String(row.gender || "Erkak"),
@@ -12251,7 +10207,7 @@ window.ONLINE_CONFIG = {
             customAvatar: avatarUrl,
             banner: banner,
             hearts: Number(row.hearts) || 0,
-            barabanSpins: Number(row.spins) || 0,
+
             vip: Boolean(row.vip),
             top: Boolean(row.top),
             level: Number(row.level) || 1,
@@ -12299,7 +10255,7 @@ window.ONLINE_CONFIG = {
                 angle: raw.angle,
                 seatSlot: raw.seatSlot,
                 tableNum: raw.tableNum,
-                role: raw.role,
+                role: raw.role,roleTitle:raw.roleTitle,
                 username: raw.username,
                 customAvatar: raw.customAvatar,
                 isOnline: raw.isOnline
@@ -12307,7 +10263,12 @@ window.ONLINE_CONFIG = {
             : raw;
         // Sotib olingan ramkalar serverdan (muddati o'tgani o'chadi)
         const fr = (row.frames && typeof row.frames === "object") ? row.frames : {};
-        Object.assign(out, fr);
+        for(const c of UNIFIED_FRAME_CATS)for(const k of [c.field,c.expField,c.ownedField]){
+            if(fr[k]!=null)out[k]=fr[k];
+        }
+        if(Array.isArray(fr.ownedBg))out.ownedBg=fr.ownedBg;
+        out._roleFromDb=typeof row.role==="string";
+        out._hasUxajFrame=fr.uxajFrame!=null||row.uxaj_frame!=null||row.uxajFrame!=null;
         out.customAvatar = row.custom_avatar || avatarUrl || "";
         UNIFIED_FRAME_CATS.forEach(c => {
             if (fr[c.expField] && Number(fr[c.expField]) < Date.now()) {
@@ -12328,8 +10289,8 @@ window.ONLINE_CONFIG = {
 
         const prevHearts = Math.max(0, Math.floor(Number(prev.hearts) || 0));
         const dbHearts = Math.max(0, Math.floor(Number(mapped.hearts) || 0));
-        const keepHearts = (sameOrBinding && dbHearts === 0 && prevHearts > 0) ? prevHearts : dbHearts;
-        if (sameOrBinding && dbHearts === 0 && prevHearts > 0) {
+        const keepHearts = mapped.hasServerBalance ? dbHearts : (sameOrBinding ? prevHearts : dbHearts);
+        if (!mapped.hasServerBalance && sameOrBinding && dbHearts === 0 && prevHearts > 0) {
             window.__SHISHA_DB_HEARTS_ZERO = true;
         }
 
@@ -12363,44 +10324,25 @@ window.ONLINE_CONFIG = {
     }
 
     // DB va Presence qatlamlarini miltillamasdan birlashtirish
+    function _freshRoomRow(row){
+        if(!row||row.is_online===false)return false;
+        const raw=row.last_seen_at??row.last_seen??row.last_heartbeat_at;
+        const t=typeof raw==="number"?(raw<1e12?raw*1000:raw):Date.parse(raw||"");
+        return !Number.isFinite(t)||Date.now()-t<420000;
+    }
     function _rebuildOnlinePlayers() {
         const merged = new Map();
 
         // 1) DB dan kelgan to'liq profillar (bazaviy haqiqat)
         _dbOnlineRows.forEach((row, idx) => {
             const key = _playerIdentityKey(row);
-            if (!key) return;
+            if (!key || !_freshRoomRow(row)) return;
             const mapped = _mapDbPlayer(row, idx);
             _syncLocalBalancesToSelf(mapped);
             merged.set(key, mapped);
         });
 
-        // 2) Realtime Presence dan kelgan jonli ma'lumotlar (ustiga birlashtiramiz)
-        _presenceRows.forEach((entry, idx) => {
-            const key = _playerIdentityKey(entry);
-            if (!key) return;
-            const prev = merged.get(key);
-            if (prev) {
-                const liveTable = Number(entry.table_num || entry.tableNum);
-                const liveSlot = Number(entry.seat_slot || entry.seatSlot);
-                if (Number.isFinite(liveTable) && liveTable >= 1 && liveTable <= 600) prev.tableNum = liveTable;
-                if (Number.isFinite(liveSlot) && liveSlot >= 1 && liveSlot <= 12) prev.seatSlot = liveSlot;
-                if (entry.name) prev.name = String(entry.name);
-                if (entry.emoji) prev.emoji = String(entry.emoji);
-                if (entry.gender) prev.gender = String(entry.gender);
-                if (entry.table_frame) prev.tableFrame = String(entry.table_frame);
-                if (entry.nick_frame) prev.nickFrame = String(entry.nick_frame);
-                const liveAv = _safeAvatar(entry.avatar_url, false);
-                if (liveAv) prev.customAvatar = liveAv;
-                prev.isOnline = true;
-                _syncLocalBalancesToSelf(prev);
-            } else {
-                const mapped = _mapDbPlayer(entry, _dbOnlineRows.length + idx);
-                _syncLocalBalancesToSelf(mapped);
-                merged.set(key, mapped);
-            }
-        });
-
+        // Presence triggers refresh, but server snapshot determines table and identity.
         const list = Array.from(merged.values());
         window.ONLINE_PLAYERS = list;
         if (typeof GAME_STATE !== "undefined" && GAME_STATE) {
@@ -12423,7 +10365,10 @@ window.ONLINE_CONFIG = {
             nextP.uxajHolder = prev.uxajHolder != null ? prev.uxajHolder : nextP.uxajHolder;
             nextP.uxajEmpty = prev.uxajEmpty !== undefined ? prev.uxajEmpty : nextP.uxajEmpty;
             nextP.uxajLocked = Boolean(prev.uxajLocked || nextP.uxajLocked);
-            if (prev.uxajFrame && prev.uxajFrame !== "none" && (!nextP.uxajFrame || nextP.uxajFrame === "none")) nextP.uxajFrame = prev.uxajFrame;
+            if(!nextP._hasUxajFrame && prev.uxajFrame){
+                nextP.uxajFrame=prev.uxajFrame;nextP.uxajFrameExpiresAt=prev.uxajFrameExpiresAt;
+                syncFrameExpiry(nextP,"uxaj");
+            }
             if (Array.isArray(prev.ownedUxajFrames) && prev.ownedUxajFrames.length > 1) nextP.ownedUxajFrames = Array.from(new Set([...(nextP.ownedUxajFrames || ["none"]), ...prev.ownedUxajFrames]));
             nextP.kissBlocked = Boolean(prev.kissBlocked || nextP.kissBlocked);
             if (!nextP.customAvatar && prev.customAvatar && !String(prev.customAvatar).startsWith("https://placehold.co")) {
@@ -12460,11 +10405,21 @@ window.ONLINE_CONFIG = {
         const mePid = Number(me.pid) || 0;
         const meId = String(me.id || "");
 
-        const mapped = (Array.isArray(rows) ? rows : [])
+        const confirmed = new Map();
+        for(const r of Array.isArray(rows)?rows:[]){
+            if(!_freshRoomRow(r)||(r.table_num!=null&&Number(r.table_num)!==activeT))continue;
+            const key=_playerIdentityKey(r);if(!key)continue;
+            const old=confirmed.get(key);
+            if(!old || (Date.parse(r.last_seen_at||r.last_seen||"")||0)>=(Date.parse(old.last_seen_at||old.last_seen||"")||0))confirmed.set(key,r);
+        }
+        const mapped = [...confirmed.values()]
             .map((r, i) => _mergeWithExistingPlayer(_mapDbPlayer(r, i), existingMap))
             .filter(p => {
                 const isMe = (mePid > 0 && Number(p.pid) === mePid) || (meId && String(p.id) === meId);
                 if (isMe) {
+                    if(p._roleFromDb&&p.role!=="admin"&&verifiedAdmin){
+                        verifiedAdmin=false;GAME_STATE.isAdmin=false;window.IS_ADMIN=false;window.jmAdminClose?.();
+                    }
                     _syncLocalBalancesToSelf(p);
                     return true;
                 }
@@ -12483,7 +10438,8 @@ window.ONLINE_CONFIG = {
 
     function _appendServerMessage(msg) {
         if (!msg) return;
-        const mid = msg.id != null ? String(msg.id) : "";
+        const time=msg.created_at ?? msg.createdAt ?? msg.sent_at ?? msg.timestamp ?? msg.ts;
+        const mid=msg.id!=null?String(msg.id):time!=null?JSON.stringify([msg.player_id,msg.sender_name||msg.sender,time,msg.text]):"";
         if (mid && _seenMsgIds.has(mid)) return;
         if (mid) {
             _seenMsgIds.add(mid);
@@ -12499,7 +10455,9 @@ window.ONLINE_CONFIG = {
             color: String(msg.color || "from-violet-500 to-purple-600"),
             text: String(msg.text || ""),
             isSystem: Boolean(msg.is_system || msg.isSystem),
-            playerId: msg.player_id || null
+            isAdmin:msg.is_admin===true || msg.isAdmin===true,
+            playerId: msg.player_id || null,
+            created_at: msg.created_at ?? msg.createdAt ?? msg.sent_at ?? msg.timestamp ?? msg.ts
         };
         if (!item.text) return;
         if (!item.isSystem && typeof window.isPlayerBlocked === "function") {
@@ -12515,6 +10473,9 @@ window.ONLINE_CONFIG = {
 
     function _clearChatForTable() {
         _seenMsgIds = new Set();
+        window.JMChat.resetVisual();
+        window.JMRoom?.forget();
+        window.__clearGiftDecor?.();
         if (typeof chatMessages !== "undefined" && Array.isArray(chatMessages)) {
             chatMessages.length = 0;
         }
@@ -12547,7 +10508,13 @@ window.ONLINE_CONFIG = {
         return false;
     }
 
-    async function refreshAllOnline() {
+    let onlinePending=null;
+    function refreshAllOnline(){
+        if(onlinePending)return onlinePending;
+        onlinePending=fetchAllOnline().finally(()=>{onlinePending=null});
+        return onlinePending;
+    }
+    async function fetchAllOnline() {
         const sb = _getSb();
         if (!sb) return false;
         try {
@@ -12568,13 +10535,14 @@ window.ONLINE_CONFIG = {
         const t = Number(tableNum || (window.GAME_STATE && GAME_STATE.activeTable) || 1);
         const seq = ++_msgReqSeq;
         try {
-            const { data, error } = await sb.rpc("shisha_get_messages", { p_table_num: t, p_limit: 24 });
+            const { data, error } = await sb.rpc("shisha_get_messages", { p_table_num: t, p_limit: 30 });
             if (seq !== _msgReqSeq) return false;
             const currentT = Number((window.GAME_STATE && GAME_STATE.activeTable) || t);
             if (t !== currentT) return false;
             if (!error && Array.isArray(data)) {
-                _clearChatForTable();
-                for (const m of data) _appendServerMessage(m);
+                // Merge the server snapshot. Local gift receipts and realtime messages remain.
+                const ordered=data.slice().sort((a,b)=>window.JMChat.stamp(a)-window.JMChat.stamp(b));
+                for(const m of ordered)_appendServerMessage(m);
                 return true;
             }
         } catch (_) {}
@@ -12604,7 +10572,7 @@ window.ONLINE_CONFIG = {
                 });
             });
             _presenceRows = list;
-            _rebuildOnlinePlayers();
+            if(!document.hidden&&!_switchingTable)refreshAllOnline();
         } catch (_) {}
     }
 
@@ -12671,12 +10639,15 @@ window.ONLINE_CONFIG = {
             config: { broadcast: { self: false } }
         });
 
+        const source=_tableChannel;
+        const live=()=>source===_tableChannel && Number(GAME_STATE.activeTable)===t;
         _tableChannel
             .on("broadcast", { event: "chat" }, (ev) => {
-                if (ev && ev.payload) _appendServerMessage(ev.payload);
+                if (live() && ev && ev.payload) _appendServerMessage(ev.payload);
             })
-            .on("broadcast", { event: "fx" }, (ev) => { if (window.__fxShow) window.__fxShow((ev && ev.payload) || {}); })
+            .on("broadcast", { event: "fx" }, (ev) => { if (live() && window.__fxShow) window.__fxShow((ev && ev.payload) || {}); })
             .on("broadcast", { event: "spin" }, (ev) => {
+                if(!live())return;
                 const p = ev && ev.payload;
                 if (!p) return;
                 if (typeof window.spinBottle === "function") {
@@ -12685,12 +10656,12 @@ window.ONLINE_CONFIG = {
                 }
             })
             .on("broadcast", { event: "refresh" }, () => {
-                if (_switchingTable) return;
+                if (!live() || _switchingTable) return;
                 refreshTablePlayers(t);
                 refreshAllOnline();
             })
             .on("broadcast", { event: "kick_vote" }, (ev) => {
-                if (ev && ev.payload) _dispatchCustomEvent("kick_vote", ev.payload);
+                if (live() && ev && ev.payload) _dispatchCustomEvent("kick_vote", ev.payload);
             })
             .subscribe((status) => {
                 if (status === "SUBSCRIBED") {
@@ -12747,8 +10718,9 @@ window.ONLINE_CONFIG = {
                 p_is_system: Boolean(isSystem)
             });
             if (error || !data || !data.ok || !data.message) return false;
+            if(Number(GAME_STATE.activeTable)!==t)return true;
             _appendServerMessage(data.message);
-            if (_tableChannel) {
+            if (_tableChannel && _activeChannelTable===t) {
                 try {
                     _tableChannel.send({
                         type: "broadcast",
@@ -12788,9 +10760,10 @@ window.ONLINE_CONFIG = {
             if (typeof GAME_STATE !== "undefined") GAME_STATE.lastChatSentAt = now;
             inp.value = "";
             const ok = await sendChatMessage(txt, false);
-            if (!ok && typeof showToast === "function") {
-                showToast("Xabar yuborilmadi — internetni tekshiring.");
-            }
+            if(!ok){
+                if(!inp.value)inp.value=txt;
+                if(typeof showToast==="function")showToast("Xabar yuborilmadi — internetni tekshiring.");
+            }else if(!inp.value)inp.blur();
         });
     }
 
@@ -12807,11 +10780,11 @@ window.ONLINE_CONFIG = {
         const sb = _getSb();
         if (!sb || !targetPid || Number(targetPid) <= 0) return false;
         try {
-            const { error } = await sb.rpc("shisha_record_stat", {
+            const { data, error } = await sb.rpc("shisha_record_stat", {
                 p_target_player_id: Number(targetPid),
                 p_metric: String(metric || "")
             });
-            return !error;
+            return !error && data !== false && data?.ok!==false;
         } catch (_) {
             return false;
         }
@@ -12866,7 +10839,8 @@ window.ONLINE_CONFIG = {
     }
 
     async function switchTable(nextTableNum) {
-        const num = Math.max(1, Math.min(600, Number(nextTableNum) || 1));
+        const num = Number(nextTableNum);
+        if (!Number.isInteger(num) || num<1 || num>600) return {ok:false,error:"Stol raqami 1–600 bo‘lishi kerak"};
         if (_switchingTable) {
             return { ok: false, busy: true, tableNum: num };
         }
@@ -12874,6 +10848,7 @@ window.ONLINE_CONFIG = {
         try {
             const sb = _getSb();
             if (!sb || !_registered || !_authKey) {
+                if (sb || _registered || _authKey) return {ok:false,error:"Serverga ulanishni kuting"};
                 if (typeof GAME_STATE !== "undefined") {
                     GAME_STATE.activeTable = num;
                     if (GAME_STATE.currentUser) {
@@ -12917,15 +10892,23 @@ window.ONLINE_CONFIG = {
             }
 
             const finalTable = Number(data.table_num) || num;
+            if (!Number.isInteger(finalTable) || finalTable<1 || finalTable>600) return {ok:false,error:"invalid_table"};
             if (typeof GAME_STATE !== "undefined") {
                 GAME_STATE.activeTable = finalTable;
-                if (window.scheduleSaveState) window.scheduleSaveState();
+
                 if (GAME_STATE.currentUser) {
                     GAME_STATE.currentUser.seatSlot = data.seat_slot || GAME_STATE.currentUser.seatSlot || null;
                     GAME_STATE.currentUser.tableNum = finalTable;
                 }
             }
             // Eski so'rovlarni bekor qilamiz
+            window.scheduleSaveState?.();
+            if (finalTable !== prevTable) {
+                _clearChatForTable(); window.__dj = null;
+                window.closeProfileModal?.();window.closeYtConfirm?.();window.closeYtMusicModal?.();
+                document.getElementById("fx-panel")?.remove();
+                players.length=0;window.renderPlayers?.();
+            }
             _tableReqSeq++;
             _msgReqSeq++;
             if (Array.isArray(data.players)) {
@@ -12960,11 +10943,11 @@ window.ONLINE_CONFIG = {
 
     async function heartbeat() {
         const sb = _getSb();
-        if (!sb || !_registered || !_authKey) return false;
+        if (!sb || !_registered || !_authKey || window.JMRoom?.paused) return false;
         _leavingSent = false;
         const u = (window.GAME_STATE && GAME_STATE.currentUser) || {};
         try {
-            await sb.rpc("shisha_heartbeat", {
+            const pulse=await sb.rpc("shisha_heartbeat", {
                 p_auth_key: _authKey,
                 p_table_num: Number((window.GAME_STATE && GAME_STATE.activeTable) || 1),
                 p_name: String(u.name || ""),
@@ -12972,6 +10955,7 @@ window.ONLINE_CONFIG = {
                 p_table_frame: String(u.tableFrame || "none"),
                 p_nick_frame: String(u.nickFrame || "none")
             });
+            if(pulse.error||pulse.data===false||pulse.data?.ok===false)return false;
             await _trackPresence();
             return true;
         } catch (_) {
@@ -12999,13 +10983,23 @@ window.ONLINE_CONFIG = {
         window.addEventListener("pagehide", () => {
             try { if (_presenceChannel) _presenceChannel.untrack(); } catch (_) {}
         });
-        document.addEventListener("visibilitychange", () => {
-            if (!document.hidden && _registered && !_switchingTable) {
-                heartbeat();
-                refreshTablePlayers((window.GAME_STATE && GAME_STATE.activeTable) || 1);
-                refreshAllOnline();
-            }
-        });
+        async function resume(){
+            if(window.JMRoom?.paused||recovering||document.hidden||_switchingTable||navigator.onLine===false)return;
+            recovering=true;
+            try{
+                if(!_registered)return await init();
+                if(!await claimAccount(String(_tgUser?.id||"")))return;
+                if(!await heartbeat() || _switchingTable)return;
+                const t=Number(GAME_STATE.activeTable)||1;
+                if(_tableChannel && ["closed","errored"].includes(_tableChannel.state))_activeChannelTable=0;
+                _subscribeTableChannel(t);
+                await Promise.all([refreshTablePlayers(t),refreshAllOnline(),refreshTableMessages(t)]);
+            }finally{recovering=false}
+        }
+        window.addEventListener("online",resume);
+        window.addEventListener("jm-return",resume);
+        window.addEventListener("pageshow",e=>{if(e.persisted)resume()});
+        document.addEventListener("visibilitychange",resume);
     }
 
     function _bindLentaBridge() {
@@ -13080,12 +11074,10 @@ window.ONLINE_CONFIG = {
             const sb = _getSb();
             if (!c.ENABLED || !sb || !_authKey) {
                 if (!_started) {
-                    const isLocalAdm = _isLocalAdminUsername(_tgUser);
+                    const isLocalAdm = false;
                     const prevMe = (window.GAME_STATE && GAME_STATE.currentUser) || {};
                     const fallbackHearts = Math.max(0, Math.floor(Number(prevMe.hearts) || 0));
-                    const fallbackSpins = Number.isFinite(Number(prevMe.barabanSpins))
-                        ? Math.max(0, Math.floor(Number(prevMe.barabanSpins)))
-                        : 5;
+
                     const fallbackRow = {
                         player_id: isLocalAdm ? 1 : 0,
                         tg_username: tgUsername,
@@ -13095,7 +11087,7 @@ window.ONLINE_CONFIG = {
                         gender: preferredGender,
                         avatar_url: avatarUrl,
                         hearts: fallbackHearts,
-                        spins: fallbackSpins,
+
                         status_badge: isLocalAdm ? "⭐ ID 1" : "🆕 Yangi",
                         table_num: defaultTable,
                         seat_slot: 1,
@@ -13103,6 +11095,7 @@ window.ONLINE_CONFIG = {
                     };
                     const meMapped = _mapDbPlayer(fallbackRow, 0);
                     _applyCurrentUser(meMapped, isLocalAdm);
+                    window.JMRoom?.restore(defaultTable);
                     _setCurrentTablePlayers([fallbackRow], defaultTable);
                     _dbOnlineRows = [fallbackRow];
                     _rebuildOnlinePlayers();
@@ -13115,6 +11108,10 @@ window.ONLINE_CONFIG = {
                 return;
             }
 
+            if(!await claimAccount(tgId)){
+                window.__SHISHA_AUTH_KEY="";
+                window.bigNotice?.("JM SPIN","Akkaunt boshqa oynada ochiq. Uni yoping va qayta kiring.");return;
+            }
             const { data, error } = await sb.rpc("shisha_register_player", {
                 p_auth_key: _authKey,
                 p_tg_id: tgId,
@@ -13140,9 +11137,17 @@ window.ONLINE_CONFIG = {
             const meRow = data.player;
             const isSrvAdmin = String(meRow.role || "") === "admin";
             const meMapped = _mapDbPlayer(meRow, 0);
-            _applyCurrentUser(meMapped, isSrvAdmin);
+            const amount=meRow.hearts ?? meRow.bon ?? meRow.balance;
+            if(amount!=null && String(amount).trim() && Number.isSafeInteger(Number(amount)) && Number(amount)>=0){
+                meMapped.hearts=Number(amount);
+                meMapped.hasServerBalance=true;
+            }
+            verifiedAdmin=!!data.auth_key && isSrvAdmin;
+            _applyCurrentUser(meMapped, verifiedAdmin);
+            syncBalanceUI(); scheduleSaveState();
 
             const myTable = Number(meRow.table_num) || defaultTable;
+            window.JMRoom?.restore(myTable);
             await Promise.all([
                 refreshTablePlayers(myTable),
                 refreshAllOnline(),
@@ -13166,6 +11171,7 @@ window.ONLINE_CONFIG = {
         SEAT_POSITIONS: SEAT_POSITIONS,
         init: init,
         retryInit: init,
+        serverAdmin:()=>verifiedAdmin && _registered,
         isActive: function () { return Boolean(_getSb()); },
         isConnected: function () { return Boolean(_registered && _getSb()); },
         getClient: _getSb,
@@ -13510,27 +11516,10 @@ window.ONLINE_CONFIG = {
         return updated;
     }
 
-    function _rollbackDailyBonUsed(amt) {
-        const dec = Math.max(0, Number(amt) || 0);
-        if (!dec) return;
-        try {
-            const key = "shisha_daily_bon_" + _todayKey();
-            const raw = localStorage.getItem(key);
-            if (raw != null) {
-                const cur = Math.max(0, Number(raw) || 0);
-                localStorage.setItem(key, String(Math.max(0, cur - dec)));
-            }
-        } catch (_) {}
-        const st = _getState();
-        if (typeof st.dailyBonGiven === "number") {
-            st.dailyBonGiven = Math.max(0, st.dailyBonGiven - dec);
-        }
-    }
-
     function _humanGiftError(code) {
         const s = String(code || "");
         if (/could not find the function|PGRST202|42883/i.test(s)) {
-            return "Bazada shisha_gift_bon funksiyasi hali yo'q! Balans qaytarildi.";
+            return "Serverda bon o‘tkazish funksiyasi topilmadi. Balans o‘zgarmadi.";
         }
         switch (s) {
             case "insufficient_bon": return "Serverda yetarli Bon yo'q!";
@@ -13541,23 +11530,6 @@ window.ONLINE_CONFIG = {
             case "sender_not_found": return "Profilingiz serverda topilmadi!";
             default: return "Bon yuborishda server xatosi: " + (s || "noma'lum");
         }
-    }
-
-    function _rollbackBonGiftLocal(rec, amount, recv) {
-        const me = _getMe();
-        me.hearts = (Number(me.hearts) || 0) + amount;
-        if (rec) {
-            rec.hearts = Math.max(0, (Number(rec.hearts) || 0) - recv);
-            rec.gifts = Math.max(0, (Number(rec.gifts) || 0) - recv);
-        }
-        if (rec !== me && _isSelfRecord(rec)) {
-            me.hearts = Math.max(0, (Number(me.hearts) || 0) - recv);
-            me.gifts = Math.max(0, (Number(me.gifts) || 0) - recv);
-        }
-        _rollbackDailyBonUsed(amount);
-        try { if (typeof syncBalanceUI === "function") syncBalanceUI(); } catch (_) {}
-        try { if (typeof renderPlayers === "function") renderPlayers(); } catch (_) {}
-        try { if (typeof scheduleSaveState === "function") scheduleSaveState(); } catch (_) {}
     }
 
     // === Kiruvchi hodisalarni qayta ishlash ===
@@ -13612,8 +11584,21 @@ window.ONLINE_CONFIG = {
             const fromName = String(evt.fromName || "O'yinchi");
             if (!recv) return;
 
+            if (!evt.dbSynced && _isOnlineDbConnected())return;
             if (evt.dbSynced) {
                 const api = _getOnlineApi();
+                const user=_getMe();
+                if(!api?.isConnected?.() || Number(evt.targetPid)!==Number(user.pid))return;
+                const start=user.hearts;
+                api.getClient().rpc("shisha_get_table_players",{p_table_num:_getActiveTable()}).then(r=>{
+                    if(r.error || user!==_getMe() || start!==user.hearts || !Array.isArray(r.data))return;
+                    const row=r.data.find(p=>Number(p.player_id||p.pid)===Number(user.pid));
+                    const value=row?.hearts??row?.bon??row?.balance;
+                    if(value!=null && String(value).trim() && Number.isSafeInteger(Number(value)) && Number(value)>=0){
+                        user.hearts=Number(value);syncBalanceUI();saveGameStateNow();
+                    }
+                }).catch(()=>{});
+
                 if (api && typeof api.refreshTablePlayers === "function") {
                     api.refreshTablePlayers(_getActiveTable());
                 }
@@ -13643,7 +11628,7 @@ window.ONLINE_CONFIG = {
             const targetName = String(evt.targetName || evt.target || "stolga");
             const trackName = String(evt.track).slice(0, 120);
             const st = _getState();
-            st.activeMusicOwner = targetName;
+            st.activeMusicOwner = fromName;
             st.activeMusicTrack = trackName;
             try {
                 if (typeof triggerKlipBroadcast === "function") {
@@ -13884,67 +11869,20 @@ window.ONLINE_CONFIG = {
         },
 
         // Bon sovg'a: onlayn bo'lsa Supabase RPC orqali (yo'q bo'lsa yolg'on ko'rsatmaydi!)
-        sendBonGift: function (rec, raw, received) {
-            const amount = Math.trunc(Number(raw) || 0);
-            const recv = Math.trunc(Number(received) || 0);
-            if (!rec || amount <= 0 || recv <= 0) return;
-
-            const tMeta = _resolveTargetMeta(rec);
-            const cfg = (typeof GAME_CONFIG !== "undefined" && GAME_CONFIG) ? GAME_CONFIG : {};
-            const pct = Math.max(1, Math.min(100, Number(cfg.bonReceivePercent) || Math.round((recv / amount) * 100) || 50));
-
-            const api = _getOnlineApi();
-            if (_isOnlineDbConnected()) {
-                if (!api || typeof api.sendBonGift !== "function") {
-                    _rollbackBonGiftLocal(rec, amount, recv);
-                    _toast("⚠️ Serverda Bon o'tkazish funksiyasi (shisha_gift_bon) ulanmagan! Balans qaytarildi.");
-                    return;
-                }
-                if (!(tMeta.pid > 0)) {
-                    _rollbackBonGiftLocal(rec, amount, recv);
-                    _toast("⚠️ Qabul qiluvchi o'yinchining server ID si topilmadi! Balans qaytarildi.");
-                    return;
-                }
-                api.sendBonGift(tMeta.pid, amount, pct).then(function (res) {
-                    if (res && res.ok) {
-                        try { if (typeof syncBalanceUI === "function") syncBalanceUI(); } catch (_) {}
-                        try { if (typeof scheduleSaveState === "function") scheduleSaveState(); } catch (_) {}
-                        _sendPacket("bon_gift_notify", {
-                            target: tMeta.name,
-                            targetName: tMeta.name,
-                            targetId: tMeta.id,
-                            targetPid: tMeta.pid,
-                            raw: amount,
-                            received: Number(res.received) || recv,
-                            dbSynced: true
-                        });
-                    } else {
-                        _rollbackBonGiftLocal(rec, amount, recv);
-                        if (typeof api.refreshTablePlayers === "function") {
-                            api.refreshTablePlayers(_getActiveTable());
-                        }
-                        _toast("⚠️ " + _humanGiftError(res && res.error));
-                    }
-                }).catch(function (err) {
-                    _rollbackBonGiftLocal(rec, amount, recv);
-                    if (typeof api.refreshTablePlayers === "function") {
-                        api.refreshTablePlayers(_getActiveTable());
-                    }
-                    _toast("⚠️ " + _humanGiftError(err && err.message ? err.message : "Internet xatosi"));
-                });
-                return;
+        sendBonGift: async function (rec,raw,received) {
+            const target=_resolveTargetMeta(rec);
+            const connected=_isOnlineDbConnected();
+            let amount=received;
+            if(connected){
+                const api=_getOnlineApi(),client=api.getClient(),auth=api.getAuthKey();
+                if(!auth||!client||!Number.isSafeInteger(target.pid)||target.pid<=0)return {ok:false};
+                const res=await client.rpc("shisha_gift_bon",{p_auth_key:auth,p_target_pid:target.pid,p_amount:raw});
+                if(res.error || res.data?.ok!==true)return {ok:false,error:_humanGiftError(res.error?.code||res.data?.error)};
+                if(Number.isSafeInteger(Number(res.data.received)) && Number(res.data.received)>0)amount=Number(res.data.received);
             }
-
-            // Supabase umuman ulanmagan bo'lsa lokal sinov
-            _sendPacket("bon_gift_notify", {
-                target: tMeta.name,
-                targetName: tMeta.name,
-                targetId: tMeta.id,
-                targetPid: tMeta.pid,
-                raw: amount,
-                received: recv,
-                dbSynced: false
-            });
+            try {_sendPacket("bon_gift_notify",{target:target.name,targetName:target.name,targetId:target.id,
+                targetPid:target.pid,raw,received:amount,dbSynced:connected});} catch {}
+            return {ok:true,received:amount};
         },
 
         // Muzika sovg'asi (bir stoldagi o'yinchilarga)
@@ -14079,8 +12017,7 @@ window.ONLINE_CONFIG = {
                 document.body.classList.toggle("tab-hidden", document.hidden);
                 if (!document.hidden) {
                     if (window.ShishaOnline && window.ShishaOnline.isConnected()) {
-                        window.ShishaOnline.heartbeat();
-                        window.ShishaOnline.refreshTablePlayers(GAME_STATE.activeTable);
+                        // The lifecycle handler refreshes once on return.
                     } else {
                         markPlayerActive(GAME_STATE.currentUser.name);
                         checkExpiredPresence();
@@ -14129,7 +12066,7 @@ const SECURITY_CONFIG = {
     ACTIVE_TIMER_SECONDS: 2 * 60 * 60,
     ACTIVE_TIMER_REWARD: 100,
 
-    // 2) Juma bon (har juma 08:00-22:00 Toshkent vaqti)
+    // 2) Juma sovg‘asi (har juma 08:00-22:00 Toshkent vaqti)
     FRIDAY_REWARD: 2500,
     FRIDAY_START_HOUR: 8,
     FRIDAY_END_HOUR: 22,
@@ -14157,7 +12094,7 @@ const SECURITY_CONFIG = {
     ALLOWED_ADMIN_TG_IDS: [],
 
     // 6) Paketlar va narxlar
-    USE_CONFIG_PACKAGES: true,
+
     BON_PACKAGES: [
         { id: "pkg_100k", hearts: 100000, bonus: "+20 000 bonus", bonusNum: 20000, price: "150 ming so'm", tier: "mythic",   featured: true },
         { id: "pkg_50k",  hearts: 50000,  bonus: "+10 000 bonus", bonusNum: 10000, price: "80 ming so'm",  tier: "legend",   featured: false },
@@ -14681,20 +12618,7 @@ function _addUserBalance(delta, reason) {
 }
 
 function _isCurrentUserAdmin() {
-    if (typeof GAME_STATE !== "undefined" && GAME_STATE && GAME_STATE.isAdmin === true) {
-        return true;
-    }
-    const tgUser = _tgApp && _tgApp.initDataUnsafe && _tgApp.initDataUnsafe.user;
-    const allow = Array.isArray(SECURITY_CONFIG.ALLOWED_ADMIN_TG_IDS) ? SECURITY_CONFIG.ALLOWED_ADMIN_TG_IDS : [];
-    if (allow.length > 0 && tgUser && tgUser.id) {
-        return allow.map(Number).includes(Number(tgUser.id));
-    }
-    const admUn = String(SECURITY_CONFIG.ADMIN_TG_USERNAME || "Jm_1415").replace(/^@+/, "").trim().toLowerCase();
-    const myUn = tgUser && tgUser.username ? String(tgUser.username).replace(/^@+/, "").trim().toLowerCase() : "";
-    if (admUn && myUn && myUn === admUn) return true;
-    if (window.ShishaOnline && typeof window.ShishaOnline.isActive === "function" && window.ShishaOnline.isActive()) return false;
-    const user = _getGameUser();
-    return Number(user.pid) === 1;
+    return window.GAME_STATE?.isAdmin===true && window.ShishaAdmin?.isAdmin()===true;
 }
 
 function _detectTelegram() {
@@ -14722,17 +12646,24 @@ function _savePriceOverrides(obj) {
     try { localStorage.setItem(BON_PRICES_KEY, JSON.stringify(_bonPriceOverrides)); } catch (_) {}
 }
 
+function refreshBonPrices() {
+    const body = _bonLastBodyEl;
+    if (!body?.isConnected || !body.querySelector("#bon-section-root") ||
+        body.closest(".hidden") || document.getElementById("feature-modal-title")?.textContent !== "🎁 Bon va Paketlar") return;
+    const y = body.scrollTop;
+    renderBonSectionInto(body,_bonLastPkgsArg);
+    body.scrollTop = y;
+}
 function getEffectivePackages(passedPkgs) {
-    const source = SECURITY_CONFIG.USE_CONFIG_PACKAGES
-        ? SECURITY_CONFIG.BON_PACKAGES
-        : (Array.isArray(passedPkgs) && passedPkgs.length ? passedPkgs : SECURITY_CONFIG.BON_PACKAGES);
-
-    return source
-        .filter(function (p) { return Math.floor(Number(p.hearts || p.bon || p.amount) || 0) !== 2000; })
+    const gc = window.GAME_CONFIG || {};
+    const source = Array.isArray(gc.bonPackages) && !gc.useLegacyBonDefaults
+        ? gc.bonPackages : SECURITY_CONFIG.BON_PACKAGES;
+    return source.filter(p => p && Number.isSafeInteger(Number(p.hearts ?? p.bon ?? p.amount)) &&
+            Number(p.hearts ?? p.bon ?? p.amount)>0)
         .map(function (p, idx) {
             const heartsVal = Math.max(0, Math.floor(Number(p.hearts || p.bon || p.amount) || 0));
             const pid = String(p.id || ("pkg_" + heartsVal + "_" + idx));
-            const overridePrice = _bonPriceOverrides[pid];
+            const overridePrice = gc.useLegacyBonDefaults ? _bonPriceOverrides[pid] : null;
             let bonusTxt = String(p.bonus || "").trim();
             if (!bonusTxt && Number(p.bonusNum) > 0) bonusTxt = "+" + formatBonNum(p.bonusNum) + " bonus";
             let tier = String(p.tier || "").toLowerCase();
@@ -14745,7 +12676,7 @@ function getEffectivePackages(passedPkgs) {
                 else tier = "starter";
             }
             return {
-                id: pid,
+                id: pid, title: String(p.title || ""), badge: String(p.badge || ""),
                 hearts: heartsVal,
                 bonus: bonusTxt,
                 bonusNum: Math.max(0, Math.floor(Number(p.bonusNum) || parseInt(bonusTxt.replace(/\D+/g, ""), 10) || 0)),
@@ -14757,14 +12688,16 @@ function getEffectivePackages(passedPkgs) {
 }
 
 function getEffectiveVipPackages() {
+    const gc = window.GAME_CONFIG || {};
     return SECURITY_CONFIG.VIP_PACKAGES.map(function (v) {
+        const value = v.id==="vip_7d" ? gc.vip7PriceSum : gc.vip30PriceSum;
         return {
             id: v.id,
             label: v.label,
             fullTitle: v.fullTitle || v.label,
             sub: v.sub || "",
             icon: v.icon || "crown",
-            price: String(_bonPriceOverrides[v.id] != null && String(_bonPriceOverrides[v.id]).trim() ? _bonPriceOverrides[v.id] : (v.price || "Admin (ID 1)")).trim()
+            price: String((!gc.useLegacyVipDefaults && value) || _bonPriceOverrides[v.id] || v.price).trim()
         };
     });
 }
@@ -14781,7 +12714,7 @@ function loadBonState() {
             return Object.assign({}, bonStateDefault);
         }
         const loaded = Object.assign({}, bonStateDefault, parsed.d);
-        loaded.activeSeconds = Math.max(0, Math.min(SECURITY_CONFIG.ACTIVE_TIMER_SECONDS, Number(loaded.activeSeconds) || 0));
+        loaded.activeSeconds = Math.max(0, Number.isFinite(Number(loaded.activeSeconds)) ? Number(loaded.activeSeconds) : 0);
         loaded.fridayClaimDate = typeof loaded.fridayClaimDate === "string" ? loaded.fridayClaimDate : "";
         loaded.leagueClaimDate = typeof loaded.leagueClaimDate === "string" ? loaded.leagueClaimDate : "";
         loaded.leagueExpiredDate = typeof loaded.leagueExpiredDate === "string" ? loaded.leagueExpiredDate : "";
@@ -15102,7 +13035,7 @@ async function _syncPricesFromSupabase() {
                 if (row && row.pkg_id && row.price_text) next[row.pkg_id] = String(row.price_text);
             });
             _savePriceOverrides(next);
-            if (_bonLastBodyEl && _bonLastBodyEl.isConnected) renderBonSectionInto(_bonLastBodyEl, _bonLastPkgsArg);
+            refreshBonPrices();
         }
     } catch (_) {}
 }
@@ -15283,10 +13216,11 @@ function renderBonSectionInto(bodyEl, pkgs) {
     const pkgHtml = list.map(function (p) {
         const iconTint = p.tier === "legend" ? "green" : p.tier === "epic" ? "blue" : p.tier === "rare" ? "purple" : p.tier === "starter" ? "amber" : "gold";
         return `
-        <button type="button" class="bon-pkg-card tier-${_bonEsc(p.tier)}${p.featured ? " featured" : ""}" data-action="bon-pick-pkg" data-pkg-id="${_bonEsc(p.id)}" data-hearts="${p.hearts}" data-bonus="${_bonEsc(p.bonus)}" data-bonus-num="${p.bonusNum}" data-price="${_bonEsc(p.price)}" data-tier="${_bonEsc(p.tier)}">
+        <button type="button" class="bon-pkg-card tier-${_bonEsc(p.tier)}${p.featured ? " featured" : ""}" data-action="bon-pick-pkg" data-pkg-id="${_bonEsc(p.id)}" data-pkg-title="${_bonEsc(p.title)}" data-hearts="${p.hearts}" data-bonus="${_bonEsc(p.bonus)}" data-bonus-num="${p.bonusNum}" data-price="${_bonEsc(p.price)}" data-tier="${_bonEsc(p.tier)}">
             <div style="display:flex;align-items:center;gap:9px;min-width:0;">
                 <div class="bon-icon-box${p.featured ? " lg" : ""} bon-icon-${iconTint}">${getBonSvg(p.tier)}</div>
                 <div style="min-width:0;">
+                    ${(p.title && p.title!==p.hearts+" bon") || p.badge ? '<div class="bon-sub-sm">'+_bonEsc([p.title,p.badge].filter(Boolean).join(" · "))+'</div>' : ""}
                     <div class="bon-amount-lg">${_bonEsc(formatBonNum(p.hearts))} bon</div>
                     <div class="bon-price-tag">${_bonEsc(p.price)}</div>
                 </div>
@@ -15332,7 +13266,7 @@ function renderBonSectionInto(bodyEl, pkgs) {
                     <span class="truncate" id="bon-sec-text">${_bonEsc(secStatus)}</span>
                 </div>
                 <div class="bon-status-right">
-                    ${isAdmin ? `<button type="button" class="bon-admin-edit-btn" data-action="bon-open-price-editor">Narxlar</button>` : ""}
+                    ${isAdmin ? `<button type="button" class="bon-admin-edit-btn" data-action="bon-open-price-editor">Nom va narx</button>` : ""}
                     <span class="bon-vip-pill" id="bon-vip-badge">${_bonEsc(vipText)}</span>
                 </div>
             </div>
@@ -15347,7 +13281,7 @@ function renderBonSectionInto(bodyEl, pkgs) {
                         <div class="bon-icon-box bon-icon-gold">${getBonSvg("timer")}</div>
                         <div style="min-width:0;">
                             <div class="bon-title-sm">Faol o'yin bon</div>
-                            <div class="bon-sub-sm">O'yinda bo'lganda sanaladi (+${_bonEsc(formatBonNum(SECURITY_CONFIG.ACTIVE_TIMER_REWARD))} bon)</div>
+                            <div id="bon-active-label" class="bon-sub-sm">O'yinda bo'lganda sanaladi (+${_bonEsc(formatBonNum(SECURITY_CONFIG.ACTIVE_TIMER_REWARD))} bon)</div>
                         </div>
                     </div>
                     <div class="bon-clock-val" id="bon-active-timer-text">02:00:00</div>
@@ -15369,7 +13303,7 @@ function renderBonSectionInto(bodyEl, pkgs) {
                         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
                             <div class="bon-icon-box bon-icon-green">${getBonSvg("moon")}</div>
                             <div>
-                                <div class="bon-title-sm">Juma bon</div>
+                                <div class="bon-title-sm">Juma sovg‘asi</div>
                                 <div class="bon-sub-sm">${_bonEsc(fridayRange)}</div>
                             </div>
                         </div>
@@ -15442,7 +13376,10 @@ function updateBonModalUI() {
     const totalSec = Math.max(1, SECURITY_CONFIG.ACTIVE_TIMER_SECONDS);
     const rem = Math.max(0, totalSec - _bonState.activeSeconds);
     const pct = Math.max(0, Math.min(100, (_bonState.activeSeconds / totalSec) * 100));
-    if (timerEl) timerEl.textContent = formatBonClock(rem);
+    if (timerEl) timerEl.textContent = formatBonClock(Math.ceil(rem));
+    const label = document.getElementById("bon-active-label");
+    const info = "O'yinda bo'lganda sanaladi (+"+formatBonNum(SECURITY_CONFIG.ACTIVE_TIMER_REWARD)+" bon)";
+    if(label && label.textContent!==info)label.textContent=info;
     if (barEl) barEl.style.width = pct.toFixed(1) + "%";
     if (claimTimerBtn) {
         const ready = rem <= 0 && !_bonClaimBusy.timer && (!_clockTampered || Boolean(SECURITY_CONFIG.SERVER_API_URL));
@@ -15548,10 +13485,11 @@ function openPackageOrderModal(opts) {
 
     const user = _getGameUser();
     const playerName = String(user.name || "O'yinchi");
-    const playerId = String(user.id || user.pid || "Yangi");
-    const tgId = (_tgApp && _tgApp.initDataUnsafe && _tgApp.initDataUnsafe.user && _tgApp.initDataUnsafe.user.id) || "";
+    const pid = Number(user.pid || user.player_id || user.id);
+    const playerId = Number.isSafeInteger(pid) && pid>0 ? String(pid) : "";
     const isVip = opts.kind === "vip";
-    const title = isVip ? opts.title : (formatBonNum(opts.hearts) + " bon");
+    const amountText=formatBonNum(opts.hearts)+" bon";
+    const title = isVip ? opts.title : (opts.title && opts.title!==opts.hearts+" bon" ? opts.title+" · " : "") + amountText;
     const bonusTxt = isVip ? "VIP imtiyoz faollashtirish" : (opts.bonus || "Bonus yo'q");
     const totalTxt = isVip ? opts.title : (formatBonNum((Number(opts.hearts) || 0) + (Number(opts.bonusNum) || 0)) + " bon");
     const priceTxt = opts.price || "Admin bilan kelishiladi";
@@ -15562,10 +13500,11 @@ function openPackageOrderModal(opts) {
         "Buyurtma: " + title + (isVip ? "" : (opts.bonus ? " (" + opts.bonus + ")" : "")),
         "Narxi: " + priceTxt,
         "O'yinchi: " + playerName,
-        "O'yin ID: " + playerId + (tgId ? (" | TG ID: " + tgId) : "")
+        "Jami: " + totalTxt,
+        "O'yin ID: " + playerId
     ].join("\n");
     const fallbackUrl = (typeof GAME_CONFIG !== "undefined" && GAME_CONFIG && GAME_CONFIG.adminTelegramUrl) ? GAME_CONFIG.adminTelegramUrl : "";
-    const adminUrl = resolveContactUrl(SECURITY_CONFIG.ADMIN_TG_USERNAME, fallbackUrl, SECURITY_CONFIG.ADMIN_TG_ID, fullMsg);
+    const adminUrl = playerId ? resolveContactUrl(SECURITY_CONFIG.ADMIN_TG_USERNAME, fallbackUrl, SECURITY_CONFIG.ADMIN_TG_ID, fullMsg) : "";
 
     overlay.innerHTML = `
         <div class="bon-v21-sheet" role="dialog" aria-modal="true">
@@ -15583,20 +13522,26 @@ function openPackageOrderModal(opts) {
             <div class="bon-order-meta">
                 <div class="bon-order-row"><span>Bonus / turi</span><span style="color:#34d399;">${_bonEsc(bonusTxt)}</span></div>
                 <div class="bon-order-row"><span>Jami olasiz</span><span>${_bonEsc(totalTxt)}</span></div>
-                <div class="bon-order-row"><span>Sizning ID</span><span>ID ${_bonEsc(playerId)}${tgId ? " (TG: " + _bonEsc(tgId) + ")" : ""}</span></div>
+                <div class="bon-order-row"><span>Sizning ID</span><span>ID ${_bonEsc(playerId || "kutilmoqda")}</span></div>
                 <div class="bon-order-row"><span>Ismingiz</span><span>${_bonEsc(playerName)}</span></div>
                 <div class="bon-order-row"><span>Qabul qiluvchi</span><span>Admin (${_bonEsc(SECURITY_CONFIG.ADMIN_ID)})</span></div>
             </div>
             <div style="display:flex;flex-direction:column;gap:8px;">
-                <a class="bon-btn bon-btn-blue" id="bon-order-tg-link" href="${_bonEsc(adminUrl || "#")}" ${adminUrl ? 'target="_blank" rel="noopener noreferrer"' : ""} style="text-align:center;text-decoration:none;display:block;">Adminga murojaat qilish (Telegram)</a>
+                <a class="bon-btn bon-btn-blue" id="bon-order-tg-link" href="${_bonEsc(adminUrl || "#")}" ${adminUrl ? 'target="_blank" rel="noopener noreferrer"' : ""} style="text-align:center;text-decoration:none;display:block;">${_bonEsc("@"+SECURITY_CONFIG.ADMIN_TG_USERNAME.replace(/^@/,""))} ga yozish</a>
                 <button type="button" class="bon-btn bon-btn-ghost" id="bon-order-copy-btn">Buyurtma matnini nusxalash</button>
             </div>
-            ${!adminUrl ? `<div class="bon-clock-warn" style="margin-top:9px;">Admin Telegram username hali kiritilmagan. <b>SECURITY_CONFIG.ADMIN_TG_USERNAME</b> yoki <b>ADMIN_TG_ID</b> ni to'ldiring.</div>` : ""}
+            ${!adminUrl ? `<div class="bon-clock-warn" style="margin-top:9px;">O‘yin ID yoki admin manzili topilmadi. Ulanishni tekshiring.</div>` : ""}
         </div>
     `;
 
     overlay.classList.add("open");
     const linkEl = overlay.querySelector("#bon-order-tg-link");
+    if (!adminUrl) {
+        if(linkEl)linkEl.style.display="none";
+        const copy=overlay.querySelector("#bon-order-copy-btn");
+        if(copy)copy.disabled=true;
+        return;
+    }
     if (linkEl) {
         linkEl.addEventListener("click", function (ev) {
             ev.preventDefault();
@@ -15716,7 +13661,8 @@ function openBonPriceEditor() {
     const pkgs = getEffectivePackages(_bonLastPkgsArg);
     const vips = getEffectiveVipPackages();
     const rows = pkgs.map(function (p) {
-        return `<div class="bon-price-edit-row"><label>${formatBonNum(p.hearts)} bon</label><input type="text" data-price-id="${_bonEsc(p.id)}" value="${_bonEsc(p.price)}" placeholder="150 ming so'm"></div>`;
+        return `<div class="bon-sub-sm">${formatBonNum(p.hearts)} bon · ${_bonEsc(p.bonus)}</div>
+        <div class="bon-price-edit-row"><input type="text" style="min-width:0;flex:1" maxlength="48" aria-label="Paket nomi" data-title-id="${_bonEsc(p.id)}" value="${_bonEsc(p.title || (p.hearts + ' bon'))}"><input style="width:46%;min-width:0" aria-label="Narx" type="text" data-price-id="${_bonEsc(p.id)}" value="${_bonEsc(p.price)}" placeholder="150 ming so'm"></div>`;
     }).join("") + vips.map(function (v) {
         return `<div class="bon-price-edit-row"><label>${_bonEsc(v.label)}</label><input type="text" data-price-id="${_bonEsc(v.id)}" value="${_bonEsc(v.price)}" placeholder="80 ming so'm"></div>`;
     }).join("");
@@ -15724,10 +13670,10 @@ function openBonPriceEditor() {
     overlay.innerHTML = `
         <div class="bon-v21-sheet" role="dialog" aria-modal="true">
             <div class="bon-sheet-head">
-                <div class="bon-sheet-title">Paket narxlarini tahrirlash</div>
+                <div class="bon-sheet-title">Paket nomi va narxi</div>
                 <button type="button" class="bon-sheet-close" data-action="bon-close-price-editor">×</button>
             </div>
-            <div class="bon-sub-sm" style="margin-bottom:10px;">Masalan: <b>150 ming so'm</b>. Saqlangach barcha paket kartochkalari darhol yangilanadi.</div>
+            <div class="bon-sub-sm" style="margin-bottom:10px;">Chapda paket nomini, o‘ngda narxini yozing.</div>
             <div id="bon-price-inputs">${rows}</div>
             <div style="display:flex;gap:8px;margin-top:12px;">
                 <button type="button" class="bon-btn bon-btn-gold" id="bon-save-prices-btn" style="flex:1;">Saqlash</button>
@@ -15740,29 +13686,29 @@ function openBonPriceEditor() {
     const saveBtn = overlay.querySelector("#bon-save-prices-btn");
     if (saveBtn) {
         saveBtn.addEventListener("click", async function () {
-            const next = Object.assign({}, _bonPriceOverrides);
-            const upserts = [];
-            overlay.querySelectorAll("input[data-price-id]").forEach(function (inp) {
-                const id = inp.getAttribute("data-price-id");
-                const val = String(inp.value || "").trim();
-                if (id && val) {
-                    next[id] = val;
-                    upserts.push({ pkg_id: id, price_text: val });
-                }
-            });
-            _savePriceOverrides(next);
-            const sb = _getSupabaseClient();
-            if (sb && upserts.length) {
-                try {
-                    await sb.rpc("bon_v21_admin_save_prices", {
-                        p_admin_id: String(_getGameUser().id || _getGameUser().pid || 1),
-                        p_items: upserts
-                    });
-                } catch (_) {}
+            if(saveBtn.disabled || !_isCurrentUserAdmin())return;
+            const values=new Map(),titles=new Map();
+            for(const input of overlay.querySelectorAll("input[data-title-id]")){
+                if(!input.value.trim()){input.focus();_bonToast("Paket nomini kiriting");return;}
+                titles.set(input.getAttribute("data-title-id"),input.value.trim());
             }
-            overlay.classList.remove("open");
-            if (_bonLastBodyEl && _bonLastBodyEl.isConnected) renderBonSectionInto(_bonLastBodyEl, _bonLastPkgsArg);
-            _bonToast("Narxlar muvaffaqiyatli saqlandi!");
+            for(const input of overlay.querySelectorAll("input[data-price-id]")){
+                if(!input.value.trim()){input.focus();_bonToast("Narxni kiriting");return;}
+                values.set(input.getAttribute("data-price-id"),input.value.trim());
+            }
+            if(JSON.stringify([pkgs,vips])!==JSON.stringify([getEffectivePackages(),getEffectiveVipPackages()])){
+                _bonToast("Narxlar o‘zgardi. Oynani qayta oching");return;
+            }
+            saveBtn.disabled=true;
+            saveBtn.textContent="Saqlanmoqda…";
+            try {
+                await window.ShishaAdmin.saveBonPrices(values,titles);
+                if(saveBtn.isConnected)overlay.classList.remove("open");
+                _bonToast("Nom va narxlar saqlandi");
+            } catch(e) {
+                saveBtn.textContent="Qayta urinish";
+                _bonToast(e.message || "Saqlash tasdiqlanmadi");
+            } finally {saveBtn.disabled=false;}
         });
     }
 }
@@ -15837,8 +13783,8 @@ async function claimActiveTimerBon() {
             if (res && res.ok) {
                 _bonState.activeSeconds = 0;
                 saveBonState();
-                _addUserBalance(res.reward || SECURITY_CONFIG.ACTIVE_TIMER_REWARD, "active_timer");
-                _bonToast("+" + formatBonNum(res.reward || SECURITY_CONFIG.ACTIVE_TIMER_REWARD) + " bon qo'shildi!");
+                _addUserBalance(res.reward ?? SECURITY_CONFIG.ACTIVE_TIMER_REWARD, "active_timer");
+                _bonToast("+" + formatBonNum(res.reward ?? SECURITY_CONFIG.ACTIVE_TIMER_REWARD) + " bon qo'shildi!");
             } else {
                 _bonToast((res && res.error) || "Server tasdiqlamadi");
             }
@@ -15857,9 +13803,9 @@ async function claimActiveTimerBon() {
 async function claimFridayBon() {
     if (_bonClaimBusy.friday) return;
     const tk = getTashkentParts();
-    if (_bonState.fridayClaimDate === tk.dateKey) { _bonToast("Bugungi Juma boni olingan"); return; }
+    if (_bonState.fridayClaimDate === tk.dateKey) { _bonToast("Bugungi Juma sovg‘asi olingan"); return; }
     if (tk.weekday !== "Fri" || tk.hour < SECURITY_CONFIG.FRIDAY_START_HOUR || tk.hour >= SECURITY_CONFIG.FRIDAY_END_HOUR) {
-        _bonToast("Juma boni faqat juma kuni 08:00–22:00 da ochiladi!");
+        _bonToast("Juma sovg‘asi faqat juma kuni 08:00–22:00 da ochiladi!");
         return;
     }
     if (_clockTampered && !SECURITY_CONFIG.SERVER_API_URL) {
@@ -15872,7 +13818,7 @@ async function claimFridayBon() {
         _bonState.fridayClaimDate = tk.dateKey;
         saveBonState();
         _addUserBalance(SECURITY_CONFIG.FRIDAY_REWARD, "friday_bon");
-        _bonToast("Juma muborak! +" + formatBonNum(SECURITY_CONFIG.FRIDAY_REWARD) + " bon qo'shildi!");
+        _bonToast("Juma sovg‘asi! +" + formatBonNum(SECURITY_CONFIG.FRIDAY_REWARD) + " bon qo'shildi!");
     } finally {
         _bonClaimBusy.friday = false;
         updateBonModalUI();
@@ -15985,6 +13931,7 @@ function _ensureBonListeners() {
         if (act === "bon-pick-pkg") {
             openPackageOrderModal({
                 kind: "pkg",
+                title: target.getAttribute("data-pkg-title") || "",
                 hearts: Number(target.getAttribute("data-hearts")) || 0,
                 bonus: target.getAttribute("data-bonus") || "",
                 bonusNum: Number(target.getAttribute("data-bonus-num")) || 0,
@@ -16033,6 +13980,7 @@ function _startBonLoop() {
     _bonLastPerfMs = (typeof performance !== "undefined" ? performance.now() : 0);
     _bonLastWallMs = Date.now();
 
+    window.addEventListener("jm-return",()=>{_bonLastPerfMs=performance.now();_bonLastWallMs=Date.now();});
     _bonTickInterval = setInterval(function () {
         const nowPerf = (typeof performance !== "undefined" ? performance.now() : 0);
         const nowWall = Date.now();
@@ -16046,8 +13994,8 @@ function _startBonLoop() {
             _clockTampered = true;
         }
 
-        if (!document.hidden && !_isShieldVisible) {
-            const stepSec = Math.min(2, Math.max(0.5, perfDeltaMs / 1000));
+        if (!document.hidden && !window.JMRoom?.paused && !_isShieldVisible) {
+            const stepSec = Math.min(2, Math.max(0, perfDeltaMs / 1000));
             if (_bonState.activeSeconds < SECURITY_CONFIG.ACTIVE_TIMER_SECONDS) {
                 _bonState.activeSeconds = Math.min(SECURITY_CONFIG.ACTIVE_TIMER_SECONDS, _bonState.activeSeconds + stepSec);
                 _bonDirty = true;
@@ -16055,9 +14003,9 @@ function _startBonLoop() {
             const tk = getTashkentParts(nowWall);
             _addLocalActivitySecond(tk.dateKey, Math.round(stepSec));
 
-            _bonHeartbeatTicks++;
+            _bonHeartbeatTicks+=stepSec;
             if (_bonHeartbeatTicks >= SECURITY_CONFIG.HEARTBEAT_INTERVAL_SEC) {
-                _bonHeartbeatTicks = 0;
+                _bonHeartbeatTicks -= SECURITY_CONFIG.HEARTBEAT_INTERVAL_SEC;
                 _sendSupabaseHeartbeat();
             }
         }
@@ -16116,7 +14064,14 @@ function _initBonModule() {
 }
 
 window.SHISHA_BON_UI = {
-    version: "v22",
+    leave() {
+        _bonLastBodyEl = null;
+        for (const id of ["bon-order-modal","bon-activity-modal","bon-price-editor-modal"])
+            document.getElementById(id)?.classList.remove("open");
+    },
+    refreshPrices: refreshBonPrices,
+    packages: getEffectivePackages,
+    version: "v24",
     config: SECURITY_CONFIG,
     render: renderBonSectionInto,
     update: updateBonModalUI,
@@ -16700,10 +14655,12 @@ if (document.readyState === "loading") {
         if (!p.stsMetrics || typeof p.stsMetrics !== "object") {
             p.stsMetrics = {};
         }
-        const nextVal = (Number(p.stsMetrics.kiss) || 0) + 1;
-        p.stsMetrics.kiss = nextVal;
-        const me = window.GAME_STATE && GAME_STATE.currentUser;
-        if (me && p.name === me.name && window.__statByName) window.__statByName(p.name, "kiss");
+        const me = getGameState().currentUser;
+        if (me && p.name === me.name) {
+            void window.JMStats.point(me.name,"kiss");
+            p.stsMetrics.kiss = me.stsMetrics.kiss;
+        } else p.stsMetrics.kiss = (Number(p.stsMetrics.kiss) || 0) + 1;
+        const nextVal = p.stsMetrics.kiss;
         tableKiss(p.id, true);
         updateKissBadgeEverywhere(p.id, nextVal, p.name);
         return { added: true, blocked: false, count: nextVal };
@@ -16725,21 +14682,7 @@ if (document.readyState === "loading") {
             badges[i].textContent = String(n);
             badges[i].style.display = n ? "" : "none";
         }
-        const profileModal = document.getElementById("profile-modal");
-        if (profileModal && !profileModal.classList.contains("hidden")) {
-            const idEl = document.getElementById("modal-player-id");
-            const nameEl = document.getElementById("modal-name");
-            const modalKissEl = document.getElementById("modal-stat-kiss-count");
-            if (modalKissEl) {
-                const idText = idEl ? String(idEl.textContent || "") : "";
-                const nameText = nameEl ? String(nameEl.textContent || "").trim() : "";
-                const idMatch = idText && new RegExp("(^|\\D)" + String(playerId).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(\\D|$)").test(idText);
-                const nameMatch = playerName && nameText === String(playerName).trim();
-                if (idMatch || nameMatch) {
-                    modalKissEl.textContent = safeCount;
-                }
-            }
-        }
+
     }
 
     /* -------------------- 2. JINSNI ANIQLASH (QIZ <-> BOLA) -------------------- */
@@ -17566,6 +15509,7 @@ if (document.readyState === "loading") {
     function buildCenterCard(player) {
         const card = document.createElement("div");
         card.className = "bo-pair-card";
+        card.dataset.playerId = String(player.id ?? ""); card.dataset.playerName = String(player.name || "");
 
         const wrap = document.createElement("div");
         wrap.className = "bo-pair-avatar-wrap";
@@ -17606,7 +15550,7 @@ if (document.readyState === "loading") {
 
     function getSeatDelta(seatId, targetEl) {
         const seatCard = findSeatEl(seatId);
-        const box = seatCard ? (seatCard.querySelector(".bo-avatar-box") || seatCard.querySelector(".seat-avatar") || seatCard) : null;
+        const box = window.jmSeatAnchor?.(seatId) || seatCard;
         if (!box || !targetEl) return { dx: 0, dy: 0 };
         const fromRect = box.getBoundingClientRect();
         const toRect = targetEl.getBoundingClientRect();
@@ -17714,23 +15658,17 @@ if (document.readyState === "loading") {
         stage.appendChild(panel);
         table.appendChild(stage);
         boState.stageEl = stage;
-
-        const sCardEl = findSeatEl(spinner.id);
-        const tCardEl = findSeatEl(target.id);
-        const sSlot = sCardEl ? sCardEl.closest(".seat-slot") : null;
-        const tSlot = tCardEl ? tCardEl.closest(".seat-slot") : null;
-        if (sSlot) sSlot.style.visibility = "hidden";
-        if (tSlot) tSlot.style.visibility = "hidden";
+        window.jmSyncSeats?.();
 
         const leftWrap = leftCard.querySelector(".bo-pair-avatar-wrap");
         const rightWrap = rightCard.querySelector(".bo-pair-avatar-wrap");
-        const leftDelta = getSeatDelta(spinner.id, leftWrap);
-        const rightDelta = getSeatDelta(target.id, rightWrap);
+        const leftDelta = getSeatDelta(spinner.id, leftCard.querySelector(".bo-copy") || leftWrap);
+        const rightDelta = getSeatDelta(target.id, rightCard.querySelector(".bo-copy") || rightWrap);
 
         leftCard.style.transition = "none";
         rightCard.style.transition = "none";
-        leftCard.style.transform = "translate(" + leftDelta.dx + "px," + leftDelta.dy + "px) scale(0.95)";
-        rightCard.style.transform = "translate(" + rightDelta.dx + "px," + rightDelta.dy + "px) scale(0.95)";
+        leftCard.style.transform = "translate(" + leftDelta.dx + "px," + leftDelta.dy + "px) scale(1)";
+        rightCard.style.transform = "translate(" + rightDelta.dx + "px," + rightDelta.dy + "px) scale(1)";
 
         void stage.offsetHeight;
 
@@ -17899,12 +15837,12 @@ if (document.readyState === "loading") {
 
         const cards = stage.querySelectorAll(".bo-pair-card");
         if (cards[0] && spinner) {
-            const leftDelta = getSeatDelta(spinner.id, cards[0].querySelector(".bo-pair-avatar-wrap"));
-            cards[0].style.transform = "translate(" + leftDelta.dx + "px," + leftDelta.dy + "px) scale(0.95)";
+            const leftDelta = getSeatDelta(spinner.id, cards[0].querySelector(".bo-copy, .bo-pair-avatar-wrap"));
+            cards[0].style.transform = "translate(" + leftDelta.dx + "px," + leftDelta.dy + "px) scale(1)";
         }
         if (cards[1] && target) {
-            const rightDelta = getSeatDelta(target.id, cards[1].querySelector(".bo-pair-avatar-wrap"));
-            cards[1].style.transform = "translate(" + rightDelta.dx + "px," + rightDelta.dy + "px) scale(0.95)";
+            const rightDelta = getSeatDelta(target.id, cards[1].querySelector(".bo-copy, .bo-pair-avatar-wrap"));
+            cards[1].style.transform = "translate(" + rightDelta.dx + "px," + rightDelta.dy + "px) scale(1)";
         }
 
         setTimeout(function () {
@@ -17915,15 +15853,11 @@ if (document.readyState === "loading") {
     function finishAndReset(nextTurnPlayer) {
         clearTimer();
 
-        const hiddenSlots = document.querySelectorAll('#game-table .seat-slot[style*="hidden"]');
-        for (let i = 0; i < hiddenSlots.length; i++) {
-            hiddenSlots[i].style.visibility = "";
-        }
-
         if (boState.stageEl && boState.stageEl.parentNode) {
             boState.stageEl.parentNode.removeChild(boState.stageEl);
         }
         boState.stageEl = null;
+        window.jmSyncSeats?.();
 
         const bottleZone = document.querySelector("#game-table .bottle-zone");
         if (bottleZone) bottleZone.classList.remove("bo-ui-hidden");
@@ -17958,7 +15892,7 @@ if (document.readyState === "loading") {
             if (age > limit) finishAndReset(boState.target);
         });
         if (!document.getElementById("bo-center-stage")) {
-            document.querySelectorAll('#game-table .seat-slot[style*="hidden"]').forEach(function (e) { e.style.visibility = ""; });
+            window.jmSyncSeats?.();
             const zone = document.querySelector("#game-table .bottle-zone");
             if (zone) zone.classList.remove("bo-ui-hidden");
         }
@@ -18426,6 +16360,7 @@ if (document.readyState === "loading") {
 
     function closeKlipCompletely() {
         clearAutoCloseTimer();
+        if (window.__dj?.video === state.currentVideoId) window.__dj = null;
         toggleVolPopup(false);
         state.isPlaying = false;
         state.isMinimized = false;
@@ -18900,7 +16835,7 @@ if (document.readyState === "loading") {
         var yesBtn = document.getElementById("yt-v33-c-yes");
 
         var titleEl = bd.querySelector(".yt-v33-confirm-title");
-        if (titleEl) titleEl.textContent = KLIP_PRICE_BON + " ♥️ ga qo'yasizmi?";
+        if (titleEl) titleEl.textContent = (state.dedicatedTo?state.dedicatedTo+" · ":"")+KLIP_PRICE_BON + " ♥️ ga qo'yasizmi?";
         if (img) img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(item.id) + "/hqdefault.jpg";
         if (song) song.textContent = (item.title || "YouTube klip") + (item.author ? " — " + item.author : "");
 
@@ -18930,21 +16865,11 @@ if (document.readyState === "loading") {
         state.pendingItem = null;
     }
 
-    function postClipToChat(item, senderName) {
-        var chatList = document.getElementById("chat-list");
-        if (!chatList) return;
-        var sender = senderName || getMySenderName();
-        var row = document.createElement("div");
-        row.className = "chat-row-card chat-row-sys";
-        row.innerHTML =
-            '<div class="w-8 h-8 rounded-full bg-rose-500/30 flex items-center justify-center text-sm flex-shrink-0">🎵</div>' +
-            '<div class="chat-row-divider"></div>' +
-            '<div class="chat-row-body">' +
-                '<span class="font-extrabold text-pink-200">' + escapeHtml(sender) + ':</span> ' +
-                '<span class="text-white">YouTube klip qo\'ydi (' + KLIP_PRICE_BON + ' ♥️) — ' + escapeHtml(item.title || "Klip") + '</span>' +
-            '</div>';
-        chatList.appendChild(row);
-        chatList.scrollTop = chatList.scrollHeight;
+    function postClipToChat(item,senderName){
+        const sender=senderName||getMySenderName();
+        const target=item.dedicatedTo;
+        const label=target?(sender===target?"o‘zi":target):"stol";
+        addChatMessage({sender,isSystem:true,text:"🎵 "+sender+" → "+label+" · "+(item.title||"Klip")});
     }
 
     function buildEmbedUrl(videoId, startSec) {
@@ -19234,6 +17159,7 @@ if (document.readyState === "loading") {
         state.currentSender = sender;
         state.currentSenderAvatar = avatar;
         state.currentStartedAt = opts.startedAt || (Date.now() - startSec * 1000);
+        window.__dj = {n:sender,table:getActiveTableNum(),t:state.currentStartedAt,video:item.id};
         if (state.currentStartedAt > state.lastClipAt) {
             state.lastClipAt = state.currentStartedAt;
         }
@@ -19361,7 +17287,7 @@ if (document.readyState === "loading") {
         });
 
         if (!isLateSync) {
-            postClipToChat(item, sender);
+            postClipToChat({...item,dedicatedTo:String(payload.dedicatedTo||"").slice(0,64)}, sender);
         }
     }
 
@@ -19467,7 +17393,7 @@ if (document.readyState === "loading") {
     }
 
     function broadcastClipToTable(item, startedAt, avatar) {
-        if (window.addMusicPoint) window.addMusicPoint(null);
+        if (window.addMusicPoint) void window.addMusicPoint(null);
         var tNum = getActiveTableNum();
         var ts = startedAt || Date.now();
         var sender = getMySenderName();
@@ -19476,6 +17402,7 @@ if (document.readyState === "loading") {
 
         var payload = {
             eventId: eventId,
+            dedicatedTo:item.dedicatedTo||"",
             id: item.id,
             title: item.title || "YouTube Video",
             author: item.author || "",
@@ -19551,6 +17478,7 @@ if (document.readyState === "loading") {
         state.history.unshift(item);
         if (state.history.length > 30) state.history.pop();
         saveStore("shisha_yt_hist", state.history);
+        item={...item,dedicatedTo:state.dedicatedTo||""};
 
         closeYtConfirm();
         closeYtMusicModal();
@@ -19598,7 +17526,8 @@ if (document.readyState === "loading") {
         }
     }
 
-    function openYtMusicModal(tab) {
+    function openYtMusicModal(tab,target) {
+        state.dedicatedTo=String(target||"").slice(0,64);
         injectStyles();
         var bd = document.getElementById("smBackdrop");
         if (bd) bd.classList.add("open");
@@ -19606,6 +17535,7 @@ if (document.readyState === "loading") {
     }
 
     function closeYtMusicModal() {
+        state.dedicatedTo="";
         var bd = document.getElementById("smBackdrop");
         if (bd) bd.classList.remove("open");
     }
@@ -19741,37 +17671,32 @@ if (document.readyState === "loading") {
     const get = k => { try { return Number(localStorage.getItem(k)) || 0; } catch (_) { return 0; } };
     const svg = (b, w, h) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' preserveAspectRatio='none'>${b}</svg>`)}")`;
     const pat = (ch, c) => svg(`<text x='12' y='28' font-size='18' fill='${c}' fill-opacity='.22'>${ch}</text><text x='42' y='56' font-size='11' fill='${c}' fill-opacity='.18'>${ch}</text>`, 64, 64);
-    // [fayl raqami, nom]; 5-rasm bepul standart, qolganlari 5000
-    const BG = [[1,"Sariq"],[2,"Dengiz"],[3,"Kristall"],[4,"Yuraklar"],[5,"Yulduzli tun"],[6,"Yashil"],[7,"Olov"],[8,"Yog'och"]];
-    const FREE = 8, PRICE = 5000;
-    const url = n => `url('fon${n}.jpg')`;
-    const me = () => (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser) || {};
-    const admin = () => typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin;
-    const owns = n => n === FREE || admin() || (me().ownedBg || []).includes(n);
+    const me = () => GAME_STATE.currentUser || {};
+    const admin = () => window.ShishaOnline?.serverAdmin?.()===true && GAME_STATE.isAdmin;
+    const url = (kind,key) => {
+        const src=window.JMDesign.source(kind,window.JMDesign.read(key));
+        return src ? 'url("'+src+'")' : "none";
+    };
     function apply() {
         let el = document.getElementById("look-style");
         if (!el) { el = document.createElement("style"); el.id = "look-style"; document.head.appendChild(el); }
-        const t = get("bg_table") || FREE, c = get("bg_chat") || FREE, light = !get("bg_chat") && !get("chat_style");
-        el.textContent = `body,.app-shell{background:#0b0714 ${url(t)} center top/cover no-repeat fixed!important}#section-subtitle{display:none!important}
+        const t = url("table","bg_table"), c = url("chat","bg_chat"), light = c==="none" && !get("chat_style");
+        el.textContent = `body,.app-shell{background:#0b0714 ${t} center top/cover no-repeat fixed!important}#section-subtitle{display:none!important}
 #top-nav{background:transparent!important;border:0!important;gap:4px;padding:4px}#top-nav>*{border:0!important;border-radius:14px;background:rgba(0,0,0,.45)!important;font-size:15px!important}
-.app-shell>section{background:transparent!important}#chat-list{background:#0b0714 ${url(c)} center/cover no-repeat!important}#chat-list .chat-row-card{background:rgba(0,0,0,.45)!important}
+.app-shell>section{background:transparent!important}#chat-list{background:#0b0714 ${c} center/cover no-repeat!important}#chat-list .chat-row-card{background:rgba(0,0,0,.45)!important}
 .seat-name{text-shadow:0 1px 2px #000,0 0 3px #000}`;
         if (light) el.textContent += "#chat-list{background:linear-gradient(#fdf6fb,#eef3ff)!important}#chat-list .chat-row-card{background:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 3px 12px rgba(110,80,170,.16)}#chat-list .chat-row-card *{color:#3b2f55!important;text-shadow:none!important}";
     }
-    window.setLook = function (k, n) {
-        if (!owns(n)) {
-            const u = me();
-            if ((Number(u.hearts) || 0) < PRICE) { if (window.showToast) showToast("5000 ♥️ kerak"); if (typeof openNavModal === "function") openNavModal("hearts"); return; }
-            if (!window.confirm || window.confirm("Fonni 5000 ♥️ ga sotib olasizmi?")) {
-                u.hearts -= PRICE; u.ownedBg = (u.ownedBg || []).concat(n);
-                if (window.syncBalanceUI) window.syncBalanceUI();
-                if (window.scheduleSaveState) window.scheduleSaveState();
-                if (typeof saveFramesToServer === "function") saveFramesToServer(u);
-            } else return;
-        }
-        try { localStorage.setItem(k, String(n)); } catch (_) {}
-        apply();
-        document.querySelectorAll(`[data-bg="${k}"]`).forEach(x => x.lastElementChild.textContent = Number(x.dataset.n) === n ? "✓ Tanlangan" : owns(Number(x.dataset.n)) ? "Sizniki" : PRICE + " ♥️");
+    window.jmApplyLook=apply;
+    window.setLook = function(k,n){
+        const kind=k==="bg_table"?"table":k==="bg_chat"?"chat":null;
+        if(!kind||window.JMDesign.globalPick(kind))return;
+        if(n!=="default"&&!window.JMDesign.entries(kind).some(x=>x.id===n))return;
+        window.JMDesign.write(k,n);apply();
+        document.querySelectorAll(`[data-bg="${k}"]`).forEach(x=>{
+            const item=window.JMDesign.entries(kind).find(i=>i.id===x.dataset.n);
+            x.lastElementChild.textContent=(item?.n||"Standart")+(x.dataset.n===n?" ✓":"");
+        });
     };
     const vol = k => { try { const v = localStorage.getItem(k); return v === null ? 100 : Number(v); } catch (_) { return 100; } };
     // klipning haqiqiy davomiyligi YouTube pleyeridan olinadi
@@ -19781,9 +17706,9 @@ if (document.readyState === "loading") {
         const i = d && d.info; if (!i || typeof i !== "object") return;
         if (i.duration > 0) f.dataset.dur = i.duration;
         const dur = Number(f.dataset.dur) || 0, dj = window.__dj;
-        if (i.playerState === 0 && dj) dj.until = Date.now();
+        if (i.playerState === 0 && dj) { dj.until = Date.now(); dj.ended=true; }
         if (!dur || typeof i.currentTime !== "number") return;
-        if (dj && i.playerState !== 0) dj.until = Date.now() + (dur - i.currentTime) * 1000;
+        if (dj && !dj.ended && i.playerState !== 0) dj.until = Date.now() + (dur - i.currentTime) * 1000;
         const card = document.getElementById("klip-overlay-card");
         let t = document.getElementById("klip-time");
         if (!t) { t = card.appendChild(document.createElement("div")); t.id = "klip-time"; t.style.cssText = "position:absolute;left:6px;bottom:4px;z-index:5;padding:1px 6px;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;pointer-events:none"; }
@@ -19817,7 +17742,7 @@ if (document.readyState === "loading") {
     window.setStyle = function (k, i) { try { localStorage.setItem(k, String(i)); } catch (_) {} applyStyles(); };
     applyStyles();
     window.lookSettingsHtml = function () {
-        const grid = k => `<div class="grid grid-cols-3 gap-2 pt-2">${BG.map(b => `<button type="button" data-bg="${k}" data-n="${b[0]}" onclick="setLook('${k}',${b[0]})" class="rounded-lg overflow-hidden border border-white/30 bg-black/40 text-[10px] font-bold"><img src="fon${b[0]}.jpg" alt="${b[1]}" loading="lazy" style="width:100%;height:96px;object-fit:cover"><span>${(get(k) || FREE) === b[0] ? "✓ Tanlangan" : owns(b[0]) ? "Sizniki" : PRICE + " ♥️"}</span></button>`).join("")}</div>`;
+        const grid=k=>window.JMDesign.bgGrid(k==="bg_table"?"table":"chat",k);
         const sec = (t, h) => `<details class="rounded-xl bg-white/5 border border-white/15 p-2"><summary class="font-extrabold py-1">${t}</summary>${h}</details>`;
         const panel = admin() ? `<button type="button" onclick="closeFeatureModal(); window.openAdminMenu()" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold">🛡 Admin panel</button>` : "";
         const slider = k => `<div class="flex items-center gap-2 pt-2">🔈<input type="range" min="0" max="100" value="${vol(k)}" oninput="setVol('${k}',this.value)" style="flex:1">🔊<button type="button" onclick="setVol('${k}',0);this.parentNode.querySelector('input').value=0" class="px-2 py-1 rounded-lg bg-white/15">🔇</button></div>`;
@@ -19843,7 +17768,7 @@ if (document.readyState === "loading") {
     const base = window.getUnifiedFramesByCat;
     if (typeof base === "function") window.getUnifiedFramesByCat = function (cat) {
         const list = base(cat);
-        return cat !== "stol" ? list : list.concat(FR.slice(1).map(f => ({ key: f[0], name: f[1], badge: f[4], tag: "Yangi", css: "tf-" + f[0], p7: 500, p30: 1500 })));
+        return cat !== "stol" ? list : list.concat(FR.slice(1).map(f => ({ key: f[0], name: f[1], badge: f[4], tag: "Yangi", css: "tf-" + f[0], p7:getUnifiedFramePrice(cat,f[0],7), p30:getUnifiedFramePrice(cat,f[0],30) })));
     };
 })();
 
@@ -19855,11 +17780,12 @@ if (document.readyState === "loading") {
     const SMILES = Array.from("🙂😄😁😆😅🤣😂🙃😉😊😇🥰😍🤩😘😗😚😋😛😜🤪😝🤑🤗🤭🫢🫣🤫🤔🫡🤐🤨😐😑😶🫥😏😒🙄😬🤥😌😔😪🤤😴😷🤒🤕🤢🤮🤧🥵🥶🥴😵🤯🤠🥳🥸😎🤓🧐😕🫤😟🙁😮😯😲😳🥺🥹😦😨😰😢😭😱😖😓😩🥱😤😡🤬😈").map((e, i) => [e, 2, i < 70 ? 0 : (Math.floor((i - 70) / 10) + 1) * 10]);
     const noto = (ch, ext) => `https://fonts.gstatic.com/s/e/notoemoji/latest/${Array.from(ch).map(c => c.codePointAt(0).toString(16)).filter(h => h !== "fe0f").join("_")}/512.${ext}`;
     const GIFTS = [];  // sovg'alarni admin qo'shadi
+    window.JMCatalog.register("smile",SMILES);window.JMCatalog.register("gift",GIFTS);
     const HATS = "🎩 👒 🎓 👑";
-    const worn = {};
+    const worn = Object.create(null);
     const $ = (t, css, txt) => { const e = document.createElement(t); e.style.cssText = css; if (txt) e.textContent = txt; return e; };
     const me = () => (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser) || {};
-    const card = name => Array.from(document.querySelectorAll(".bo-pair-card .seat-card")).concat(Array.from(document.querySelectorAll(".seat-card"))).find(c => c.dataset.name === name);
+    const card = name => Array.from(document.querySelectorAll(".seat-card")).find(c=>c.dataset.name===name);
     let actx;
     function sound(gift) {
         try {
@@ -19878,11 +17804,13 @@ if (document.readyState === "loading") {
     function dress() {
         document.querySelectorAll(".seat-card").forEach(c => {
             const w = worn[c.dataset.name]; if (!w) return;
+            if(c._jmWorn===w && c._jmWidth===c.offsetWidth && Object.keys(w).every(slot=>c.querySelector(".fx-"+slot)))return;
+            c._jmWorn=w;c._jmWidth=c.offsetWidth;
             c.style.position = "relative";
             Object.keys(w).forEach(slot => {
                 let e = c.querySelector(".fx-" + slot);
                 if (!e) { e = $("span", "position:absolute;z-index:6;font-size:34px;pointer-events:none;" + (slot === "head" ? "left:-9px;top:-13px;transform:rotate(-20deg)" : slot === "cup" ? "right:-9px;top:40px" : "left:-7px;top:36px")); e.className = "fx-" + slot; c.appendChild(e); }
-                const z = Number(((window.__custom || []).find(x => x.e === w[slot]) || {}).z) || 1;
+                const z = Number(((window.__custom || []).find(x => x.k==="gift" && x.e === w[slot]) || {}).z) || 1;
                 const size = Math.round((slot.startsWith("head") ? 44 : 34) * z), at = window.__spot(slot, window.__picBox(c), size);
                 const tilt = slot === "head" ? "rotate(-20deg)" : slot === "headr" ? "rotate(20deg)" : "none";
                 e.style.cssText = `position:absolute;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px;transform:${tilt}`;
@@ -19890,43 +17818,143 @@ if (document.readyState === "loading") {
             });
         });
     }
-    const thrown = {}, gone = {};
-    function splat(name, e) {
-        (thrown[name] = thrown[name] || []).push({ e: e, x: splat.at ? splat.at[0] : Math.random() * 62, y: splat.at ? splat.at[1] : Math.random() * 60, r: Math.random() * 40 - 20, born: Date.now() + Math.random() });
-        dress();
+    const thrown=Object.create(null),gone=Object.create(null);
+    function mountThrow(c,t) {
+        if(t.node?.parentNode===c)return;
+        t.node?.remove();
+        const b=window.__picBox(c), pos=window.__throwPoint(b,t.size,t.at);
+        const node=$("span",`position:absolute;z-index:6;pointer-events:none;font-size:${t.size-2}px;width:${t.size}px;height:${t.size}px;line-height:${t.size}px;left:${pos[0]}px;top:${pos[1]}px`);
+        node.className="fx-fly";
+        c.style.position="relative"; c.appendChild(node); t.node=node;
+        window.__fxPaint(node,t.e,t.size);
+        fadeOld(t);
     }
-    // stoldan chiqqan o'yinchining sovg'alari o'chadi; otilganlar vaqti tugasa yo'qoladi
-    function tidy() {
-        const here = new Set(Array.from(document.querySelectorAll(".seat-card")).map(c => c.dataset.name));
-        new Set(Object.keys(worn).concat(Object.keys(thrown))).forEach(n => {
-            if (here.has(n)) delete gone[n];
-            else if (!gone[n]) gone[n] = Date.now();
-            else if (Date.now() - gone[n] > 6000) { delete worn[n]; delete thrown[n]; delete gone[n]; }
-        });
-        Object.keys(thrown).forEach(n => { const list = thrown[n]; thrown[n] = list.filter((t, i) => i === list.length - 1 || Date.now() - t.born < 7000); });
-        document.querySelectorAll(".seat-card").forEach(c => {
-            const list = thrown[c.dataset.name] || [];
-            c.querySelectorAll(".fx-fly").forEach(x => { if (!list.some(t => String(t.born) === x.dataset.b)) x.remove(); });
-            list.forEach(t => {
-                if (c.querySelector(`.fx-fly[data-b="${t.born}"]`)) return;
-                const x = $("span", `position:absolute;z-index:6;pointer-events:none;font-size:20px;left:${t.x}%;top:${t.y}%;transform:rotate(${t.r}deg)`);
-                x.className = "fx-fly"; x.dataset.b = String(t.born); const zz = Number(((window.__custom || []).find(v => v.e === t.e) || {}).z) || 1; x.style.fontSize = 20 * zz + "px"; window.__fxPaint(x, t.e, 22 * zz); c.style.position = "relative"; c.appendChild(x);
+    function fadeOld(t){
+        if(!t.node||!t.replaced)return;
+        t.node.animate([{opacity:1},{opacity:0}],{delay:t.replaced-Date.now(),duration:3000,easing:"ease-in-out",fill:"forwards"});
+    }
+    window.__throwPoint=(b,size,at)=>[b.x+Math.max(0,b.w-size)*at[0],b.y+Math.max(0,b.h-size)*at[1]];
+    function splat(p){
+        const list=thrown[p.to] ||= [];
+        const c=Array.from(document.querySelectorAll(".seat-card")).find(x=>x.dataset.name===p.to);
+        const previous=list[list.length-1];
+        if(previous){previous.replaced=Date.now();fadeOld(previous);}
+        if(list.length>=3){
+            const old=list.shift().node;
+            if(old?.isConnected){
+                old.animate([{opacity:getComputedStyle(old).opacity},{opacity:0}],{duration:1000,fill:"forwards"});
+                setTimeout(()=>old.remove(),1020);
+            }
+        }
+        const t={born:Date.now(),size:p.size||22,at:p.at||[.5,.5],e:p.e};
+        list.push(t); if(c)mountThrow(c,t);
+    }
+    function tidy(){
+        const seats=new Map(Array.from(document.querySelectorAll(".seat-card"),c=>[c.dataset.name,c]));
+        const now=Date.now();
+        for(const n of new Set([...Object.keys(worn),...Object.keys(thrown)])){
+            const c=seats.get(n);
+            if(c)delete gone[n];
+            else if(!gone[n])gone[n]=now;
+            else if(now-gone[n]>6000){
+                if(typeof players!=="undefined"&&players.some(p=>p.name===n))continue;
+                for(const slot of slots)latest.delete(JSON.stringify([n,slot]));
+                delete worn[n];delete thrown[n];delete gone[n];continue;}
+            if(!thrown[n])continue;
+            thrown[n]=thrown[n].filter(t=>{
+                if(t.replaced && now>=t.replaced+3000){t.node?.remove();return false;}
+                if(c)mountThrow(c,t);
+                return true;
             });
-        });
+            if(!thrown[n].length)delete thrown[n];
+        }
     }
-    setInterval(() => { tidy(); dress(); }, 500);
+    const latest=new Map();
+    const slots=["head","headr","cup","cupl","throw"];
+    function commit(rec){
+        if(rec.applied||latest.get(rec.key)!==rec)return;
+        rec.applied=true;
+        window.__fxLand(rec.p);
+    }
+    window.jmDecor={
+        note(p,it){
+            const slot=p.slot||it.slot||"throw";
+            if(it.cat==="anim"||!slots.includes(slot))return;
+            const key=JSON.stringify([p.to,slot]),prev=latest.get(key);
+            if(prev)clearTimeout(prev.timer);
+            const rec={key,p:{to:p.to,e:p.e,slot,size:Math.round(22*(Number(it.z)||1)),at:[Math.random(),Math.random()]}};
+            latest.set(key,rec);
+            if(window.JMRoom?.paused){commit(rec);window.JMRoom?.dirty?.();}
+            else rec.timer=setTimeout(()=>commit(rec),2400);
+            return rec;
+        },
+        land(rec,p){
+            if(!rec)return window.__fxLand(p);
+            if(latest.get(rec.key)===rec){clearTimeout(rec.timer);rec.p=p;commit(rec);}
+            else if(p.slot==="throw" && latest.has(rec.key)){
+                const c=card(p.to);
+                if(c){
+                    const t={...p,born:Date.now(),replaced:Date.now()};
+                    mountThrow(c,t);setTimeout(()=>t.node?.remove(),3050);
+                }
+            }
+        },
+        snapshot(){return Array.from(latest.values(),r=>r.p)},
+        receipts(){
+            let budget=450000;
+            return chatMessages.filter(m=>m.gift&&window.JMChat.recent(m)).reverse().filter(m=>{
+                const len=JSON.stringify(m).length;
+                if(len>budget)return false;
+                budget-=len;return true;
+            }).reverse();
+        },
+        replay(rows){
+            for(const m of rows||[])if(m.gift&&window.JMChat.recent(m)&&!chatMessages.some(x=>x.gift&&x._born===m._born&&x.text===m.text))chatMessages.push(m);
+            chatMessages=window.JMChat.trim(chatMessages);
+            window.JMChat.schedule(renderChat);
+        },
+        restore(items){
+            for(const p of items||[]){
+                if(!slots.includes(p.slot)||typeof p.to!=="string"||typeof p.e!=="string"||p.e.length>350000)continue;
+                const key=JSON.stringify([p.to,p.slot]);
+                if(latest.has(key))continue;
+                const rec={key,p};latest.set(key,rec);commit(rec);
+            }
+        },
+        sync(){for(const r of latest.values())commit(r);tidy();dress();}
+    };
+    let visualRoom=0;
+    window.__clearGiftDecor=()=>{
+        for(const r of latest.values())clearTimeout(r.timer);latest.clear();
+        for(const x of [thrown,worn,gone])Object.keys(x).forEach(k=>delete x[k]);
+        document.querySelectorAll(".seat-card .fx-fly,.seat-card .fx-head,.seat-card .fx-headr,.seat-card .fx-cup,.seat-card .fx-cupl,.seat-card .jm-full-gift").forEach(e=>e.remove());
+        visualRoom=Number(GAME_STATE.activeTable);
+    };
+    setInterval(() => {
+        const room=Number(GAME_STATE.activeTable);
+        if(visualRoom!==room){
+            if(visualRoom)window.__clearGiftDecor();
+            visualRoom=room;
+        }
+        if(!window.JMRoom?.paused && !document.hidden && (Object.keys(worn).length||Object.keys(thrown).length)){tidy();if(Object.keys(worn).length)dress();}
+    },500);
     window.__fxLand = p => { if (p.slot === "full") {
         const c = Array.from(document.querySelectorAll(".seat-card")).find(x => x.dataset.name === p.to); if (!c) return;
+        c.querySelector(".jm-full-gift")?.remove();
         const b = window.__picBox(c), g = c.appendChild($("span", `position:absolute;z-index:8;pointer-events:none;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.w}px;font-size:${b.w - 8}px`));
-        c.style.position = "relative"; window.__fxPaint(g, p.e, b.w); setTimeout(() => g.remove(), 4000); return; }
-        if (p.slot === "throw") { splat.at = p.at; splat(p.to, p.e); splat.at = null; } else { (worn[p.to] = worn[p.to] || {})[p.slot] = p.e; dress(); } };
+        g.className="jm-full-gift";c.style.position = "relative"; window.__fxPaint(g, p.e, b.w); g.animate([{opacity:1},{opacity:0}],{delay:7000,duration:3000,fill:"forwards"}); setTimeout(() => g.remove(), 10000); return; }
+        if (p.slot === "throw") { splat(p); } else { worn[p.to]={...worn[p.to],[p.slot]:p.e}; dress(); } };
     window.__fxShow = function (p) {
         if (p.kind === "choice") {
             let n = 0; const go = () => { if (!(window.boRemoteChoice && window.boRemoteChoice(p.name, p.choice)) && n++ < 20) setTimeout(go, 300); }; go();
             return;
         }
         if (p.kind === "gift") return window.__giftShow && window.__giftShow(p, card);
-        const to = card(p.to); if (!to || !p.e) return;
+        const to = card(p.to); if (!to || !p.e) return; 
+        if(p.kind==="smile" && (String(p.e).startsWith("data:image/") || window.JMCatalog.get("smile",p.e,p.itemId))){
+            window.JMCatalog.showSmile(to,p);return;
+        }
+        if(typeof p.e!=="string" || p.e.length>32)return;
         const code = Array.from(p.e).map(c => c.codePointAt(0).toString(16)).filter(h => h !== "fe0f").join("_");
         const img = new Image(44, 44);
         const show = ready => {
@@ -19941,6 +17969,7 @@ if (document.readyState === "loading") {
         img.src = `https://fonts.gstatic.com/s/e/notoemoji/latest/${code}/512.webp`;
     };
     function send(kind, item, targets) {
+        targets = [...new Set(targets.filter(Boolean))];
         const u = me(), admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin, cost = item[1] * targets.length;
         if (!targets.length) { if (window.showToast) showToast("Hech kim tanlanmadi"); return; }
         const free = false;
@@ -19952,31 +17981,20 @@ if (document.readyState === "loading") {
         }
         if (!card(u.name)) { if (window.showToast) showToast("Avval stolga o'tiring"); return; }
         if (!free) u.hearts -= cost;
-        // musiqa qo'ygan odamga nima otilsa ham, musiqa tugaguncha har otishga +1
-        {
-            const gs = window.GAME_STATE || GAME_STATE, box = document.getElementById("klip-overlay-card");
-            const shown = box && !box.classList.contains("hidden") ? (document.getElementById("klip-sender-name") || {}).textContent : "";
-            // oxirgi klip egasi eslab qolinadi (oyna yopilsa ham), 6 daqiqagacha, shu stolda
-            const rec = window.__dj && window.__dj.table === (Number(gs.activeTable) || 1) ? window.__dj : null;
-            // reklama tugashi "qo'shiq tugadi" deb hisoblanmasin: hamma manbadan nom olinadi
-            const names = [shown, rec && Date.now() - rec.t < 360000 ? rec.n : "", gs.activeMusicOwner]
-                .map(n => String(n || "").trim()).filter(n => n && n !== "Stol");
-            const hit = targets.find(n => names.includes(n.trim()));
-            const say = m => { if (window.showToast) showToast(m); };
-            if (!hit && kind === "gift") say("🎵 Musiqa egasi: " + (names[0] || "topilmadi"));
-            if (hit && window.sb) window.sb.rpc("shisha_music_hit", { p_auth_key: window.__SHISHA_AUTH_KEY, p_name: hit })
-                .then(r => say(r.error ? "🎵 Xato: " + r.error.message : r.data == null ? "🎵 Yozilmadi: " + hit : "🎵 " + hit + ": " + r.data));
-        }
-        if (item[0] === "💋" || (window.__custom || []).some(c => c.e === item[0] && c.kiss)) targets.forEach(n => window.__statByName(n, "kiss"));
-        if (kind === "smile") {
-            u.stsMetrics = u.stsMetrics || {}; u.stsMetrics.smile = (Number(u.stsMetrics.smile) || 0) + 1;
-            if (window.ShishaOnline && Number(u.pid) > 0) window.ShishaOnline.recordStat(u.pid, "smile");
-        }
+        if (kind === "gift") targets.forEach(to => window.JMStats.musicGift(to));
+
+        if (item[0] === "💋" || item[3]?.kiss) targets.forEach(n => window.__statByName(n, "kiss"));
+        if (kind === "smile") void window.JMStats.point(u.name,"smile");
+
+
+
         if (window.syncBalanceUI) window.syncBalanceUI();
         if (window.scheduleSaveState) window.scheduleSaveState();
         targets.forEach(to => {
-            const own = (window.__custom || []).find(c => c.e === item[0]);
-            const p = { kind: kind, e: item[0], from: u.name, to: to, slot: (own && own.slot) || (HATS.includes(item[0]) ? "head" : "☕🍺🍹🍾".includes(item[0]) ? "cup" : "throw") };
+            const own = item[3];
+            const p = { kind: kind, itemId:own?.id, e: item[0], from: u.name, to: to,
+                eventId:globalThis.crypto?.randomUUID?.() || (Date.now()+"-"+Math.random()),
+                fromId:u.pid||u.id, toId:findPlayerRecord(to)?.pid||findPlayerRecord(to)?.id, slot: (own && own.slot) || (HATS.includes(item[0]) ? "head" : "☕🍺🍹🍾".includes(item[0]) ? "cup" : "throw") };
             window.__fxShow(p);
             if (window.__fxSend) window.__fxSend(p);
         });
@@ -19986,10 +18004,11 @@ if (document.readyState === "loading") {
         const box = $("div", "position:fixed;left:0;right:0;bottom:0;height:46%;z-index:9000;background:#fff;color:#333;border-radius:18px 18px 0 0;display:flex;flex-direction:column");
         box.id = "fx-panel";
         const head = $("div", "display:flex;justify-content:space-between;padding:8px 14px;font-weight:800;font-size:13px");
-        const title = head.appendChild($("span", "", kind === "smile" ? "😊 Smayllar · Noto Emoji (CC BY 4.0)" : "🎁 Sovg'a: " + target));
+        head.className="jc-head";
+        const title = head.appendChild($("span", "", kind === "smile" ? "😊 Smayllar" : "🎁 Sovg'a: " + target));
         let targets = [target];
         const bar = $("div", "display:none;flex-wrap:wrap;gap:4px;padding:0 10px 6px;font-size:11px;font-weight:700;max-height:90px;overflow-y:auto");
-        const others = () => Array.from(document.querySelectorAll(".seat-card")).map(c => c.dataset.name).filter(n => n && n !== me().name);
+        const others = () => [...new Set(Array.from(document.querySelectorAll(".seat-slot .seat-card, .bo-pair-card .bo-copy"), c=>c.dataset.name).filter(n=>n && n!==me().name))];
         const gender = n => String(((typeof findPlayerRecord === "function" && findPlayerRecord(n)) || {}).gender || "");
         const chip = (label, fn) => { const c = $("button", "border:1px solid #bbb;border-radius:12px;padding:3px 9px", label); c.onclick = () => fn(c); bar.appendChild(c); return c; };
         const pick = (list, label) => { targets = list; title.textContent = "🎁 " + label + " (" + list.length + ")"; };
@@ -19997,10 +18016,11 @@ if (document.readyState === "loading") {
             const plus = head.appendChild($("button", "background:#f59e0b;color:#fff;border-radius:50%;width:28px;height:28px;margin-left:auto;margin-right:8px;font-size:18px", "+"));
             let marks = [];
             const clear = () => { marks.forEach(m => m.remove()); marks = []; };
+            box.clearMarks=clear;
             plus.onclick = () => {
                 const open = bar.style.display === "none"; bar.style.display = open ? "flex" : "none"; clear(); if (!open) return;
                 Array.from(bar.children).filter(c => /^[☐☑] /.test(c.textContent)).forEach(c => {
-                    const name = c.textContent.slice(2), seat = Array.from(document.querySelectorAll(".seat-card")).find(x => x.dataset.name === name); if (!seat) return;
+                    const name = c.textContent.slice(2), seat = card(name); if (!seat) return;
                     const r = seat.getBoundingClientRect(), m = document.body.appendChild(document.createElement("button"));
                     const paint = () => { const on = c.textContent[0] === "☑"; m.textContent = on ? "✓" : "+"; m.style.background = on ? "#22c55e" : "#f59e0b"; };
                     m.style.cssText = `position:fixed;left:${r.left + r.width / 2 - 18}px;top:${r.top + r.height / 2 - 18}px;width:36px;height:36px;border-radius:50%;color:#fff;font-size:22px;font-weight:900;z-index:9990;border:2px solid #fff`;
@@ -20022,32 +18042,13 @@ if (document.readyState === "loading") {
         const kisses = Number((me().stsMetrics || {}).kiss) || 0;
         if (kind !== "smile") {
             const yt = grid.appendChild($("button", "grid-column:1/-1;background:#e11d48;color:#fff;border-radius:12px;padding:9px;font-weight:800", "▶ YouTube — " + target + " uchun musiqa"));
-            yt.onclick = () => { box.remove(); window.__ytDedicateTarget = target; if (window.openYtMusicModal) window.openYtMusicModal("popular"); };
+            yt.onclick = () => { box.remove(); window.openYtMusicModal?.("popular",target); };
         }
-        if (typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin) {
-            const add = grid.appendChild($("button", "grid-column:1/-1;background:#059669;color:#fff;border-radius:12px;padding:9px;font-weight:800", "➕ Sovg'a qo'shish / o'chirish"));
-            add.onclick = () => { box.remove(); if (!window.openAdminMenu) return; window.openAdminMenu(); const b = Array.from(document.querySelectorAll("#adm-win button")).find(x => x.textContent.includes("Yuklash")); if (b) b.click(); };
-        }
-        (kind === "smile" ? SMILES : GIFTS).concat((window.__custom || []).filter(c => c.k === kind).map(c => [c.e, c.p, 0])).forEach(it => {
-            const locked = kisses < it[2] && !(typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin);
-            const b = $("button", "padding:4px 0;border-radius:10px;text-align:center");
-            b.appendChild($("div", "font-size:32px;" + (locked ? "filter:grayscale(1);opacity:.4" : ""), it[0]));
-            b.appendChild($("div", "font-size:10px;font-weight:700", locked ? "🔒 " + it[2] + " o'pish" : "❤️ " + it[1]));
-            if (it[0].startsWith("data:")) { const im = new Image(40, 40); im.src = it[0]; im.style.cssText = "display:block;margin:0 auto;object-fit:contain"; b.firstChild.replaceWith(im); }
-            if ((window.__custom || []).some(c => c.e === it[0] && c.prem)) { b.style.background = "linear-gradient(160deg,#fff0b8,#f5c542)"; b.style.order = "-1"; }
-            b.dataset.cat = ((window.__custom || []).find(c => c.e === it[0]) || {}).cat || "";
-            b.onclick = () => { if (!locked) send(kind, it, targets); };
-            grid.appendChild(b);
-        });
-        box.appendChild(head); box.appendChild(bar);
-        if (kind !== "smile") {
-            const tabs = box.appendChild($("div", "display:flex;flex-wrap:wrap;gap:5px;padding:2px 8px;font-size:12px;font-weight:800"));
-            [["", "Hammasi"], ["prem", "💎 Premium"], ["gif", "GIF"], ["anim", "✨ Animatsion"]].concat((window.__custom || []).filter(c => c.k === "cat").map(c => [c.id, c.n])).forEach(t => {
-                const x = tabs.appendChild($("button", "flex:1;padding:6px 2px;border-radius:10px;background:" + (t[0] ? "#eee" : "#ffd86b"), t[1]));
-                x.onclick = () => { Array.from(tabs.children).forEach(y => { y.style.background = y === x ? "#ffd86b" : "#eee"; }); grid.querySelectorAll("[data-cat]").forEach(g => { g.style.display = !t[0] || g.dataset.cat === t[0] ? "" : "none"; }); };
-            });
-        }
-        box.appendChild(grid); document.body.appendChild(box);
+        box.appendChild(head);box.appendChild(bar);
+        window.JMCatalog.mount({box,head,grid,kind,target,kisses,send:it=>send(kind,it,targets)});
+        box.appendChild(grid);document.body.appendChild(box);
+        window.JMCatalog.refresh();
+
     }
     let timer = null, last = "", lastAt = 0;
     document.addEventListener("click", ev => {
@@ -20068,58 +18069,58 @@ if (document.readyState === "loading") {
 
 ;/* ===== tartibli admin menyu: har bo'lim alohida oynada ===== */
 (function () {
-    const isAdmin = () => typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin === true;
-    const el = (tag, css, txt) => { const e = document.createElement(tag); e.style.cssText = css; if (txt) e.textContent = txt; return e; };
-    const field = "width:100%;padding:11px;margin:5px 0;border-radius:12px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px";
-    const tile = "padding:16px 8px;border-radius:16px;background:#1e293b;color:#fff;font-weight:800;font-size:13px";
-    function win(title) {
-        const old = document.getElementById("adm-win"); if (old) old.remove();
-        const back = el("div", "position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:14px");
-        back.id = "adm-win";
-        const box = back.appendChild(el("div", "width:100%;max-width:360px;max-height:85vh;overflow-y:auto;background:#111827;border:1px solid #f59e0b;border-radius:20px;padding:14px;color:#fff"));
-        const head = box.appendChild(el("div", "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:800", title));
-        const x = head.appendChild(el("button", "width:32px;height:32px;border-radius:10px;background:#334155", "✕")); x.onclick = () => back.remove();
-        document.body.appendChild(back);
-        return box;
-    }
-    window.openAdminMenu = function (pid) {
-        if (!isAdmin()) return;
-        const box = win("👑 Admin panel");
-        const open = tab => () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.open(tab); };
-        const group = (title, rows) => {
-            const d = box.appendChild(el("details", "background:#1e293b;border-radius:18px;margin-bottom:10px;padding:4px 12px"));
-            d.open = !!(pid && title.startsWith("👤"));
-            d.appendChild(el("summary", "padding:12px 0;font-weight:800;font-size:15px", title));
-            rows.forEach(r => { const b = d.appendChild(el("button", "display:block;width:100%;text-align:left;padding:13px;margin-bottom:8px;border-radius:14px;background:#334155;color:#fff;font-weight:700;font-size:13px", r[0] + "  ›")); b.onclick = r[1]; });
-        };
-        const X = window.adminExtra(win, el, field, tile);
-        group(pid ? "👤 O'yinchi ID " + pid : "👤 O'yinchi (ID orqali)", [["🎁 Berish va ID o'zgartirish", () => X.give(pid)]].concat([["📜 Bon tarixi", () => X.history(pid)], ["🚫 Ban / bandan chiqarish", () => X.ban(pid)]], pid ? [["🛡 Moder qilish / olish", async () => { const on = window.confirm("Moder qilinsinmi? (Bekor = moderlikni olish)"); const r = await window.sb.rpc("shisha_set_role", { p_auth_key: window.__SHISHA_AUTH_KEY, p_player_id: pid, p_moder: on }); if (window.showToast) showToast(r.error ? "Xato: " + r.error.message : "Saqlandi"); }], ["✏️ Profilini tahrirlash", () => { document.getElementById("adm-win").remove(); if (window.ShishaAdmin) window.ShishaAdmin.openAdminEditProfileModal(pid); }]] : []));
-        group("📢 E'lon va yangilik", [["📢 E'lon yuborish", open("broadcast")], ["📰 Yangilik va qoidalar", open("content")]]);
-        group("⛔ Banlanganlar ro'yxati", [["Ro'yxatni ochish", () => X.banned()]]);
-        group("🎁 Sovg'a va smayllar", [["➕ Yuklash / o'chirish", () => window.itemsWindow(win, el, field, tile)]]);
-        group("💎 Bon bo'limi", [["Paket va narxlar", open("economy")], ["🎡 Baraban", open("baraban")]]);
-        group("🎨 Dizayn (hammaga)", [["Kirish rasmi va fonlar", () => X.design()]]);
-        group("⚙️ Sozlamalar", [["⏱ 2 soatlik aktiv", () => window.activeBonusWindow(win, el, field, tile)], ["🪑 Stol va musiqa", open("tables")], ["👥 O'yinchilar ro'yxati", open("players")], ["📊 Statistika", open("dashboard")], ["🛠 Tizim", open("system")]]);
-    };
+    // Main admin navigation lives in admin-menu.js.
+
     // Admin bergan narsalar o'yin ochiq turgan o'yinchiga ham tushadi
-    let first = true;
-    setInterval(async () => {
-        const key = window.__SHISHA_AUTH_KEY;
-        if (!window.sb || !key || typeof GAME_STATE === "undefined") return;
-        const r = await window.sb.rpc("shisha_claim_grants", { p_auth_key: key });
-        if (r.error) return;
-        // birinchi so'rovda balans serverdan allaqachon to'g'ri keladi
-        if (first) { first = false; return; }
-        const g = r.data; if (!g) return;
-        const u = GAME_STATE.currentUser; u.stsMetrics = u.stsMetrics || {};
-        if (g.hearts) u.hearts = Math.max(0, (Number(u.hearts) || 0) + Number(g.hearts));
+    let grantBusy=false,firstFor="",pendingBalance=false;
+    async function pollGrants(){
+        const key=window.__SHISHA_AUTH_KEY, u=window.GAME_STATE?.currentUser;
+        if(grantBusy || !window.sb || !key || !(u?.pid>0))return;
+        const current=()=>key===window.__SHISHA_AUTH_KEY && u===GAME_STATE.currentUser;
+        const first=firstFor!==key;
+        if(first)pendingBalance=false;
+        grantBusy=true;
+        try {
+        const r=await window.sb.rpc("shisha_claim_grants",{p_auth_key:key});
+        if(!current() || r.error || r.data?.ok===false)return;
+        firstFor=key;
+        const g=(Array.isArray(r.data)?r.data[0]:r.data)||{};
+        const delta=Number(g.hearts);
+        const total=g.new_balance??g.hearts_after;
+        if(total!=null && String(total).trim() && Number.isSafeInteger(Number(total)) && Number(total)>=0){
+            u.hearts=Number(total);pendingBalance=false;
+        } else if(Number.isSafeInteger(delta) && delta){
+            if(first && u.hasServerBalance)pendingBalance=true;
+            else u.hearts=Math.max(0,Number(u.hearts||0)+delta);
+        }
+        if(pendingBalance){
+            const old=u.hearts;
+            const t=await window.sb.rpc("shisha_get_table_players",{p_table_num:GAME_STATE.activeTable});
+            if(!current())return;
+            const row=Array.isArray(t.data)&&t.data.find(p=>Number(p.player_id||p.pid)===Number(u.pid));
+            const amount=row?.hearts??row?.bon??row?.balance;
+            if(!t.error && amount!=null && String(amount).trim() && Number.isSafeInteger(Number(amount)) && Number(amount)>=0 && u.hearts===old){
+                u.hearts=Number(amount);pendingBalance=false;
+                syncBalanceUI();saveGameStateNow();
+            }
+        }
+        if(total==null && !["hearts","kiss","music","smile","uxaj"].some(k=>Number(g[k])))return;
+        u.stsMetrics=u.stsMetrics||{};
+        if(!first){
         ["kiss", "music", "smile"].forEach(k => { if (g[k]) u.stsMetrics[k] = Math.max(0, (Number(u.stsMetrics[k]) || 0) + Number(g[k])); });
         if (g.uxaj) u.likes555 = Math.max(0, (Number(u.likes555) || 0) + Number(g.uxaj));
+        }
+        window.jmRefreshStats?.(u.name);
         if (window.syncBalanceUI) window.syncBalanceUI();
-        if (window.scheduleSaveState) window.scheduleSaveState();
+        saveGameStateNow();
         const names = { hearts: "❤️ Bon", music: "🎵 Musiqa", smile: "😊 Smayl", uxaj: "💞 Uxaj", kiss: "💋 O'pish" };
-        window.bigNotice("🎁 Admin sovg'asi", Object.keys(g).map(k => (names[k] || k) + ": " + g[k]).join("\n"));
-    }, 15000);
+        const lines=Object.keys(names).filter(k=>Number(g[k]) && !(k==="hearts" && pendingBalance)).map(k=>names[k]+" "+Number(g[k]));
+        if(lines.length)window.bigNotice?.("🎁 Admin sovg‘asi",lines.join("\n"));
+        } catch { console.warn("Sovg‘alarni tekshirib bo‘lmadi"); }
+        finally {grantBusy=false;}
+    }
+    setInterval(pollGrants,15000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollGrants();});
     const hidePill = () => { const e = document.getElementById("bo-turn-pill"); if (e && e.style.visibility !== "hidden") { e.style.setProperty("visibility", "hidden", "important"); e.style.setProperty("opacity", "0", "important"); } };
     setInterval(hidePill, 500);
     const st = document.createElement("style");
@@ -20131,11 +18132,20 @@ if (document.readyState === "loading") {
 (function () {
     if (document.getElementById("splash")) return;
     const box = document.createElement("div"); box.id = "splash";
-    box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0b0714 url('kirish.jpg') center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))";
-    const btn = box.appendChild(document.createElement("button")); btn.type = "button"; btn.textContent = "Kirish ♥";
-    btn.style.cssText = "width:70%;max-width:280px;padding:16px;border-radius:30px;background:linear-gradient(90deg,#ff3d7f,#a855f7);color:#fff;font-size:19px;font-weight:800;box-shadow:0 8px 28px rgba(255,61,127,.6)";
-    btn.onclick = () => box.remove();
+    box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0b0714 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))";
+    box.style.backgroundImage=`url("${window.JMDesign.source("splash","")}")`;
+    box.style.pointerEvents="none";
+    box.setAttribute("aria-hidden","true");
     document.body.appendChild(box);
+    const close=()=>{
+        if(!box.isConnected)return;
+        box.style.transition="opacity 220ms";
+        box.style.opacity="0";
+        setTimeout(()=>box.remove(),240);
+    };
+    if(document.readyState==="complete")close();
+    else window.addEventListener("load",close,{once:true});
+    setTimeout(close,1100);
 })();
 
 ;/* ===== chat: faqat yozishma, sovg'a, musiqa; 15 ta; 2 daqiqa. Admin e'loni alohida oynada ===== */
@@ -20154,46 +18164,31 @@ if (document.readyState === "loading") {
         b.onclick = () => back.remove();
         document.body.appendChild(back);
     };
-    const allowed = m => !m.isSystem || /🎁|sovg|🎵|📼|musiqa|klip|qo['’ʻ]shiq/i.test(String(m.text || ""));
-    window.__chatKeep = function (m) {
-        if (!m || !allowed(m)) return false;
-        const fresh = !m._born;
-        if (fresh) m._born = Date.now();
-        const admin = m.isAdmin || String(m.text || "").indexOf("(админ)") === 0;
-        if (fresh && admin && Date.now() - started > 6000) window.bigNotice("📢 Admin e'loni", String(m.text).replace("(админ)", "").trim());
+    const allowed = m => !m.isSystem || !!m.gift || m.isAdmin || /🎁|sovg|🎵|📼|musiqa|klip|qo['’ʻ]shiq|^\(админ\)/i.test(String(m.text || ""));
+    window.__chatKeep = function(m){
+        if(!m||!allowed(m))return false;
+        const fresh=!Number.isFinite(m._born);
+        if(!window.JMChat.recent(m))return false;
+        const admin=m.isAdmin || String(m.text||"").startsWith("(админ)");
+        if(fresh&&admin&&Date.now()-started>6000&&Date.now()-m._born<10000)
+            window.bigNotice("📢 Admin e'loni",String(m.text).replace("(админ)","").trim());
         return true;
     };
-    setInterval(() => {
-        if (typeof chatMessages === "undefined" || typeof renderChat !== "function") return;
-        let seen = {}; try { seen = JSON.parse(localStorage.getItem("chat_seen") || "{}"); } catch (_) {}
-        const now = Date.now(), next = {};
-        const keep = chatMessages.filter(m => {
-            if (!window.__chatKeep(m)) return false;
-            const k = String(m.id || m.createdAt || m.created_at || "") + "|" + m.sender + "|" + m.text;
-            const t = Math.min(seen[k] || m._born, Date.parse(m.createdAt || m.created_at || "") || m._born); next[k] = t;
-            return now - t < (String(m.text || "").indexOf("🎁") === 0 ? 2000 : 600000);
-        }).slice(-30);
-        try { localStorage.setItem("chat_seen", JSON.stringify(Object.assign({}, Object.keys(seen).slice(-200).reduce((o, k) => { o[k] = seen[k]; return o; }, {}), next))); } catch (_) {}
-        const shown = document.querySelectorAll("#chat-list .chat-row-card").length;
-        if (keep.length !== chatMessages.length || shown > 30) { chatMessages = keep; renderChat(); }
-    }, 1000);
+    const expire=()=>{
+        if(typeof chatMessages==="undefined")return;
+        const keep=window.JMChat.trim(chatMessages);
+        if(keep.length!==chatMessages.length){chatMessages=keep;renderChat();}
+    };
+    setInterval(expire,1000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden){expire();renderChat();}});
 })();
 
 ;/* ===== musiqa ochkosi, reyting, Bon bo'limi, aktiv bon sozlamasi ===== */
 (function () {
     const state = () => typeof GAME_STATE !== "undefined" ? GAME_STATE : null;
-    window.__statByName = async function (name, metric) {
-        if (!window.sb || !window.ShishaOnline || !name) return false;
-        const r = await window.sb.rpc("shisha_profile_stats", { p_player_id: 0, p_name: name });
-        return !r.error && r.data && r.data.id ? window.ShishaOnline.recordStat(r.data.id, metric) : false;
-    };
-    window.addMusicPoint = function (name) {
-        const u = state() && GAME_STATE.currentUser; if (!u) return;
-        const rec = name && name !== u.name ? (typeof findPlayerRecord === "function" ? findPlayerRecord(name) : null) : u;
-        if (!rec) return;
-        rec.stsMetrics = rec.stsMetrics || {}; rec.stsMetrics.music = (Number(rec.stsMetrics.music) || 0) + 1;
-        window.__statByName(rec.name || name || u.name, "music");
-    };
+    window.__statByName = (name, metric) => window.JMStats.point(name,metric);
+    window.addMusicPoint = name => window.JMStats.point(name,"music");
+
     const TABS = [["kiss", "💋", "O'pish"], ["music", "🎵", "Musiqa"], ["smile", "😊", "Smayl"], ["uxaj", "💞", "Uxaj"], ["spent", "❤️", "Sarflangan"], ["online", "⏱", "Faollik"]];
     let tab = "kiss";
     const make = (p, css, txt) => { const e = p.appendChild(document.createElement("div")); e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
@@ -20204,10 +18199,13 @@ if (document.readyState === "loading") {
             b.style.cssText = "padding:10px 2px;border-radius:16px;font-size:11px;font-weight:800;background:" + (t[0] === tab ? "#ffd1e3" : "#fff"); b.onclick = () => { tab = t[0]; window.renderRatingModalBody(body); }; });
         const list = make(body, "", "Yuklanmoqda…");
         if (window.__ratingTab) { tab = window.__ratingTab; window.__ratingTab = null; return window.renderRatingModalBody(body); }
-        const want = tab, r = window.sb ? await window.sb.rpc("shisha_top", { p_metric: want }) : { error: true };
+        const want=tab;
+        let r;
+        try { r = window.sb ? await window.sb.rpc("shisha_top",{p_metric:want}) : {error:true}; }
+        catch (_) { r={error:true}; }
         if (want !== tab || !list.isConnected) return;
         list.textContent = r.error ? "Reytingni yuklab bo'lmadi" : (r.data && r.data.length ? "" : "Hali ochko yo'q");
-        (r.data || []).forEach((p, i) => {
+        (Array.isArray(r.data) ? r.data : []).forEach((p, i) => {
             const row = make(list, "display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:8px;border-radius:20px;box-shadow:0 3px 14px rgba(110,80,170,.16);background:" + (["linear-gradient(90deg,#ffe9a8,#fff6d8)", "linear-gradient(90deg,#e4e9f5,#fff)", "linear-gradient(90deg,#ffdcc2,#fff3ea)"][i] || "#fff"));
             row.style.cursor = "pointer"; row.onclick = () => window.openOtherProfile(p.id, p.name, p.avatar);
             make(row, "width:30px;text-align:center;font-weight:900;font-size:" + (i < 3 ? 22 : 14) + "px", ["🥇", "🥈", "🥉"][i] || i + 1);
@@ -20221,12 +18219,24 @@ if (document.readyState === "loading") {
     const title = document.getElementById("feature-modal-title"), dialog = document.getElementById("feature-modal-dialog");
     if (title && dialog) new MutationObserver(() => dialog.classList.toggle("bon-lux", /Bon va/.test(title.textContent))).observe(title, { childList: true, characterData: true, subtree: true });
     // Aktiv o'yin boni: admin o'zgartiradi, hammaga qo'llanadi
-    const applyActive = d => { if (!d || typeof SECURITY_CONFIG === "undefined") return; if (d.minutes > 0) SECURITY_CONFIG.ACTIVE_TIMER_SECONDS = d.minutes * 60; if (d.reward >= 0) SECURITY_CONFIG.ACTIVE_TIMER_REWARD = d.reward; };
+    let activeRevision=0;
+    const applyActive = raw => {
+        const d=Array.isArray(raw)?raw[0]:raw;
+        if(!d || d.ok===false)return;
+        if(Number.isSafeInteger(d.minutes*60) && d.minutes>0)SECURITY_CONFIG.ACTIVE_TIMER_SECONDS=d.minutes*60;
+        if(d.reward!=null && String(d.reward).trim() && Number.isSafeInteger(Number(d.reward)) && d.reward>=0)
+            SECURITY_CONFIG.ACTIVE_TIMER_REWARD=Number(d.reward);
+        updateBonModalUI();
+    };
     let tries = 0;
     const load = setInterval(async () => {
         if (!window.sb) { if (++tries > 20) clearInterval(load); return; }
         clearInterval(load);
-        const r = await window.sb.rpc("shisha_get_active"); if (!r.error) applyActive(r.data);
+        const revision=activeRevision;
+        try {
+            const r = await window.sb.rpc("shisha_get_active");
+            if (!r.error && revision===activeRevision && !revision) applyActive(r.data);
+        } catch { console.warn("Faollik sozlamalari olinmadi"); }
     }, 1500);
     window.activeBonusWindow = function (win, el, field, tile) {
         const box = win("⏱ Aktiv o'yin boni");
@@ -20234,21 +18244,44 @@ if (document.readyState === "loading") {
         const m = add("Necha daqiqa o'ynaganda", SECURITY_CONFIG.ACTIVE_TIMER_SECONDS / 60), n = add("Necha bon beriladi", SECURITY_CONFIG.ACTIVE_TIMER_REWARD);
         const save = box.appendChild(el("button", tile + ";width:100%;margin-top:10px;background:#059669", "Saqlash"));
         save.onclick = async () => {
-            const d = { minutes: Math.trunc(Number(m.value)), reward: Math.trunc(Number(n.value)) };
-            if (!(d.minutes > 0) || !(d.reward >= 0)) { if (window.showToast) showToast("Sonlarni to'g'ri yozing"); return; }
-            const r = await window.sb.rpc("shisha_set_active", { p_auth_key: window.__SHISHA_AUTH_KEY, p_minutes: d.minutes, p_reward: d.reward });
-            if (!r.error) applyActive(d);
-            if (window.showToast) showToast(r.error ? "Xato: " + r.error.message : "Saqlandi");
+            if(save.disabled || !window.GAME_STATE?.isAdmin)return;
+            const d={minutes:Number(m.value),reward:Number(n.value)};
+            if(!m.value.trim() || !n.value.trim() || !Number.isSafeInteger(d.minutes) ||
+                !Number.isSafeInteger(d.minutes*60) || d.minutes<=0 || !Number.isSafeInteger(d.reward) || d.reward<0)
+                return _bonToast("Daqiqa va bonni butun son bilan kiriting");
+            if(!window.sb || !window.__SHISHA_AUTH_KEY)return _bonToast("Admin ulanishini tekshiring");
+            save.disabled=true;
+            try {
+                const r=await window.sb.rpc("shisha_set_active",{p_auth_key:window.__SHISHA_AUTH_KEY,p_minutes:d.minutes,p_reward:d.reward});
+                if(r.error || r.data===false || r.data?.ok===false)throw Error();
+                activeRevision++;applyActive(d);_bonToast("Saqlandi");
+            } catch {_bonToast("Saqlash tasdiqlanmadi");}
+            finally {save.disabled=false;}
         };
     };
 })();
 
 ;/* ===== admin: tarix, ban, dizayn ===== */
 (function () {
-    const rpc = async (n, a) => { const r = await window.sb.rpc(n, a || {}); if (r.error && window.showToast) showToast("Xato: " + r.error.message); return r; };
+    const rpc = async (n,a) => {
+        try {
+            const r=await window.sb.rpc(n,a||{});
+            if(r.error) window.showToast?.("Xato: "+r.error.message);
+            return r;
+        } catch {window.showToast?.("Ulanish xatosi");return {error:true};}
+    };
     const key = () => window.__SHISHA_AUTH_KEY;
     window.adminExtra = function (win, el, field, tile) {
-        const btn = (box, label, color, fn) => { const b = box.appendChild(el("button", tile + ";width:100%;margin-top:8px;background:" + color, label)); b.onclick = fn; return b; };
+        const btn = (box,label,color,fn) => {
+            const b=box.appendChild(el("button",tile+";width:100%;margin-top:8px;background:"+color,label));
+            b.onclick=async()=>{
+                if(!box.isConnected || box.dataset.sending || !window.GAME_STATE?.isAdmin) return;
+                box.dataset.sending="1";b.disabled=true;
+                try {await fn();} catch {window.showToast?.("Amal bajarilmadi");}
+                finally {delete box.dataset.sending;b.disabled=false;}
+            };
+            return b;
+        };
         const line = (box, text) => box.appendChild(el("div", "background:#1e293b;border-radius:12px;padding:10px;margin-top:8px;font-size:12px;white-space:pre-line", text));
         const idInput = (box, pid) => { const i = box.appendChild(el("input", field)); i.type = "number"; i.placeholder = "O'yinchi ID"; if (pid) i.value = pid; return i; };
         const X = {
@@ -20258,21 +18291,53 @@ if (document.readyState === "loading") {
                     const row = box.appendChild(el("div", "display:flex;align-items:center;gap:8px")); row.appendChild(el("span", "width:90px;font-size:13px;font-weight:700", k[1]));
                     const i = row.appendChild(el("input", field)); i.type = "number"; i.placeholder = "0"; return [k[0], i];
                 });
+                const picker=box.appendChild(el("select",field));
+                picker.setAttribute("aria-label","Bon paketi");
+                const manual=picker.appendChild(el("option","","Miqdorni qo‘lda kiritish"));
+                manual.value="";
+                for(const pack of window.SHISHA_BON_UI.packages()){
+                    const total=pack.hearts+pack.bonusNum;
+                    const opt=picker.appendChild(el("option","",(pack.title || pack.hearts+" bon")+" · "+pack.price+" · jami "+total));
+                    opt.value=String(total);
+                }
+                box.insertBefore(picker,fields[0][1].parentNode);
+                picker.onchange=()=>{fields[0][1].value=picker.value;};
+                fields[0][1].oninput=()=>{picker.value="";};
                 const info = line(box, "ID yozing");
                 box.insertBefore(info, id.nextSibling);
                 const show = async () => {
                     const pid = Number(id.value); if (!(pid > 0)) { info.textContent = "ID yozing"; return; }
                     const r = await rpc("shisha_profile_stats", { p_player_id: pid, p_name: "" }), d = r.data;
-                    if (Number(id.value) !== pid) return;
+                    if (!box.isConnected || Number(id.value)!==pid) return; if(r.error){info.textContent="Ulanish xatosi";return;}
                     info.textContent = d ? `${d.name} · ID ${d.id} · ${d.role || ""}\n💋 ${d.kiss}  🎵 ${d.music}  😊 ${d.smile}  💞 ${d.uxaj}\n♥️ I LOVE ${d.love}  ❤️ sarflagan ${d.spent}  ⏱ ${Math.floor(d.online / 60)} daq` : "Bunday ID topilmadi";
                 };
-                id.oninput = show; show();
+                let delay; id.oninput=()=>{clearTimeout(delay); info.textContent="…"; delay=setTimeout(()=>{if(box.isConnected)show();},300);}; show();
                 const give = async (target, sign = 1) => {
-                    const list = fields.map(f => [f[0], sign * (sign < 0 ? Math.abs(Math.trunc(Number(f[1].value))) : Math.trunc(Number(f[1].value)))]).filter(f => f[1]);
-                    if (target === null || !list.length || (target !== 0 && !(target > 0))) { if (window.showToast) showToast("ID va miqdorni yozing"); return; }
-                    if (target === 0 && !window.confirm("HAMMAGA berilsinmi?")) return;
-                    for (const f of list) { const r = f[0] === "love" ? await rpc("shisha_admin_love", { p_auth_key: key(), p_player_id: target, p_amount: f[1] }) : await rpc("shisha_admin_give", { p_auth_key: key(), p_player_id: target, p_kind: f[0], p_amount: f[1] }); if (r.error) return; if (!r.data) { if (window.showToast) showToast("ID topilmadi"); return; } }
-                    if (window.showToast) showToast(sign < 0 ? "Ayirildi" : "Berildi");
+                    const list=fields.filter(([,i])=>i.value!=="").map(([k,i])=>[k,Number(i.value)]).filter(([,v])=>v!==0);
+                    if(!Number.isSafeInteger(target)||target<0||!list.length||list.some(([,n])=>!Number.isSafeInteger(n)||n<1))
+                        return window.showToast?.("ID va musbat butun miqdorni yozing");
+                    const auth=key();
+                    if(!auth)return window.showToast?.("Admin ulanishini tekshiring");
+                    let who="HAMMAGA";
+                    if(target!==0){
+                        const r=await rpc("shisha_profile_stats",{p_player_id:target,p_name:""});
+                        if(r.error||!r.data?.name||Number(r.data.id ?? r.data.player_id)!==target)
+                            return window.showToast?.("O‘yinchi ID tasdiqlanmadi");
+                        who=r.data.name+" · ID "+target;
+                    }
+                    if(!box.isConnected || auth!==key() || !window.GAME_STATE?.isAdmin)return;
+                    const summary=list.map(([k,v])=>(k==="hearts"?"Bon":k)+" "+(sign>0?"+":"−")+v).join(", ");
+                    if(!window.confirm(who+" · "+summary+"?"))return;
+                    for(const [k,v] of list){
+                        const r=await rpc(k==="love"?"shisha_admin_love":"shisha_admin_give",
+                            {p_auth_key:auth,p_player_id:target,...(k==="love"?{}:{p_kind:k}),p_amount:sign*v});
+                        if(r.error || !r.data || r.data.ok===false || r.data.error || r.data.success===false)
+                            return window.showToast?.("Tasdiqlanmadi. Qayta yuborishdan oldin tarixni tekshiring");
+                        const input=fields.find(([kind])=>kind===k)[1];
+                        if(Number(input.value)===v)input.value="";
+                        if(k==="hearts")picker.value="";
+                    }
+                    window.showToast?.(who+" · "+summary);
                     show();
                 };
                 btn(box, "Shu ID ga", "#059669", () => give(Number(id.value) || null));
@@ -20298,154 +18363,215 @@ if (document.readyState === "loading") {
             },
             ban(pid) {
                 const box = win("🚫 Ban"), id = idInput(box, pid), why = box.appendChild(el("input", field)); why.placeholder = "Sababi";
-                const set = async on => { if (!(Number(id.value) > 1)) return; const r = await rpc("shisha_set_ban", { p_auth_key: key(), p_player_id: Number(id.value), p_banned: on, p_reason: why.value }); if (!r.error && window.showToast) showToast(r.data ? (on ? "Banlandi" : "Bandan chiqarildi") : "ID topilmadi"); };
+                const set = async on => { if (!(Number(id.value) > 1) || !Number.isSafeInteger(Number(id.value))) return window.showToast?.("ID ni tekshiring");
+                    if (!window.confirm("ID "+id.value+" · "+(on?"Banlash":"Bandan chiqarish")+"?")) return;
+                    const r = await rpc("shisha_set_ban", { p_auth_key: key(), p_player_id: Number(id.value), p_banned: on, p_reason: why.value }); if (!r.error && window.showToast) showToast(r.data ? (on ? "Banlandi" : "Bandan chiqarildi") : "ID topilmadi"); };
                 btn(box, "Banlash", "#b91c1c", () => set(true)); btn(box, "Bandan chiqarish", "#059669", () => set(false));
             },
             async banned() {
                 const box = win("⛔ Banlanganlar"), r = await rpc("shisha_banned", { p_auth_key: key() });
                 if (!r.error && !(r.data || []).length) line(box, "Banlanganlar yo'q");
-                (r.data || []).forEach(p => { line(box, `ID ${p.id} · ${p.name}\n${p.reason || ""}`); btn(box, "ID " + p.id + " ni chiqarish", "#059669", async () => { await rpc("shisha_set_ban", { p_auth_key: key(), p_player_id: p.id, p_banned: false, p_reason: "" }); X.banned(); }); });
+                (r.data || []).forEach(p => { line(box, `ID ${p.id} · ${p.name}\n${p.reason || ""}`); btn(box, "ID " + p.id + " ni chiqarish", "#059669", async () => { if(!window.confirm("ID "+p.id+" · Bandan chiqarish?")) return; const r=await rpc("shisha_set_ban", { p_auth_key: key(), p_player_id: p.id, p_banned: false, p_reason: "" }); if(!r.error && r.data && box.isConnected) X.banned(); }); });
             },
             design() {
-                const box = win("🎨 Hammaga bir xil dizayn");
-                const pick = label => { box.appendChild(el("div", "font-size:12px;margin-top:6px", label)); const s = box.appendChild(el("select", field)); ["O'zgartirmaslik", "Sariq", "Dengiz", "Kristall", "Yuraklar", "Yulduzli tun", "Yashil", "Olov", "Yog'och"].forEach((n, i) => { const o = s.appendChild(el("option", "", n)); o.value = i; }); return s; };
-                const t = pick("Stol foni"), c = pick("Chat foni");
-                box.appendChild(el("div", "font-size:12px;margin-top:6px", "Yangi kirish rasmi:"));
-                const file = box.appendChild(el("input", field)); file.type = "file"; file.accept = "image/*";
-                btn(box, "Saqlash (hammaga)", "#059669", async () => {
-                    let splash = null;
-                    if (file.files[0]) splash = await new Promise(done => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1100 / im.height), cv = document.createElement("canvas"); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); done(cv.toDataURL("image/jpeg", 0.75)); }; im.src = fr.result; }; fr.readAsDataURL(file.files[0]); });
-                    const r = await rpc("shisha_set_design", { p_auth_key: key(), p_table: Number(t.value), p_chat: Number(c.value), p_splash: splash });
-                    if (!r.error && window.showToast) showToast("Saqlandi");
-                });
+                window.JMDesign.editor(win("🎨 Fon va ramkalar"),el,field,tile);
             }
-        };
+                };
         return X;
     };
-    // Umumiy dizayn: kirish rasmi keyingi ochilishda, fonlar darhol
-    const cached = () => { try { return localStorage.getItem("g_splash"); } catch (_) { return null; } };
-    const box = document.getElementById("splash"), img = cached();
-    if (box && img && img.indexOf("data:image/") === 0) box.style.backgroundImage = `url("${img}")`;
-    setTimeout(async () => {
-        if (!window.sb) return;
-        const r = await window.sb.rpc("shisha_get_design"); const d = r.data; if (r.error || !d) return;
-        try {
-            if (d.splash) localStorage.setItem("g_splash", d.splash);
-            if (localStorage.getItem("g_ver") !== String(d.ver)) {
-                localStorage.setItem("g_ver", String(d.ver));
-                [["bg_table", d.table], ["bg_chat", d.chat]].forEach(x => { if (x[1] > 0 && window.setLook) { localStorage.setItem(x[0], String(x[1])); window.setLook("g_noop", 8); } });
-            }
-        } catch (_) {}
-    }, 3500);
 })();
 
 ;/* ===== Lenta: yangi ko'rinish ===== */
 (function () {
-    const classic = window.renderLentaModalBody || (typeof renderLentaModalBody === "function" ? renderLentaModalBody : null);
+
     const MAX = 12, TABLES = 15;
     const mk = (p, tag, css, txt) => { const e = p.appendChild(document.createElement(tag)); e.style.cssText = css || ""; if (txt !== undefined) e.textContent = txt; return e; };
     const card = "display:flex;align-items:center;gap:10px;width:100%;padding:5px 12px 5px 6px;border-radius:18px;background:#fff;border:1px solid #f3e3ae;box-shadow:0 2px 10px rgba(180,140,40,.14);margin-bottom:5px";
     const pill = "padding:13px 6px;border-radius:20px;background:#fff;box-shadow:0 3px 12px rgba(110,80,170,.16);font-weight:800;font-size:12px;width:100%";
-    const girl = p => /ayol|female/i.test(String(p.gender || ""));
+    function gender(p) {
+        const value = String(p.gender||"").toLowerCase().trim();
+        if (/^(ayol|female|f|qiz(lar)?|girl|woman|аёл|қиз|ж|женский)$/.test(value)) return "f";
+        if (/^(erkak|male|m|bola(lar)?|boy|man|yigit|эркак|бола|м|мужской)$/.test(value)) return "m";
+        return "";
+    }
+    const girl = p => gender(p)==="f", boy=p=>gender(p)==="m";
+    const valid = n => Number.isInteger(n) && n>=1 && n<=600;
+    function normalize(rows) {
+        const map = new Map();
+        for (const row of rows) {
+            if (!row || row.is_online===false || row.isOnline===false || row.online===false) continue;
+            const name=String(row.name||"").trim(), table_num=Number(row.table_num ?? row.tableNum);
+            if (!name || !valid(table_num)) continue;
+            const raw=Number(row.player_id || row.pid || String(row.id||"").replace(/^p-/,""));
+            const pid=Number.isSafeInteger(raw)&&raw>0?raw:0;
+            const key=pid?"p:"+pid:row.presence_key?"g:"+row.presence_key:row.id && row.id!=="guest"?"i:"+row.id:"n:"+name+"|"+table_num+"|"+(row.seat_slot||"");
+            const time=Date.parse(row.last_seen||row.updated_at||row.last_seen_at||"")||0;
+            if (map.has(key) && map.get(key).time>time) continue;
+            map.set(key,{key,time,name,pid,table_num,gender:row.gender,avatar_url:row.custom_avatar||row.avatar_url||row.customAvatar||row.avatarUrl||"",
+                frames:row.frames,table_frame:row.table_frame||row.tableFrame,nick_frame:row.nick_frame||row.nickFrame});
+        }
+        return [...map.values()];
+    }
+    const tell = msg => window.showToast?.(msg);
+    let activeRoot=null, poll=null, status="", pending=false;
+    function stopRefresh(){
+        clearInterval(poll); poll=null; activeRoot=null;
+    }
+    const live = root => !!root && root===activeRoot && root.isConnected;
+    async function rpc(fn,params) {
+        try { return await window.sb.rpc(fn,params); } catch { return {error:true}; }
+    }
     const current = () => Number(typeof GAME_STATE !== "undefined" && GAME_STATE.activeTable) || 1;
     let filter = "", online = [];
     const avatar = p => { const a = String((p && (p.custom_avatar || p.avatar_url)) || ""); return /^(https:|data:image\/)/.test(a) ? a.replace(/["\\]/g, "") : ""; };
     const square = (row, p, empty) => { const e = mk(row, "span", "width:56px;height:56px;flex-shrink:0;border-radius:12px;background:#eee5ff center/cover;display:flex;align-items:center;justify-content:center;font-size:24px"); if (avatar(p)) e.style.backgroundImage = `url("${avatar(p)}")`; else e.textContent = empty; };
-    const counts = (row, list) => { mk(row, "span", "font-size:13px;font-weight:800;white-space:nowrap", `👧 ${list.filter(girl).length}   👦 ${list.filter(p => !girl(p)).length}`); };
-    async function move(n) {
-        if (!window.ShishaOnline) return { ok: false };
-        const own = owned.find(o => Number(o.num) === n);
-        if (own && own.locked) {
-            const pw = window.prompt(n + " parollangan. Parolni yozing (egasi bo'lsangiz bo'sh qoldiring):", "");
-            if (pw === null) return { ok: false, busy: true };
-            const u = await window.sb.rpc("shisha_unlock_table", { p_auth_key: window.__SHISHA_AUTH_KEY, p_table_num: n, p_password: pw });
-            if (u.error || !u.data) return { ok: false, error: "parol noto'g'ri" };
-        }
-        const r = await window.ShishaOnline.switchTable(n);
-        if (r && r.ok) { if (typeof closeFeatureModal === "function") closeFeatureModal(); if (window.showToast) showToast(n + " ga o'tdingiz"); }
-        return r || { ok: false };
-    }
+
     let waiting = null;
-    function stopWaiting() { if (!waiting) return; clearInterval(waiting.timer); waiting.box.remove(); window.sb && window.sb.rpc("shisha_queue", { p_auth_key: window.__SHISHA_AUTH_KEY, p_table_num: 0 }); waiting = null; }
-    function wait(n) {
-        stopWaiting();
-        const box = mk(document.body, "div", "position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9800;width:270px;padding:14px;border-radius:22px;background:#fff;color:#3b2f55;text-align:center;font-weight:800;box-shadow:0 10px 30px rgba(80,40,120,.45)");
-        const text = mk(box, "div", "", n + " to'la. Navbatga yozilyapsiz…");
-        mk(box, "button", "margin-top:10px;padding:8px 24px;border-radius:16px;background:#f4eefc;font-weight:800", "Yopish (navbatdan chiqish)").onclick = stopWaiting;
-        const tick = async () => {
-            const r = await window.sb.rpc("shisha_queue", { p_auth_key: window.__SHISHA_AUTH_KEY, p_table_num: n });
-            if (!waiting || r.error) return;
-            text.textContent = `${n} to'la. Siz navbatda ${r.data}-o'rindasiz`;
-            if (r.data === 1) { const m = await window.ShishaOnline.switchTable(n); if (m && m.ok) { stopWaiting(); if (window.showToast) showToast(n + " bo'shadi, kirdingiz!"); } }
-        };
-        waiting = { box: box, timer: setInterval(tick, 5000) }; tick();
+    function stopWaiting() {
+        const old=waiting;
+        if(!old) return;
+        waiting=null;
+        clearInterval(old.timer); old.box.remove();
+        return rpc("shisha_queue",{p_auth_key:window.__SHISHA_AUTH_KEY,p_table_num:0});
     }
-    const enter = async n => { if (typeof closeFeatureModal === "function") closeFeatureModal(); if (n === current()) return; const r = await move(n); if (r.full) wait(n); else if (!r.ok && !r.busy && window.showToast) showToast("Stolga o'tib bo'lmadi: " + String(r.error || "noma'lum").slice(0, 120)); };
-    // stol rasmi (o'zimizning chizma): shisha va ikki yurak
+    function wait(n) {
+        const box=mk(document.body,"div","position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9800;width:270px;padding:14px;border-radius:22px;background:#fff;color:#3b2f55;text-align:center;font-weight:800;box-shadow:0 10px 30px rgba(80,40,120,.45)");
+        const text=mk(box,"div","",n+" to‘la. Navbatga yozilyapsiz…");
+        const job=waiting={box,timer:null,busy:false};
+        const cancel=mk(box,"button","margin-top:10px;padding:8px 24px;border-radius:16px;background:#f4eefc;font-weight:800","Yopish (navbatdan chiqish)");
+        cancel.onclick=stopWaiting;
+        const tick=async()=>{
+            if(waiting!==job || job.busy || pending) return;
+            job.busy=true;
+            try {
+                const r=await rpc("shisha_queue",{p_auth_key:window.__SHISHA_AUTH_KEY,p_table_num:n});
+                if(waiting!==job) return;
+                if(r.error || !(Number(r.data)>0)) {text.textContent="Navbatni tekshirib bo‘lmadi. Qayta urinilmoqda";return;}
+                text.textContent=n+"-stol. Navbatdagi o‘rningiz: "+r.data;
+                if(Number(r.data)!==1) return;
+                cancel.disabled=true;
+                const m=await window.ShishaOnline.switchTable(n);
+                if(waiting===job && m?.ok){stopWaiting(); tell((m.tableNum||n)+"-stolga o‘tdingiz");}
+            } catch {text.textContent="Ulanish xatosi. Qayta urinilmoqda";}
+            finally {job.busy=false;cancel.disabled=false;}
+        };
+        job.timer=setInterval(tick,5000);queueMicrotask(tick);
+    }
+    async function enter(n) {
+        n=Number(n);
+        if(!valid(n)){tell("Stol raqami 1–600 bo‘lishi kerak");return {ok:false};}
+        if(pending || waiting){tell("Avval navbat yoki o‘tish tugashini kuting");return {ok:false,busy:true};}
+        const root=activeRoot, close=()=>{if(root && live(root)) window.closeFeatureModal?.();};
+        if(n===current()){close();return {ok:true,tableNum:n};}
+        if(!window.ShishaOnline?.isConnected?.()){tell("Serverga ulanishni kuting");return {ok:false};}
+        pending=true;
+        try {
+            if(owned.some(o=>Number(o.num)===n && o.locked)){
+                const pw=window.prompt(n+" parollangan. Parolni yozing (egasi bo‘lsangiz bo‘sh qoldiring):","");
+                if(pw===null) return {ok:false,busy:true};
+                const u=await rpc("shisha_unlock_table",{p_auth_key:window.__SHISHA_AUTH_KEY,p_table_num:n,p_password:pw});
+                if(u.error || !u.data || u.data.ok===false){tell("Parol tasdiqlanmadi");return {ok:false};}
+                if(root && !live(root)) return {ok:false};
+            }
+            const r=await window.ShishaOnline.switchTable(n);
+            if(r?.ok && r.mode!=="local"){close();tell((r.tableNum||n)+"-stolga o‘tdingiz");}
+            else if(r?.full && (!root || live(root))){close();wait(n);}
+            else tell(r?.busy?"Biroz kuting":"Stolga o‘tib bo‘lmadi");
+            return r||{ok:false};
+        } catch {tell("Server bilan aloqa uzildi");return {ok:false};}
+        finally {pending=false;}
+    }
+
     const TABLE_ART = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='g'><stop offset='0' stop-color='#ffe6f2'/><stop offset='1' stop-color='#c9a7f5'/></radialGradient></defs><rect width='100' height='100' fill='url(#g)'/><g transform='rotate(-38 50 50)'><rect x='44' y='8' width='12' height='8' rx='2' fill='#f5c542'/><path d='M45 15h10v20c9 5 11 10 11 18v34q0 7-7 7H41q-7 0-7-7V53c0-8 2-13 11-18z' fill='#0f9f8f'/><rect x='34' y='58' width='32' height='18' fill='#fff' opacity='.85'/></g><g fill='#ff3d7f'><path d='M19 30c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/><path d='M79 90c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/></g></svg>")}")`;
     let tablesOpen = false, seen = [], mix = null, owned = [];
-    const loadOwned = root => window.sb && window.sb.rpc("shisha_owned_tables").then(r => { if (!r.error && root.isConnected) { owned = r.data || []; draw(root); } });
+    let ownedVersion=0;
+    async function loadOwned(root){
+        const version=++ownedVersion;
+        const r=await rpc("shisha_owned_tables");
+        if(version!==ownedVersion || !live(root) || r.error || !Array.isArray(r.data)) return;
+        owned=[...new Map(r.data.filter(o=>o && valid(Number(o.num))).map(o=>[Number(o.num),o])).values()];
+        draw(root);
+    }
     const line = root => mk(root, "div", "height:1.5px;background:linear-gradient(90deg,transparent,#e6bd45,#ff9fc4,transparent);margin:6px 0");
-    const who = p => (girl(p) ? "💃" : "🕺");
-    const tally = (row, list) => mk(row, "span", "font-size:16px;font-weight:900;white-space:nowrap", `💃 ${list.filter(girl).length}  🕺 ${list.filter(p => !girl(p)).length}`);
+
+
     // tepada son, pastda smayl, o'rtada bitta chiziq: 2 / 5
     const pair = (parent, list) => {
         const box = mk(parent, "span", "display:grid;grid-template-columns:1fr 1fr;flex-shrink:0;width:76px;text-align:center;border:1.5px solid #e6bd45;border-radius:12px;background:#fffdf5;overflow:hidden;padding:4px 0;line-height:1.25");
         const g = list.filter(girl).length;
-        [["💃", g], ["🕺", list.length - g]].forEach((c, i) => { const col = mk(box, "span", i ? "border-left:1.5px solid #e6bd45" : ""); mk(col, "div", "font-size:19px", c[0]); mk(col, "div", "font-size:16px;font-weight:900", c[1]); });
+        [["💃", g], ["🕺", list.filter(boy).length]].forEach((c, i) => { const col = mk(box, "span", i ? "border-left:1.5px solid #e6bd45" : ""); mk(col, "div", "font-size:19px", c[0]); mk(col, "div", "font-size:16px;font-weight:900", c[1]); });
         return box;
     };
     function draw(root) {
+        const scroll=root.parentElement.scrollTop;
+        const form=root.querySelector("[data-lenta-form]");
+        const focus=form?.contains(document.activeElement) ? document.activeElement : null;
         root.textContent = "";
+        if(status) mk(root,"div","font-size:12px;text-align:center;padding:4px",status);
         // bitta odam bir marta, yangi kirganlar pastdan qo'shiladi
-        const byKey = new Map(online.map(p => [String(p.name) + "|" + String(p.avatar_url || ""), p]));
-        seen = seen.filter(k => byKey.has(k)).concat(Array.from(byKey.keys()).filter(k => !seen.includes(k)));
+        const byKey = new Map(online.map(p => [p.key,p]));
+        seen = [...new Set([...seen.filter(k=>byKey.has(k)),...byKey.keys()])];
         const people = seen.map(k => byKey.get(k));
-        const at = n => people.filter(p => Number(p.table_num) === n);
+
+        const groups=new Map();
+        for(const person of people){ if(!groups.has(person.table_num)) groups.set(person.table_num,[]); groups.get(person.table_num).push(person); }
+        const at=n=>groups.get(n)||[];
         const top = mk(root, "div", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px");
-        const extra = mk(root, "div", "");
+        const extra = form ? root.appendChild(form) : mk(root,"div","");
+        extra.dataset.lentaForm="1";
         const big = pill + ";font-size:13px;padding:8px 4px;border-radius:14px;white-space:nowrap;background:linear-gradient(135deg,#fff6d5,#f7d36b);color:#4a3200;border:1px solid #e6bd45";
         mk(top, "button", big, "👑 Stol sotib olish").onclick = () => {
             extra.textContent = "";
             const box = mk(extra, "div", "padding:10px;margin-bottom:8px;border-radius:18px;background:#fffdf5;border:1.5px solid #e6bd45");
             mk(box, "div", "font-weight:800;margin-bottom:6px", "Stol 30 kunga: 10 000 ♥️");
             const input = (type, hint) => { const i = mk(box, "input", "width:100%;padding:10px;margin-bottom:6px;border-radius:12px;border:1.5px solid #e3d6f7;background:#fff;font-size:15px"); i.type = type; i.placeholder = hint; return i; };
-            const num = input("number", "Stol raqami (1–600)"), pass = input("text", "Parol (bo'sh qoldirsa ham bo'ladi)");
-            mk(box, "button", big, "Sotib olish").onclick = async () => {
-                const n = Math.trunc(Number(num.value)), u = GAME_STATE.currentUser;
-                if (!(n >= 1 && n <= 600)) return window.showToast && showToast("Stol raqamini yozing");
+            const num = input("number", "Stol raqami (1–600)"), pass = input("password", "Parol (bo'sh qoldirsa ham bo'ladi)");
+            const buy=mk(box,"button",big,"Sotib olish"); buy.onclick=async()=>{ if(buy.disabled) return;
+                const n = Number(num.value), u = GAME_STATE.currentUser;
+                if (!valid(n)) return window.showToast && showToast("Stol raqamini yozing");
                 if ((Number(u.hearts) || 0) < 10000) return window.showToast && showToast("10 000 ♥️ kerak");
                 if (!window.confirm(n + " raqamli stolni 10 000 ♥️ ga olasizmi?")) return;
-                const r = await window.sb.rpc("shisha_buy_table", { p_auth_key: window.__SHISHA_AUTH_KEY, p_table_num: n, p_password: pass.value.trim() });
-                if (r.error || !r.data || !r.data.ok) return window.showToast && showToast(r.error ? "Xato: " + r.error.message : (r.data && r.data.error) || "Sotib olinmadi");
+                buy.disabled=true;
+                const r = await rpc("shisha_buy_table", { p_auth_key: window.__SHISHA_AUTH_KEY, p_table_num: n, p_password: pass.value.trim() });
+                buy.disabled=false;
+                if (r.error || !r.data || !r.data.ok) return window.showToast && showToast(r.error ? "Xato: " + (r.error.message || "Ulanish xatosi") : (r.data && r.data.error) || "Sotib olinmadi");
                 u.hearts -= 10000; if (window.syncBalanceUI) window.syncBalanceUI(); if (window.scheduleSaveState) window.scheduleSaveState();
                 if (window.showToast) showToast(n + " endi sizniki!");
-                extra.textContent = ""; loadOwned(root);
+                extra.textContent = ""; if (live(root)) loadOwned(root);
             };
         };
-        mk(top, "button", big, "🔢 Raqamga sakrash").onclick = () => { extra.textContent = ""; const row = mk(extra, "div", "display:flex;gap:8px;margin-bottom:8px"); const i = mk(row, "input", "flex:1;min-width:0;padding:10px;border-radius:16px;border:1.5px solid #e3d6f7;background:#fff;font-size:16px"); i.type = "number"; i.placeholder = "Stol raqami"; mk(row, "button", big + ";width:auto;padding:10px 18px", "O'tish").onclick = () => { const n = Math.trunc(Number(i.value)); if (n >= 1 && n <= 600) enter(n); }; };
-        mk(root, "button", big, "🎲 Tasodifiy stolga sakrash").onclick = () => { const free = Array.from({ length: 600 }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); };
+        mk(top, "button", big, "🔢 Raqamga sakrash").onclick = () => { extra.textContent = ""; const row = mk(extra, "div", "display:flex;gap:8px;margin-bottom:8px"); const i = mk(row, "input", "flex:1;min-width:0;padding:10px;border-radius:16px;border:1.5px solid #e3d6f7;background:#fff;font-size:16px"); i.type = "number"; i.placeholder = "Stol raqami"; mk(row, "button", big + ";width:auto;padding:10px 18px", "O'tish").onclick = () => { const n = Number(i.value); enter(n); }; };
+        mk(root, "button", big, "🎲 Tasodifiy stolga sakrash").onclick = () => { const free = Array.from({ length: 600 }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX && !owned.some(o=>Number(o.num)===n && o.locked)); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); else tell("Bo‘sh stol topilmadi"); };
         line(root);
         const chips = mk(root, "div", "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center");
-        [["", "Hamma", "👫", people.length], ["f", "Qizlar", "💃", people.filter(girl).length], ["m", "Bolalar", "🕺", people.filter(p => !girl(p)).length]].forEach(c => {
+        [["", "Hamma", "👫", people.length], ["f", "Qizlar", "💃", people.filter(girl).length], ["m", "Bolalar", "🕺", people.filter(boy).length]].forEach(c => {
             const cell = mk(chips, "button", "padding:5px 2px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;border:1px solid #e6bd45;color:#4a3200;background:" + (filter === c[0] ? "linear-gradient(135deg,#fff1b8,#f5c542)" : "#fffdf5"), `${c[2]} ${c[1]} ${c[3]}`); cell.onclick = () => { filter = c[0]; draw(root); };
         });
         line(root);
-        people.filter(p => !filter || (filter === "f") === girl(p)).forEach(p => {
-            const row = mk(root, "button", card);
+        people.filter(p => !filter || filter === gender(p)).forEach(p => {
+            const lineRow = mk(root,"div",card);
+            const row = mk(lineRow,"button","display:flex;flex:1;min-width:0;align-items:center;gap:6px");
+            row.type="button"; row.setAttribute("aria-label",p.name+" profili");
             const fr = p.frames || {}, tf = fr.tableFrame || p.table_frame, nf = fr.nickFrame || p.nick_frame;
             const wrap = mk(row, "span", "position:relative;width:56px;height:56px;flex-shrink:0;margin:6px");
             square(wrap, p, "🙂");
             if (tf && tf !== "none" && typeof getTableFrameByKey === "function") wrap.className = (getTableFrameByKey(tf) || {}).cls || "";
             const nick = mk(row, "span", "flex:1;min-width:0;text-align:center;font-weight:800;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis");
             if (typeof getPlayerNickHtml === "function") nick.innerHTML = getPlayerNickHtml({ name: String(p.name), nickFrame: nf || "none" }); else nick.textContent = p.name;
-            pair(row, at(Number(p.table_num))); row.onclick = () => enter(Number(p.table_num));
+            row.onclick=()=>{
+                if(p.pid) window.openOtherProfile(p.pid,p.name,avatar(p),p);
+                else { window.closeFeatureModal(); window.openProfileByName(p.name); }
+            };
+            const jump=mk(lineRow,"button","flex-shrink:0;text-align:center;font-size:12px;font-weight:800");
+            jump.type="button";jump.setAttribute("aria-label",p.table_num+"-stolga o‘tish");
+            mk(jump,"span","display:block","#"+p.table_num);
+            pair(jump,at(p.table_num));jump.onclick=()=>enter(p.table_num);
         });
         line(root);
         const bar = mk(root, "div", "display:flex;gap:8px;margin-bottom:8px");
         mk(bar, "button", big + ";flex:1", (tablesOpen ? "⌃" : "⌄") + " Stollar").onclick = () => { tablesOpen = !tablesOpen; draw(root); };
         mk(bar, "button", big + ";width:52px;flex-shrink:0;font-size:17px", "🔀").onclick = () => {
-            const set = new Set(); while (set.size < 15) set.add(1 + Math.floor(Math.random() * 600));
+            const set = new Set(); while (set.size < TABLES) set.add(1 + Math.floor(Math.random() * 600));
             mix = Array.from(set); draw(root);
         };
         // odam bor stollar oldinda, qolgani 1 dan boshlab; aralashtirilganda 600 ichidan
@@ -20457,22 +18583,39 @@ if (document.readyState === "loading") {
             mk(row, "span", "width:52px;height:52px;flex-shrink:0;border-radius:50%;background:center/cover;border:3px solid #fff;box-shadow:0 2px 10px rgba(255,90,160,.35)").style.backgroundImage = TABLE_ART;
             const mid = mk(row, "span", "flex:1;text-align:center;font-size:28px;font-weight:900;line-height:1.15", n), own = owned.find(o => Number(o.num) === n);
             if (own) mk(mid, "div", "font-size:12px;color:#a87400", "👑 " + own.owner + (own.locked ? " 🔒" : ""));
+            mk(mid,"span","display:block;font-size:12px;font-weight:700",status && !online.length && status!=="Hozir hech kim onlayn emas" ? "—" : at(n).length>=MAX?"To‘la":(MAX-at(n).length)+" / "+MAX+" bo‘sh");
             pair(row, at(n));
             row.onclick = () => enter(n);
         });
+        root.parentElement.scrollTop=scroll;
+        if (focus) focus.focus({preventScroll:true});
     }
-    window.renderLentaModalBody = function (body) {
-        body.textContent = "";
-        const root = mk(body, "div", "");
-        const load = () => window.sb && window.sb.rpc("shisha_get_all_online").then(r => {
-            if (r.error || !root.isConnected) return;
-            const next = r.data || [], sig = l => l.map(p => p.name + p.table_num).join();
-            if (sig(next) !== sig(online)) { online = next; if (!root.querySelector("input")) draw(root); }
-        });
-        draw(root); load(); loadOwned(root);
-        const timer = setInterval(() => { if (!root.isConnected || !root.offsetParent) return clearInterval(timer); load(); }, 8000);
+    window.renderLentaModalBody = function(body) {
+        stopRefresh();
+        body.textContent="";
+        const root=activeRoot=mk(body,"div","");
+        online=[];owned=[];status="Yuklanmoqda…";
+        let inFlight=false; const omitTime=(k,v)=>k==="time"?undefined:v;
+        const load=async()=>{
+            if(!live(root) || inFlight) return;
+            inFlight=true;
+            try {
+                const result=await rpc("shisha_get_all_online");
+                if(!live(root)) return;
+                const failed=result.error || !Array.isArray(result.data);
+                const next=failed?(online.length?online:normalize(window.ShishaOnline?.getOnlinePlayers?.()||[])):normalize(result.data);
+                const msg=failed?"Ulanish yo‘q. Ma’lumot eskirgan bo‘lishi mumkin":next.length?"":"Hozir hech kim onlayn emas";
+                const changed=status!==msg || JSON.stringify(next,omitTime)!==JSON.stringify(online,omitTime);
+                online=next;status=msg;
+                if(changed) draw(root);
+            } finally {inFlight=false;}
+        };
+        draw(root);load();loadOwned(root);
+        poll=setInterval(()=>{if(!live(root) || root.closest(".hidden")){if(activeRoot===root) stopRefresh();return;}load();},8000);
     };
-    if (typeof renderLentaModalBody === "function") renderLentaModalBody = window.renderLentaModalBody;
+    window.renderLentaModal=window.renderLentaModalBody;
+    Object.assign(window.LentaModule,{enter,stopRefresh,render:window.renderLentaModalBody});
+
 })();
 
 ;/* ===== stol almashtirgandan keyin 10 soniya kutish ===== */
@@ -20480,31 +18623,32 @@ if (document.readyState === "loading") {
     let until = 0;
     const left = () => Math.ceil((until - Date.now()) / 1000);
     // muvaffaqiyatli o'tishdan keyin sanash boshlanadi
-    setInterval(() => {
-        const api = window.ShishaOnline;
-        if (!api || !api.switchTable || api.switchTable.__wait) return;
-        const base = api.switchTable;
-        api.switchTable = async function (n) {
-            if (left() > 0) return { ok: false, busy: true };
-            const before = Number(typeof GAME_STATE !== "undefined" && GAME_STATE.activeTable);
-            const r = await base.apply(this, arguments);
-            if (r && r.ok && Number(n) !== before) until = Date.now() + 10000;
-            return r;
-        };
-        api.switchTable.__wait = true;
-    }, 300);
-    // tepa burchakdagi belgi o'rnida sanoq turadi
-    setInterval(() => {
-        const btn = document.querySelector('#top-nav [data-id="lenta"]');
-        if (!btn) return;
-        const s = left();
-        if (s > 0) {
-            if (btn.dataset.saved === undefined) btn.dataset.saved = btn.innerHTML;
-            if (btn.dataset.sec !== String(s)) { btn.dataset.sec = String(s); btn.innerHTML = `<span style="font-size:20px;font-weight:900">⏳ ${s}</span>`; }
-        } else if (btn.dataset.saved !== undefined) {
-            btn.innerHTML = btn.dataset.saved; delete btn.dataset.saved; delete btn.dataset.sec;
+    const api=window.ShishaOnline;if(!api?.switchTable)return;const base=api.switchTable;
+    let interval;
+    function update(){
+        const btn=document.querySelector('#top-nav [data-id="lenta"]'),s=left();
+        if(s<=0){
+            clearInterval(interval);
+            if(btn?.dataset.saved!==undefined){
+                btn.innerHTML=btn.dataset.saved;delete btn.dataset.saved;delete btn.dataset.sec;
+            }
+            return;
         }
-    }, 200);
+        if(!btn||document.hidden)return;
+        if(btn.dataset.saved===undefined)btn.dataset.saved=btn.innerHTML;
+        if(btn.dataset.sec!==String(s)){
+            btn.dataset.sec=String(s);btn.innerHTML='<span style="font-size:20px">⏳ '+s+'</span>';
+        }
+    }
+    api.switchTable=async function(n){
+        if(left()>0)return {ok:false,busy:true};
+        const before=Number(GAME_STATE.activeTable);
+        const result=await base.apply(this,arguments);
+        if(result?.ok&&Number(GAME_STATE.activeTable)!==before){
+            until=Date.now()+10000;clearInterval(interval);update();interval=setInterval(update,500);
+        }
+        return result;
+    };
     document.addEventListener("click", ev => {
         const btn = ev.target.closest && ev.target.closest('[data-id="lenta"]');
         if (!btn || left() <= 0) return;
@@ -20525,67 +18669,147 @@ if (document.readyState === "loading") {
     window.fmtOnline = sec => { const m = Math.floor((Number(sec) || 0) / 60), h = Math.floor(m / 60), d = Math.floor(h / 24), y = Math.floor(d / 365);
         return y ? `${y} yil ${d % 365} kun` : d ? `${d} kun ${h % 24} s` : h ? `${h} s ${m % 60} d` : `${m} daq`; };
     // o'yin ochiq turgan vaqt va sarflangan bon serverga yoziladi
-    const started = Date.now(); let prev, pending = 0;
-    setInterval(() => { const u = me(); if (!u) return; const h = Number(u.hearts) || 0; if (prev !== undefined && h < prev && Date.now() - started > 25000) pending += prev - h; prev = h; }, 1000);
+    let prev, pending = 0, owner, ticking = false;
+    function sample() {
+        const u = me();
+        if (!u || !Number.isFinite(Number(u.hearts))) return;
+        const who = String(u.pid || u.id || u.name);
+        if (who !== owner) { owner = who; pending = 0; prev = undefined; }
+        const h = Math.max(0,Number(u.hearts));
+        if (prev !== undefined && h < prev) pending += prev-h;
+        prev = h;
+    }
+    window.jmSampleBalance = sample;
+    sample(); setInterval(sample,1000);
     const tick = async () => {
-        if (document.hidden || !window.sb || !window.__SHISHA_AUTH_KEY) return;
-        const n = pending; pending = 0;
-        const r = await window.sb.rpc("shisha_tick", { p_auth_key: window.__SHISHA_AUTH_KEY, p_spent: n });
-        if (r.error) pending += n;
+        if (ticking || document.hidden || !window.sb || !window.__SHISHA_AUTH_KEY) return;
+        sample();
+        const n = pending, who = owner; pending = 0; ticking = true;
+        let r;
+        try { r = await window.sb.rpc("shisha_tick", {p_auth_key:window.__SHISHA_AUTH_KEY,p_spent:n}); }
+        catch (_) { r={error:true}; }
+        ticking = false;
+        if (who !== owner) return;
+        if (r?.error || r?.data === false) pending += n;
+        else window.jmRefreshStats?.(me()?.name);
     };
     setTimeout(tick, 8000); setInterval(tick, 60000);
 
     let box = null, sig = "", data = null, dataFor = "", at = 0, friend = false;
-    window.openOtherProfile = (id, name, avatar) => {
-        if (typeof closeFeatureModal === "function") closeFeatureModal();
-        window.__pfTarget = { id: Number(id), name: name, avatar: avatar || "" };
-        if (typeof openProfileByName === "function") openProfileByName(name);
-    };
-    const drop = () => { if (box) box.remove(); box = null; sig = ""; };
-    async function load(id, name) {
-        const key = id + "|" + name;
-        if (dataFor === key && Date.now() - at < 6000) return;
-        if (dataFor !== key) data = (window.__pfCache || {})[key] || null;
-        dataFor = key; at = Date.now();
-        if (!window.sb) return;
-        const r = await window.sb.rpc("shisha_profile_stats", { p_player_id: id, p_name: name });
-        if (!r.error && dataFor === key) { data = r.data; (window.__pfCache = window.__pfCache || {})[key] = r.data; }
-        if (data && data.id) { const f = await window.sb.rpc("shisha_is_friend", { p_auth_key: window.__SHISHA_AUTH_KEY, p_target: data.id }); friend = !f.error && f.data === true; }
+    let current = null, targetInfo = null, request = 0, timer = null, busy = false;
+    function closeProfile() {
+        request++; clearInterval(timer); timer = null; busy = false;
+        current = targetInfo = data = null; dataFor = sig = ""; at = 0; friend = false;
+        box?.remove(); box = null; _pfGetState().activeProfileName = "";
     }
-    let current = null;
-    const open = (name) => {
-        const rec = getProfileRecord(name || _pfGetDefaultName()), st = _pfGetState();
-        if (rec.isBlocked && !st.isAdmin && !_pfIsSelf(rec)) return window.showToast && showToast("Bu profil bloklangan");
-        st.activeProfileName = rec.name; current = rec.name; sig = ""; sync();
+    async function load(id, name) {
+        const key = JSON.stringify([id, name]);
+        if (key !== dataFor) {
+            request++; dataFor = key; data = null; friend = busy = false; at = 0;
+        }
+        if (!window.sb || busy || (at && Date.now() - at < 6000)) return;
+        const ticket = ++request;
+        busy = true; at = Date.now();
+        try {
+            const r = await window.sb.rpc("shisha_profile_stats", {p_player_id:id, p_name:name});
+            if (ticket !== request || r.error || (id && r.data?.id && Number(r.data.id) !== Number(id))) return;
+            data = r.data || null;
+            if (data) window.JMStats.received({pid:id,name},data);
+            if (data?.id) {
+                const f = await window.sb.rpc("shisha_is_friend", {p_auth_key:window.__SHISHA_AUTH_KEY, p_target:data.id});
+                if (ticket !== request) return;
+                friend = !f.error && f.data === true;
+            } else friend = false;
+        } catch (_) { /* Keep last known data during connection failures. */ }
+        finally { if (ticket === request) { busy = false; if (at) queueMicrotask(() => { if (ticket === request) sync(); }); } }
+    }
+    function recordFor(name,target,emoji,color) {
+        if (!target?.id) return getProfileRecord(name,emoji,color);
+        const self=me();
+        if(Number(self?.pid)===target.id) return self;
+        const rows = [...(window.ShishaOnline?.getCurrentTablePlayers?.() || []), ...(window.ShishaOnline?.getOnlinePlayers?.() || [])];
+        const exact=rows.find(p=>Number(p.pid || p.player_id)===target.id);
+        if(exact) return exact;
+        if(!target.record){
+            const candidate=getProfileRecord(name,emoji,color);
+            target.record=Number(candidate.pid)===target.id ? candidate : {pid:target.id,id:"p-"+target.id,name,customAvatar:target.avatar,nickFrame:target.row?.frames?.nickFrame||target.row?.nick_frame||"none",stsMetrics:{}};
+            if(target.record!==candidate && target.row?.frames){
+                for(const c of UNIFIED_FRAME_CATS)for(const k of [c.field,c.expField]){
+                    if(target.row.frames[k]!=null)target.record[k]=target.row.frames[k];
+                }
+            }
+        }
+        return target.record;
+    }
+    function open(name, target = null, emoji, color) {
+        const rec = recordFor(name || _pfGetDefaultName(),target,emoji,color), st = _pfGetState();
+        if (rec.isBlocked && !st.isAdmin && !(target?.id ? Number(me()?.pid)===target.id : _pfIsSelf(rec))) return window.showToast?.("Bu profil bloklangan");
+        const changed = current !== rec.name || targetInfo?.id !== target?.id;
+        targetInfo = target; st.activeProfileName = current = rec.name;
+        if (changed) { sig = ""; box?.querySelector(".sg-banner-gif")?.remove(); }
+        sync();
+        if (changed && box) { box.firstElementChild.scrollTop = 0; window.ShishaSmayls?.syncBadges?.(); }
+        if (timer === null) timer = setInterval(sync, 1000);
+    }
+    window.openProfileModal = (name, emoji, color) => open(name, null, emoji, color);
+    window.closeProfileModal = closeProfile;
+    window.jmRefreshStats = name => { if (current===name) { at=0; sig=""; queueMicrotask(sync); } };
+    window.openOtherProfile = (id, name, avatar, row) => {
+        window.closeFeatureModal?.();
+        open(name, {id:Number(id), name, avatar:avatar || "",row});
     };
-    openProfileModal = window.openProfileModal = open;
-    closeProfileModal = window.closeProfileModal = () => { current = null; window.__pfTarget = null; drop(); dataFor = ""; };
+    window.refreshVisibleProfile = (oldName, name) => {
+        if (current !== null && current === oldName) open(name, targetInfo && {...targetInfo,name});
+    };
+    // Keep the attached elements and their scroll/focus state. Rebind current callbacks.
+    function reconcile(live, next) {
+        for (const attr of Array.from(live.attributes))
+            if (!next.hasAttribute(attr.name)) live.removeAttribute(attr.name);
+        for (const attr of next.attributes)
+            if (live.getAttribute(attr.name) !== attr.value) live.setAttribute(attr.name,attr.value);
+        live.onclick = next.onclick;
+        const nodes = Array.from(live.childNodes).filter(n => !n.classList?.contains("sg-banner-gif"));
+        const fresh = Array.from(next.childNodes);
+        fresh.forEach((n,i) => {
+            const old = nodes[i];
+            if (!old) live.appendChild(n);
+            else if (old.nodeName !== n.nodeName) old.replaceWith(n);
+            else if (n.nodeType === 1) reconcile(old,n);
+            else if (old.nodeValue !== n.nodeValue) old.nodeValue = n.nodeValue;
+        });
+        nodes.slice(fresh.length).forEach(n => n.remove());
+    }
+
     function sync() {
         if (current === null) return;
-        const rec = getProfileRecord(current), name = rec.name, m = rec.stsMetrics || {};
-        const target = window.__pfTarget && window.__pfTarget.name === name ? window.__pfTarget : null;
+        const rec = recordFor(current,targetInfo), name = rec.name, m = rec.stsMetrics || {};
+        const target = targetInfo;
         const id = target ? target.id : Number(rec.pid) || 0;
-        const photoSrc = String((target && target.avatar) || rec.customAvatar || rec.avatarUrl || rec.banner || "");
+        const photoSrc = String(rec.customAvatar || (target && target.avatar) || rec.avatarUrl || rec.banner || "");
+        for(const c of UNIFIED_FRAME_CATS)syncFrameExpiry(rec,c.id);
         const nickHtml = typeof getPlayerNickHtml === "function" ? getPlayerNickHtml(rec) : "";
-        load(id, name);
+        void load(id, name);
         const d = data || {};
         const u0 = me() || {}, own = !target && (name === u0.name || (Number(u0.pid) > 0 && Number(u0.pid) === Number(d.id || id))) || (!!target && Number(target.id) === Number(u0.pid));
-        const next = [photoSrc.length, nickHtml, JSON.stringify(Object.assign({}, data, { online: window.fmtOnline((data || {}).online) })), rec.bio, rec.age, rec.country, JSON.stringify(m), own, friend].join("|");
+        const account = target && Number(rec.pid)!==id ? {pid:id,name} : rec;
+        const localOnly = window.JMStats.localOnly(account);
+        const next = JSON.stringify([id,name,photoSrc,nickHtml,{...d,online:window.fmtOnline(d.online)},rec.bio,rec.age,rec.country,m,own,friend,rec.level,rec.role,rec.roleTitle,rec.bannerFrameKey,rec.uxajFrame,rec.uxajOuterFrame,rec.isVip,rec.vip,rec.isTop,_pfGetState().isAdmin,window.JMStats.summary(account,d),localOnly]);
         if (box && next === sig) return;
-        const scroll = box ? box.firstElementChild.scrollTop : 0;
-        const before = box; sig = next;
-        box = mk(document.body, "div", "position:fixed;inset:0;z-index:51;background:rgba(20,8,35,.7);display:flex;align-items:center;justify-content:center;padding:8px");
-        box.id = "pf2";
-        const close = () => closeProfileModal();
-        box.onclick = e => { if (e.target === box) close(); };
-        const card = mk(box, "div", "width:100%;max-width:390px;max-height:95dvh;overflow-y:auto;background:linear-gradient(#fff7fb,#eef2ff);color:#3b2f55;border:3px solid #f0c85a;border-radius:28px;padding-bottom:10px");
+        const close = closeProfile;
+        const draft = document.createDocumentFragment();
+
+        const card = mk(draft, "div", "width:100%;max-width:390px;max-height:95dvh;overflow-y:auto;background:linear-gradient(#fff7fb,#eef2ff);color:#3b2f55;border:3px solid #f0c85a;border-radius:28px;padding-bottom:10px");
         const photo = mk(card, "div", "position:relative;height:46dvh;background:#6a5acd center/cover no-repeat;color:#fff;text-align:center");
+        photo.id = "pf2-photo";
         if (/^(https:|data:image\/)/.test(photoSrc)) photo.style.backgroundImage = `url("${photoSrc.replace(/["\\]/g, "")}")`;
         if (rec.bannerFrameKey && rec.bannerFrameKey !== "none" && rec.bannerFrameKey !== "default_lux") photo.classList.add("bf-" + rec.bannerFrameKey);
         const tag = (css, txt) => mk(photo, "span", "position:absolute;padding:5px 12px;border-radius:14px;font-weight:900;font-size:13px;" + css, txt);
         if (rec.isVip || rec.vip) tag("left:10px;top:10px;background:#f59e0b", "👑 VIP");
         if (rec.isTop) tag("left:10px;top:45px;background:#ec4899", "🔥 TOP");
-        if (d.role === "moder") tag("right:54px;top:10px;background:#2563eb", "🛡 Moder");
+        const role=String(d.role||rec.role||"user").toLowerCase();
+        if(role==="admin")tag("right:50px;top:10px;background:linear-gradient(135deg,#fff0a8,#b47a24);color:#452400;border:1px solid #fff3ba;box-shadow:0 0 10px #d8ac4a","👑 Admin");
+        else if(role==="moder"||role==="moderator")tag("right:50px;top:10px;background:#2563eb","🛡 "+String(d.role_title||rec.roleTitle||"Moder").slice(0,40));
+        else if(d.role_title&&role!=="user")tag("right:50px;top:10px;background:#5b21b6",String(d.role_title).slice(0,40));
         mk(photo, "button", "position:absolute;right:9px;top:8px;width:34px;height:34px;border-radius:14px;background:#fff;color:#333;font-weight:900", "✕").onclick = close;
         const bottom = mk(photo, "div", "position:absolute;left:0;right:0;bottom:0;padding:30px 8px 8px;background:linear-gradient(transparent,rgba(20,8,40,.75));font-weight:800");
         const nk = mk(bottom, "div", "font-size:19px"); if (nickHtml) nk.innerHTML = nickHtml; else nk.textContent = name;
@@ -20601,39 +18825,46 @@ if (document.readyState === "loading") {
             const v = window.prompt("Statusingiz (100 ta harfgacha):", rec.bio || "");
             if (v === null) return;
             rec.bio = v.slice(0, 100); if (typeof _pfSyncProfileCloud === "function") _pfSyncProfileCloud(rec, rec.name); if (window.scheduleSaveState) window.scheduleSaveState(); sig = "";
+            sync();
         }; }
         const two = () => mk(card, "div", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 9px 0");
-        const grid = two(), val = k => num(data && d[k] !== undefined ? d[k] : m[k === "uxaj" ? "kick" : k]);
+        if (localOnly) mk(card,"div","text-align:center;font-size:11px;padding-top:6px","Ayrim ballar faqat shu qurilmada saqlandi");
+        const grid = two(), val = k => num(window.JMStats.read(account,k,d[k]));
         const glow = r => r === 1 ? "background:linear-gradient(135deg,#fff3a6,#ffb800);border:2px solid #ff9d00;box-shadow:0 0 12px 3px #ffc400;font-weight:900;font-size:15px" : r === 2 ? "background:linear-gradient(135deg,#fff,#c9d6ea);border:2px solid #8ea6c8;box-shadow:0 0 9px 2px #b4c8e8;font-weight:900" : r === 3 ? "background:linear-gradient(135deg,#ffe3c8,#e59a5c);border:2px solid #c8743a;box-shadow:0 0 7px 1px #e59a5c" : "background:#fff;border:1.5px solid #f0c85a";
         const rank = (p, r) => { if (!r) return; const l = mk(p, "div", "font-size:12px;font-weight:700;margin-top:2px", "O'rin "); mk(l, "span", "display:inline-block;border-radius:8px;padding:0 9px;" + glow(Number(r)), r); };
         [["💋", val("kiss"), d.r_kiss, "#ffe3ea", "kiss"], ["🎵", val("music"), d.r_music, "#dff3ff", "music"], ["😊", val("smile"), d.r_smile, "#fff1cc", "smile"], ["💞", val("uxaj"), d.r_uxaj, "#eee5ff", "uxaj"],
-         ["⏱", window.fmtOnline(d.online), d.r_online, "#def7e8", "online"], ["❤️", num(d.spent), d.r_spent, "#ffe0e0", "spent"]].forEach(c => {
+         ["⏱", window.fmtOnline(window.JMStats.read(account,"online",d.online)), d.r_online, "#def7e8", "online"], ["❤️", val("spent"), d.r_spent, "#ffe0e0", "spent"]].forEach(c => {
             const b = mk(grid, "button", `display:flex;gap:9px;align-items:center;text-align:left;border-radius:18px;padding:9px 11px;background:${c[3]};box-shadow:0 3px 10px rgba(110,80,170,.14)`);
+            b.type="button"; b.dataset.metric=c[4]; b.title=({kiss:"O‘pish",music:"Musiqa",smile:"Smayl",uxaj:"Uxaj",online:"Vaqt",spent:"Sarflangan"})[c[4]]; b.setAttribute("aria-label", b.title+" "+c[1]);
             mk(b, "span", "font-size:27px", c[0]); const v = mk(b, "div", ""); mk(v, "div", "font-size:16px;font-weight:900", c[1]); rank(v, c[2]);
-            b.onclick = () => { window.__ratingTab = c[4]; if (typeof openNavModal === "function") openNavModal("rating"); };
+            b.onclick = () => {
+                if(c[4]==="music")return openMusicDedicateModal({name});
+                if(c[4]==="uxaj" && box?.querySelector("[data-love]"))return box?.querySelector("[data-love]").scrollIntoView({block:"center"});
+                closeProfile();window.__ratingTab=c[4];window.openNavModal("rating");
+            };
         });
         const gold = "background:linear-gradient(135deg,#fff1b8,#f5c542);border-radius:16px;padding:11px;font-weight:900;text-align:center";
-        const inUxaj = re => uxaj && Array.from(uxaj.querySelectorAll("button")).find(b => shown(b) && re.test(b.textContent));
+
         const locks = own && data ? [["uxaj", d.uxaj_locked, "Uxaj", 30], ["kiss", d.kiss_blocked, "💋 O'pish", 25]] : [];
         if (locks.length) { const l = two(); locks.forEach(o => mk(l, "button", gold, (o[1] ? "🔓 " + o[2] + " ochish" : "🔒 " + o[2] + " " + o[3] + " ♥️")).onclick = async () => { if (await window.social.pay("shisha_lock", { p_kind: o[0], p_on: !o[1] }, o[1] ? 0 : o[3])) at = 0; }); }
         if (data && d.id) {
             const love = mk(card, "div", "display:flex;gap:14px;align-items:center;padding:11px 13px;" + soft);
             const ph = mk(love, "div", "width:108px;height:108px;flex-shrink:0;border-radius:16px;border:3px solid #f0c85a;background:#f6d5e6 center/cover;display:flex;align-items:center;justify-content:center;font-size:44px");
             if (/^(https:|data:image\/)/.test(d.love_avatar || "")) ph.style.backgroundImage = `url("${d.love_avatar.replace(/["\\]/g, "")}")`; else ph.textContent = "🤍";
+            if(rec.uxajFrame && rec.uxajFrame!=="none")applyUxajFrameClass(ph,rec.uxajFrame);
+            if(rec.uxajOuterFrame && rec.uxajOuterFrame!=="none")applyUxajOuterFrameClass(love,rec.uxajOuterFrame);
             const col = mk(love, "div", "flex:1;min-width:0;text-align:center");
             const who = mk(col, "div", "font-weight:900;font-size:17px;overflow:hidden;text-overflow:ellipsis", d.love_name || "Hozircha egasi yo'q");
             if (d.love_name && d.love_by) ph.onclick = who.onclick = () => window.openOtherProfile(d.love_by, d.love_name, d.love_avatar);
             mk(col, "div", "font-size:21px;font-weight:900;color:#e11d6b", "I LOVE ♥");
-            const price = Number(d.love || 0) + 1, mine = me() && Number(me().pid) === Number(d.love_by);
-            const b = mk(col, "button", gold + ";width:100%;padding:7px", own || mine ? num(d.love) + (mine ? " · Sizniki ♥" : "") : `${num(d.love)} · olish ${num(price)} ♥️`);
-            if (own && d.love_name) mk(col, "button", "margin-top:5px;padding:4px 16px;border-radius:12px;background:#ffe4e6;color:#be123c;font-weight:800;font-size:12px", `Rad etish ${d.love} ♥️`).onclick = async () => { if (!window.confirm(d.love + " ♥️ to'lab rad etasizmi?")) return; if (await window.social.pay("shisha_refuse_love", {}, Number(d.love) || 0)) at = 0; };
-            if (!own && !mine) b.onclick = async () => {
-                const u = me(); if (!u || (Number(u.hearts) || 0) < price) return window.showToast && showToast(price + " ♥️ kerak");
-                if (!window.confirm(price + " ♥️ ga I LOVE olasizmi?")) return;
-                const r = await window.sb.rpc("shisha_take_love", { p_auth_key: window.__SHISHA_AUTH_KEY, p_target: d.id, p_price: price });
-                if (r.error || !r.data) return window.showToast && showToast(r.error ? "Xato: " + r.error.message : "Narx o'zgardi, qayta urinib ko'ring");
-                u.hearts -= price; if (window.syncBalanceUI) window.syncBalanceUI(); if (window.scheduleSaveState) window.scheduleSaveState(); at = 0;
-            };
+            love.dataset.love="1";
+            const price=window.JMActions.price(d),mine=Number(me()?.pid)===Number(d.love_by);
+            const can=window.JMActions.canTake(d);
+            const label=own?"I LOVE · "+num(d.love):mine?"Sizniki ♥":d.uxaj_locked?"Yopiq":!can?"So‘rov yuborilgan":"Olish · "+num(price)+" ♥";
+            const b=mk(col,"button",gold+";width:100%;padding:7px",label);
+            b.disabled=own||mine||!can;
+            if(!b.disabled)b.onclick=()=>window.JMActions.love(d).finally(()=>{at=0;sig="";sync()});
+            if(own&&d.love_by)mk(col,"button",gold+";margin-top:6px","Rad etish · "+num(price)+" ♥").onclick=()=>window.JMActions.love(d,true);
             rank(col, d.r_love);
         }
         const foot = mk(card, "div", "display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 9px 0");
@@ -20643,28 +18874,40 @@ if (document.readyState === "loading") {
             if (!d.id || (Number(u.hearts) || 0) < 5000) return window.showToast && showToast("Do'stlashish uchun 5000 ♥️ kerak");
             if (!window.confirm("5000 ♥️ ga do'stlashasizmi?")) return;
             const r = await window.sb.rpc("shisha_add_friend", { p_auth_key: window.__SHISHA_AUTH_KEY, p_target: d.id });
-            if (r.error || !r.data) return window.showToast && showToast(r.error ? "Xato: " + r.error.message : "Do'stlashib bo'lmadi");
+            if(!window.JMActions.accepted(r))return window.showToast?.("Do‘stlik tasdiqlanmadi");
             u.hearts -= 5000; friend = true; sig = ""; if (window.syncBalanceUI) window.syncBalanceUI(); if (window.scheduleSaveState) window.scheduleSaveState();
         };
         const admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin;
-        const music = { label: "🎵 Muzika", run: () => openMusicDedicateModal(rec) };
+        const music = { label: "🎵 Muzika", run: () => openMusicDedicateModal({name}) };
         const list = own ? [{ label: "👥 Do'stlar", run: () => window.social.friends() }, { label: "💬 Xabarlar", run: () => window.social.friends(true) }, { label: "♥️ Bon so'rash", run: () => window.social.ask() }, { label: "📨 Chaqirish", run: () => window.social.invite() }, { label: "⚙️ Sozlama", run: () => openProfileSettingsModal(rec) }, music]
-            : [{ label: "💬 Xabar", run: () => friend ? window.social.chat(d.id, name) : window.showToast && showToast("Xabar yozish uchun avval do'stlashing") }, { label: "👥 " + (friend ? "Do'stingiz" : "Do'stlashish"), run: addFriend }, { label: "♥️ Bon berish", run: () => openGiftBonModal(rec) }, music, { label: "📨 Chaqirish", run: () => window.social.invite(d.id) }, { label: "🥾 Tepish", run: () => window.social.kick(d.id) }];
+            : [{ label: "💬 Xabar", run: () => friend ? window.social.chat(d.id, name) : window.showToast && showToast("Xabar yozish uchun avval do'stlashing") }, { label: "👥 " + (friend ? "Do'stingiz" : "Do'stlashish"), run: ()=>window.JMActions.once("friend-"+d.id,addFriend) }, { label: "♥️ Bon berish", run: () => {closeProfileModal();openGiftBonModal(rec,id || d.id);} }, music, { label: "📨 Chaqirish", run: () => window.social.invite(d.id) }, { label: "🥾 Tepish", run: () => window.social.kick(d.id) }];
+        if(!own)list.push({label:"♥️ Bon so‘rash",run:()=>window.social.ask(id||d.id)});
+        list.push({label:"🏆 Reyting",run:()=>{closeProfile();window.openNavModal("rating")}});
         if (admin) list.push({ label: "🛡 Admin panel", run: () => { closeProfileModal(); window.openAdminMenu(d.id || id); } });
         list.forEach((o, i) => {
             const label = o.label, icon = (label.match(/\p{Extended_Pictographic}\uFE0F?/u) || ["•"])[0];
             const item = mk(foot, "button", "background:#fff;border-radius:16px;padding:8px 2px;font-size:11px;font-weight:800;box-shadow:0 3px 10px rgba(110,80,170,.14)");
             mk(item, "div", `width:40px;height:40px;margin:0 auto 3px;border-radius:50%;background:${colors[i % 8]};display:flex;align-items:center;justify-content:center;font-size:20px`, icon);
             mk(item, "div", "", label.replace(/\p{Extended_Pictographic}\uFE0F?/gu, "").trim());
-            item.onclick = o.run;
+            item.type="button";
+            item.onclick = async () => {
+                if (item.disabled) return;
+                item.disabled=true;
+                try { await o.run(); }
+                catch (_) { window.showToast?.("Ulanish amalga oshmadi. Qayta urinib ko‘ring."); }
+                finally { item.disabled=false; }
+            };
         });
-        if (before) {
-            if (before.innerHTML === box.innerHTML) { box.remove(); box = before; return; }
-            before.remove();
-        }
-        card.scrollTop = scroll;
+        if (!box) {
+            box = mk(document.body, "div", "position:fixed;inset:0;z-index:51;background:rgba(20,8,35,.7);display:flex;align-items:center;justify-content:center;padding:8px");
+            box.id = "pf2";
+            box.onclick = e => { if (e.target === box) close(); };
+            box.appendChild(card);
+        } else reconcile(box.firstElementChild, card);
+        sig = next;
     }
-    setInterval(sync, 600);
+    window.jmRefreshProfileFrames=sync;
+
 })();
 
 ;/* ===== do'stlar, xabar, bon so'rash, chaqirish, tepish ===== */
@@ -20672,7 +18915,15 @@ if (document.readyState === "loading") {
     const mk = (p, tag, css, txt) => { const e = p.appendChild(document.createElement(tag)); e.style.cssText = css || ""; if (txt !== undefined) e.textContent = txt; return e; };
     const toast = t => window.showToast && showToast(t);
     const me = () => (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser) || {};
-    const rpc = async (n, a) => { if (!window.sb) return {}; const r = await window.sb.rpc(n, Object.assign({ p_auth_key: window.__SHISHA_AUTH_KEY }, a || {})); if (r.error) toast("Xato: " + r.error.message); return r; };
+    const rpc = async (n, a) => { if(!window.sb || !window.__SHISHA_AUTH_KEY)return {error:true};
+        try{
+            const r=await window.sb.rpc(n,{p_auth_key:window.__SHISHA_AUTH_KEY,...a});
+            if(r.error || r.data?.ok===false || r.data?.success===false || r.data?.error){
+                if(!["shisha_inbox","shisha_kicks_here"].includes(n))toast("Server tasdiqlamadi");
+                return {error:true};
+            }
+            return r;
+        }catch{return {error:true}} };
     const css = "width:100%;padding:11px;margin-top:8px;border-radius:14px;border:1.5px solid #e3d6f7;background:#fff;font-size:15px;color:#3b2f55";
     const gold = css + ";background:linear-gradient(135deg,#fff1b8,#f5c542);font-weight:900";
     function win(title, key) {
@@ -20685,6 +18936,13 @@ if (document.readyState === "loading") {
     }
     const field = (box, type, hint, value) => { const i = mk(box, "input", css); i.type = type; i.placeholder = hint; if (value) i.value = value; return i; };
     const spend = n => { if (!n) return; me().hearts = Math.max(0, (Number(me().hearts) || 0) - n); if (window.syncBalanceUI) window.syncBalanceUI(); if (window.scheduleSaveState) window.scheduleSaveState(); };
+    function half(box,input){
+        const note=mk(box,"div","font-weight:700;margin:8px;color:#6d397e");
+        input.min=2;input.step=2;input.max=100000;
+        input.oninput=()=>{const n=Number(input.value);note.textContent=window.JMActions.amount(n)?
+            "Yuboruvchi −"+n+" · Qabul qiluvchi +"+n/2+" bon (50%)":"2–100 000 oralig‘ida juft son kiriting. Qabul qiluvchi 50% oladi."};
+        input.oninput();
+    }
     const S = window.social = {
         async pay(fn, args, price) { if ((Number(me().hearts) || 0) < price) { toast(price + " ♥️ kerak"); return false; } const r = await rpc(fn, args); if (!r.data) { if (!r.error) toast("Bajarib bo'lmadi"); return false; } spend(price); return true; },
         async friends(forChat) {
@@ -20695,13 +18953,27 @@ if (document.readyState === "loading") {
         async chat(id, name) {
             const box = win("💬 " + name), list = mk(box, "div", "text-align:left;max-height:40dvh;overflow-y:auto;margin-top:8px");
             const text = field(box, "text", "Xabar yozing"); text.maxLength = 200;
-            const load = async () => { const r = await rpc("shisha_msgs", { p_other: id }); list.textContent = ""; (r.data || []).forEach(m => mk(list, "div", `margin:4px 0;padding:7px 11px;border-radius:14px;word-break:break-word;background:${m.mine ? "#ffe3ee" : "#e4efff"};text-align:${m.mine ? "right" : "left"}`, m.text)); list.scrollTop = list.scrollHeight; };
-            mk(box, "button", gold, "Yuborish").onclick = async () => { if (!text.value.trim()) return; const r = await rpc("shisha_send", { p_kind: "msg", p_to: id, p_amount: 0, p_text: text.value.trim() }); if (r.data) { text.value = ""; load(); } };
+            let loading=0;
+            const load = async () => { const ticket=++loading;const r = await rpc("shisha_msgs", { p_other: id }); if(ticket!==loading||!list.isConnected||!Array.isArray(r.data))return;list.textContent = ""; (r.data || []).forEach(m => mk(list, "div", `margin:4px 0;padding:7px 11px;border-radius:14px;word-break:break-word;background:${m.mine ? "#ffe3ee" : "#e4efff"};text-align:${m.mine ? "right" : "left"}`, m.text)); list.scrollTop = list.scrollHeight; };
+            mk(box,"button",gold,"Yuborish").onclick=()=>window.JMActions.once("msg-"+id,async()=>{
+                const draft=text.value;if(!draft.trim())return;
+                const r=await rpc("shisha_send",{p_kind:"msg",p_to:id,p_amount:0,p_text:draft.trim()});
+                if(!window.JMActions.accepted(r))return toast("Xabar yuborilmadi");
+                if(text.value===draft)text.value="";
+                await load();
+            });
             load(); const t = setInterval(() => { if (!list.isConnected) return clearInterval(t); load(); }, 6000);
         },
         ask(id) {
             const box = win("♥️ Bon so'rash"), who = field(box, "number", "Kimdan? (ID)", id), sum = field(box, "number", "Nechta bon (100 000 gacha)");
-            mk(box, "button", gold, "So'rov yuborish").onclick = async () => { const n = Math.trunc(Number(sum.value)); if (!(Number(who.value) > 0) || !(n > 0 && n <= 100000)) return toast("ID va 1–100 000 son yozing"); const r = await rpc("shisha_send", { p_kind: "bon", p_to: Number(who.value), p_amount: n, p_text: "" }); if (r.data) { toast("So'rov yuborildi"); box.close(); } else toast("Yuborilmadi"); };
+            half(box,sum);
+            mk(box,"button",gold,"So‘rov yuborish").onclick=()=>window.JMActions.once("ask",async()=>{
+                const n=Number(sum.value),target=Number(who.value);
+                if(!Number.isSafeInteger(target)||target<=0||target===Number(me().pid)||!window.JMActions.amount(n))return toast("Boshqa o‘yinchi ID sini va juft son kiriting");
+                const r=await rpc("shisha_send",{p_kind:"bon",p_to:target,p_amount:n,p_text:""});
+                if(!window.JMActions.accepted(r))return toast("So‘rov tasdiqlanmadi");
+                box.close();toast("So‘rov yuborildi");
+            });
         },
         invite(id) {
             const box = win("📨 Stolimga chaqirish · 500 ♥️"), who = field(box, "number", "Kimni? (ID)", id), text = field(box, "text", "Xabar");
@@ -20714,28 +18986,61 @@ if (document.readyState === "loading") {
             if (await S.pay("shisha_kick", { p_target: id, p_save: false }, price)) { toast("30 soniyadan keyin chiqariladi"); poll(); }
         }
     };
-    const open = {};
+    const answered=new Set();
     function ask(q) {
-        if (open[q.id]) return; open[q.id] = 1;
+        if(!["bon","invite","love"].includes(q?.kind)||!q?.id||answered.has(q.id)||document.querySelector('[id^="sw-q"]'))return;
         const title = q.kind === "bon" ? "♥️ Bon so'ralyapti" : q.kind === "invite" ? "📨 Stolga taklif" : "💞 Sizga uxaj qilindi";
         const box = win(title, "q" + q.id);
         mk(box, "div", "margin-top:10px;font-size:15px", `${q.name} (ID ${q.from})` + (q.kind === "invite" ? ` sizni ${q.table}-stolga chaqiryapti. ${q.text}` : q.kind === "bon" ? ` ${q.amount} bon so'rayapti` : " uxaj oldi"));
         const sum = q.kind === "bon" ? field(box, "number", "Beriladigan bon", q.amount) : null;
-        const answer = async yes => {
-            const n = sum ? Math.trunc(Number(sum.value)) : 0;
-            if (yes && sum && !(n > 0 && n <= 100000 && n <= (Number(me().hearts) || 0))) return toast("Miqdor noto'g'ri yoki bon yetmaydi");
-            const r = await rpc("shisha_answer", { p_id: q.id, p_yes: yes, p_amount: n }); if (!r.data) return;
-            box.close(); if (yes && sum) spend(n);
-            if (yes && q.kind === "invite" && window.ShishaOnline) window.ShishaOnline.switchTable(q.table);
-        };
+        if(sum)half(box,sum);
+        const answer=yes=>window.JMActions.once("reply-"+q.id,async()=>{
+            if(!box.isConnected||answered.has(q.id))return;
+            const n=yes&&sum?Number(sum.value):0;
+            if(yes&&sum&&(!window.JMActions.amount(n)||n>Number(me().hearts)))return toast("Juft son kiriting yoki balansni tekshiring");
+            let before=null,fee=0;
+            if(q.kind==="love"&&!yes){
+                const check=await window.sb.rpc("shisha_profile_stats",{p_player_id:me().pid,p_name:""});
+                if(!window.JMActions.accepted(check)||Number(check.data.id)!==Number(me().pid))return toast("Profil tasdiqlanmadi");
+                before=check.data;
+                if(before.love_by && Number(before.love_by)!==Number(q.from))return toast("So‘rov eskirgan");
+                fee=window.JMActions.price(before);
+                if(Number(me().hearts)<fee)return toast("Bon yetmaydi");
+                if(!window.confirm("Rad etish · "+fee+" bon?"))return;
+            }
+            if(!box.isConnected)return;
+            const r=await rpc("shisha_answer",{p_id:q.id,p_yes:yes,p_amount:n});
+            if(!window.JMActions.accepted(r))return toast("Javob tasdiqlanmadi");
+            answered.add(q.id);if(answered.size>256)answered.delete(answered.values().next().value);
+            box.close();
+            if(yes&&sum){
+                spend(n);
+                if(r.data?.received!=null && Number(r.data.received)!==n/2)toast("Server summasi farq qiladi. Tarixni tekshiring");
+                else toast("Yuborildi · "+n+" bon");
+            }
+            if(before){
+                if(r.data?.balance!=null && Number.isSafeInteger(r.data.balance) && r.data.balance>=0){
+                    me().hearts=r.data.balance;window.syncBalanceUI?.();window.scheduleSaveState?.();
+                }else if(r.data?.charged===fee)spend(fee);
+                else toast("Rad etish summasi serverda tekshiriladi");
+                await window.JMActions.advance(before);
+            }
+            if(q.kind==="love"){window.jmRefreshStats?.(me().name);toast(yes?"Qabul qilindi":"Rad etildi");}
+            if(yes&&q.kind==="invite")window.ShishaOnline?.switchTable(q.table);
+        });
         mk(box, "button", gold, q.kind === "bon" ? "Ha, beraman" : q.kind === "invite" ? "Yoniga borish" : "Qabul qilish").onclick = () => answer(true);
         mk(box, "button", css, q.kind === "love" ? "Rad etish" : "Yo'q").onclick = () => answer(false);
     }
-    let kicks = [];
+    let kicks = [],polling=false;
     async function poll() {
         if (document.hidden || !window.__SHISHA_AUTH_KEY) return;
-        const r = await rpc("shisha_inbox"); (r.data || []).forEach(ask);
-        const k = await rpc("shisha_kicks_here"); kicks = (k.data || []).map(x => Object.assign(x, { end: Date.now() + x.left * 1000 }));
+        if(polling)return;
+        polling=true;
+        try{
+        const r=await rpc("shisha_inbox");
+        if(Array.isArray(r.data))r.data.forEach(ask);
+        const k = await rpc("shisha_kicks_here"); if(Array.isArray(k.data))kicks=k.data.map(x=>({...x,end:Date.now()+x.left*1000}));
+        }finally{polling=false;}
     }
     setTimeout(poll, 6000); setInterval(poll, 6000);
     // tepish: har kimga to'liq ko'rinadigan oyna, 30 soniya
@@ -20774,150 +19079,173 @@ if (document.readyState === "loading") {
     };
     const mk = (p, tag, css, txt) => { const e = p.appendChild(document.createElement(tag)); e.style.cssText = css || ""; if (txt !== undefined) e.textContent = txt; return e; };
     const burst = (x, y, ch) => { for (let i = 0; ch && i < 12; i++) { const e = mk(document.body, "span", "position:fixed;left:0;top:0;z-index:9999;pointer-events:none;font-size:18px", ch), a = i * .52; e.animate([{ transform: `translate(${x}px,${y}px) scale(.4)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * 60}px,${y + Math.sin(a) * 60}px) scale(1.2)`, opacity: 0 }], { duration: 900, fill: "forwards" }).onfinish = () => e.remove(); } };
-    window.__giftShow = function (p, card) {
-        const it = (window.__custom || []).find(c => c.e === p.e) || {};
-        const to = card(p.to), from = card(p.from) || to; if (!to) return;
-        if (typeof addChatMessage === "function") addChatMessage({ sender: p.from, text: `🎁 ${p.from} → ${p.to}`, isSystem: true });
-        window.giftSound("rustle");
-        const land = () => window.giftSound(it.snd, it.file);
+    let lastGiftSound=0;
+    window.__giftShow = function(p,card){
+        if(typeof p.e!=="string" || !p.e || p.e.length>350000 || typeof p.from!=="string" || typeof p.to!=="string" ||
+            !window.JMChat.giftUnique(p))return;
+        const it=window.JMCatalog.get("gift",p.e,p.itemId)||{};
+        const sender=window.JMChat.avatar(p.from,p.fromId),receiver=window.JMChat.avatar(p.to,p.toId);
+        addChatMessage({isSystem:true,sender:p.from,text:"🎁 "+p.from+" → "+p.to,
+            gift:{from:p.from,to:p.to,fromId:String(p.fromId||""),toId:String(p.toId||""),
+            itemId:String(p.itemId||""),image:p.e,title:String(it.n||"").slice(0,48),count:1,sender,receiver}});
+        if (it.cat !== "anim" && window.__kissUp && (p.e === "💋" || it.kiss)) window.__kissUp(p.to);
+        const rec=window.jmDecor?.note(p,it);
+        window.JMChat.visual(String(p.toId||p.to)+"|"+String(p.slot||it.slot||"throw"),(done,valid)=>showGiftVisual(p,card,it,done,valid,rec),[p.fromId||p.from,p.itemId||p.e]);
+    };
+    function showGiftVisual(p,card,it,done,valid,rec){
+        const to=card(p.to),from=card(p.from)||to;
+        if(!valid() || !to){done();return;}
+        const withAudio=Date.now()-lastGiftSound>850;
+        if(withAudio){lastGiftSound=Date.now();if(!it.snd&&!it.file)window.giftSound("rustle");}
+        const land = (node) => {
+            if(valid() && node)window.JMCatalog.animate(node,it,withAudio);
+        };
         if (it.cat === "anim") {
-            const chat = document.getElementById("chat-list").getBoundingClientRect();
+            const chatEl=document.getElementById("chat-list");if(!chatEl){done();return;}
+            const chat=chatEl.getBoundingClientRect();
             const n = document.querySelectorAll(".gift-note").length % 4;
             const box = mk(document.body, "div", `position:fixed;right:6px;top:${chat.top - 34 + n * 58}px;max-width:88%;display:flex;align-items:center;gap:8px;padding:5px 14px 5px 6px;border-radius:30px;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font-size:13px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:50;pointer-events:none`);
             box.className = "gift-note";
             const pic = mk(box, "span", "width:46px;height:46px;flex:none;font-size:36px;line-height:46px;text-align:center"); window.__fxPaint(pic, p.e, 46);
             mk(box, "span", "overflow:hidden;white-space:nowrap;text-overflow:ellipsis", `${p.from} → ${p.to}  ${it.p || ""} ♥️`);
-            land();
-            box.animate([{ transform: "translateX(110%)", opacity: 0 }, { transform: "translateX(0)", opacity: 1, offset: .1 }, { transform: "translateX(0)", opacity: 1, offset: .9 }, { transform: "translateX(110%)", opacity: 0 }], { duration: 5000 }).onfinish = () => box.remove();
+            land(pic);
+            box.animate([{ transform: "translateX(110%)", opacity: 0 }, { transform: "translateX(0)", opacity: 1, offset: .1 }, { transform: "translateX(0)", opacity: 1, offset: .9 }, { transform: "translateX(110%)", opacity: 0 }], { duration: 5000 }).onfinish = () => {box.remove();done();};
+            setTimeout(()=>{box.remove();done();},5200);
             return;
         }
-        const slot = p.slot || it.slot || "throw"; let size = Math.round((slot.startsWith("head") ? 44 : slot.startsWith("cup") ? 34 : 22) * (Number(it.z) || 1));
+        const slot = ["throw","head","headr","cup","cupl","full"].includes(p.slot||it.slot)?(p.slot||it.slot):"throw"; let size = Math.round((slot.startsWith("head") ? 44 : slot.startsWith("cup") ? 34 : 22) * (Number(it.z) || 1));
         const C = to.getBoundingClientRect(), k = C.width / (to.offsetWidth || C.width) || 1, box = window.__picBox(to), A = (from.querySelector(".seat-avatar") || from).getBoundingClientRect();
-        // otilgan sovg'a har safar rasmning boshqa joyiga
-        const rnd = [Math.random() * 62, Math.random() * 60];
-        if (slot === "full") size = Math.round(box.w);
-        const local = slot === "throw" ? null : window.__spot(slot, box, size);
-        const end = local ? [C.left + local[0] * k, C.top + local[1] * k] : [C.left + rnd[0] / 100 * C.width, C.top + rnd[1] / 100 * C.height];
+        const rnd = rec?.p.at||[Math.random(), Math.random()];
+        if(slot==="full")size=Math.round(box.w);
+        const target=(r,b,scale)=>{
+            const point=slot==="throw"?window.__throwPoint(b,size,rnd):window.__spot(slot,b,size);
+            return [r.left+point[0]*scale,r.top+point[1]*scale];
+        };
+        const end=target(C,box,k);
         const start = [A.left + A.width / 2 - size * k / 2, A.top + A.height / 2 - size * k / 2];
         const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:50;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
         e.className = "gift-fly";
         window.__fxPaint(e, p.e, size);
         const deg = slot === "head" ? -20 : slot === "headr" ? 20 : 0, h = size / 2;
         const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) rotate(${deg}deg) translate(${-h}px,${-h}px)`;
-        // tekis uchish: 2 soniya, o'lchami o'zgarmaydi; o'yinchi joyi almashsa sovg'a yangi joyiga boradi
-        let t0 = 0, goal = end;
-        const step = now => {
-            t0 = t0 || now; const q = Math.min(1, (now - t0) / 2000), t = card(p.to);
-            if (t && t.isConnected) {
-                const r = t.getBoundingClientRect(), s2 = r.width / (t.offsetWidth || r.width) || 1, l = slot === "throw" ? null : window.__spot(slot, window.__picBox(t), size);
-                goal = l ? [r.left + l[0] * s2, r.top + l[1] * s2] : [r.left + rnd[0] / 100 * r.width, r.top + rnd[1] / 100 * r.height];
+        if(slot==="throw"){e.style.fontSize=(size-2)+"px";e.style.lineHeight=size+"px";}
+        const duration=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?140:
+            window.JMChat.load().pending>2?700:1100;
+        const arc=duration<200?0:Math.min(64,Math.max(18,start[1]-6),24+Math.abs(start[0]-end[0])*.14);
+        function glide(a,b,height,time){
+            const frames=[];
+            for(let i=0;i<=16;i++){
+                const t=i/16;
+                frames.push({transform:at([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-4*height*t*(1-t)])});
             }
-            e.style.transform = at([start[0] + (goal[0] - start[0]) * q, start[1] + (goal[1] - start[1]) * q]);
-            if (q < 1) return requestAnimationFrame(step);
-            window.__fxLand({ to: p.to, e: p.e, slot: slot, at: rnd }); e.remove(); land();
-            if (window.__kissUp && (p.e === "💋" || (window.__custom || []).some(c => c.e === p.e && c.kiss))) window.__kissUp(p.to);
+            return e.animate(frames,{duration:time,easing:"cubic-bezier(.24,.6,.36,1)",fill:"forwards"});
+        }
+        const finish=()=>{e.remove();done();};
+        const arrive=()=>{
+            try{
+                if(!e.isConnected||!valid())return;
+                const recipient=card(p.to);
+                if(!recipient)return;
+                window.jmDecor.land(rec,{to:p.to,e:p.e,slot,at:rnd,size});
+                land(recipient.querySelector(".seat-avatar")||recipient);
+            }finally{finish();}
         };
-        e.style.transform = at(start); requestAnimationFrame(step);
-    };
+        glide(start,end,arc,duration).onfinish=()=>{
+            if(!e.isConnected||!valid())return finish();
+            const c=card(p.to);if(!c)return finish();
+            const r=c.getBoundingClientRect(),goal=target(r,window.__picBox(c),r.width/(c.offsetWidth||r.width)||1);
+            if(Math.hypot(goal[0]-end[0],goal[1]-end[1])>3)glide(end,goal,0,180).onfinish=arrive;
+            else arrive();
+        };
+        setTimeout(()=>{if(e.isConnected)finish();},duration+1200);
+    }
     const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
     const picture = async f => { const src = await read(f); if (f.type === "image/gif") { if (f.size > 150000) throw new Error("GIF 150 KB dan kichik bo'lsin"); return src; }
         return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const k = Math.min(1, 160 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/png")); }; im.onerror = no; im.src = src; }); };
-    window.itemsWindow = async function (win, el, field, tile) {
-        const g = await window.sb.rpc("shisha_get_items"); if (!g.error && Array.isArray(g.data)) window.__custom = g.data;
-        const box = win("🎁 Sovg'alar");
-        const save = async list => { const r = await window.sb.rpc("shisha_set_items", { p_auth_key: window.__SHISHA_AUTH_KEY, p_items: list }); if (window.showToast) showToast(r.error ? "Xato: " + r.error.message : "Saqlandi"); if (!r.error) { window.__custom = list; window.itemsWindow(win, el, field, tile); } };
-        const label = t => mk(box, "div", "font-size:12px;margin-top:6px", t);
-        const pick = opts => { const x = mk(box, "select", field); opts.forEach(o => { mk(x, "option", "", o[1]).value = o[0]; }); return x; };
-        const input = type => { const x = mk(box, "input", field); x.type = type; return x; };
-        label("Yangi bo'lim nomi"); const catName = input("text"); catName.maxLength = 20;
-        mk(box, "button", tile + ";width:100%;background:#0f766e", "📁 Bo'lim qo'shish").onclick = async () => {
-            const n = catName.value.trim(); if (!n) { if (window.showToast) showToast("Bo'lim nomini yozing"); return; }
-            await save(window.__custom.concat({ k: "cat", id: "c" + Date.now(), n: n })); window.itemsWindow(win, el, field, tile);
-        };
-        window.__custom.filter(c => c.k === "cat").forEach(c => {
-            mk(box, "button", tile + ";width:100%;margin-top:6px;background:#475569", "🗑 " + c.n).onclick = async () => {
-                if (!window.confirm(c.n + " bo'limi o'chirilsinmi?")) return;
-                await save(window.__custom.filter(x => x !== c)); window.itemsWindow(win, el, field, tile);
-            };
-        });
-        label("Rasm / GIF"); const file = input("file"); file.accept = "image/*";
-        label("Narxi (bon)"); const price = input("number");
-        label("Bo'lim"); const cat = pick([["", "Oddiy"], ["prem", "Premium"], ["gif", "GIF"], ["anim", "Animatsion (chatda)"]].concat(window.__custom.filter(c => c.k === "cat").map(c => [c.id, c.n])));
-        label("Qayerga tushadi"); const slot = pick([["head", "1 — Tepa chap (qiya)"], ["headr", "2 — Tepa o'ng (qiya)"], ["cupl", "3 — Past chap"], ["cup", "4 — Past o'ng"], ["throw", "5 — Rasmga otiladi"], ["full", "6 — Rasm ustida GIF (o'ynab o'chadi)"]]);
-        label("O'lchami"); const zoom = pick([["1", "O'rta"], ["0.75", "Kichik"], ["1.35", "Katta"]]);
-        label("Ovoz"); const snd = pick(SOUNDS);
-        label("yoki o'z mp3 ovozingiz (80 KB gacha)"); const mp3 = input("file"); mp3.accept = "audio/*";
-        label("yoki oldin yuklangan mp3");
-        const saved = window.__custom.filter((c, i, l) => c.file && l.findIndex(x => x.file === c.file) === i);
-        const old = pick([["", "Tanlanmagan"]].concat(saved.map((c, i) => [String(i), c.fileName || "MP3 " + (i + 1)])));
-        const chosen = async () => mp3.files[0] ? await read(mp3.files[0]) : old.value !== "" ? saved[Number(old.value)].file : "";
-        const test = mk(box, "button", tile + ";width:100%;background:#2563eb", "▶ Ovozni eshitish"); test.onclick = async () => window.giftSound(snd.value, await chosen());
-        label("Effekt"); const fx = pick(EFF);
-        mk(box, "button", tile + ";width:100%;margin-top:8px;background:#059669", "Qo'shish").onclick = async () => {
-            try {
-                const p = Math.trunc(Number(price.value));
-                if (!file.files[0] || price.value === "" || !(p >= 0)) throw new Error("Rasm va narxni kiriting");
-                if (mp3.files[0] && mp3.files[0].size > 80000) throw new Error("mp3 80 KB dan kichik bo'lsin");
-                await save(window.__custom.concat({ k: "gift", e: await picture(file.files[0]), p: p, cat: cat.value, prem: cat.value === "prem", slot: slot.value, z: Number(zoom.value), snd: snd.value, file: await chosen(), fileName: mp3.files[0] ? mp3.files[0].name : old.value !== "" ? saved[Number(old.value)].fileName || "" : "", fx: fx.value }));
-            } catch (err) { if (window.showToast) showToast(err.message || "Fayl o'qilmadi"); }
-        };
-        window.__custom.forEach((c, i) => {
-            if (c.k === "cat") return;
-            const row = mk(box, "div", "display:flex;align-items:center;gap:6px;margin-top:8px;background:#1e293b;border-radius:12px;padding:8px");
-            window.__fxPaint(mk(row, "span", "width:36px;font-size:26px"), c.e, 34); mk(row, "span", "flex:1;font-size:12px", `${c.p} bon · ${c.cat || "oddiy"}`);
-            const move = d => { const l = window.__custom.slice(), j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; save(l); };
-            [[c.kiss ? "💋✓" : "💋", () => save(window.__custom.map((x, j) => j === i ? Object.assign({}, x, { kiss: !x.kiss }) : x))], ["↑", () => move(-1)], ["↓", () => move(1)], ["🗑", () => window.confirm("O'chirilsinmi?") && save(window.__custom.filter((_, j) => j !== i))]].forEach(a => { mk(row, "button", "padding:6px 10px;border-radius:9px;background:#475569", a[0]).onclick = a[1]; });
-        });
-    };
-    setTimeout(() => { const st = document.createElement("style"); st.textContent = "html body .bo-pair-card .seat-card.bo-copy{transform:none!important;margin:0 auto!important}html body .bo-pair-row{gap:14px!important}"; document.head.appendChild(st); }, 400);
+    window.JMItemTools={read,picture,sounds:SOUNDS};
+    window.itemsWindow=(win,el,field,tile,kind,category)=>window.JMCatalog.editor(win,kind,category);
+
 })();
 
 
 ;/* ===== o'pish sahnasi (bitta joyda): nusxa, tugmalar, strelkalar, ko'rinish ===== */
 (function () {
     const me = () => (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser && GAME_STATE.currentUser.name) || "";
+    // Move the live seat. Its empty anchor is only used for the return path.
+    const travelers=new Map();
+    window.jmSeatAnchor=id=>travelers.get(String(id))?.anchor;
     function sync() {
-        const cards = Array.from(document.querySelectorAll(".bo-pair-card")).filter(c => c.checkVisibility ? c.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : c.getClientRects().length);
-        const seats = Array.from(document.querySelectorAll(".seat-card")).filter(c => !c.closest(".bo-pair-card"));
-        const used = [];
-        (cards.length === 2 ? cards : []).forEach(pc => {
-            const label = ((pc.querySelector(".bo-pair-name") || {}).textContent || "").trim();
-            const seat = seats.filter(c => c.dataset.name && !used.includes(c) && label.includes(c.dataset.name)).sort((a, b) => b.dataset.name.length - a.dataset.name.length)[0];
-            if (!seat) return;
-            used.push(seat);
-            const sig = seat.dataset.name + Array.from(seat.querySelectorAll("img,[class*=tf-],[class*=fx-]")).map(e => e.getAttribute("src") || e.className + (e.dataset.v || "")).join();
-            let copy = pc.querySelector(":scope > .seat-card");
-            if (copy && copy.dataset.sig === sig) return;
-            const first = !copy, from = seat.getBoundingClientRect();
-            if (copy) copy.remove();
-            copy = seat.cloneNode(true);
-            copy.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); copy.removeAttribute("id");
-            copy.dataset.sig = sig; copy.classList.add("bo-copy"); copy.style.visibility = "visible"; copy.style.opacity = "1"; copy.style.pointerEvents = "";
-            pc.classList.add("bo-has-copy"); pc.insertBefore(copy, pc.firstChild);
-            if (first && copy.animate) { const to = copy.getBoundingClientRect(); copy.animate([{ translate: `${from.left - to.left}px ${from.top - to.top}px` }, { translate: "0px 0px" }], { duration: 450, easing: "ease-out" }); }
-        });
-        seats.forEach(c => { const v = used.includes(c) ? "0" : "", p = c.parentElement, t = p && p.querySelectorAll(".seat-card").length === 1 ? p : c; if (t.style.opacity !== v) { t.style.opacity = v; t.style.pointerEvents = v ? "none" : ""; } });
+        const table=document.getElementById("game-table");
+        if(!table)return;
+        const cards=Array.from(table.querySelectorAll("#bo-center-stage .bo-pair-card"));
+        for(const [id,t] of travelers){
+            if(cards.includes(t.pc)&&t.anchor.isConnected)continue;
+            t.seat.classList.remove("bo-copy");
+            t.pc.classList.remove("bo-has-copy");
+            if(t.anchor.isConnected){
+                t.anchor.closest(".seat-slot")?.classList.remove("jm-in-center");
+                t.anchor.replaceWith(t.seat);
+            }else{
+                const fresh=Array.from(table.querySelectorAll(".seat-slot .seat-card")).find(c=>c.dataset.id===id);
+                if(fresh && fresh!==t.seat && fresh.dataset.name===t.seat.dataset.name){
+                    for(const node of t.seat.querySelectorAll(":scope > [class^='fx-'], :scope > .jm-full-gift")){
+                        fresh.style.position="relative";fresh.appendChild(node);
+                    }
+                }
+                t.seat.remove();
+            }
+            travelers.delete(id);
+        }
+        if(!cards.length)return;
+        const seats=Array.from(table.querySelectorAll(".seat-slot .seat-card"));
+        const moves=[];
+        for(const pc of cards){
+            if(travelers.has(pc.dataset.playerId))continue;
+            const seat=seats.find(c=>c.dataset.id===pc.dataset.playerId)||
+                (!pc.dataset.playerId&&seats.find(c=>c.dataset.name===pc.dataset.playerName));
+            if(!seat||moves.some(x=>x.seat===seat))continue;
+            const w=seat.offsetWidth,h=seat.offsetHeight;
+            const anchor=document.createElement("div");
+            anchor.style.cssText=`width:${w}px;height:${h}px;visibility:hidden;pointer-events:none`;
+            anchor.setAttribute("aria-hidden","true");
+            moves.push({pc,seat,anchor,w});
+        }
+        for(const t of moves){
+            const {pc,seat,anchor,w}=t;
+            seat.closest(".seat-slot").classList.add("jm-in-center");
+            seat.replaceWith(anchor);
+            pc.style.setProperty("--seat-width",w+"px");
+            pc.classList.add("bo-has-copy");
+            seat.classList.add("bo-copy");
+            pc.prepend(seat);
+            travelers.set(seat.dataset.id,t);
+        }
+
         const act = document.querySelector(".bo-actions-row"), row = document.querySelector(".bo-pair-row");
         if (!act || !row) return;
-        const stage = row.closest("[data-top]");
-        if (act.dataset.done && (!stage || (stage.dataset.top === "hidden" && stage.dataset.bot === "hidden"))) delete act.dataset.done;
-        const mine = used.some(c => c.dataset.name === me());
+
+        const mine = cards.some(c => c.dataset.playerName === me());
         const v = mine && !act.dataset.done ? "visible" : "hidden";
         if (act.style.visibility !== v) act.style.visibility = v;
     }
-    setInterval(sync, 200);
+    window.jmSyncSeats = sync;
+    const table = document.getElementById("game-table");
+    if (table) {
+        new MutationObserver(sync).observe(table, {childList:true});
+        sync();
+    }
     document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest(".bo-actions-row button"); if (b) { const a = b.parentElement; setTimeout(() => { a.dataset.done = "1"; a.style.visibility = "hidden"; }, 50); } });
     const arrow = (bottom, red) => { const col = red ? "#ef6b73" : "#8ccf5c"; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='30' viewBox='0 0 96 30'><g ${bottom ? "transform='rotate(180 48 15)'" : ""}><path d='M10 24 Q48 -2 82 20' fill='none' stroke='${col}' stroke-width='5' stroke-linecap='round'/><path d='M91 27 L74 24 L85 12Z' fill='${col}'/></g><circle cx='48' cy='${bottom ? 20 : 10}' r='9' fill='${col}'/><text x='48' y='${bottom ? 24 : 14}' font-size='11' font-weight='900' text-anchor='middle' fill='white'>${red ? "✕" : "💋"}</text></svg>`)}")`; };
     let css = `html body .bo-choice-title{display:block!important;text-align:center;color:#fff!important;font-size:15px!important;background:none!important}
-html body .bo-pair-row{position:relative!important;display:flex!important;justify-content:center!important;align-items:flex-start!important;gap:8px!important;padding:26px 0 0!important}
+html body .bo-pair-row{position:relative!important;display:flex!important;justify-content:center!important;align-items:flex-start!important;gap:14px!important;padding:26px 0 0!important}
 html body .bo-pair-row::before,html body .bo-pair-row::after{content:"";position:absolute;left:50%;width:96px;height:30px;transform:translateX(-50%);z-index:8;pointer-events:none;background:none}
-html body .bo-pair-row::before{top:0}html body .bo-pair-row::after{top:92px}
+html body .bo-pair-row::before{top:0}html body .bo-pair-row::after{top:calc(100% - 8px)}
 html body .bo-pair-card{width:76px!important;min-width:0!important;min-height:88px;padding:0!important;gap:0!important;align-items:center}
 html body .bo-has-copy>:not(.seat-card){display:none!important}
-html body .bo-pair-card .seat-card.bo-copy{transform:none!important;margin:0 auto!important;overflow:visible!important}
+html body .bo-pair-card .seat-card.bo-copy{width:var(--seat-width,auto)!important;flex:none!important;margin:0 auto!important;overflow:visible!important}
 html body .bo-pair-mid{position:absolute!important;left:50%!important;top:8px!important;transform:translate(-50%,-50%)!important;z-index:9;background:none!important;border:0!important;box-shadow:none!important}
 html body .bo-pair-mid *{background:none!important;border:0!important;color:#fff!important;font-size:15px!important;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-html body .bo-actions-row{display:flex;justify-content:center;gap:18px!important;margin-top:-8px!important}
+html body .bo-actions-row{display:flex;justify-content:center;gap:18px!important;margin-top:18px!important}
 html body .bo-actions-row.bo-ui-hidden{display:none!important}
 html body .bo-actions-row .bo-btn{width:92px;min-width:0!important;padding:7px 0!important;font-size:12px!important;border:0!important;border-radius:5px!important}
 html body #bo-btn-refuse{background:#c62f22!important}html body #bo-btn-kiss{background:#8fd13f!important}
@@ -20929,15 +19257,12 @@ html body #bo-result-note,html body #bo-arc-top-holder,html body #bo-arc-bot-hol
 ;/* ===== qo'shilgan sovg'alarni yuklash va chizish ===== */
 (function () {
     window.__custom = window.__custom || [];
-    window.__fxPaint = (e, v, size) => { e.textContent = ""; if (!String(v).startsWith("data:image/")) { e.textContent = v; return; } const im = e.appendChild(new Image(size, size)); im.src = v; im.style.objectFit = "contain"; };
-    const load = async () => { if (!window.sb) return; const r = await window.sb.rpc("shisha_get_items"); if (!r.error && Array.isArray(r.data)) window.__custom = r.data; };
+    window.__fxPaint = (e, v, size) => { e.textContent = ""; if (!String(v).startsWith("data:image/")) { e.textContent = v; return; } const im = e.appendChild(new Image(size, size)); if(e.classList.contains("jc-img")){im.loading="lazy";im.decoding="async";} im.src = v; im.style.objectFit = "contain"; };
+    const load = () => window.JMCatalog.refresh();
     setTimeout(load, 3000); setInterval(load, 120000);
 })();
 
 ;/* ===== tuzatish: renderAdminPanel aniqlanmagan edi ===== */
-window.renderAdminPanel = function () {
-    setTimeout(function () {
-        if (typeof closeFeatureModal === "function") closeFeatureModal();
-        if (window.openAdminMenu) window.openAdminMenu();
-    }, 0);
-};
+window.renderAdminPanel = () => window.openAdminMenu();
+
+

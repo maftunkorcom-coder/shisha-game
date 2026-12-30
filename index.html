@@ -13,7 +13,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- CSS stillar (tartibini o'zgartirmang — ustuvorlik saqlanishi uchun) -->
-    <link rel="stylesheet" href="style.css?v=79">
+    <link rel="stylesheet" href="style.css?v=84-chat">
+    <link rel="stylesheet" href="catalog.css?v=1">
 </head>
 <body>
 
@@ -22,7 +23,7 @@
         <header class="bg-black/40 backdrop-blur-md z-20 border-b border-white/20 flex-shrink-0">
             <div class="grid grid-cols-7 divide-x divide-white/15" id="top-nav"></div>
             <div id="section-subtitle" class="text-[10.5px] text-center text-pink-200 bg-pink-500/15 py-1 px-2 border-t border-white/10 font-medium tracking-wide">
-                <span class="truncate"><span id="sub-prefix">Stol</span> #<span id="sub-table">1</span> &bull; Baraban: <span id="sub-spins">5</span> chipta &bull; <span id="sub-hearts">0</span> ♥️</span>
+                <span class="truncate"><span id="sub-prefix">Stol</span> #<span id="sub-table">1</span> &bull; <span id="sub-hearts">0</span> ♥️</span>
                 <button type="button" id="admin-active-pill" data-action="open-admin-panel" class="adm-pill hidden">🛡 ID 1</button>
             </div>
         </header>
@@ -325,6 +326,15 @@
 
     <!-- JS modullar (tartibini o'zgartirmang — bog'lanishlar buzilmasligi uchun) -->
     
-    <script src="app.js?v=104"></script>
+    <script src="profile-stats.js?v=1"></script>
+    <script src="design-assets.js?v=1"></script>
+    <script src="design-catalog.js?v=1"></script>
+    <script src="catalog.js?v=3"></script>
+    <script src="staff-roles.js?v=1"></script>
+    <script src="admin-menu.js?v=4"></script>
+    <script src="chat-runtime.js?v=2"></script>
+    <script src="profile-actions.js?v=1"></script>
+    <script src="room-life.js?v=1"></script>
+    <script src="app.js?v=117-design"></script>
 </body>
 </html>

@@ -1,0 +1,45 @@
+#fx-panel{max-height:85dvh;box-shadow:0 -6px 22px #13051d22;padding-bottom:env(safe-area-inset-bottom)}
+#fx-panel .jc-head{align-items:center;gap:6px;flex-shrink:0}
+.jc-head>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;flex:1}
+.jc-head>button{flex-shrink:0}
+.jc-manage{background:#126451;color:white;border-radius:11px;min-height:34px;padding:5px 10px;font-size:13px;font-weight:750}
+.jc-tabs{display:flex;align-items:center;gap:6px;padding:4px 9px 8px;overflow:auto;flex-shrink:0;scrollbar-width:thin;overscroll-behavior-inline:contain;position:relative}
+.jc-tab{background:#f1eef6;color:#453854;border:1px solid #e2ddea;border-radius:14px;padding:7px 12px;white-space:nowrap;flex:none;font-size:13px;font-weight:700;line-height:1.3}
+.jc-tabs .jc-tab[aria-pressed=true]{color:#362303;background:#ffdc80;border-color:#ebbe56}
+.jc-item{padding:4px 0 5px;border-radius:11px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:center}
+.jc-item:active{background:#ece5fc}
+.jc-item.jc-prem{background:linear-gradient(160deg,#fff6d1,#ffdc86)}
+.jc-item small{font-size:11px;font-weight:750;line-height:1.3}
+.jc-item:disabled .jc-img{filter:grayscale(1);opacity:.42}
+.jc-img{display:inline-flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;font-size:32px;pointer-events:none}
+.jc-img img{width:100%;height:100%;object-fit:contain;display:block}
+.jc-empty{grid-column:1/-1;text-align:center;color:#625b71;font-size:13px;padding:18px}
+.jc-credit{font-size:11px;color:#554d67;flex:none;padding:0 12px 5px;overflow-wrap:anywhere;order:9}
+.jc-credit a{text-decoration:underline}
+.jc-reaction{display:grid;place-items:center;position:absolute;inset:0;z-index:22;pointer-events:none}
+.jc-particle{position:fixed;font-size:18px;z-index:100004;pointer-events:none}
+.jc-editor{font-size:14px;color:#f8fafc;line-height:1.4}
+.jc-editor .jc-tabs{padding:5px 0}
+.jc-editor .jc-tab{color:#ecf2ff;background:#25334a;border-color:#354763}
+.jc-editor .jc-tab[aria-pressed=true]{background:#f7ca65;color:#251904}
+.jc-editor .jc-tabs:nth-child(-n+2) .jc-tab{flex:1}
+.jc-row,.jc-actions,.jc-switch{display:flex;align-items:center;gap:6px;margin:9px 0;min-width:0}
+.jc-row:has(>.jc-label){align-items:flex-end}
+.jc-row .jc-label,.jc-grow,.jc-entry,.jc-actions button{flex:1;min-width:0;overflow-wrap:anywhere}
+.jc-btn{padding:8px 10px;min-width:36px;min-height:40px;background:#2a3a53;color:#fff;font-weight:700;border-radius:11px;border:1px solid #475569;font-size:14px}
+.jc-btn:disabled{opacity:.32}
+.jc-primary{background:#f7ca65;color:#211805;border-color:#ffda85}
+.jc-danger{background:#522738;color:#ffbec9;border-color:#80384a}
+.jc-entry{display:flex;align-items:center;gap:6px;text-align:left;font-size:12px;line-height:1.25}
+.jc-entry .jc-img{background:#f0edf9;border-radius:9px;padding:2px}
+.jc-label{display:block;font-weight:650;font-size:13px;color:#c9d8ee;margin:7px 0 0;min-width:0}
+.jc-field{display:block;width:100%;border:1px solid #485977;border-radius:10px;padding:9px;background:#1d2a40;color:white;min-height:41px;margin-top:4px;font-size:16px;min-width:0}
+.jc-field[type=file]{font-size:12px}
+.jc-field::file-selector-button{background:#364a67;border:0;color:white;border-radius:7px;padding:6px}
+.jc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+.jc-sample{height:120px;display:grid;place-items:center;border-radius:15px;background:radial-gradient(ellipse,#faf7ff,#e0d6f0)}
+.jc-switch{padding:7px 0}.jc-switch input{width:20px;height:20px}
+.jc-actions{position:sticky;bottom:-16px;background:#111827;padding:9px 0 15px;z-index:1;margin:4px 0 0}
+.jc-msg:not(:empty){position:sticky;top:63px;background:#263851;color:#ffe3a3;z-index:3;border-radius:9px;padding:8px;margin-bottom:7px;overflow-wrap:anywhere}
+.jc-hint{color:#bfcce0;font-size:13px;padding:15px 0}
+@media(max-width:365px){.jc-editor .jc-row{gap:3px}.jc-row .jc-btn{min-width:31px;padding:6px}.jc-entry{flex-direction:column;align-items:start}.jc-head{padding-inline:8px!important}}

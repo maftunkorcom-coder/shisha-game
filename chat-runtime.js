@@ -1,0 +1,141 @@
+"use strict";
+(() => {
+    const MAX_ROWS=30, TTL=600000, GROUP_MS=8000;
+    const firstSeen=new Map(), KEY="jm-chat-times-v1";
+    try { for(const [id,t] of JSON.parse(localStorage.getItem(KEY)||"[]").slice(-1000)) if(typeof id==="string" && Number.isFinite(t))firstSeen.set(id,t); } catch {}
+    let persistTimer=0;
+    function remember(key,t){
+        if(!key || firstSeen.has(key))return;
+        firstSeen.set(key,t);
+        while(firstSeen.size>1000)firstSeen.delete(firstSeen.keys().next().value);
+        if(!persistTimer)persistTimer=setTimeout(()=>{
+            persistTimer=0;
+            try{localStorage.setItem(KEY,JSON.stringify([...firstSeen]));}catch{}
+        },1200);
+    }
+    function stamp(m,now=Date.now()){
+        if(Number.isFinite(m._born))return m._born;
+        const raw=m.created_at??m.createdAt??m.sent_at??m.timestamp??m.ts;
+        let t=typeof raw==="number" || /^\d{10,13}$/.test(String(raw||""))?Number(raw):Date.parse(raw||"");
+        if(Number.isFinite(t) && t>0 && t<1e12)t*=1000;
+        const key=m.id?"server:"+String(m.id):"";
+        if(!Number.isFinite(t))t=firstSeen.get(key)??now;
+        t=Math.min(t,now);
+        if(key){remember(key,t);t=Math.min(t,firstSeen.get(key)??t);}
+        m._born=t;
+        return t;
+    }
+    const recent=(m,now=Date.now())=>!!m && now-stamp(m,now)<TTL;
+    const trim=(rows,now=Date.now())=>rows.filter(m=>recent(m,now)).sort((a,b)=>a._born-b._born).slice(-MAX_ROWS);
+    let frame=0;
+    function schedule(fn){
+        if(frame)return;
+        frame=requestAnimationFrame(()=>{frame=0;fn();});
+    }
+    const ids=new Map();
+    function giftUnique(p){
+        if(!p.eventId)return true;
+        const key=String(p.eventId).slice(0,128);
+        if(ids.has(key))return false;
+        ids.set(key,Date.now());
+        while(ids.size>2048)ids.delete(ids.keys().next().value);
+        return true;
+    }
+    function addGift(rows,m,now=Date.now()){
+        const g=m.gift;
+        const last=rows.findLast(r=>r.gift && now-r._born<GROUP_MS &&
+            r.gift.from===g.from && r.gift.to===g.to && r.gift.fromId===g.fromId && r.gift.toId===g.toId &&
+            r.gift.image===g.image && r.gift.itemId===g.itemId);
+        if(last){last.gift.count+=g.count;last._revision=(last._revision||0)+1;return rows;}
+        m._born=now;rows.push(m);return trim(rows,now);
+    }
+    function avatar(name,id){
+        const table=typeof players!=="undefined" && Array.isArray(players)?players:(window.players||[]);
+        const all=[window.GAME_STATE?.currentUser,...table,...(window.ONLINE_PLAYERS||[])].filter(Boolean);
+        const found=id?all.find(p=>[p.pid,p.player_id,p.id].some(v=>v!=null&&String(v)===String(id))):all.find(p=>p.name===name);
+        return {name:String(name||"O'yinchi").slice(0,80),emoji:String(found?.emoji||"🙂").slice(0,24),src:found?.customAvatar||found?.avatarUrl||""};
+    }
+    const previews=new Map();
+    function paint(parent,value,placeholder,size){
+        parent.textContent=placeholder;
+        if(typeof value!=="string")return;
+        if(value.length<=32&&!/^https?:/i.test(value)){parent.textContent=value||placeholder;return;}
+        // Use a frozen thumbnail so animated gifts in chat do not add dozens of running GIFs.
+        if(!/^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(value) || value.length>350000)return;
+        let promise=previews.get(value);
+        if(!promise){
+            promise=new Promise(resolve=>{
+                const img=new Image();
+                img.onload=()=>{
+                    try{
+                        const c=document.createElement("canvas");c.width=c.height=64;
+                        const k=64/Math.max(img.naturalWidth||1,img.naturalHeight||1);
+                        const w=(img.naturalWidth||1)*k,h=(img.naturalHeight||1)*k;
+                        c.getContext("2d").drawImage(img,(64-w)/2,(64-h)/2,w,h);
+                        resolve(c.toDataURL("image/png"));
+                    }catch{resolve("");}
+                };
+                img.onerror=()=>resolve("");
+                img.src=value;
+            });
+            previews.set(value,promise);
+            if(previews.size>48)previews.delete(previews.keys().next().value);
+        }
+        promise.then(src=>{
+            if(!src||!parent.isConnected)return;
+            const img=new Image(size,size);img.alt="";img.src=src;img.decoding="async";
+            parent.replaceChildren(img);
+        });
+    }
+    function giftRow(m){
+        const g=m.gift,row=document.createElement("div");row.className="chat-row-card jm-gift-row";
+        function add(p,tag,cls,txt){const e=document.createElement(tag);e.className=cls;if(txt!=null)e.textContent=txt;p.appendChild(e);return e;}
+        function person(p,a){
+            const box=add(p,"div","jm-gift-person");
+            const icon=add(box,"span","jm-gift-avatar",a.emoji);
+            if(typeof a.src==="string" && /^https?:\/\//i.test(a.src)){
+                const img=new Image(40,40);img.alt="";img.loading="lazy";img.decoding="async";img.onerror=()=>icon.replaceChildren(a.emoji);img.src=a.src;icon.replaceChildren(img);
+            }else if(a.src)paint(icon,a.src,a.emoji,40);
+            add(box,"span","jm-gift-nick",a.name);
+            box.title=a.name;
+        }
+        person(row,g.sender);
+        const middle=add(row,"div","jm-gift-middle");
+        const pic=add(middle,"span","jm-gift-picture");paint(pic,g.image,"🎁",36);
+        add(middle,"strong","jm-gift-count","×"+g.count);
+        const title=add(middle,"span","jm-gift-title",g.title||"Sovg‘a");title.title=g.title||"Sovg‘a";
+        add(middle,"span","jm-gift-arrow","→");
+        person(row,g.receiver);
+        return row;
+    }
+    // The receipt is recorded before visual work enters this bounded queue.
+    const pending=[],running=new Set();let active=0,wake=0,epoch=0;
+    function pump(){
+        wake=0;
+        if(document.hidden){pending.length=0;return;}
+        while(active<3 && pending.length){
+            const task=pending.shift();
+            if(task.epoch!==epoch||Date.now()-task.at>6000)continue;
+            active++;let done=false;
+            const finish=()=>{if(done)return;done=true;clearTimeout(timeout);active--;running.delete(finish);requestPump();};
+            const timeout=setTimeout(finish,5400);running.add(finish);
+            try{task.run(finish,()=>task.epoch===epoch&&!document.hidden);}catch{finish();}
+        }
+    }
+    function requestPump(){if(!wake && pending.length)wake=setTimeout(pump,80);}
+    function visual(key,run,identity){
+        if(document.hidden)return;
+        if(identity && pending.length>=3){
+            const same=pending.find(t=>t.key===key && t.identity?.[0]===identity[0] && t.identity[1]===identity[1]);
+            if(same){same.at=Date.now();same.run=run;return;}
+        }
+        if(pending.length>=12){
+            const i=pending.findIndex(t=>t.key===key);
+            pending.splice(i>=0?i:0,1);
+        }
+        pending.push({key,run,identity,at:Date.now(),epoch});requestPump();
+    }
+    function resetVisual(){epoch++;pending.length=0;for(const finish of [...running])finish();document.querySelectorAll(".gift-fly,.gift-note,.jm-full-gift").forEach(e=>e.remove());}
+    window.JMChat={MAX_ROWS,TTL,stamp,recent,trim,schedule,giftUnique,addGift,avatar,giftRow,visual,resetVisual,
+        load:()=>({active,pending:pending.length})};
+})();
