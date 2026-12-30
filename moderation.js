@@ -14,7 +14,7 @@
  function remove(t,ids){
     const now=Date.now();
     for(const [k,expiry] of seen)if(expiry<now)seen.delete(k);
-    for(const id of ids)seen.set(t+"/"+id,now+600000);
+    for(const id of ids)seen.set(t+"/"+id,now+3600000);
     if(t!==room()||!ids.length)return;
     const next=chatMessages.filter(m=>!m.id||!seen.has(t+"/"+m.id));
     if(next.length!==chatMessages.length){chatMessages=next;renderChat()}
@@ -80,5 +80,8 @@
     load();
     const timer=setInterval(()=>{if(!box.isConnected||!admin())clearInterval(timer);else if(!document.hidden)load(true)},10000);
  }
- window.JMModeration={panel,report,removed:id=>(seen.get(room()+"/"+id)||0)>Date.now()};
+ window.JMModeration={panel,report,async erase(t,id){
+    if(!admin()||await call("delete",t,id)!==true)throw Error("Xabar o‘chirilmadi");
+    remove(t,[id]);
+ },removed:id=>(seen.get(room()+"/"+id)||0)>Date.now()};
 })();

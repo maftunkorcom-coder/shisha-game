@@ -5,19 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://telegram.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https: wss://*.supabase.co https://*.supabase.co; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; child-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' https: data: blob:; object-src 'none'; base-uri 'self';">
-    <title>Shisha O'yini</title>
+    <style>html,body{background:#100d21}#jmBoot{position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at center,#46305b,#100d21);display:grid;place-items:center;color:#ffe0a1;font:bold 26px system-ui;letter-spacing:4px}</style><title>Shisha O'yini</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    
+    
+    <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- CSS stillar (tartibini o'zgartirmang — ustuvorlik saqlanishi uchun) -->
-    <link rel="stylesheet" href="style.css?v=88-edges">
+    <link rel="stylesheet" href="style.css?v=92-table">
     <link rel="stylesheet" href="catalog.css?v=1">
-    <link rel="stylesheet" href="wheel.css?v=1">
 </head>
-<body>
+<body><div id="jmBoot">JM SPIN</div>
 
     <div class="app-shell">
         <!-- 1. YUQORI PANEL: 8 ta teng bo'lim -->
@@ -133,6 +132,7 @@
         <!-- 4. PASTKI XABAR KIRITISH QATORI -->
         <footer class="p-2.5 border-t border-white/20 bg-slate-950/90 backdrop-blur-md flex-shrink-0">
             <form id="chat-form" class="flex items-center gap-2" onsubmit="sendMessage(event)">
+                <button type="button" id="jt-folder" aria-label="Chat smayllari">😊</button>
                 <input
                     id="chat-input"
                     type="text"
@@ -141,6 +141,7 @@
                     autocomplete="off"
                     class="flex-1 bg-white/10 border border-white/20 focus:border-pink-400 focus:bg-white/15 rounded-full px-4 py-2.5 text-sm text-white placeholder-slate-300/70 outline-none transition"
                 >
+                <button type="button" id="jt-mic" aria-label="Ovozli xabar · 30 soniya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg></button>
                 <button
                     type="submit"
                     aria-label="Yuborish"
@@ -327,17 +328,24 @@
 
     <!-- JS modullar (tartibini o'zgartirmang — bog'lanishlar buzilmasligi uchun) -->
     
-    <script src="profile-stats.js?v=1"></script>
-    <script src="design-assets.js?v=1"></script>
-    <script src="design-catalog.js?v=1"></script>
-    <script src="catalog.js?v=4"></script>
-    <script src="staff-roles.js?v=1"></script>
-    <script src="moderation.js?v=1"></script>
-    <script src="admin-menu.js?v=6"></script>
-    <script src="chat-runtime.js?v=5"></script>
-    <script src="profile-actions.js?v=1"></script>
-    <script src="room-life.js?v=1"></script>
-    <script src="wheel.js?v=1"></script>
-    <script src="app.js?v=125-chat"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>window.Telegram?.WebApp?.ready?.()</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="join.js?v=18a"></script>
+<script src="profile-stats.js?v=18a"></script>
+    <script src="design-assets.js?v=18a"></script>
+    <script src="design-catalog.js?v=18a"></script>
+    <script src="catalog.js?v=18a"></script>
+    <script src="staff-roles.js?v=18a"></script>
+    <script src="moderation.js?v=18a"></script>
+    <script src="admin-menu.js?v=18a"></script>
+    <script src="chat-runtime.js?v=18a"></script>
+    <script src="profile-actions.js?v=18a"></script>
+    <script src="room-life.js?v=18a"></script>
+    <script src="mail.js?v=18a"></script>
+    <script src="kick.js?v=18a"></script>
+    <script src="table-chat.js?v=18a"></script>
+    <script src="app.js?v=18a"></script>
 </body>
 </html>

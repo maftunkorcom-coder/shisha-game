@@ -85,7 +85,7 @@ const DEFAULT_CONFIG = {
     defaultMixSender: "",
     startingBonusHearts: 7000,
 
-    lockPrices: { uxajLock: 30, kissBlock: 25 },
+    lockPrices: { uxajLock: 300, kissBlock: 300 },
     dailyBonLimit: 100000,
     bonReceivePercent: 50,
     ytCostHearts: 10,
@@ -1044,7 +1044,6 @@ window.logoutAdminMode = logoutAdminMode;
                 { id: "season",   label: "Sezon",  title: "Sezon (30 kun)" },
 
                 { id: "rating",   label: "🏆",     title: "Reyting" },
-                { id: "wheel", label: "🎡", title: "Sovg‘a barabani" },
                 { id: "menu",     label: "☰",      title: "Yangiliklar & H/K" },
                 { id: "settings", label: "⚙",      title: "Nastroyka" },
                 { id: "admin",    label: "🛡",     title: "Admin Panel", adminOnly: true },
@@ -1053,7 +1052,7 @@ window.logoutAdminMode = logoutAdminMode;
             const items = allItems.filter(it => !it.adminOnly || GAME_STATE.isAdmin === true);
             container.className = "flex items-stretch";
     const oldSide = document.getElementById("side-nav"); if (oldSide) oldSide.remove();
-    const ORDER = ["hearts", "rating", "wheel", "menu", "settings", "lenta"];
+    const ORDER = ["hearts", "rating", "menu", "settings", "lenta"];
     container.innerHTML = ORDER.map(id => allItems.find(it => it.id === id)).map(item => {
                 if (item.isBalance) {
                     return `<button type="button" data-action="open-nav" data-id="${escapeHtml(item.id)}" class="nav-tab py-1 flex flex-col items-center justify-center leading-none text-[9px] font-extrabold text-white active:scale-95" title="${escapeHtml(item.title)}"><span style="font-size:17px">♥️</span><span id="nav-hearts-count">${GAME_STATE.currentUser.hearts}</span></button>`;
@@ -1550,6 +1549,13 @@ function renderPlayers() {
         slot.style.top = `${y}%`;
         slot.style.zIndex = String(10 + slotNum);
 
+        const movingAnchor=window.jmSeatAnchor?.(p.id);
+        if(movingAnchor){
+            slot.classList.add("jm-in-center");
+            slot.appendChild(movingAnchor);
+            frag.appendChild(slot);
+            return;
+        }
         const avatarFrameCls = _stolFrameCls(syncFrameExpiry(p,"stol"));
         syncFrameExpiry(p,"nik");
         const safeColor = _stolSafeGrad(p.color);
@@ -1582,7 +1588,6 @@ function renderPlayers() {
     });
 
     table.appendChild(frag);
-    window.JMWheel?.decorate();
     window.jmSyncSeats?.();
 }
 
@@ -1688,7 +1693,26 @@ function spinBottle(forcedWinnerId, isRemote) {
             else refresh(g.receiver,g.toId);
             return changed;
         }
-        function buildChatRowElement(msg,senderRec) {
+        function chatReply(msg){
+            const text=String(msg.text||"");
+            if(msg.isSystem||(!msg.target&&!text.startsWith("@")))return null;
+            let player=msg.target?chatPlayer(msg.target,msg.targetId):null;
+            if(!msg.target){
+                const body=text.slice(1);
+                const rooms=typeof players!=="undefined"?players:window.players;
+                for(const p of [...(rooms||[]),window.GAME_STATE?.currentUser,...(window.ONLINE_PLAYERS||[])]){
+                    const n=p?.name;
+                    if(!n||n.length<=(player?.name?.length||0))continue;
+                    if(body.startsWith(n)&&(body.length===n.length||/\s/.test(body[n.length])))player=p;
+                }
+                if(!player)return null;
+            }
+            const name=String(player?.name||msg.target);
+            const key=player?syncNickFrameExpiry(player):"none";
+            const frame=getNickFrameByKey(key||"none");
+            return {name,frame,body:msg.target?text:text.slice(name.length+1).trimStart()};
+        }
+        function buildChatRowElement(msg,senderRec,reply=chatReply(msg)) {
             if(msg.gift)return window.JMChat.giftRow(msg);
             const maxLen = Math.max(10, Number(GAME_CONFIG.chatMaxLength) || 100);
             const row = document.createElement("div");
@@ -1702,7 +1726,7 @@ function spinBottle(forcedWinnerId, isRemote) {
                 return row;
             }
             const safeSender = escapeHtml(msg.sender);
-            const safeTarget = msg.target ? escapeHtml(msg.target) : "";
+            const safeTarget = reply ? escapeHtml(reply.name) : "";
             const safeColor = safeGradientClass((senderRec && senderRec.color) || msg.color);
             const safeEmoji = escapeHtml((senderRec && senderRec.emoji) || msg.emoji || "🙂");
             const activeNickKey = senderRec ? syncNickFrameExpiry(senderRec) : "none";
@@ -1714,8 +1738,8 @@ function spinBottle(forcedWinnerId, isRemote) {
             const avatarMedia = chatPortrait(senderRec)
                 ? `<img src="${escapeHtml(chatPortrait(senderRec))}" alt="${safeSender}" loading="lazy" decoding="async" class="w-full h-full object-cover" />`
                 : safeEmoji;
-            const targetBadge = safeTarget
-                ? `<span class="text-pink-300 font-extrabold text-[10px]">→</span><button type="button" data-action="reply-player" data-name="${safeTarget}" class="px-1.5 py-[1px] rounded bg-cyan-500/20 border border-cyan-300/45 text-cyan-100 text-[9.5px] font-bold truncate max-w-[78px]">${safeTarget}</button>`
+            const targetBadge = reply
+                ? `<span aria-hidden="true">→</span><button type="button" data-action="reply-player" data-name="${safeTarget}" class="jm-reply-nick ${escapeHtml(getNickFrameCssClass(reply.frame.key))} truncate max-w-[110px]">${reply.frame.key!=="none"&&reply.frame.badge?escapeHtml(reply.frame.badge)+" ":""}${safeTarget}</button>`
                 : "";
 
             row.className = "chat-row-card";
@@ -1729,7 +1753,7 @@ function spinBottle(forcedWinnerId, isRemote) {
                         <span class="truncate">${nickBadge}${safeSender}</span>
                     </button>
                     ${targetBadge}
-                    <span class="text-slate-100 break-words">${escapeHtml(String(msg.text || "").slice(0, maxLen))}</span>
+                    <span class="text-slate-100 break-words">${escapeHtml((reply?.body??String(msg.text || "")).slice(0, maxLen))}</span>
                 </div>
             `;
             return row;
@@ -1749,7 +1773,9 @@ function spinBottle(forcedWinnerId, isRemote) {
                 if(!window.__chatKeep(msg))continue;
                 const sender=msg.isSystem?null:chatPlayer(msg.sender,msg.playerId||msg.player_id);
                 if(sender?.isBlocked)continue;
+                const reply=chatReply(msg);
                 let entry=chatNodes.get(msg);
+                if(entry&&(entry.replyKey!==reply?.frame.key||entry.replyName!==reply?.name))entry=null;
                 const portrait=chatPortrait(sender);
                 const frame=sender?syncNickFrameExpiry(sender):"none";
                 if(entry && (entry.portrait!==portrait || entry.emoji!==sender?.emoji || entry.frame!==frame))entry=null;
@@ -1759,7 +1785,8 @@ function spinBottle(forcedWinnerId, isRemote) {
                     if(counter){counter.textContent="×"+msg.gift.count;entry.revision=msg._revision||0;}
                 }
                 if(!entry || entry.revision!==(msg._revision||0)){
-                    entry={node:buildChatRowElement(msg,sender),portrait,emoji:sender?.emoji,frame,revision:msg._revision||0};
+                    entry={node:buildChatRowElement(msg,sender,reply),replyKey:reply?.frame.key,replyName:reply?.name,portrait,emoji:sender?.emoji,frame,revision:msg._revision||0};
+                    if(!msg.gift)window.JMTableChat.decorate(entry.node,msg);
                     chatNodes.set(msg,entry);
                 }
                 desired.push(entry.node);
@@ -3636,16 +3663,11 @@ if (typeof window !== "undefined") {
             GAME_STATE.lastChatSentAt = now;
             const maxLen = Math.max(10, Number(GAME_CONFIG.chatMaxLength) || 100);
             const cleanText = rawText.slice(0, maxLen);
-            const match = cleanText.match(/^@([^\s]+)\s+(.+)$/);
-            const target = match ? match[1] : null;
-            const msgBody = match ? match[2] : cleanText;
-
             addChatMessage({
                 sender: GAME_STATE.currentUser.name,
                 emoji: GAME_STATE.currentUser.emoji,
                 color: GAME_STATE.currentUser.color,
-                target,
-                text: msgBody,
+                text: cleanText,
                 playerId: GAME_STATE.currentUser.pid || null
             });
             input.value = "";
@@ -9667,7 +9689,7 @@ if (document.readyState === "loading") {
             const act = el.dataset.action;
 
             switch (act) {
-                case "open-nav": if(el.dataset.id==="wheel")window.JMWheel.open();else openNavModal(el.dataset.id); break;
+                case "open-nav": openNavModal(el.dataset.id); break;
                 case "open-admin-panel": if (GAME_STATE.isAdmin) openNavModal("admin"); break;
                 case "close-admin-pin": closeAdminPinModal(); break;
                 case "close-feature": closeFeatureModal(); break;
@@ -9986,7 +10008,10 @@ window.ONLINE_CONFIG = {
             navigator.locks.request("jm-account-"+id,{ifAvailable:true},lock=>{
                 if(!lock){resolve(false);return;}
                 lockedAccount=id;resolve(true);
-                return new Promise(release=>window.addEventListener("pagehide",()=>{lockedAccount="";release()},{once:true}));
+                return new Promise(release=>{
+                    function drop(){lockedAccount="";release();window.removeEventListener("pagehide",drop);window.removeEventListener("jm-unlock",drop)}
+                    window.addEventListener("pagehide",drop);window.addEventListener("jm-unlock",drop);
+                });
             }).catch(()=>resolve(true));
         });
     }
@@ -10440,7 +10465,12 @@ window.ONLINE_CONFIG = {
         const visit=window.__tableKiss;
         if(visit?.t===activeT && Array.isArray(rows)){
             const present=new Set(mapped.map(p=>String(p.id)));
-            for(const id of Object.keys(visit.n))if(!present.has(id))delete visit.n[id];
+            const missing=visit.missing ||= Object.create(null);
+            for(const id of Object.keys(visit.n)){
+                if(present.has(id)){delete missing[id];continue}
+                missing[id]??=Date.now();
+                if(Date.now()-missing[id]>12000){delete visit.n[id];delete missing[id]}
+            }
         }
         window.JMChat.schedule(renderChat);
         try { if (typeof renderPlayers === "function") renderPlayers(); } catch (_) {}
@@ -10482,6 +10512,8 @@ window.ONLINE_CONFIG = {
     }
 
     function _clearChatForTable() {
+        window.JMTableChat.cancel();
+        window.jmCancelPair?.();
         _seenMsgIds = new Set();
         window.JMChat.resetVisual();
         window.JMRoom?.forget();
@@ -10545,12 +10577,21 @@ window.ONLINE_CONFIG = {
         const t = Number(tableNum || (window.GAME_STATE && GAME_STATE.activeTable) || 1);
         const seq = ++_msgReqSeq;
         try {
-            const { data, error } = await sb.rpc("shisha_get_messages", { p_table_num: t, p_limit: 30 });
+            const existing=new Set(chatMessages.filter(m=>m.id&&!m.gift));
+            let { data, error } = await sb.rpc("jm_room17",{p_auth_key:_authKey,p_room:t,p_cmd:"read"});
+            const authoritative=!error&&Array.isArray(data);
+            if(error?.code==="PGRST202")({data,error}=await sb.rpc("shisha_get_messages",{p_table_num:t,p_limit:30}));
             if (seq !== _msgReqSeq) return false;
             const currentT = Number((window.GAME_STATE && GAME_STATE.activeTable) || t);
             if (t !== currentT) return false;
             if (!error && Array.isArray(data)) {
-                // Merge the server snapshot. Local gift receipts and realtime messages remain.
+                // Drop messages from an earlier visit if the room has since emptied.
+                if(authoritative&&existing.size){
+                    const visible=new Set(data.map(m=>String(m.id)));
+                    const count=chatMessages.length;
+                    chatMessages=chatMessages.filter(m=>!existing.has(m)||visible.has(String(m.id)));
+                    if(count!==chatMessages.length)window.JMChat.schedule(renderChat);
+                }
                 const ordered=data.slice().sort((a,b)=>window.JMChat.stamp(a)-window.JMChat.stamp(b));
                 for(const m of ordered)_appendServerMessage(m);
                 return true;
@@ -10662,7 +10703,7 @@ window.ONLINE_CONFIG = {
                 if (!p) return;
                 if (typeof window.spinBottle === "function") {
                     const targetId = p.winnerId || (Number(p.winnerPid) > 0 ? ("p-" + p.winnerPid) : "");
-                    if (targetId) window.spinBottle(targetId, true);
+                    if (targetId) window.spinBottle({remote:true,targetId,spinnerId:p.spinnerId,round:p.round});
                 }
             })
             .on("broadcast", { event: "refresh" }, () => {
@@ -10777,9 +10818,10 @@ window.ONLINE_CONFIG = {
         });
     }
 
-    function broadcastSpin(winner) {
+    function broadcastSpin(winner,spinner,round) {
         if (!_tableChannel || !winner) return false;
         return broadcastEvent("spin", {
+            spinnerId:spinner?.id,round,
             winnerId: String(winner.id || ""),
             winnerPid: Number(winner.pid) || 0,
             winnerName: String(winner.name || "")
@@ -10849,6 +10891,8 @@ window.ONLINE_CONFIG = {
     }
 
     async function switchTable(nextTableNum) {
+        const denied=window.JMKick.blocked(nextTableNum);
+        if(denied){window.showToast?.(denied);return {ok:false,error:denied,blocked:true}}
         const num = Number(nextTableNum);
         if (!Number.isInteger(num) || num<1 || num>600) return {ok:false,error:"Stol raqami 1–600 bo‘lishi kerak"};
         if (_switchingTable) {
@@ -10941,6 +10985,7 @@ window.ONLINE_CONFIG = {
             try { if (typeof updateHeaderTableBadge === "function") updateHeaderTableBadge(finalTable); } catch (_) {}
             if (prevTable !== finalTable) _notifyTableRefresh(prevTable);
             _notifyTableRefresh(finalTable);
+            window.JMKick.signal();
             return {
                 ok: true,
                 tableNum: finalTable,
@@ -11067,7 +11112,7 @@ window.ONLINE_CONFIG = {
             }
             _showGate(false);
 
-            const defaultTable = Math.max(1, Math.min(600, Number(window.GAME_STATE && window.GAME_STATE.activeTable) || Number(typeof GAME_STATE !== "undefined" && GAME_STATE.activeTable) || Number(c.DEFAULT_TABLE) || 1));
+            const defaultTable = window.JMRoom?.recent() || Math.max(1, Math.min(600, Number(window.GAME_STATE && window.GAME_STATE.activeTable) || Number(typeof GAME_STATE !== "undefined" && GAME_STATE.activeTable) || Number(c.DEFAULT_TABLE) || 1));
             const tgId = _tgUser ? String(_tgUser.id) : "";
             const tgUsername = _tgUser ? String(_tgUser.username || "") : "";
             const displayName = _tgUser
@@ -11122,7 +11167,9 @@ window.ONLINE_CONFIG = {
                 return;
             }
 
-            if(!await claimAccount(tgId)){
+            let acquired=await claimAccount(tgId);
+            for(let i=0;!acquired&&i<6;i++){await new Promise(ok=>setTimeout(ok,180));acquired=await claimAccount(tgId)}
+            if(!acquired){
                 window.__SHISHA_AUTH_KEY="";
                 window.bigNotice?.("JM SPIN","Akkaunt boshqa oynada ochiq. Uni yoping va qayta kiring.");return;
             }
@@ -11139,6 +11186,9 @@ window.ONLINE_CONFIG = {
                 p_init_data: _tgInitData
             });
             if (error || !data || !data.ok || !data.player) {
+                const gate=JSON.stringify([error,data]).match(/JM_JOIN:([a-zA-Z0-9_]{5,32})/);
+                if(gate){window.dispatchEvent(new Event("jm-unlock"));window.JMJoin.show(gate[1],init);return}
+                window.JMJoin.error();
                 console.warn("shisha_register_player xatosi:", error || data);
                 if (typeof showToast === "function") showToast("Serverga ulanib bo'lmadi: " + ((data && data.error) || (error && error.message) || "noma'lum"));
                 return;
@@ -11146,6 +11196,7 @@ window.ONLINE_CONFIG = {
 
             // Server bergan maxfiy kalit (Telegram imzosi tekshirilgandan keyin)
             if (data.auth_key) { _authKey = data.auth_key; window.__SHISHA_AUTH_KEY = _authKey; }
+            window.JMJoin.close();
             _registered = true;
             _started = true;
             const meRow = data.player;
@@ -11202,6 +11253,11 @@ window.ONLINE_CONFIG = {
         refreshTablePlayers: refreshTablePlayers,
         refreshAllOnline: refreshAllOnline,
         switchTable: switchTable,
+        publishClip(msg,t){
+            if(Number(GAME_STATE.activeTable)!==t)return;
+            _appendServerMessage(msg);
+            if(_tableChannel&&_activeChannelTable===t)broadcastEvent("chat",msg);
+        },
         sendChatMessage: sendChatMessage,
         broadcastSpin: broadcastSpin,
         broadcastEvent: broadcastEvent,
@@ -11968,7 +12024,7 @@ window.ONLINE_CONFIG = {
         function initShishaGame() {
             loadGameState();
             loadPinLockState();
-            chatMessages = initialMessages.slice();
+            chatMessages = [];
             renderTopNav();
             renderPlayers();
             renderChat();
@@ -14532,7 +14588,7 @@ if (document.readyState === "loading") {
         WAIT_SECONDS: 12,           // O'rtada tanlov kutish vaqti (soniya)
         SPIN_DURATION_MS: 3950,     // Butelka aylanish davomiyligi (CSS 3.85s ga mos)
         PRE_CHOICE_HOLD_MS: 480,    // Strelka kimga tushganini ko'rsatib turish vaqti
-        MOVE_TO_CENTER_MS: 400,     // O'rtaga chiqish va joyiga qaytish tezligi
+        MOVE_TO_CENTER_MS: 820,     // O'rtaga chiqish va joyiga qaytish tezligi
         RESULT_HOLD_MS: 850,        // Natija ko'rinib turish vaqti
         SPIN_FULL_TURNS: 5,         // To'liq aylanishlar soni
         STRICT_OWN_TURN: false,     // Supabase ulanganda true qiling (faqat navbat egasi aylantiradi)
@@ -14670,13 +14726,12 @@ if (document.readyState === "loading") {
             p.stsMetrics = {};
         }
         const me = getGameState().currentUser;
-        if (me && p.name === me.name) {
+        if (me && (me.pid&&p.pid?String(p.pid)===String(me.pid):p.name===me.name)) {
             void window.JMStats.point(me.name,"kiss");
-            p.stsMetrics.kiss = me.stsMetrics.kiss;
+            p.stsMetrics.kiss = me.stsMetrics?.kiss??getKissCount(p);
         } else p.stsMetrics.kiss = (Number(p.stsMetrics.kiss) || 0) + 1;
         const nextVal = p.stsMetrics.kiss;
-        tableKiss(p.id, true);
-        updateKissBadgeEverywhere(p.id, nextVal, p.name);
+        if(!BO_CONFIG.MULTIPLAYER_MODE)window.__kissUp(p.name,p.id);
         return { added: true, blocked: false, count: nextVal };
     }
 
@@ -14689,11 +14744,11 @@ if (document.readyState === "loading") {
     };
     window.__kissUp = function (name, pid) {
         const roster=getPlayers();
-        const player=pid ? roster.find(p=>String(p.pid||p.player_id||p.id)===String(pid)) :
+        const player=pid ? roster.find(p=>String(p.pid||p.player_id||p.id)===String(pid)||String(p.id)===String(pid)) :
             roster.find(p=>p.name===name);
-        if(player?.id==null)return;
-        const n=tableKiss(player.id,true);
-        updateKissBadgeEverywhere(player.id,n,name);
+        const id=player?.id??(pid&&/^\d+$/.test(String(pid))?"p-"+pid:pid);
+        if(!id)return;
+        updateKissBadgeEverywhere(id,tableKiss(id,true),name);
     };
 
     function updateKissBadgeEverywhere(playerId, count, playerName) {
@@ -14869,7 +14924,7 @@ if (document.readyState === "loading") {
             ".bo-panel.is-ready{background:linear-gradient(160deg,rgba(15,23,42,0.90),rgba(36,16,58,0.90));border-color:rgba(251,191,36,0.46);box-shadow:0 12px 28px rgba(0,0,0,0.62),inset 0 1px 0 rgba(255,255,255,0.18),0 0 18px rgba(236,72,153,0.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}",
             ".bo-choice-title{position:relative;z-index:4;font-size:9.5px;font-weight:800;color:#fde68a;letter-spacing:0.5px;text-transform:uppercase;text-shadow:0 1px 5px rgba(0,0,0,0.8);margin-bottom:6px;text-align:center;line-height:1.05;transition:opacity 0.2s ease;}",
             ".bo-pair-row{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;box-sizing:border-box;}",
-            ".bo-pair-card{display:flex;flex-direction:column;align-items:center;width:56px;flex-shrink:0;will-change:transform;transition:transform " + BO_CONFIG.MOVE_TO_CENTER_MS + "ms cubic-bezier(0.22,1,0.36,1),opacity 0.25s ease;}",
+            ".bo-pair-card{display:flex;flex-direction:column;align-items:center;width:56px;flex-shrink:0;will-change:transform;transition:transform " + BO_CONFIG.MOVE_TO_CENTER_MS + "ms cubic-bezier(.42,0,.25,1),opacity 0.25s ease;}",
             ".bo-pair-avatar-wrap{position:relative;width:50px;height:50px;display:flex;align-items:center;justify-content:center;}",
             ".bo-pair-avatar{width:50px;height:50px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:24px;border-radius:11px;box-shadow:0 5px 14px rgba(0,0,0,0.55);}",
             ".bo-pair-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}",
@@ -15004,137 +15059,11 @@ if (document.readyState === "loading") {
         ].join("");
     }
 
-    function getKissArrowSvg(isBottom, mode) {
-        const state = mode || "hidden";
-        const s = isBottom ? "b" : "t";
-        const baseCls = isBottom ? "bo-arc-arrow bo-arc-bottom" : "bo-arc-arrow bo-arc-top";
-        const stateCls =
-            state === "kiss" ? " is-kiss" :
-            state === "refuse" ? " is-refuse" :
-            state === "timeout" ? " is-timeout" :
-            state === "pending" ? " is-pending" : " is-hidden-state bo-ui-hidden";
-        const lipsFlip = isBottom ? ' transform="rotate(180 84 12.5)"' : "";
-
-        let bodyGrad = [
-            '    <linearGradient id="boArcBody-' + s + '" x1="0%" y1="100%" x2="100%" y2="0%">',
-            '      <stop offset="0%" stop-color="#22c55e"/>',
-            '      <stop offset="30%" stop-color="#65dc3c"/>',
-            '      <stop offset="55%" stop-color="#a3e635"/>',
-            '      <stop offset="82%" stop-color="#4ade80"/>',
-            '      <stop offset="100%" stop-color="#16a34a"/>',
-            '    </linearGradient>',
-            '    <linearGradient id="boArcHead-' + s + '" x1="0%" y1="0%" x2="100%" y2="100%">',
-            '      <stop offset="0%" stop-color="#bef264"/>',
-            '      <stop offset="48%" stop-color="#58d63a"/>',
-            '      <stop offset="100%" stop-color="#15803d"/>',
-            '    </linearGradient>',
-            '    <radialGradient id="boArcMed-' + s + '" cx="36%" cy="28%" r="72%">',
-            '      <stop offset="0%" stop-color="#ecfccb"/>',
-            '      <stop offset="34%" stop-color="#76e03f"/>',
-            '      <stop offset="76%" stop-color="#22c55e"/>',
-            '      <stop offset="100%" stop-color="#15803d"/>',
-            '    </radialGradient>'
-        ].join("\n");
-
-        if (state === "refuse") {
-            bodyGrad = [
-                '    <linearGradient id="boArcBody-' + s + '" x1="0%" y1="100%" x2="100%" y2="0%">',
-                '      <stop offset="0%" stop-color="#ef4444"/>',
-                '      <stop offset="55%" stop-color="#f43f5e"/>',
-                '      <stop offset="100%" stop-color="#be123c"/>',
-                '    </linearGradient>',
-                '    <linearGradient id="boArcHead-' + s + '" x1="0%" y1="0%" x2="100%" y2="100%">',
-                '      <stop offset="0%" stop-color="#fda4af"/>',
-                '      <stop offset="50%" stop-color="#ef4444"/>',
-                '      <stop offset="100%" stop-color="#9f1239"/>',
-                '    </linearGradient>',
-                '    <radialGradient id="boArcMed-' + s + '" cx="36%" cy="28%" r="72%">',
-                '      <stop offset="0%" stop-color="#ffe4e6"/>',
-                '      <stop offset="40%" stop-color="#f43f5e"/>',
-                '      <stop offset="100%" stop-color="#9f1239"/>',
-                '    </radialGradient>'
-            ].join("\n");
-        } else if (state === "pending") {
-            bodyGrad = [
-                '    <linearGradient id="boArcBody-' + s + '" x1="0%" y1="100%" x2="100%" y2="0%">',
-                '      <stop offset="0%" stop-color="#4ade80"/>',
-                '      <stop offset="55%" stop-color="#86efac"/>',
-                '      <stop offset="100%" stop-color="#22c55e"/>',
-                '    </linearGradient>',
-                '    <linearGradient id="boArcHead-' + s + '" x1="0%" y1="0%" x2="100%" y2="100%">',
-                '      <stop offset="0%" stop-color="#dcfce7"/>',
-                '      <stop offset="55%" stop-color="#4ade80"/>',
-                '      <stop offset="100%" stop-color="#16a34a"/>',
-                '    </linearGradient>',
-                '    <radialGradient id="boArcMed-' + s + '" cx="36%" cy="28%" r="72%">',
-                '      <stop offset="0%" stop-color="#f0fdf4"/>',
-                '      <stop offset="45%" stop-color="#4ade80"/>',
-                '      <stop offset="100%" stop-color="#15803d"/>',
-                '    </radialGradient>'
-            ].join("\n");
-        }
-
-        const centerSymbol =
-            state === "refuse"
-                ? [
-                    '      <line x1="80" y1="8.5" x2="88" y2="16.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>',
-                    '      <line x1="88" y1="8.5" x2="80" y2="16.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>'
-                ].join("\n")
-                : [
-                    '    <g' + lipsFlip + '>',
-                    '      <g transform="translate(84,12.5)">',
-                    '        <path d="M -6.1 0.1 C -5.0 -2.1 -3.1 -3.7 -1.5 -3.4 C -0.7 -3.2 -0.3 -2.6 0 -2.2 C 0.3 -2.6 0.7 -3.2 1.5 -3.4 C 3.1 -3.7 5.0 -2.1 6.1 0.1 C 4.7 2.8 2.5 3.9 0 3.9 C -2.5 3.9 -4.7 2.8 -6.1 0.1 Z" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>',
-                    '        <path d="M -6.1 0.1 C -5.0 -2.1 -3.1 -3.7 -1.5 -3.4 C -0.7 -3.2 -0.3 -2.6 0 -2.2 C 0.3 -2.6 0.7 -3.2 1.5 -3.4 C 3.1 -3.7 5.0 -2.1 6.1 0.1 C 4.1 0.5 1.9 0.0 0 0.25 C -1.9 0.0 -4.1 0.5 -6.1 0.1 Z" fill="url(#boLipTop-' + s + ')"/>',
-                    '        <path d="M -6.1 0.1 C -4.7 2.8 -2.5 3.9 0 3.9 C 2.5 3.9 4.7 2.8 6.1 0.1 C 4.1 0.75 1.9 1.05 0 0.8 C -1.9 1.05 -4.1 0.75 -6.1 0.1 Z" fill="url(#boLipBot-' + s + ')"/>',
-                    '        <path d="M -4.2 0.15 Q 0 1.0 4.2 0.15" fill="none" stroke="#7f1d1d" stroke-width="0.65" stroke-linecap="round"/>',
-                    '        <ellipse cx="-1.6" cy="2.15" rx="1.6" ry="0.58" fill="rgba(255,255,255,0.82)"/>',
-                    '        <ellipse cx="1.7" cy="2.25" rx="0.72" ry="0.36" fill="rgba(255,255,255,0.65)"/>',
-                    '      </g>',
-                    '    </g>'
-                ].join("\n");
-
-        return [
-            '<svg class="' + baseCls + stateCls + '" data-bo-arrow-side="' + (isBottom ? "bottom" : "top") + '" viewBox="0 0 168 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">',
-            '  <defs>',
-            bodyGrad,
-            '    <linearGradient id="boLipTop-' + s + '" x1="0%" y1="0%" x2="0%" y2="100%">',
-            '      <stop offset="0%" stop-color="#ff4d7e"/>',
-            '      <stop offset="100%" stop-color="#dc2626"/>',
-            '    </linearGradient>',
-            '    <linearGradient id="boLipBot-' + s + '" x1="0%" y1="0%" x2="0%" y2="100%">',
-            '      <stop offset="0%" stop-color="#f43f5e"/>',
-            '      <stop offset="100%" stop-color="#9f1239"/>',
-            '    </linearGradient>',
-            '  </defs>',
-            '  <path d="M 27.72 36.00 A 58.0 31.0 0 0 1 137.78 31.89" fill="none" stroke="#ffffff" stroke-width="9.50" stroke-linecap="round"/>',
-            '  <polygon points="144.53,37.91 140.22,23.59 137.29,31.01 130.01,34.30" fill="#ffffff" stroke="#ffffff" stroke-width="3.70" stroke-linejoin="round"/>',
-            '  <path d="M 27.72 36.00 A 58.0 31.0 0 0 1 137.78 31.89" fill="none" stroke="url(#boArcBody-' + s + ')" stroke-width="5.80" stroke-linecap="round"/>',
-            '  <polygon points="144.53,37.91 140.22,23.59 137.29,31.01 130.01,34.30" fill="url(#boArcHead-' + s + ')" stroke="url(#boArcHead-' + s + ')" stroke-width="1.2" stroke-linejoin="round"/>',
-            '  <path d="M 31.50 32.85 L 33.92 30.07 L 36.91 27.42 L 40.43 24.92 L 44.44 22.62 L 48.91 20.55 L 53.77 18.73 L 58.98 17.19 L 64.47 15.94" fill="none" stroke="rgba(21,128,61,0.34)" stroke-width="1.35" stroke-linecap="round"/>',
-            '  <path d="M 101.65 15.59 L 107.22 16.74 L 112.53 18.18 L 117.51 19.91 L 122.12 21.90 L 126.29 24.13 L 129.97 26.57 L 133.14 29.17" fill="none" stroke="rgba(21,128,61,0.34)" stroke-width="1.35" stroke-linecap="round"/>',
-            '  <path d="M 29.07 31.01 L 31.76 27.92 L 35.02 25.03 L 38.79 22.35 L 43.04 19.91 L 47.73 17.73 L 52.81 15.84 L 58.21 14.23 L 63.89 12.95" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="1.35" stroke-linecap="round"/>',
-            '  <path d="M 102.17 12.59 L 107.93 13.77 L 113.43 15.27 L 118.62 17.07 L 123.44 19.16 L 127.84 21.51 L 131.78 24.11 L 135.21 26.94" fill="none" stroke="rgba(255,255,255,0.66)" stroke-width="1.35" stroke-linecap="round"/>',
-            '  <g class="bo-arc-med">',
-            '    <circle cx="84" cy="12.5" r="10.8" fill="#ffffff"/>',
-            '    <circle cx="84" cy="12.5" r="8.7" fill="url(#boArcMed-' + s + ')"/>',
-            '    <circle cx="84" cy="12.5" r="7.5" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="0.9"/>',
-            centerSymbol,
-            '  </g>',
-            '  <path class="bo-arc-spark" d="M 55 8.5 L 55.8 10.6 L 57.9 11.4 L 55.8 12.2 L 55 14.3 L 54.2 12.2 L 52.1 11.4 L 54.2 10.6 Z" fill="#fef08a"/>',
-            '  <path class="bo-arc-spark s2" d="M 113 9.2 L 113.7 11.0 L 115.5 11.7 L 113.7 12.4 L 113 14.2 L 112.3 12.4 L 110.5 11.7 L 112.3 11.0 Z" fill="#fef08a"/>',
-            '</svg>'
-        ].join("\n");
-    }
-
     function syncChoiceArrows(topMode, botMode) {
         const stage = boState.stageEl;
         if (!stage) return;
         stage.dataset.top = topMode || "hidden"; stage.dataset.bot = botMode || "hidden";
         const panel = stage.querySelector(".bo-panel");
-        const topHolder = document.getElementById("bo-arc-top-holder");
-        const botHolder = document.getElementById("bo-arc-bot-holder");
-        if (topHolder) topHolder.innerHTML = getKissArrowSvg(false, topMode || "hidden");
-        if (botHolder) botHolder.innerHTML = getKissArrowSvg(true, botMode || "hidden");
         if (panel) {
             panel.classList.toggle("is-kiss", topMode === "kiss" && botMode === "kiss");
             panel.classList.toggle("is-refuse", topMode === "refuse" || botMode === "refuse");
@@ -15310,6 +15239,7 @@ if (document.readyState === "loading") {
     }
 
     function cancelAutoSpin() {
+        clearTimeout(boState.fallback);boState.fallback=null;
         if (boState.autoSpinTimerId) {
             clearInterval(boState.autoSpinTimerId);
             boState.autoSpinTimerId = null;
@@ -15342,6 +15272,16 @@ if (document.readyState === "loading") {
             updateAutoSpinUI();
             if (boState.autoSpinLeft <= 0) {
                 cancelAutoSpin();
+                if(window.ShishaOnline?.isConnected?.()){
+                    const leader=getPlayers().map(p=>Number(p.pid)).filter(n=>n>0).sort((a,b)=>a-b)[0];
+                    if(leader&&leader!==Number(curGs.currentUser?.pid)){
+                        boState.fallback=setTimeout(()=>{
+                            boState.fallback=null;
+                            if(!curGs.isSpinning&&!boState.isChoiceOpen)boSpinBottle({isAuto:true});
+                        },1800+Math.random()*1800);
+                        return;
+                    }
+                }
                 boSpinBottle({ isAuto: true });
             }
         }, 1000);
@@ -15350,7 +15290,7 @@ if (document.readyState === "loading") {
 
     function decorateSeat(slot, player) {
         if (!slot || !player) return;
-        const card = slot.querySelector(".seat-card");
+        const card = slot.classList.contains("seat-card")?slot:slot.querySelector(".seat-card");
         if (!card) return;
         const avatar = card.querySelector(".seat-avatar");
         if (!avatar) return;
@@ -15394,14 +15334,15 @@ if (document.readyState === "loading") {
             const card = findSeatEl(p.id);
             if (!card) continue;
             const slot = card.closest(".seat-slot");
-            if (slot) decorateSeat(slot, p);
+            decorateSeat(slot||card, p);
         }
         enhanceBottleUI();
-        if (!boState.autoSpinTimerId && !getGameState().isSpinning && !boState.isChoiceOpen && list.length >= 2) {
+        if (!boState.fallback && !boState.autoSpinTimerId && !getGameState().isSpinning && !boState.isChoiceOpen && list.length >= 2) {
             scheduleAutoSpin();
         }
     }
 
+    window.jmDecorateSeat=decorateSeat;
     function scheduleDecorate() {
         if (boState.decorateTimer) return;
         boState.decorateTimer = setTimeout(function () {
@@ -15441,7 +15382,7 @@ if (document.readyState === "loading") {
             return;
         }
 
-        const spinner = ensureTurnPlayer();
+        const spinner = opts?.remote&&opts.spinnerId?findPlayerById(opts.spinnerId):ensureTurnPlayer();
         if (!spinner) return;
 
         if (BO_CONFIG.STRICT_OWN_TURN && String(spinner.id) !== String(getMyPlayerId())) {
@@ -15493,7 +15434,11 @@ if (document.readyState === "loading") {
         cancelAutoSpin();
         boState.consecutiveAutoSkips = 0;
 
-        const target = candidates[Math.floor(Math.random() * candidates.length)];
+        const target=opts?.remote?candidates.find(p=>String(p.id)===String(opts.targetId)):candidates[Math.floor(Math.random()*candidates.length)];
+        if(!target){scheduleAutoSpin();return}
+        boState.turnPlayerId=String(spinner.id);
+        const round=boState.round=opts?.remote?opts.round:(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random());
+        if(!opts?.remote)window.ShishaOnline?.broadcastSpin?.(target,spinner,round);
         gs.isSpinning = true;
 
         const oldRings = document.querySelectorAll(".seat-avatar.winner-ring,.seat-avatar.bo-winner-glow");
@@ -15513,6 +15458,7 @@ if (document.readyState === "loading") {
         bottle.style.transform = "rotate(" + gs.currentRotation + "deg)";
 
         setTimeout(function () {
+            if(boState.round!==round)return;
             bottle.classList.remove("is-spinning");
             bottle.classList.add("bo-bottle-winner");
             const tCard = findSeatEl(target.id);
@@ -15520,6 +15466,7 @@ if (document.readyState === "loading") {
             if (tAv) tAv.classList.add("winner-ring", "bo-winner-glow");
 
             setTimeout(function () {
+                if(boState.round!==round)return;
                 bottle.classList.remove("bo-bottle-winner");
                 if (tAv) tAv.classList.remove("bo-winner-glow");
                 openCenterChoice(spinner, target);
@@ -15533,46 +15480,12 @@ if (document.readyState === "loading") {
         card.className = "bo-pair-card";
         card.dataset.playerId = String(player.id ?? ""); card.dataset.playerName = String(player.name || "");
 
-        const wrap = document.createElement("div");
-        wrap.className = "bo-pair-avatar-wrap";
-
-        const avatar = document.createElement("div");
-        const grad = safeGrad(player.color);
-        const frameCls = getFrameClass(player);
-        avatar.className = "bo-pair-avatar bg-gradient-to-br " + grad + " " + frameCls;
-
-        if (player.customAvatar && isSafeImg(player.customAvatar)) {
-            const img = document.createElement("img");
-            img.src = player.customAvatar;
-            img.alt = String(player.name || "");
-            avatar.appendChild(img);
-        } else {
-            const sp = document.createElement("span");
-            sp.textContent = String(player.emoji || "🙂");
-            avatar.appendChild(sp);
-        }
-
-        const badge = document.createElement("span");
-        badge.className = "bo-kiss-badge";
-        badge.setAttribute("data-bo-kiss-for", String(player.id));
-        badge.textContent = String(tableKiss(player.id));
-        badge.style.display = tableKiss(player.id) ? "" : "none";
-
-        wrap.appendChild(avatar);
-        wrap.appendChild(badge);
-
-        const nameEl = document.createElement("div");
-        nameEl.className = "bo-pair-name";
-        nameEl.textContent = String(player.name || "");
-
-        card.appendChild(wrap);
-        card.appendChild(nameEl);
+        card.dataset.pid=String(player.pid||"");
         return card;
     }
 
     function getSeatDelta(seatId, targetEl) {
-        const seatCard = findSeatEl(seatId);
-        const box = window.jmSeatAnchor?.(seatId) || seatCard;
+        const box = window.jmSeatAnchor?.(seatId) || findSeatEl(seatId);
         if (!box || !targetEl) return { dx: 0, dy: 0 };
         const fromRect = box.getBoundingClientRect();
         const toRect = targetEl.getBoundingClientRect();
@@ -15590,6 +15503,7 @@ if (document.readyState === "loading") {
             return;
         }
 
+        if(!findSeatEl(spinner.id)||!findSeatEl(target.id)){finishAndReset(target);return}
         cancelAutoSpin();
         boState.isChoiceOpen = true;
         boState.resolving = false;
@@ -15656,15 +15570,6 @@ if (document.readyState === "loading") {
             onUserChoice("kiss");
         });
 
-        const topArrowHolder = document.createElement("div");
-        topArrowHolder.id = "bo-arc-top-holder";
-        topArrowHolder.innerHTML = getKissArrowSvg(false, "hidden");
-
-        const botArrowHolder = document.createElement("div");
-        botArrowHolder.id = "bo-arc-bot-holder";
-        botArrowHolder.innerHTML = getKissArrowSvg(true, "hidden");
-
-        actions.appendChild(botArrowHolder);
         actions.appendChild(btnRefuse);
         actions.appendChild(btnKiss);
 
@@ -15672,7 +15577,7 @@ if (document.readyState === "loading") {
         resultNote.id = "bo-result-note";
         resultNote.className = "bo-result-note";
 
-        panel.appendChild(topArrowHolder);
+
         panel.appendChild(title);
         panel.appendChild(pairRow);
         panel.appendChild(actions);
@@ -15682,34 +15587,32 @@ if (document.readyState === "loading") {
         boState.stageEl = stage;
         window.jmSyncSeats?.();
 
-        const leftWrap = leftCard.querySelector(".bo-pair-avatar-wrap");
-        const rightWrap = rightCard.querySelector(".bo-pair-avatar-wrap");
-        const leftDelta = getSeatDelta(spinner.id, leftCard.querySelector(".bo-copy") || leftWrap);
-        const rightDelta = getSeatDelta(target.id, rightCard.querySelector(".bo-copy") || rightWrap);
+
+        const leftDelta = getSeatDelta(spinner.id, leftCard.querySelector(".bo-copy"));
+        const rightDelta = getSeatDelta(target.id, rightCard.querySelector(".bo-copy"));
 
         leftCard.style.transition = "none";
         rightCard.style.transition = "none";
         leftCard.style.transform = "translate(" + leftDelta.dx + "px," + leftDelta.dy + "px) scale(1)";
         rightCard.style.transform = "translate(" + rightDelta.dx + "px," + rightDelta.dy + "px) scale(1)";
 
-        void stage.offsetHeight;
-
-        leftCard.style.transition = "";
-        rightCard.style.transition = "";
-        requestAnimationFrame(function () {
+        requestAnimationFrame(()=>requestAnimationFrame(function () {
+            if(boState.stageEl!==stage||boState.resolving)return;
+            leftCard.style.transition = "";
+            rightCard.style.transition = "";
             leftCard.style.transform = "translate(0px,0px) scale(1)";
             rightCard.style.transform = "translate(0px,0px) scale(1)";
-        });
+        }));
 
         setTimeout(function () {
-            if (!boState.isChoiceOpen || boState.resolving) return;
+            if (boState.stageEl!==stage || !boState.isChoiceOpen || boState.resolving) return;
             panel.classList.add("is-ready");
             title.classList.remove("bo-ui-hidden");
             mid.classList.remove("bo-ui-hidden");
             actions.classList.remove("bo-ui-hidden");
-            syncChoiceArrows("hidden", "hidden");
+            syncChoiceArrows(boState.choices.spinner?"pending":"hidden",boState.choices.target?"pending":"hidden");
             startCountdown();
-        }, Math.min(BO_CONFIG.MOVE_TO_CENTER_MS, 420));
+        }, BO_CONFIG.MOVE_TO_CENTER_MS);
     }
 
     function startCountdown() {
@@ -15739,19 +15642,27 @@ if (document.readyState === "loading") {
         }
     }
 
-    function onUserChoice(choice) {
+    async function onUserChoice(choice) {
         if (!boState.isChoiceOpen || boState.resolving) return;
         if (!BO_CONFIG.MULTIPLAYER_MODE) {
             resolveChoice(choice);
             return;
         }
         const name = (typeof GAME_STATE !== "undefined" && GAME_STATE.currentUser && GAME_STATE.currentUser.name) || "";
-        if (window.boRemoteChoice(name, choice) && window.__fxSend) window.__fxSend({ kind: "choice", name: name, choice: choice });
+        const pid=GAME_STATE.currentUser?.pid;
+        if(choice==="kiss"){
+            const round=boState.round;
+            const dest=Number(boState.spinner?.pid)===Number(pid)?boState.target:boState.spinner;
+            if(!await window.JMActions.allowKiss([dest?.pid||dest?.id])||boState.round!==round||!boState.isChoiceOpen||boState.resolving)return;
+            dest.kissBlocked=false;
+        }
+        if (window.boRemoteChoice(name,choice,pid,boState.round))window.__fxSend?.({kind:"choice",name,choice,pid,round:boState.round});
     }
 
-    window.boRemoteChoice = function (name, choice) {
+    window.boRemoteChoice = function (name, choice,pid,round) {
+        if(round&&round!==boState.round)return true;
         if (!boState.isChoiceOpen || boState.resolving) return false;
-        const who = [boState.spinner, boState.target].find(p => p && p.name === name);
+        const who = [boState.spinner, boState.target].find(p => p && (pid&&p.pid?String(p.pid)===String(pid):p.name===name));
         if (!who) return false;
         window.boSetPlayerChoice(who.id, choice);
         return true;
@@ -15759,10 +15670,13 @@ if (document.readyState === "loading") {
 
     window.boSetPlayerChoice = function (playerId, choice) {
         if (!boState.isChoiceOpen || boState.resolving) return;
+        if(!["kiss","refuse"].includes(choice))return;
         const pid = String(playerId);
         if (boState.spinner && String(boState.spinner.id) === pid) {
+            if(boState.choices.spinner)return;
             boState.choices.spinner = choice;
         } else if (boState.target && String(boState.target.id) === pid) {
+            if(boState.choices.target)return;
             boState.choices.target = choice;
         } else {
             return;
@@ -15771,6 +15685,8 @@ if (document.readyState === "loading") {
             resolveChoice("refuse");
             return;
         }
+        const recipient=String(boState.spinner.id)===pid?boState.target:boState.spinner;
+        if(!recipient.kissBlocked)window.__kissUp(recipient.name,recipient.id);
         if (boState.choices.spinner === "kiss" && boState.choices.target === "kiss") {
             resolveChoice("kiss");
             return;
@@ -15830,7 +15746,7 @@ if (document.readyState === "loading") {
         }
 
         setTimeout(function () {
-            animateBackAndFinish(spinner, target);
+            if(boState.spinner===spinner&&boState.target===target)animateBackAndFinish(spinner, target);
         }, BO_CONFIG.RESULT_HOLD_MS);
     }
 
@@ -15859,19 +15775,29 @@ if (document.readyState === "loading") {
 
         const cards = stage.querySelectorAll(".bo-pair-card");
         if (cards[0] && spinner) {
-            const leftDelta = getSeatDelta(spinner.id, cards[0].querySelector(".bo-copy, .bo-pair-avatar-wrap"));
+            const leftDelta = getSeatDelta(spinner.id, cards[0].querySelector(".bo-copy"));
             cards[0].style.transform = "translate(" + leftDelta.dx + "px," + leftDelta.dy + "px) scale(1)";
         }
         if (cards[1] && target) {
-            const rightDelta = getSeatDelta(target.id, cards[1].querySelector(".bo-copy, .bo-pair-avatar-wrap"));
+            const rightDelta = getSeatDelta(target.id, cards[1].querySelector(".bo-copy"));
             cards[1].style.transform = "translate(" + rightDelta.dx + "px," + rightDelta.dy + "px) scale(1)";
         }
 
         setTimeout(function () {
-            finishAndReset(target);
+            if(boState.stageEl===stage)finishAndReset(target);
         }, BO_CONFIG.MOVE_TO_CENTER_MS + 30);
     }
 
+    window.jmCancelPair=()=>{
+        boState.round=null;
+        cancelAutoSpin();clearTimer();
+        boState.stageEl?.remove();boState.stageEl=null;
+        boState.isChoiceOpen=boState.resolving=getGameState().isSpinning=false;
+        boState.spinner=boState.target=boState.turnPlayerId=null;
+        window.jmSyncSeats?.();
+        document.querySelector("#game-table .bottle-zone")?.classList.remove("bo-ui-hidden");
+        document.getElementById("bottle")?.classList.remove("is-spinning","bo-bottle-winner");
+    };
     function finishAndReset(nextTurnPlayer) {
         clearTimer();
 
@@ -17813,6 +17739,15 @@ if (document.readyState === "loading") {
     // rasmning karta ichidagi o'rni (masshtabdan qat'i nazar)
     window.__picBox = c => { const a = c.querySelector(".seat-avatar") || c, A = a.getBoundingClientRect(), C = c.getBoundingClientRect(), k = C.width / (c.offsetWidth || C.width) || 1; return { x: (A.left - C.left) / k, y: (A.top - C.top) / k, w: A.width / k, h: A.height / k }; };
     window.__spot = (slot, b, size) => slot === "full" ? [b.x, b.y] : slot === "head" ? [b.x - size * .24, b.y - size * .28] : slot === "headr" ? [b.x + b.w - size * .76, b.y - size * .28] : slot === "cupl" ? [b.x - size * .38, b.y + b.h - size * .84] : slot === "cup" ? [b.x + b.w - size * .68, b.y + b.h - size * .84] : [b.x - 6, b.y + b.h * .45];
+    window.jmGiftSize=(slot,z)=>Math.round((slot.startsWith("head")?34:26)*Math.max(.75,Math.min(1.35,Number(z)||1)));
+    const points=[[0,0],[1,1],[1,0],[0,1],[.5,0],[.5,1],[0,.5],[1,.5],[.5,.5]];
+    const positions=new Map();
+    function nextPoint(key){
+        const index=positions.get(key)??Math.floor(Math.random()*4);
+        positions.set(key,(index+1)%points.length);
+        if(positions.size>128)positions.delete(positions.keys().next().value);
+        return points[index].slice();
+    }
     function dress() {
         document.querySelectorAll(".seat-card").forEach(c => {
             const w = worn[seatKey(c)]||worn[playerKey(c.dataset.name)]; if (!w) return;
@@ -17822,11 +17757,10 @@ if (document.readyState === "loading") {
             Object.keys(w).forEach(slot => {
                 let e = c.querySelector(".fx-" + slot);
                 if (!e) { e = $("span", "position:absolute;z-index:6;font-size:34px;pointer-events:none;" + (slot === "head" ? "left:-9px;top:-13px;transform:rotate(-20deg)" : slot === "cup" ? "right:-9px;top:40px" : "left:-7px;top:36px")); e.className = "fx-" + slot; c.appendChild(e); }
-                const z = Number(((window.__custom || []).find(x => x.k==="gift" && x.e === w[slot]) || {}).z) || 1;
-                const size = Math.round((slot.startsWith("head") ? 34 : 26) * z), at = window.__spot(slot, window.__picBox(c), size);
+                const size = w[slot].size, at = window.__spot(slot, window.__picBox(c), size);
                 const tilt = slot === "head" ? "rotate(-20deg)" : slot === "headr" ? "rotate(20deg)" : "none";
-                e.style.cssText = `position:absolute;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px;transform:${tilt}`;
-                if (e.dataset.v !== w[slot]) { e.dataset.v = w[slot]; window.__fxPaint(e, w[slot], size); }
+                e.style.cssText = `position:absolute;display:grid;place-items:center;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px;transform:${tilt}`;
+                if (e._jmGift !== w[slot]) { e._jmGift = w[slot]; window.__fxPaint(e, w[slot].e, size); }
             });
         });
     }
@@ -17835,7 +17769,7 @@ if (document.readyState === "loading") {
         if(t.node?.parentNode===c)return;
         t.node?.remove();
         const b=window.__picBox(c), pos=window.__throwPoint(b,t.size,t.at);
-        const node=$("span",`position:absolute;z-index:6;pointer-events:none;font-size:${t.size-2}px;width:${t.size}px;height:${t.size}px;line-height:${t.size}px;left:${pos[0]}px;top:${pos[1]}px`);
+        const node=$("span",`position:absolute;display:grid;place-items:center;z-index:6;pointer-events:none;font-size:${t.size-2}px;width:${t.size}px;height:${t.size}px;line-height:${t.size}px;left:${pos[0]}px;top:${pos[1]}px`);
         node.className="fx-fly";
         c.style.position="relative"; c.appendChild(node); t.node=node;
         window.__fxPaint(node,t.e,t.size);
@@ -17898,15 +17832,19 @@ if (document.readyState === "loading") {
             if(it.cat==="anim"||!slots.includes(slot))return;
             const key=JSON.stringify([decorKey(p),slot]),prev=latest.get(key);
             if(prev)clearTimeout(prev.timer);
-            const rec={key,p:{to:p.to,toId:p.toId,e:p.e,slot,size:Math.round(26*(Number(it.z)||1)),at:[Math.random(),Math.random()]}};
+            const validAt=Array.isArray(p.at)&&p.at.length===2&&p.at.every(v=>Number.isFinite(v)&&v>=0&&v<=1);
+            const at=slot==="throw"?(validAt?p.at:nextPoint(decorKey(p))):[.5,.5];
+            const rec={key,p:{to:p.to,toId:p.toId,e:p.e,slot,size:window.jmGiftSize(slot,p.z??it.z),at}};
             latest.set(key,rec);
             if(window.JMRoom?.paused){commit(rec);window.JMRoom?.dirty?.();}
-            else rec.timer=setTimeout(()=>commit(rec),2400);
+            else rec.timer=setTimeout(()=>commit(rec),8000);
             return rec;
         },
+        start(rec){clearTimeout(rec.timer);rec.timer=setTimeout(()=>commit(rec),2500);},
         land(rec,p){
             if(!rec)return window.__fxLand(p);
-            if(latest.get(rec.key)===rec){clearTimeout(rec.timer);rec.p=p;commit(rec);}
+            clearTimeout(rec.timer);
+            if(latest.get(rec.key)===rec){rec.p=p;commit(rec);}
             else if(p.slot==="throw" && latest.has(rec.key)){
                 const c=card(p.to,p.toId);
                 if(c){
@@ -17943,7 +17881,7 @@ if (document.readyState === "loading") {
     let visualRoom=0;
     window.__clearGiftDecor=()=>{
         window.resetVisitKisses?.();
-        for(const r of latest.values())clearTimeout(r.timer);latest.clear();
+        for(const r of latest.values())clearTimeout(r.timer);latest.clear();positions.clear();
         for(const x of [thrown,worn,gone])Object.keys(x).forEach(k=>delete x[k]);
         document.querySelectorAll(".seat-card .fx-fly,.seat-card .fx-head,.seat-card .fx-headr,.seat-card .fx-cup,.seat-card .fx-cupl,.seat-card .jm-full-gift").forEach(e=>e.remove());
         visualRoom=Number(GAME_STATE.activeTable);
@@ -17961,10 +17899,11 @@ if (document.readyState === "loading") {
         c.querySelector(".jm-full-gift")?.remove();
         const b = window.__picBox(c), g = c.appendChild($("span", `position:absolute;z-index:8;pointer-events:none;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.w}px;font-size:${b.w - 8}px`));
         g.className="jm-full-gift";c.style.position = "relative"; window.__fxPaint(g, p.e, b.w); g.animate([{opacity:1},{opacity:0}],{delay:7000,duration:3000,fill:"forwards"}); setTimeout(() => g.remove(), 10000); return; }
-        if (p.slot === "throw") { splat(p); } else { worn[decorKey(p)]={...worn[decorKey(p)],[p.slot]:p.e}; dress(); } };
+        if (p.slot === "throw") { splat(p); } else { worn[decorKey(p)]={...worn[decorKey(p)],[p.slot]:{e:p.e,size:p.size||window.jmGiftSize(p.slot,1)}}; dress(); } };
     window.__fxShow = function (p) {
+        if(p.kind==="kick-refresh")return window.JMKick.signal();
         if (p.kind === "choice") {
-            let n = 0; const go = () => { if (!(window.boRemoteChoice && window.boRemoteChoice(p.name, p.choice)) && n++ < 20) setTimeout(go, 300); }; go();
+            let n = 0; const go = () => { if (!(window.boRemoteChoice && window.boRemoteChoice(p.name,p.choice,p.pid,p.round)) && n++ < 20) setTimeout(go, 300); }; go();
             return;
         }
         if (p.kind === "gift") return window.__giftShow && window.__giftShow(p, card);
@@ -17986,7 +17925,8 @@ if (document.readyState === "loading") {
         img.onload = () => show(true); img.onerror = () => show(false);
         img.src = `https://fonts.gstatic.com/s/e/notoemoji/latest/${code}/512.webp`;
     };
-    function send(kind, item, targets, selected) {
+    window.jmIsKissGift=(e,it)=>it?.kiss===true||/^([💋👄😘])️?$/u.test(e)||(!Object.prototype.hasOwnProperty.call(it||{},"kiss")&&/^(kiss|o[‘’ʻ']?pish|o[‘’ʻ']?pich|ўпиш|поцелуй)$/i.test(String(it?.n||"").trim()));
+    async function send(kind, item, targets, selected) {
         targets = [...new Set(targets.filter(Boolean))];
         const u = me(), admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin, cost = item[1] * targets.length;
         if (!targets.length) { if (window.showToast) showToast("Hech kim tanlanmadi"); return; }
@@ -18008,10 +17948,16 @@ if (document.readyState === "loading") {
             }
             recipients.set(name,chosen);
         }
+        if(kind==="gift"&&window.jmIsKissGift(item[0],item[3])){
+            const table=GAME_STATE.activeTable;
+            if(!await window.JMActions.allowKiss([...recipients.values()]))return;
+            if(me()!==u||table!==GAME_STATE.activeTable||targets.some(n=>!card(n,recipients.get(n))))return;
+            if(Number(u.hearts)<cost)return window.showToast?.("Bon yetmaydi");
+        }
         if (!free) u.hearts -= cost;
         if (kind === "gift") targets.forEach(to => window.JMStats.musicGift(to));
 
-        if (item[0] === "💋" || item[3]?.kiss) targets.forEach(n => window.__statByName(n, "kiss"));
+        if (kind==="gift" && window.jmIsKissGift(item[0],item[3])) targets.forEach(n => window.__statByName(n, "kiss"));
         if (kind === "smile") void window.JMStats.point(u.name,"smile");
 
 
@@ -18021,9 +17967,13 @@ if (document.readyState === "loading") {
         const batch=targets.length>1?(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random()):"";
         targets.forEach(to => {
             const own = item[3];
-            const p = { batch, kind: kind, itemId:own?.id, e: item[0], from: u.name, to: to,
+            const p = { batch, kind: kind, kiss:kind==="gift"&&window.jmIsKissGift(item[0],own), itemId:own?.id, e: item[0], from: u.name, to: to,
                 eventId:globalThis.crypto?.randomUUID?.() || (Date.now()+"-"+Math.random()),
                 fromId:u.pid||u.id, toId:recipients.get(to), slot: (own && own.slot) || (HATS.includes(item[0]) ? "head" : "☕🍺🍹🍾".includes(item[0]) ? "cup" : "throw") };
+            if(kind==="gift"){
+                p.z=Number(own?.z)||1;
+                if(p.slot==="throw")p.at=nextPoint(decorKey(p));
+            }
             window.__fxShow(p);
             if (window.__fxSend) window.__fxSend(p);
         });
@@ -18171,7 +18121,7 @@ if (document.readyState === "loading") {
 
 ;/* ===== kirish ekrani ===== */
 (function () {
-    if (document.getElementById("splash")) return;
+    document.getElementById("jmBoot")?.remove(); if(window.JMRoom?.recent()||document.getElementById("splash"))return;
     const box = document.createElement("div"); box.id = "splash";
     box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0b0714 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))";
     box.style.backgroundImage=`url("${window.JMDesign.source("splash","")}")`;
@@ -18186,7 +18136,7 @@ if (document.readyState === "loading") {
     };
     if(document.readyState==="complete")close();
     else window.addEventListener("load",close,{once:true});
-    setTimeout(close,1100);
+    setTimeout(close,400);
 })();
 
 ;/* ===== chat: faqat yozishma, sovg'a, musiqa; 15 ta; 2 daqiqa. Admin e'loni alohida oynada ===== */
@@ -18478,32 +18428,41 @@ if (document.readyState === "loading") {
     function wait(n) {
         const box=mk(document.body,"div","position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9800;width:270px;padding:14px;border-radius:22px;background:#fff;color:#3b2f55;text-align:center;font-weight:800;box-shadow:0 10px 30px rgba(80,40,120,.45)");
         const text=mk(box,"div","",n+" to‘la. Navbatga yozilyapsiz…");
-        const job=waiting={box,timer:null,busy:false};
+        const job=waiting={box,timer:null,busy:false,origin:current(),joining:false};
         const cancel=mk(box,"button","margin-top:10px;padding:8px 24px;border-radius:16px;background:#f4eefc;font-weight:800","Yopish (navbatdan chiqish)");
-        cancel.onclick=stopWaiting;
+        const other=mk(box,"button","margin-top:8px;padding:8px 20px;border-radius:16px;background:#ffd679;font-weight:800","Boshqa stol");
+        cancel.onclick=()=>{if(!job.joining)void stopWaiting()};
+        other.onclick=async()=>{
+            if(job.joining||waiting!==job)return;
+            await stopWaiting();
+            window.closeProfileModal?.();window.openNavModal("lenta");
+        };
         const tick=async()=>{
             if(waiting!==job || job.busy || pending) return;
             job.busy=true;
             try {
+                if(window.JMKick.blocked(n)){stopWaiting();tell(window.JMKick.blocked(n));return;}
+                if(current()!==job.origin){stopWaiting();return}
                 const r=await rpc("shisha_queue",{p_auth_key:window.__SHISHA_AUTH_KEY,p_table_num:n});
                 if(waiting!==job) return;
                 if(r.error || !(Number(r.data)>0)) {text.textContent="Navbatni tekshirib bo‘lmadi. Qayta urinilmoqda";return;}
                 text.textContent=n+"-stol. Navbatdagi o‘rningiz: "+r.data;
                 if(Number(r.data)!==1) return;
-                cancel.disabled=true;
+                job.joining=cancel.disabled=other.disabled=true;
                 const m=await window.ShishaOnline.switchTable(n);
                 if(waiting===job && m?.ok){stopWaiting(); tell((m.tableNum||n)+"-stolga o‘tdingiz");}
             } catch {text.textContent="Ulanish xatosi. Qayta urinilmoqda";}
-            finally {job.busy=false;cancel.disabled=false;}
+            finally {job.busy=false;job.joining=cancel.disabled=other.disabled=false;}
         };
         job.timer=setInterval(tick,5000);queueMicrotask(tick);
     }
-    async function enter(n) {
+    async function enter(n,invited=false) {
         n=Number(n);
         if(!valid(n)){tell("Stol raqami 1–600 bo‘lishi kerak");return {ok:false};}
         if(pending || waiting){tell("Avval navbat yoki o‘tish tugashini kuting");return {ok:false,busy:true};}
-        const root=activeRoot, close=()=>{if(root && live(root)) window.closeFeatureModal?.();};
-        if(n===current()){window.resetVisitKisses?.();close();return {ok:true,tableNum:n};}
+        const root=invited?null:activeRoot, close=()=>{if(invited){window.closeProfileModal?.();window.closeFeatureModal?.()}else if(root && live(root)) window.closeFeatureModal?.();};
+        if(window.JMKick.blocked(n)){tell(window.JMKick.blocked(n));return {ok:false,blocked:true}}
+        if(n===current()){close();return {ok:true,tableNum:n};}
         if(!window.ShishaOnline?.isConnected?.()){tell("Serverga ulanishni kuting");return {ok:false};}
         pending=true;
         try {
@@ -18516,7 +18475,7 @@ if (document.readyState === "loading") {
             }
             const r=await window.ShishaOnline.switchTable(n);
             if(r?.ok && r.mode!=="local"){close();tell((r.tableNum||n)+"-stolga o‘tdingiz");}
-            else if(r?.full && (!root || live(root))){close();wait(n);}
+            else if(r?.full && (!root || live(root))){close();wait(n);return {...r,queued:true};}
             else tell(r?.busy?"Biroz kuting":"Stolga o‘tib bo‘lmadi");
             return r||{ok:false};
         } catch {tell("Server bilan aloqa uzildi");return {ok:false};}
@@ -18607,6 +18566,7 @@ if (document.readyState === "loading") {
             const jump=mk(lineRow,"button","flex-shrink:0;text-align:center;font-size:12px;font-weight:800");
             jump.type="button";jump.setAttribute("aria-label",p.table_num+"-stolga o‘tish");
             mk(jump,"span","display:block","#"+p.table_num);
+            window.JMKick.mark(mk(jump,"span",""),p.table_num);
             pair(jump,at(p.table_num));jump.onclick=()=>enter(p.table_num);
         });
         line(root);
@@ -18619,13 +18579,14 @@ if (document.readyState === "loading") {
         // odam bor stollar oldinda, qolgani 1 dan boshlab; aralashtirilganda 600 ichidan
         const busy = Array.from(new Set(people.map(p => Number(p.table_num)).concat(current()))).sort((a, b) => at(b).length - at(a).length || a - b);
         const list = mix || Array.from(new Set(busy.concat(Array.from({ length: 15 }, (_, i) => i + 1))));
-        Array.from(new Set(owned.map(o => Number(o.num)).concat(list))).slice(0, (tablesOpen ? 15 : 5) + owned.length).forEach(n => {
+        Array.from(new Set([...window.JMKick.rooms(),...owned.map(o => Number(o.num)),...list])).slice(0, (tablesOpen ? 15 : 5) + owned.length + window.JMKick.rooms().length).forEach(n => {
             const tone = [["#ffe3ee", "#fff5f9"], ["#e4efff", "#f6faff"], ["#fff0c9", "#fffaf0"], ["#e6f8ec", "#f7fdf9"]][n % 4], here = n === current();
             const row = mk(root, "button", `display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;margin-bottom:7px;border-radius:22px;background:linear-gradient(120deg,${tone[0]},${tone[1]});border:${here ? "2.5px solid #f5b800" : "1px solid #fff"};box-shadow:0 4px 12px rgba(120,90,170,.18)`);
             mk(row, "span", "width:52px;height:52px;flex-shrink:0;border-radius:50%;background:center/cover;border:3px solid #fff;box-shadow:0 2px 10px rgba(255,90,160,.35)").style.backgroundImage = TABLE_ART;
             const mid = mk(row, "span", "flex:1;text-align:center;font-size:28px;font-weight:900;line-height:1.15", n), own = owned.find(o => Number(o.num) === n);
             if (own) mk(mid, "div", "font-size:12px;color:#a87400", "👑 " + own.owner + (own.locked ? " 🔒" : ""));
             mk(mid,"span","display:block;font-size:12px;font-weight:700",status && !online.length && status!=="Hozir hech kim onlayn emas" ? "—" : at(n).length>=MAX?"To‘la":(MAX-at(n).length)+" / "+MAX+" bo‘sh");
+            window.JMKick.mark(mk(mid,"span",""),n);
             pair(row, at(n));
             row.onclick = () => enter(n);
         });
@@ -18655,6 +18616,7 @@ if (document.readyState === "loading") {
         draw(root);load();loadOwned(root);
         poll=setInterval(()=>{if(!live(root) || root.closest(".hidden")){if(activeRoot===root) stopRefresh();return;}load();},8000);
     };
+    window.jmKickLenta=()=>{if(activeRoot&&live(activeRoot))draw(activeRoot)};
     window.renderLentaModal=window.renderLentaModalBody;
     Object.assign(window.LentaModule,{enter,stopRefresh,render:window.renderLentaModalBody});
 
@@ -18756,12 +18718,16 @@ if (document.readyState === "loading") {
         try {
             const r = await window.sb.rpc("shisha_profile_stats", {p_player_id:id, p_name:name});
             if (ticket !== request || r.error || (id && r.data?.id && Number(r.data.id) !== Number(id))) return;
-            data = r.data || null;
+            const extra=r.data?.id?await window.JMActions.read(r.data.id):null;
+            if(ticket!==request)return;
+            data = r.data ? {...r.data,...extra,heartReady:!!extra} : null;
             if (data) window.JMStats.received({pid:id,name},data);
             if (data?.id) {
-                const f = await window.sb.rpc("shisha_is_friend", {p_auth_key:window.__SHISHA_AUTH_KEY, p_target:data.id});
-                if (ticket !== request) return;
-                friend = !f.error && f.data === true;
+                const status=await window.JMMail.status(data.id);
+                const f=status?null:await window.sb.rpc("shisha_is_friend",{p_auth_key:window.__SHISHA_AUTH_KEY,p_target:data.id});
+                if(ticket!==request)return;
+                friend=status?status.friend===true:!f.error&&f.data===true;
+                data.friendWaiting=!!status?.waiting;
             } else friend = false;
         } catch (_) { /* Keep last known data during connection failures. */ }
         finally { if (ticket === request) { busy = false; if (at) queueMicrotask(() => { if (ticket === request) sync(); }); } }
@@ -18881,7 +18847,17 @@ if (document.readyState === "loading") {
         const rank = (p, r) => { if (!r) return; const l = mk(p, "div", "font-size:12px;font-weight:700;margin-top:2px", "O'rin "); mk(l, "span", "display:inline-block;border-radius:8px;padding:0 9px;" + glow(Number(r)), r); };
         [["💋", val("kiss"), d.r_kiss, "#ffe3ea", "kiss"], ["🎵", val("music"), d.r_music, "#dff3ff", "music"], ["😊", val("smile"), d.r_smile, "#fff1cc", "smile"], ["💞", val("uxaj"), d.r_uxaj, "#eee5ff", "uxaj"],
          ["⏱", window.fmtOnline(window.JMStats.read(account,"online",d.online)), d.r_online, "#def7e8", "online"], ["❤️", val("spent"), d.r_spent, "#ffe0e0", "spent"]].forEach(c => {
-            const b = mk(grid, "button", `display:flex;gap:9px;align-items:center;text-align:left;border-radius:18px;padding:9px 11px;background:${c[3]};box-shadow:0 3px 10px rgba(110,80,170,.14)`);
+            const withLock=own&&Number(d.id)===Number(u0.pid)&&["kiss","uxaj"].includes(c[4]);
+            const holder=withLock?mk(grid,"div",""):grid;
+            if(withLock)holder.className="jh-stat";
+            const b = mk(holder, "button", `display:flex;gap:9px;align-items:center;text-align:left;border-radius:18px;padding:9px 11px;background:${c[3]};box-shadow:0 3px 10px rgba(110,80,170,.14)`);
+            if(withLock){
+                const locked=c[4]==="kiss"?d.kiss_blocked:d.uxaj_locked;
+                const lock=mk(holder,"button","",locked?"🔒":"🔓");
+                lock.className="jh-lock";lock.type="button";
+                lock.setAttribute("aria-label",(c[4]==="kiss"?"O‘pish":"Uxaj")+(locked?" ochish":" qulflash")+" · 300 ♥");
+                lock.onclick=()=>d.heartReady?window.JMActions.show(d,c[4]):window.showToast?.("R17 server ulanishini tekshiring");
+            }
             b.type="button"; b.dataset.metric=c[4]; b.title=({kiss:"O‘pish",music:"Musiqa",smile:"Smayl",uxaj:"Uxaj",online:"Vaqt",spent:"Sarflangan"})[c[4]]; b.setAttribute("aria-label", b.title+" "+c[1]);
             mk(b, "span", "font-size:27px", c[0]); const v = mk(b, "div", ""); mk(v, "div", "font-size:16px;font-weight:900", c[1]); rank(v, c[2]);
             b.onclick = () => {
@@ -18892,42 +18868,36 @@ if (document.readyState === "loading") {
         });
         const gold = "background:linear-gradient(135deg,#fff1b8,#f5c542);border-radius:16px;padding:11px;font-weight:900;text-align:center";
 
-        const locks = own && data ? [["uxaj", d.uxaj_locked, "Uxaj", 30], ["kiss", d.kiss_blocked, "💋 O'pish", 25]] : [];
-        if (locks.length) { const l = two(); locks.forEach(o => mk(l, "button", gold, (o[1] ? "🔓 " + o[2] + " ochish" : "🔒 " + o[2] + " " + o[3] + " ♥️")).onclick = async () => { if (await window.social.pay("shisha_lock", { p_kind: o[0], p_on: !o[1] }, o[1] ? 0 : o[3])) at = 0; }); }
         if (data && d.id) {
             const love = mk(card, "div", "display:flex;gap:14px;align-items:center;padding:11px 13px;" + soft);
             const ph = mk(love, "div", "width:108px;height:108px;flex-shrink:0;border-radius:16px;border:3px solid #f0c85a;background:#f6d5e6 center/cover;display:flex;align-items:center;justify-content:center;font-size:44px");
+            const A=window.JMActions;
+            const lover=d.love_by?A.person(d.love_by,d.love_name,d.love_avatar):null;
+            if(lover?.photo)d.love_avatar=lover.photo;
             if (/^(https:|data:image\/)/.test(d.love_avatar || "")) ph.style.backgroundImage = `url("${d.love_avatar.replace(/["\\]/g, "")}")`; else ph.textContent = "🤍";
             if(rec.uxajFrame && rec.uxajFrame!=="none")applyUxajFrameClass(ph,visibleFrame(rec.uxajFrame));
             if(rec.uxajOuterFrame && rec.uxajOuterFrame!=="none")applyUxajOuterFrameClass(love,visibleFrame(rec.uxajOuterFrame));
             const col = mk(love, "div", "flex:1;min-width:0;text-align:center");
             const who = mk(col, "div", "font-weight:900;font-size:clamp(13px,4vw,17px);overflow-wrap:anywhere;line-height:1.2", d.love_name || "Hozircha egasi yo'q");
+            if(lover)A.nick(who,lover);
             if (d.love_name && d.love_by) ph.onclick = who.onclick = () => window.openOtherProfile(d.love_by, d.love_name, d.love_avatar);
             mk(col, "div", "font-size:21px;font-weight:900;color:#e11d6b", "I LOVE ♥");
             love.dataset.love="1";
-            const price=window.JMActions.price(d),mine=Number(me()?.pid)===Number(d.love_by);
-            const can=window.JMActions.canTake(d);
-            const label=own?"I LOVE · "+num(d.love):mine?"Sizniki ♥":d.uxaj_locked?"Yopiq":!can?"So‘rov yuborilgan":"Olish · "+num(price)+" ♥";
+            if(lover)mk(col,"div","font-size:13px;color:#a41350;font-weight:700","Oldi · "+A.money(d.paid??d.love));
+            const mine=Number(me()?.pid)===Number(d.love_by);
+            const label=own?(d.pending?"Javob berish":"I LOVE · "+num(d.love)):mine?"Sizniki ♥":d.uxaj_locked?"Yopiq":d.pending?"Javob kutilmoqda":d.already_taken?"Avval olgansiz":"Olish · "+A.money(A.price(d));
             const b=mk(col,"button",gold+";width:100%;padding:7px",label);
-            b.disabled=own||mine||!can;
-            if(!b.disabled)b.onclick=()=>window.JMActions.love(d).finally(()=>{at=0;sig="";sync()});
-            if(own&&d.love_by)mk(col,"button",gold+";margin-top:6px","Rad etish · "+num(price)+" ♥").onclick=()=>window.JMActions.love(d,true);
+            b.disabled=own?!d.pending:!A.canTake(d);
+            if(!b.disabled)b.onclick=()=>d.heartReady?A.show({...d,name},own?"reply":"take",photoSrc):window.showToast?.("R17 server ulanishini tekshiring");
             rank(col, d.r_love);
         }
         const foot = mk(card, "div", "display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 9px 0");
         const colors = ["#dbeafe", "#ede9fe", "#fee2e2", "#ffe4e6", "#e2e8f0", "#fef3c7", "#dcfce7", "#fde68a"];
-        const addFriend = async () => {
-            const u = me(); if (friend) return window.showToast && showToast("Siz allaqachon do'stsiz");
-            if (!d.id || (Number(u.hearts) || 0) < 5000) return window.showToast && showToast("Do'stlashish uchun 5000 ♥️ kerak");
-            if (!window.confirm("5000 ♥️ ga do'stlashasizmi?")) return;
-            const r = await window.sb.rpc("shisha_add_friend", { p_auth_key: window.__SHISHA_AUTH_KEY, p_target: d.id });
-            if(!window.JMActions.accepted(r))return window.showToast?.("Do‘stlik tasdiqlanmadi");
-            u.hearts -= 5000; friend = true; sig = ""; if (window.syncBalanceUI) window.syncBalanceUI(); if (window.scheduleSaveState) window.scheduleSaveState();
-        };
+        const addFriend=()=>friend?window.showToast?.("Siz allaqachon do‘stsiz"):window.JMMail.request({...d,name});
         const admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin;
         const music = { label: "🎵 Muzika", run: () => openMusicDedicateModal({name}) };
         const list = own ? [{ label: "👥 Do'stlar", run: () => window.social.friends() }, { label: "💬 Xabarlar", run: () => window.social.friends(true) }, { label: "♥️ Bon so'rash", run: () => window.social.ask() }, { label: "📨 Chaqirish", run: () => window.social.invite() }, { label: "⚙️ Sozlama", run: () => openProfileSettingsModal(rec) }, music]
-            : [{ label: "💬 Xabar", run: () => friend ? window.social.chat(d.id, name) : window.showToast && showToast("Xabar yozish uchun avval do'stlashing") }, { label: "👥 " + (friend ? "Do'stingiz" : "Do'stlashish"), run: ()=>window.JMActions.once("friend-"+d.id,addFriend) }, { label: "♥️ Bon berish", run: () => {closeProfileModal();openGiftBonModal(rec,id || d.id);} }, music, { label: "📨 Chaqirish", run: () => window.social.invite(d.id) }, { label: "🥾 Tepish", run: () => window.social.kick(d.id) }];
+            : [{ label: "💬 Xabar", run: () => friend ? window.social.chat(d.id, name) : window.showToast && showToast("Xabar yozish uchun avval do'stlashing") }, { label: "👥 " + (friend ? "Do'stingiz" : d.friendWaiting?"So‘rov":"Do‘stlashish"), run: ()=>d.friendWaiting?window.social.friends():window.JMActions.once("friend-"+d.id,addFriend) }, { label: "♥️ Bon berish", run: () => {closeProfileModal();openGiftBonModal(rec,id || d.id);} }, music, { label: "📨 Chaqirish", run: () => window.social.invite(d.id) }, { label: "🥾 Tepish", run: () => window.social.kick(d.id) }];
         if(!own)list.push({label:"♥️ Bon so‘rash",run:()=>window.social.ask(id||d.id)});
         list.push({label:"🏆 Reyting",run:()=>{closeProfile();window.openNavModal("rating")}});
         if (admin) list.push({ label: "🛡 Admin panel", run: () => { closeProfileModal(); window.openAdminMenu(d.id || id); } });
@@ -18966,7 +18936,7 @@ if (document.readyState === "loading") {
         try{
             const r=await window.sb.rpc(n,{p_auth_key:window.__SHISHA_AUTH_KEY,...a});
             if(r.error || r.data?.ok===false || r.data?.success===false || r.data?.error){
-                if(!["shisha_inbox","shisha_kicks_here"].includes(n))toast("Server tasdiqlamadi");
+                if(n!=="shisha_inbox")toast("Server tasdiqlamadi");
                 return {error:true};
             }
             return r;
@@ -18990,40 +18960,22 @@ if (document.readyState === "loading") {
             "Yuboruvchi −"+n+" · Qabul qiluvchi +"+n/2+" bon (50%)":"2–100 000 oralig‘ida juft son kiriting. Qabul qiluvchi 50% oladi."};
         input.oninput();
     }
+    async function invitation(cmd,args={}){
+        const key=window.__SHISHA_AUTH_KEY;
+        if(!key||!window.sb)return null;
+        const r=await window.sb.rpc("jm_invite17",{p_auth_key:key,p_cmd:cmd,...args});
+        return key===window.__SHISHA_AUTH_KEY&&!r.error?r.data:null;
+    }
+    const inviteError=d=>({same:"O‘yinchi shu stolda",offline:"O‘yinchi topilmadi yoki oflayn",moved:"Stol o‘zgardi. Qayta oching",invalid:"ID ni tekshiring",funds:"40 ♥ kerak",pending:"Taklif yuborilgan. Javobni kuting",expired:"Taklif eskirgan yoki o‘yinchi stoldan ketgan"})[d?.error]||"Taklif tasdiqlanmadi. Ulanishni tekshiring";
     const S = window.social = {
         async pay(fn, args, price) { if ((Number(me().hearts) || 0) < price) { toast(price + " ♥️ kerak"); return false; } const r = await rpc(fn, args); if (!r.data) { if (!r.error) toast("Bajarib bo'lmadi"); return false; } spend(price); return true; },
         async friends(forChat) {
-            const box = win(forChat ? "💬 Kimga yozasiz?" : "👥 Do'stlarim"), r = await rpc("shisha_my_friends");
-            if (!(r.data || []).length) mk(box, "div", "margin-top:10px", "Hali do'st yo'q");
-            (r.data || []).forEach(f => mk(box, "button", css + ";font-weight:800", `${f.name} · ID ${f.id}`).onclick = () => { box.close(); if (forChat) S.chat(f.id, f.name); else window.openOtherProfile(f.id, f.name, f.avatar); });
+            const box=win(forChat?"💬 Xabarlar":"👥 Do‘stlar");
+            try{await window.JMMail.contacts(box,forChat)}catch(e){toast(e.message)}
         },
-        async chat(id, name) {
-            const box = win("💬 " + name), list = mk(box, "div", "text-align:left;max-height:40dvh;overflow-y:auto;margin-top:8px");
-            const text = field(box, "text", "Xabar yozing"); text.maxLength = 200;
-            let loading=0;
-            let signature="";
-            const load=async()=>{
-                const ticket=++loading,r=await rpc("shisha_msgs",{p_other:id});
-                if(ticket!==loading||!list.isConnected||!Array.isArray(r.data))return;
-                const next=JSON.stringify(r.data);
-                if(next===signature)return;
-                const bottom=!signature||list.scrollHeight-list.scrollTop-list.clientHeight<45;
-                const top=list.scrollTop;
-                signature=next;list.replaceChildren();
-                for(const m of r.data){
-                    const row=mk(list,"div",`margin:4px 0;padding:7px 11px;border-radius:14px;word-break:break-word;background:${m.mine?"#ffe3ee":"#e4efff"};text-align:${m.mine?"right":"left"}`,m.text);
-                    if(m.mine===false&&m.text)window.JMModeration.report(row,id,m.text);
-                }
-                list.scrollTop=bottom?list.scrollHeight:top;
-            };
-            mk(box,"button",gold,"Yuborish").onclick=()=>window.JMActions.once("msg-"+id,async()=>{
-                const draft=text.value;if(!draft.trim())return;
-                const r=await rpc("shisha_send",{p_kind:"msg",p_to:id,p_amount:0,p_text:draft.trim()});
-                if(!window.JMActions.accepted(r))return toast("Xabar yuborilmadi");
-                if(text.value===draft)text.value="";
-                await load();
-            });
-            load(); const t = setInterval(() => { if (!list.isConnected) return clearInterval(t); load(); }, 6000);
+        async chat(id,name) {
+            const box=win("💬 "+name);
+            try{await window.JMMail.thread(box,id)}catch(e){toast(e.message)}
         },
         ask(id) {
             const box = win("♥️ Bon so'rash"), who = field(box, "number", "Kimdan? (ID)", id), sum = field(box, "number", "Nechta bon (100 000 gacha)");
@@ -19037,14 +18989,32 @@ if (document.readyState === "loading") {
             });
         },
         invite(id) {
-            const box = win("📨 Stolimga chaqirish · 500 ♥️"), who = field(box, "number", "Kimni? (ID)", id), text = field(box, "text", "Xabar");
-            mk(box, "button", gold, "Chaqirish").onclick = async () => { if (await S.pay("shisha_send", { p_kind: "invite", p_to: Number(who.value) || 0, p_amount: 0, p_text: text.value }, 500)) { toast("Taklif yuborildi"); box.close(); } };
+            const room=Number(GAME_STATE.activeTable),u=me();
+            const box=win("📨 Stolimga chaqirish · 40 ♥");
+            mk(box,"p","font-size:13px;margin:9px 0",room+"-stol · Faqat sizdan 40 ♥ yechiladi. Taklif 10 daqiqa amal qiladi.");
+            const who=field(box,"number","Kimni? (ID)",id),text=field(box,"text","Xabar (ixtiyoriy)");
+            text.maxLength=160;who.min=1;
+            const send=mk(box,"button",gold,"Chaqirish · 40 ♥");
+            let token,to;
+            send.onclick=()=>window.JMActions.once("send-invite",async()=>{
+                if(!box.isConnected||me()!==u)return;
+                const target=Number(who.value);
+                if(!Number.isSafeInteger(target)||target<=0||target===Number(u.pid))return toast("Boshqa o‘yinchining ID raqamini kiriting");
+                if(!(Number(u.hearts)>=40))return toast("40 ♥ kerak");
+                if(room!==Number(GAME_STATE.activeTable))return toast("Stol o‘zgardi. Qayta oching");
+                if(to!==target){token=crypto.randomUUID();to=target}
+                send.disabled=who.disabled=text.disabled=true;
+                try{
+                    const d=await invitation("send",{p_token:token,p_to:target,p_room:room,p_note:text.value.trim()});
+                    if(!d?.ok||!Number.isSafeInteger(d.balance))return toast(inviteError(d));
+                    if(me()!==u)return;
+                    u.hearts=d.balance;window.syncBalanceUI?.();window.scheduleSaveState?.();
+                    box.close();toast("Taklif yuborildi · 40 ♥");
+                }finally{send.disabled=who.disabled=text.disabled=false}
+            });
         },
         async kick(id) {
-            const r = await rpc("shisha_kick_price", { p_target: id }); const price = r.data;
-            if (!price) return toast("U siz bilan bir stolda emas");
-            if (!window.confirm(price + " ♥️ ga stoldan chiqarasizmi?")) return;
-            if (await S.pay("shisha_kick", { p_target: id, p_save: false }, price)) { toast("30 soniyadan keyin chiqariladi"); poll(); }
+            return window.JMKick.open(id);
         }
     };
     const answered=new Set();
@@ -19057,6 +19027,20 @@ if (document.readyState === "loading") {
         if(sum)half(box,sum);
         const answer=yes=>window.JMActions.once("reply-"+q.id,async()=>{
             if(!box.isConnected||answered.has(q.id))return;
+            if(q.kind==="invite"&&q.v17){
+                if(yes){
+                    const d=await invitation("check",{p_token:q.id});
+                    if(!d?.ok){if(d?.error==="expired")box.close();return toast(inviteError(d))}
+                    if(!box.isConnected)return;
+                    const result=await window.LentaModule.enter(d.room,true);
+                    if(!result?.ok&&!result?.queued)return;
+                }
+                answered.add(q.id);if(answered.size>256)answered.delete(answered.values().next().value);
+                box.close();
+                const ack=await invitation(yes?"yes":"no",{p_token:q.id});
+                if(!ack?.ok)toast("Javob serverda saqlanmadi");
+                return;
+            }
             const n=yes&&sum?Number(sum.value):0;
             if(yes&&sum&&(!window.JMActions.amount(n)||n>Number(me().hearts)))return toast("Juft son kiriting yoki balansni tekshiring");
             if(yes&&sum&&!confirm("Balansingizdan "+n+" bon yechiladi. Qabul qiluvchiga "+n/2+" bon (50%) berilsinmi?"))return;
@@ -19068,7 +19052,7 @@ if (document.readyState === "loading") {
                 if(before.love_by && Number(before.love_by)!==Number(q.from))return toast("So‘rov eskirgan");
                 fee=window.JMActions.price(before);
                 if(Number(me().hearts)<fee)return toast("Bon yetmaydi");
-                if(!window.confirm("Rad etish · "+fee+" bon?"))return;
+                if(!box.dataset.confirmed){box.dataset.confirmed="1";box.lastElementChild.textContent="Rad etish · "+fee+" ♥";return;}
             }
             if(!box.isConnected)return;
             const r=await rpc("shisha_answer",{p_id:q.id,p_yes:yes,p_amount:n});
@@ -19087,40 +19071,33 @@ if (document.readyState === "loading") {
                     me().hearts=r.data.balance;window.syncBalanceUI?.();window.scheduleSaveState?.();
                 }else if(r.data?.charged===fee)spend(fee);
                 else toast("Rad etish summasi serverda tekshiriladi");
-                await window.JMActions.advance(before);
+                window.jmRefreshStats?.(me().name);
             }
             if(q.kind==="love"){window.jmRefreshStats?.(me().name);toast(yes?"Qabul qilindi":"Rad etildi");}
-            if(yes&&q.kind==="invite")window.ShishaOnline?.switchTable(q.table);
+            if(yes&&q.kind==="invite")await window.LentaModule.enter(q.table,true);
         });
-        mk(box, "button", gold, q.kind === "bon" ? "Ha, beraman" : q.kind === "invite" ? "Yoniga borish" : "Qabul qilish").onclick = () => answer(true);
-        mk(box, "button", css, q.kind === "love" ? "Rad etish" : "Yo'q").onclick = () => answer(false);
+        mk(box, "button", gold, q.kind === "bon" ? "Ha, beraman" : "Qabul qilish").onclick = () => answer(true);
+        mk(box, "button", css, q.kind !== "bon" ? "Rad etish" : "Yo'q").onclick = () => answer(false);
     }
-    let kicks = [],polling=false;
+    let polling=false;
     async function poll() {
         if (document.hidden || !window.__SHISHA_AUTH_KEY) return;
         if(polling)return;
         polling=true;
         try{
+        void window.JMActions.inbox();
+        void window.JMMail.notice();
         const r=await rpc("shisha_inbox");
         if(Array.isArray(r.data))r.data.forEach(ask);
-        const k = await rpc("shisha_kicks_here"); if(Array.isArray(k.data))kicks=k.data.map(x=>({...x,end:Date.now()+x.left*1000}));
+        if(!document.querySelector('[id^="sw-q"]')){
+            const d=await invitation("inbox").catch(()=>null);
+            if(d?.invite)ask(d.invite);
+        }
+
         }finally{polling=false;}
     }
     setTimeout(poll, 6000); setInterval(poll, 6000);
-    // tepish: har kimga to'liq ko'rinadigan oyna, 30 soniya
-    setInterval(() => {
-        const live = kicks.filter(k => k.end > Date.now());
-        kicks.filter(k => k.end <= Date.now() && Number(k.id) === Number(me().pid)).forEach(() => { if (window.ShishaOnline) window.ShishaOnline.switchTable(1 + Math.floor(Math.random() * 600)); toast("Sizni stoldan chiqarishdi"); });
-        kicks = live;
-        let bar = document.getElementById("kick-bar");
-        if (!live.length) { if (bar) bar.remove(); return; }
-        if (!bar) { bar = mk(document.body, "div", "position:fixed;left:8px;right:8px;top:56px;z-index:9400"); bar.id = "kick-bar"; }
-        bar.textContent = "";
-        live.forEach(k => { const row = mk(bar, "div", "display:flex;align-items:center;gap:8px;background:#fff;color:#3b2f55;border:2px solid #e11d48;border-radius:18px;padding:8px 10px;margin-bottom:6px;font-weight:800;font-size:13px");
-            mk(row, "span", "flex:1", `🥾 ${k.name} chiqarilyapti · ${Math.ceil((k.end - Date.now()) / 1000)} s`);
-            mk(row, "button", "background:#22c55e;color:#fff;border-radius:12px;padding:7px 10px;font-weight:900", `Qoldirish ${k.price} ♥️`).onclick = async () => { if (await S.pay("shisha_kick", { p_target: k.id, p_save: true }, k.price)) { kicks = kicks.filter(x => x !== k); bar.textContent = ""; } };
-        });
-    }, 1000);
+
 })();
 
 ;/* ===== sovg'alar: uchish, ovoz, effekt, admin oynasi ===== */
@@ -19152,13 +19129,16 @@ if (document.readyState === "loading") {
         addChatMessage({isSystem:true,sender:p.from,text:"🎁 "+p.from+" → "+p.to,
             gift:{batch:String(p.batch||"").slice(0,80),from:p.from,to:p.to,fromId:String(p.fromId||""),toId:String(p.toId||""),
             itemId:String(p.itemId||""),image:p.e,title:String(it.n||"").slice(0,48),count:1,sender,receiver}});
-        if (p.e === "💋" || it.kiss) window.__kissUp?.(p.to,p.toId);
+        if (p.kiss===true || window.jmIsKissGift(p.e,it)) window.__kissUp?.(p.to,p.toId);
         const rec=window.jmDecor?.note(p,it);
         window.JMChat.visual(String(p.toId||p.to)+"|"+String(p.slot||it.slot||"throw"),(done,valid)=>showGiftVisual(p,card,it,done,valid,rec),[p.fromId||p.from,p.itemId||p.e]);
     };
     function showGiftVisual(p,card,it,done,valid,rec){
         const to=card(p.to,p.toId),from=card(p.from,p.fromId)||to;
         if(!valid() || !to){done();return;}
+        if(rec){
+            window.jmDecor.start(rec);
+        }
         const withAudio=Date.now()-lastGiftSound>850;
         if(withAudio){lastGiftSound=Date.now();if(!it.snd&&!it.file)window.giftSound("rustle");}
         const land = (node) => {
@@ -19177,7 +19157,7 @@ if (document.readyState === "loading") {
             setTimeout(()=>{box.remove();done();},5200);
             return;
         }
-        const slot = ["throw","head","headr","cup","cupl","full"].includes(p.slot||it.slot)?(p.slot||it.slot):"throw"; let size = Math.round((slot.startsWith("head") ? 34 : 26) * (Number(it.z) || 1));
+        const slot = ["throw","head","headr","cup","cupl","full"].includes(p.slot||it.slot)?(p.slot||it.slot):"throw"; let size = rec?.p.size||window.jmGiftSize(slot,p.z??it.z);
         const C = to.getBoundingClientRect(), k = C.width / (to.offsetWidth || C.width) || 1, box = window.__picBox(to), A = (from.querySelector(".seat-avatar") || from).getBoundingClientRect();
         const rnd = rec?.p.at||[Math.random(), Math.random()];
         if(slot==="full")size=Math.round(box.w);
@@ -19188,21 +19168,21 @@ if (document.readyState === "loading") {
         const end=target(C,box,k);
         const start = [A.left + A.width / 2 - size * k / 2, A.top + A.height / 2 - size * k / 2];
         const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:50;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
-        e.className = "gift-fly";
+        e.className = "gift-fly";e.style.display="grid";e.style.placeItems="center";e.style.lineHeight=size+"px";
         window.__fxPaint(e, p.e, size);
         const deg = slot === "head" ? -20 : slot === "headr" ? 20 : 0, h = size / 2;
         const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) rotate(${deg}deg) translate(${-h}px,${-h}px)`;
         if(slot==="throw"){e.style.fontSize=(size-2)+"px";e.style.lineHeight=size+"px";}
         const duration=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?140:
-            window.JMChat.load().pending>2?480:780;
-        const arc=duration<200?0:Math.min(64,Math.max(18,start[1]-6),24+Math.abs(start[0]-end[0])*.14);
+            1250;
+        const arc=duration<200?0:Math.min(30,Math.max(0,start[1]-6),10+Math.abs(start[0]-end[0])*.06);
         function glide(a,b,height,time){
             const frames=[];
             for(let i=0;i<=16;i++){
                 const t=i/16;
                 frames.push({transform:at([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-4*height*t*(1-t)])});
             }
-            return e.animate(frames,{duration:time,easing:"cubic-bezier(.24,.6,.36,1)",fill:"forwards"});
+            return e.animate(frames,{duration:time,easing:"cubic-bezier(.32,.18,.68,.88)",fill:"forwards"});
         }
         const finish=()=>{e.remove();done();};
         const arrive=()=>{
@@ -19282,13 +19262,15 @@ if (document.readyState === "loading") {
             pc.classList.add("bo-has-copy");
             seat.classList.add("bo-copy");
             pc.prepend(seat);
+            window.jmDecorateSeat?.(seat,{id:seat.dataset.id});
             travelers.set(seat.dataset.id,t);
         }
 
         const act = document.querySelector(".bo-actions-row"), row = document.querySelector(".bo-pair-row");
         if (!act || !row) return;
 
-        const mine = cards.some(c => c.dataset.playerName === me());
+        const pid=window.GAME_STATE?.currentUser?.pid;
+        const mine = cards.some(c => pid&&c.dataset.pid?c.dataset.pid===String(pid):c.dataset.playerName===me());
         const v = mine && !act.dataset.done ? "visible" : "hidden";
         if (act.style.visibility !== v) act.style.visibility = v;
     }
@@ -19303,19 +19285,28 @@ if (document.readyState === "loading") {
     let css = `html body .bo-choice-title{display:block!important;text-align:center;color:#fff!important;font-size:15px!important;background:none!important}
 html body .bo-pair-row{position:relative!important;display:flex!important;justify-content:center!important;align-items:flex-start!important;gap:14px!important;padding:26px 0 0!important}
 html body .bo-pair-row::before,html body .bo-pair-row::after{content:"";position:absolute;left:50%;width:96px;height:30px;transform:translateX(-50%);z-index:8;pointer-events:none;background:none}
-html body .bo-pair-row::before{top:0}html body .bo-pair-row::after{top:calc(100% - 8px)}
-html body .bo-pair-card{width:76px!important;min-width:0!important;min-height:88px;padding:0!important;gap:0!important;align-items:center}
+html body .bo-pair-row::before{top:0}html body .bo-pair-row::after{top:calc(100% + 1px)}
+html body .bo-pair-card{width:76px!important;min-width:0!important;min-height:0;padding:0!important;gap:0!important;align-items:center}
 html body .bo-has-copy>:not(.seat-card){display:none!important}
 html body .bo-pair-card .seat-card.bo-copy{width:var(--seat-width,auto)!important;flex:none!important;margin:0 auto!important;overflow:visible!important}
 html body .bo-pair-mid{position:absolute!important;left:50%!important;top:8px!important;transform:translate(-50%,-50%)!important;z-index:9;background:none!important;border:0!important;box-shadow:none!important}
 html body .bo-pair-mid *{background:none!important;border:0!important;color:#fff!important;font-size:15px!important;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-html body .bo-actions-row{display:flex;justify-content:center;gap:18px!important;margin-top:18px!important}
-html body .bo-actions-row.bo-ui-hidden{display:none!important}
+html body .bo-actions-row{display:flex;justify-content:center;gap:14px!important;margin-top:7px!important}
+html body .bo-actions-row.bo-ui-hidden{visibility:hidden!important}
+html body #bo-center-stage .bo-actions-row .bo-btn{flex:0 0 76px;width:76px}
+html body #game-table .bo-avatar-box .bo-kiss-badge{right:-5px;top:-5px;min-width:18px;height:16px;font-size:10px;z-index:30}
+html body #game-table .seat-card .seat-avatar[class*="tf-"]:not(.tf-none){outline:none!important;border:0!important;animation:none!important;transform:none!important;border-radius:9px}
+html body #game-table .seat-avatar[class*="tf-"]:not(.tf-none){overflow:visible!important}
+html body #game-table .seat-avatar[class*="tf-"]:not(.tf-none)::after{inset:-3px!important}
+html body #game-table .seat-avatar>img{border-radius:inherit;object-fit:cover}
+html body #game-table .seat-card.bo-copy .seat-avatar{outline:none!important;box-shadow:none!important;animation:none!important}
+html body .bo-panel:has(.bo-actions-row:not([data-done])) .bo-pair-row::after{display:none}
+@media(prefers-reduced-motion:reduce){html body .bo-pair-card{transition:none!important}}
 html body .bo-actions-row .bo-btn{width:92px;min-width:0!important;padding:7px 0!important;font-size:12px!important;border:0!important;border-radius:5px!important}
 html body #bo-btn-refuse{background:#c62f22!important}html body #bo-btn-kiss{background:#8fd13f!important}
 html body #bo-result-note,html body #bo-arc-top-holder,html body #bo-arc-bot-holder{display:none!important}`;
     [["top", "before", false], ["bot", "after", true]].forEach(a => ["kiss", "pending", "refuse"].forEach(m => { css += `html body [data-${a[0]}="${m}"] .bo-pair-row::${a[1]}{background:${arrow(a[2], m === "refuse")} center/contain no-repeat!important}`; }));
-    setTimeout(() => { const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); }, 300);
+    const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 })();
 
 ;/* ===== qo'shilgan sovg'alarni yuklash va chizish ===== */

@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-    const MAX_ROWS=30, TTL=600000, GROUP_MS=8000;
+    const MAX_ROWS=30, TTL=3600000, GROUP_MS=8000;
     const firstSeen=new Map(), KEY="jm-chat-times-v1";
     try { for(const [id,t] of JSON.parse(localStorage.getItem(KEY)||"[]").slice(-1000)) if(typeof id==="string" && Number.isFinite(t))firstSeen.set(id,t); } catch {}
     let persistTimer=0;
@@ -25,7 +25,7 @@
         m._born=t;
         return t;
     }
-    const recent=(m,now=Date.now())=>!!m && now-stamp(m,now)<TTL;
+    const recent=(m,now=Date.now())=>!!m && now-stamp(m,now)<(m.gift||(m.isSystem&&/🎁|sovg/i.test(m.text||""))?10000:TTL);
     const trim=(rows,now=Date.now())=>rows.filter(m=>recent(m,now)).sort((a,b)=>a._born-b._born).slice(-MAX_ROWS);
     let frame=0;
     function schedule(fn){
@@ -51,7 +51,7 @@
                 r.gift.fromId===g.fromId && r.gift.from===g.from && r.gift.itemId===g.itemId && r.gift.image===g.image);
             const key=g.toId||g.to;
             if(row && row.gift.people.length<12 && !row.gift.people.some(a=>a.key===key)){
-                row.gift.people.push({...g.receiver,key,playerId:g.toId});
+                row._born=now;row.gift.people.push({...g.receiver,key,playerId:g.toId});
                 row._revision=(row._revision||0)+1;
                 return rows;
             }
@@ -61,7 +61,7 @@
         const last=lastMatch(rows,r=>r.gift && !r.gift.batch && now-r._born<GROUP_MS &&
             r.gift.from===g.from && r.gift.to===g.to && r.gift.fromId===g.fromId && r.gift.toId===g.toId &&
             r.gift.image===g.image && r.gift.itemId===g.itemId);
-        if(last){last.gift.count+=g.count;last._revision=(last._revision||0)+1;return rows;}
+        if(last){last._born=now;last.gift.count+=g.count;last._revision=(last._revision||0)+1;return rows;}
         m._born=now;rows.push(m);return trim(rows,now);
     }
     function avatar(name,id){
@@ -127,32 +127,27 @@
     }
     // The receipt is recorded before visual work enters this bounded queue.
     const pending=[],running=new Set();let active=0,wake=0,epoch=0;
+    let next=0;
     function pump(){
         wake=0;
-        if(document.hidden){pending.length=0;return;}
-        while(active<3 && pending.length){
-            const task=pending.shift();
-            if(task.epoch!==epoch||Date.now()-task.at>6000)continue;
-            active++;let done=false;
-            const finish=()=>{if(done)return;done=true;clearTimeout(timeout);active--;running.delete(finish);requestPump();};
-            const timeout=setTimeout(finish,5400);running.add(finish);
-            try{task.run(finish,()=>task.epoch===epoch&&!document.hidden);}catch{finish();}
-        }
+        if(document.hidden||!pending.length||active>=24)return;
+        const task=pending.shift();
+        active++;let done=false;
+        const finish=()=>{if(done)return;done=true;clearTimeout(timeout);active--;running.delete(finish);requestPump()};
+        const timeout=setTimeout(finish,6000);running.add(finish);
+        next=Date.now()+(pending.length>20?68:105);
+        try{task(()=>finish(),()=>task.epoch===epoch&&!document.hidden)}catch{finish()}
+        requestPump();
     }
-    function requestPump(){if(!wake && pending.length)wake=setTimeout(pump,80);}
-    function visual(key,run,identity){
-        if(document.hidden)return;
-        if(identity && pending.length>=3){
-            const same=pending.find(t=>t.key===key && t.identity?.[0]===identity[0] && t.identity[1]===identity[1]);
-            if(same){same.at=Date.now();same.run=run;return;}
-        }
-        if(pending.length>=12){
-            const i=pending.findIndex(t=>t.key===key);
-            pending.splice(i>=0?i:0,1);
-        }
-        pending.push({key,run,identity,at:Date.now(),epoch});requestPump();
+    function requestPump(){if(!wake&&pending.length&&active<24&&!document.hidden)wake=setTimeout(pump,Math.max(0,next-Date.now()))}
+    function visual(key,run){
+        const generation=epoch;
+        const task=(finish,valid)=>run(finish,valid);
+        task.epoch=generation;
+        pending.push(task);requestPump()
     }
-    function resetVisual(){epoch++;pending.length=0;for(const finish of [...running])finish();document.querySelectorAll(".gift-fly,.gift-note,.jm-full-gift").forEach(e=>e.remove());}
+    document.addEventListener("visibilitychange",requestPump);
+    function resetVisual(){epoch++;clearTimeout(wake);wake=next=0;pending.length=0;for(const finish of [...running])finish();document.querySelectorAll(".gift-fly,.gift-note,.jm-full-gift").forEach(e=>e.remove());}
     window.JMChat={MAX_ROWS,TTL,stamp,recent,trim,schedule,giftUnique,addGift,avatar,giftRow,visual,resetVisual,
         load:()=>({active,pending:pending.length})};
 })();

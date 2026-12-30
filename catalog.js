@@ -251,6 +251,7 @@
         }
         const fields=make(page,"div","jc-fields");
         const group=select(fields,"Bo‘lim",categories(k,list),c?.cat||(cat==="all"?"base":cat));
+        const chat=k==="smile"?select(fields,"Chatda bepul ko‘rsatish",[["no","Yo‘q"],["yes","Ha"]],c?.chat?"yes":"no"):null;
         const price=input(fields,"Narxi (bon)",c?.p??(k==="smile"?2:0),"number");price.min="0";price.step="1";
         const size=select(fields,"O‘lcham",[["0.75","Kichik"],["1","O‘rta"],["1.35","Katta"]],c?.z??1);
         const slot=k==="gift"?select(fields,"Joylashuv",[["throw","Rasmga"],["head","Tepa chap"],["headr","Tepa o‘ng"],["cupl","Past chap"],["cup","Past o‘ng"],["full","To‘liq rasm"]],c?.slot):null;
@@ -291,6 +292,7 @@
                 if(list.some(x=>x.k===k&&x!==c?.source&&x.e===src))throw Error("Bu rasm allaqachon bor. Uni tahrirlang.");
                 const item={...c,id:c?.id||uid(),k,e:src,n:name.value.trim(),p,cat:group.value,prem:group.value==="prem",z:Number(size.value),fx:fx.value,motion:move.value,...await sound()};
                 delete item.source;
+                if(chat)item.chat=chat.value==="yes";
                 if(slot){item.slot=slot.value;item.kiss=!!page.querySelector("[data-kiss] input")?.checked;}
                 if(!c)item.order=Math.max(-1,...entries(k,list).map(x=>x.order))+1;
                 const next=list.slice(),i=c?list.indexOf(c.source):-1;
@@ -342,5 +344,5 @@
     const result=await fetchList();if(canon(result)!==canon(next))throw Error("Serverdagi ro‘yxat tasdiqlanmadi");
     publish(result);return result;
  }
- window.JMCatalog={read:fetchList,write,editor,mount,refresh,animate,showSmile,get,register:(k,items)=>{builtin[k]=items;}};
+ window.JMCatalog={chat:()=>entries("smile").filter(c=>(c.chat===true&&c.id)||(!c.id&&c.base&&!c.lock)),read:fetchList,write,editor,mount,refresh,animate,showSmile,get,register:(k,items)=>{builtin[k]=items;}};
 })();

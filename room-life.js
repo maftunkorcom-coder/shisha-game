@@ -48,7 +48,11 @@
     }
     let write;
     function dirty(){if(!write)write=setTimeout(()=>{write=0;if(away)save()},600)}
-    window.JMRoom={dirty,save,restore,forget,get paused(){return paused||expired||document.hidden}};
+    function recent(){try{
+ const s=JSON.parse(localStorage.getItem(key()));
+ if(s&&Date.now()-s.time>=0&&Date.now()-s.time<LIMIT&&Number.isInteger(s.room)&&s.room>0&&s.room<=600)return s.room;
+ }catch{}return 0}
+ window.JMRoom={recent,dirty,save,restore,forget,get paused(){return paused||expired||document.hidden}};
     document.addEventListener("visibilitychange",()=>document.hidden?hide():show());
     window.addEventListener("pagehide",hide);
     window.addEventListener("pageshow",show);

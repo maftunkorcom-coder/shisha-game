@@ -91,12 +91,13 @@
         if(pid)player.unshift(["✏️ Profilni tahrirlash",()=>{close();window.ShishaAdmin.openAdminEditProfileModal(pid);}],["🛡 Moderator",moderator]);
         group("O‘yinchilar",player);
         group("Xabarlar", [
-            ["💬 Stol chatlari",()=>window.JMModeration.panel(win("Stol chatlari"))],
+            ["💬 Stol chatlari · 24 soat",()=>window.JMMail.archive(win("Stol chatlari"),false)],
+            ["✉️ Xabarlar",()=>window.JMMail.archive(win("Xabarlar"),true)],
             ["⚑ Shikoyatlar",()=>window.JMModeration.panel(win("Shikoyatlar"),true)],
             ["📢 E’lon yuborish",tab("broadcast")],["📰 Yangilik va qoidalar",tab("content")]]);
-        group("O‘yin", [["🎡 Baraban",()=>window.JMWheel.edit()],["🪑 Stol va musiqa",tab("tables")],["🎨 Fon, kirish rasmi va ramkalar",()=>extra.design()],["🎁 Sovg‘a va smayl yuklash",items]]);
+        group("O‘yin", [["🪑 Stol va musiqa",tab("tables")],["🎨 Fon, kirish rasmi va ramkalar",()=>extra.design()],["🎁 Sovg‘a va smayl yuklash",items]]);
         group("Bon va VIP",[["💎 Paket va narxlar",tab("economy")],["⏱ Faollik bonusi",()=>window.activeBonusWindow(win,el,field,tile)]]);
-        group("Boshqaruv",[["🛡 Mansab va huquqlar",()=>window.JMStaff.open(win("Mansab va huquqlar"),el,field,tile,pid)],["📊 Statistika",tab("dashboard")],["⚙️ Tizim",tab("system")]]);
+        group("Boshqaruv",[["📢 Obuna kanali",()=>window.JMJoin.edit(win("Obuna kanali"))],["🛡 Mansab va huquqlar",()=>window.JMStaff.open(win("Mansab va huquqlar"),el,field,tile,pid)],["📊 Statistika",tab("dashboard")],["⚙️ Tizim",tab("system")]]);
         const empty=box.appendChild(el("p","padding:16px 0;text-align:center","Bo‘lim topilmadi"));
         const clean=s=>s.toLowerCase().replace(/['‘’`ʻʼ]/g,"").trim();
         search.oninput=()=>{
