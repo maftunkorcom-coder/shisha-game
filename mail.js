@@ -47,16 +47,16 @@ window.JMMail=(()=>{
    try{const r=await call("request",{p_peer:d.id});sync(r.balance);toast("Do‘stlik so‘rovi yuborildi");window.jmRefreshStats?.(d.name)}
    catch(e){toast(e.message)}
  }
- let checking=false,notified="",seenRefund=null,account;
+ let checking=false,seenRefund=null,account;
  async function notice(){
   if(checking||!me()?.pid||document.hidden)return;
   checking=true;
   try{
    const pid=me().pid;
-   if(account!==pid){account=pid;notified="";seenRefund=null}
+   if(account!==pid){account=pid;seenRefund=null}
    const d=await call("notice");
+   void Ice26.alerts();
    if(pid!==me()?.pid)return;
-   if(window.GAME_STATE?.settings?.notifications!==false&&d.waiting&&notified!==d.waiting){notified=d.waiting;toast("Do‘stlik so‘rovi · Profil → Do‘stlar")}
    if(seenRefund!==null&&d.refund>seenRefund){sync(d.balance);if(window.GAME_STATE?.settings?.notifications!==false)toast("Do‘stlik rad etildi · "+(d.refund-seenRefund)*1500+" ♥ qaytdi")}
    seenRefund=d.refund;
   }catch{}finally{checking=false}
@@ -78,10 +78,10 @@ window.JMMail=(()=>{
       JMIdShop.badge(el(row,"b",f.name+" · ID …"),f.id,f.name+" · ID ");
       el(row,"div",f.incoming?"Do‘stlik so‘rovi":"Javob kutilmoqda · 2 000 ♥");
       if(f.incoming)for(const [a,label] of [["no","Rad etish"],["yes","Qabul qilish"]]){
-       btn(row,label,async()=>{await call(a,{p_id:f.request});window.jmRefreshStats?.(f.name);await load()});
+       btn(row,label,async()=>{await call(a,{p_id:f.request});void Ice26.alerts();window.jmRefreshStats?.(f.name);await load()});
       }
     }
-    for(const f of friends.values())JMIdShop.badge(btn(list,f.name+" · ID …",()=>{box.close();if(forChat)window.social.chat(f.id,f.name);else window.openOtherProfile(f.id,f.name,f.avatar)},"jm-person"),f.id,f.name+" · ID ");
+    for(const f of friends.values()){const b=btn(list,f.name+" · ID …",()=>{box.close();if(forChat)window.social.chat(f.id,f.name);else window.openOtherProfile(f.id,f.name,f.avatar)},"jm-person");b.dataset.icecount=f.id;JMIdShop.badge(b,f.id,f.name+" · ID ")} Ice26.paint();
     if(!list.childElementCount)el(list,"p","Hali do‘st yo‘q");
   }
   await load();watch(box,load,8000);
@@ -189,9 +189,10 @@ window.JMMail=(()=>{
       if(!more)break;
     }
     if(!box.isConnected||seq!==ticket)return;
-    const next=JSON.stringify([more,items]);if(next===signature)return;
+    if(document.hidden)return;const next=JSON.stringify([more,items]);if(next===signature)return;
     const bottom=!signature||list.scrollHeight-list.scrollTop-list.clientHeight<50,top=list.scrollTop;
     signature=next;list.replaceChildren();
+    const received=items.filter(m=>!m.mine).at(-1);if(received&&!document.hidden)void Ice26.alerts(id,received.id);
     if(more)btn(list,"Avvalgi xabarlar",async()=>{
       const h=list.scrollHeight;depth++;await load();list.scrollTop=list.scrollHeight-h;
     });
@@ -255,4 +256,66 @@ window.JMMail=(()=>{
   load();watch(box,async()=>{if(!before&&!reports)await load()},10000);
  }
  return {archive,request,thread,contacts,notice,status:id=>call("status",{p_peer:id}).catch(()=>null)};
+})();
+
+window.Ice26=(()=>{
+ let state={},owner,serial=0,last={},ratings=new Map();
+ async function rpc(p_op,p_peer=null,p_last=null){
+  const p_auth_key=window.__SHISHA_AUTH_KEY;
+  if(!p_auth_key)throw Error();
+  const r=await window.sb.rpc("jm_profile26",{p_auth_key,p_op,p_peer,p_last});
+  if(r.error||!r.data||p_auth_key!==window.__SHISHA_AUTH_KEY)throw Error();
+  return r.data;
+ }
+ function reset(){
+  const pid=window.GAME_STATE?.currentUser?.pid;
+  if(owner!==pid){owner=pid;state={};last={};ratings.clear();serial++;document.querySelector("#iceAlerts")?.remove()}
+ }
+ function paint(){
+  document.querySelectorAll("[data-icecount]").forEach(b=>{
+   const key=b.dataset.icecount,n=state[key]||state.unread?.[key]||0;
+   if(n)b.dataset.badge=n>99?"99+":n;else delete b.dataset.badge;
+  });
+ }
+ function popup(key,event){
+  if(!event||event.id<=(last[key]||0))return;
+  last[key]=event.id;
+  if(window.GAME_STATE.settings?.notifications===false)return;
+  let root=document.getElementById("iceAlerts");
+  if(!root){root=document.createElement("aside");root.id="iceAlerts";root.setAttribute("aria-live","polite");document.body.append(root)}
+  root.querySelector("."+key)?.remove();
+  const b=document.createElement("button");b.className=key;
+  b.textContent=(key==="msg"?"💬 "+event.name+" xabar yubordi":"👥 Do‘stlik taklifi keldi · "+event.name);
+  b.onclick=()=>{b.remove();if(key==="msg")window.social.chat(event.peer,event.name);else window.social.friends()};
+  root.append(b);setTimeout(()=>b.remove(),6500);
+ }
+ async function alerts(peer,id){
+  reset();const seq=++serial;
+  try{
+   const r=await rpc(id?"read":"alerts",peer,id);
+   reset();if(seq!==serial)return;
+   state=r;paint();
+   for(const key of ["request","msg"])if(r[key])popup(key,r[key]);else document.querySelector("#iceAlerts ."+key)?.remove();
+  }catch{}
+ }
+ function like(b,id,own){
+  reset();b.dataset.vote=id;b.title=own?"Profil baholari":"Profilga baho berish";
+  function render(){
+   const v=ratings.get(id);
+   [b,...document.querySelectorAll('[data-vote="'+id+'"]')].forEach(el=>{
+    el.textContent="👍 "+(v?.n??"…");el.disabled=own||!!v?.busy;
+    el.setAttribute("aria-pressed",String(!!v?.liked));
+   });
+  }
+  async function change(op){
+   const v=ratings.get(id);if(v?.busy)return;
+   ratings.set(id,{...v,busy:true});render();
+   try{ratings.set(id,await rpc(op,id))}
+   catch{ratings.set(id,v||{n:"–"});if(op!=="get")window.showToast?.("Profil serverini tekshiring")}
+   render();
+  }
+  b.onclick=()=>change(ratings.get(id)?.liked?"unlike":"like");
+  render();if(id&&(!ratings.has(id)||!document.querySelector('[data-vote="'+id+'"]')))change("get");
+ }
+ return {alerts,like,paint};
 })();

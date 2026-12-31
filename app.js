@@ -12834,7 +12834,7 @@ function _collectActivityPlayers(dateKey) {
     const limit = Math.max(5, SECURITY_CONFIG.ACTIVITY_LIST_LIMIT || 15);
     let rows = [];
 
-    if (Array.isArray(_bonExternalActivityPlayers) && _bonExternalActivityPlayers.length > 0 && _bonActivityFilterDate === dateKey) {
+    if (Array.isArray(_bonExternalActivityPlayers) && _bonActivityFilterDate === dateKey) {
         rows = _bonExternalActivityPlayers.slice();
     } else {
         const store = _loadActivityStore();
@@ -12906,7 +12906,7 @@ function _checkAndSettleYesterdayActivity(force) {
         .slice(0, 5);
 
     const rewards = SECURITY_CONFIG.ACTIVITY_REWARDS;
-    const myId = String(_getGameUser().id || _getGameUser().pid || "self");
+    const myId = String(_getGameUser().pid || _getGameUser().id || "self");
     const winners = [];
 
     list.forEach(function (p, i) {
@@ -13043,13 +13043,15 @@ async function _sendSupabaseHeartbeat() {
     const _bonPid = (Number(u.pid) > 0) ? String(u.pid) : (u.id ? String(u.id) : "");
     if (!_bonPid) return;
     try {
-        await sb.rpc("bon_v21_heartbeat", {
+        const beat=await sb.rpc("bon_v21_heartbeat", {
             p_player_id: _bonPid,
             p_name: String(u.name || "O'yinchi"),
             p_username: String(u.username || ""),
             p_add_seconds: SECURITY_CONFIG.HEARTBEAT_INTERVAL_SEC,
             p_date_key: tk.dateKey
         });
+        if(!beat.error && document.getElementById("bon-activity-modal")?.classList.contains("open"))
+            await _syncActivityFromSupabase(tk.dateKey,false);
     } catch (_) {}
 }
 
@@ -13074,7 +13076,10 @@ async function _syncActivityFromSupabase(dateKey, runSettle) {
     if (!sb) return;
     try {
         if (runSettle) {
-            try { await sb.rpc("bon_v21_settle_daily_activity"); } catch (_) {}
+            try {
+                const result=await sb.rpc("bon_v21_settle_daily_activity",{p_date_key:getTashkentParts().prevDateKey});
+                if(result.error)console.warn("Daily online settlement",result.error.message);
+            } catch(e){console.warn("Daily online settlement",e.message)}
         }
         const res = await sb.rpc("bon_v21_get_activity_board", {
             p_date_key: dateKey || getTashkentParts().dateKey,
@@ -13324,7 +13329,13 @@ function renderBonSectionInto(bodyEl, pkgs) {
                 </div>
             </div>
 
-            <div class="bon-pkg-grid">${pkgHtml}</div>
+            <div class="bon-pkg-grid">${pkgHtml}
+                <button type="button" data-action="bon-open-activity" style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:13px;border-radius:17px;background:linear-gradient(145deg,#243865,#402059);border:1px solid #ffce67;color:white;text-align:left;min-width:0">
+                  <span style="font-size:20px">⏱ <b style="font-size:14px;color:#ffdc83">Onlayn vaqt</b></span>
+                  <b style="font-size:13px">TOP 15 · Kunlik</b>
+                  <span style="font-size:12px">TOP 5 sovrini<br>🥇 ${formatBonNum(SECURITY_CONFIG.ACTIVITY_REWARDS[0])} ♥</span>
+                  <span id="bon-activity-card-timer" style="padding:4px 8px;border-radius:10px;background:#ffdf93;color:#321943;font-weight:900;font-variant-numeric:tabular-nums">--:--:--</span>
+                </button></div>
 
             <div class="bon-two-grid" style="grid-template-columns:1fr">
                 <div class="bon-event-card friday">
@@ -13601,7 +13612,7 @@ function updateActivityModalIfOpen(force) {
     }
 
     const playersList = _collectActivityPlayers(tk.dateKey);
-    const myId = String(_getGameUser().id || _getGameUser().pid || "self");
+    const myId = String(_getGameUser().pid || _getGameUser().id || "self");
     const store = _loadActivityStore();
     const lastHist = store.history && store.history[0];
     const r = SECURITY_CONFIG.ACTIVITY_REWARDS;
@@ -13641,11 +13652,11 @@ function updateActivityModalIfOpen(force) {
     overlay.innerHTML = `
         <div class="bon-v21-sheet" role="dialog" aria-modal="true">
             <div class="bon-sheet-head">
-                <div class="bon-sheet-title"><span style="width:28px;height:28px;display:inline-flex;">${getBonSvg("activity")}</span> Kunlik faollik</div>
+                <div class="bon-sheet-title"><span style="width:28px;height:28px;display:inline-flex;">${getBonSvg("activity")}</span> Onlayn vaqt · TOP 15</div>
                 <button type="button" class="bon-sheet-close" data-action="bon-close-activity">×</button>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:11px;background:rgba(136,19,55,.35);border:1px solid rgba(251,113,133,.35);margin-bottom:10px;font-size:12px;">
-                <span style="color:#fecdd3;font-weight:700;">Avto yakunlanish (24 soat):</span>
+                <span style="color:#fecdd3;font-weight:700;">Toshkent · 00:00 gacha</span>
                 <span id="bon-act-live-clock" style="color:#fde047;font-weight:800;font-variant-numeric:tabular-nums;">${formatBonClock(secLeft)}</span>
             </div>
             <div class="bon-act-prizes">${prizeChips}</div>
@@ -13996,7 +14007,7 @@ function _startBonLoop() {
             _bonDirty = true;
         }
 
-        // Faqat sana o'zgarganda yoki 5 daqiqada 1 marta tekshiradi
+        if(!document.hidden && _getSupabaseClient() && window.ShishaOnline?.isConnected())_checkAndSettleYesterdayActivity(false);
 
 
         _bonSaveTicks++;
@@ -18703,8 +18714,8 @@ if (document.readyState === "loading") {
         const close = closeProfile;
         const draft = document.createDocumentFragment();
 
-        const card = mk(draft, "div", "width:100%;max-width:390px;max-height:95dvh;overflow-y:auto;background:linear-gradient(#fff7fb,#eef2ff);color:#3b2f55;border:3px solid #f0c85a;border-radius:28px;padding-bottom:10px");
-        const photo = mk(card, "div", "position:relative;height:46dvh;background:#6a5acd center/cover no-repeat;color:#fff;text-align:center");
+        const card=mk(draft,"div","");card.className="ice26";
+        const photo = mk(card, "div", "position:relative;height:clamp(174px,27dvh,232px);background:#6a5acd center/cover no-repeat;color:#fff;text-align:center");
         photo.id = "pf2-photo";
         photo.onclick=ev=>{
             if(ev.target!==ev.currentTarget)return;
@@ -18725,29 +18736,31 @@ if (document.readyState === "loading") {
         mk(bottom, "div", "font-size:13px;margin-top:4px", "🌍 " + (rec.country || "O'zbekiston"));
         const row = mk(bottom, "div", "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;gap:4px");
         const chip = t => mk(row, "span", "background:rgba(255,255,255,.22);padding:5px 9px;border-radius:12px", t);
-        JMIdShop.badge(chip("ID …"),d.id||id); chip("Level: " + (rec.level || 1)); chip((rec.age || 20) + " yosh");
+        JMIdShop.badge(chip("ID …"),d.id||id);
+        Ice26.like(mk(row,"button","background:#063f75;border-radius:15px;color:white"),Number(d.id||id),own);
+        chip("Level: " + (rec.level || 1)); chip((rec.age || 20) + " yosh");
         if (own) mk(row, "button", "background:linear-gradient(90deg,#ec4899,#38bdf8);color:#fff;padding:5px 10px;border-radius:12px;font-weight:800", "💎 Ramka").onclick = () => openBannerFrameShop("banner");
-        const soft = "margin:8px 9px 0;background:#fff;border-radius:18px;box-shadow:0 3px 12px rgba(110,80,170,.16)";
-        const sts = mk(card, "button", "display:flex;justify-content:space-between;gap:8px;width:calc(100% - 18px);padding:11px 13px;text-align:left;" + soft);
-        mk(sts, "span", "min-width:0;word-break:break-word", "STS: " + (rec.bio || ""));
-        if (own) { mk(sts, "span", "", "✏️"); sts.onclick = () => {
+        const soft = "margin:6px 7px 0";
+        const sts=mk(card,"div",soft);sts.className="iceStatus";
+        const bio=mk(sts,"button","","STS: "+(rec.bio||""));
+        bio.setAttribute("aria-expanded",box?.querySelector(".iceStatus [aria-expanded]")?.getAttribute("aria-expanded")||"false");
+        bio.onclick=e=>{const t=e.currentTarget;t.setAttribute("aria-expanded",t.getAttribute("aria-expanded")!=="true")};
+        if(own){mk(sts,"button","","✏️").onclick=()=>{
             const v = window.prompt("Statusingiz (100 ta harfgacha):", rec.bio || "");
             if (v === null) return;
             rec.bio = v.slice(0, 100); if (typeof _pfSyncProfileCloud === "function") _pfSyncProfileCloud(rec, rec.name); if (window.scheduleSaveState) window.scheduleSaveState(); sig = "";
             sync();
         }; }
-        const two = () => mk(card, "div", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 9px 0");
         if (localOnly) mk(card,"div","text-align:center;font-size:11px;padding-top:6px","Ayrim ballar faqat shu qurilmada saqlandi");
-        const grid = two(), val = k => num(window.JMStats.read(account,k,d[k]));
-        const glow = r => r === 1 ? "background:linear-gradient(135deg,#fff3a6,#ffb800);border:2px solid #ff9d00;box-shadow:0 0 12px 3px #ffc400;font-weight:900;font-size:15px" : r === 2 ? "background:linear-gradient(135deg,#fff,#c9d6ea);border:2px solid #8ea6c8;box-shadow:0 0 9px 2px #b4c8e8;font-weight:900" : r === 3 ? "background:linear-gradient(135deg,#ffe3c8,#e59a5c);border:2px solid #c8743a;box-shadow:0 0 7px 1px #e59a5c" : "background:#fff;border:1.5px solid #f0c85a";
+        const grid = mk(card,"div",soft), val = k => num(window.JMStats.read(account,k,d[k]));
+        grid.className="iceGrid";const glow = r => r === 1 ? "background:linear-gradient(135deg,#fff3a6,#ffb800);border:2px solid #ff9d00;box-shadow:0 0 12px 3px #ffc400;font-weight:900;font-size:15px" : r === 2 ? "background:linear-gradient(135deg,#fff,#c9d6ea);border:2px solid #8ea6c8;box-shadow:0 0 9px 2px #b4c8e8;font-weight:900" : r === 3 ? "background:linear-gradient(135deg,#ffe3c8,#e59a5c);border:2px solid #c8743a;box-shadow:0 0 7px 1px #e59a5c" : "background:#fff;border:1.5px solid #f0c85a";
         const rank = (p, r) => { if (!r) return; const l = mk(p, "div", "font-size:12px;font-weight:700;margin-top:2px", "O'rin "); mk(l, "span", "display:inline-block;border-radius:8px;padding:0 9px;" + glow(Number(r)), r); };
         [["💋", val("kiss"), d.r_kiss, "#ffe3ea", "kiss"], ["🎵", val("music"), d.r_music, "#dff3ff", "music"], ["😊", val("smile"), d.r_smile, "#fff1cc", "smile"], ["💞", val("uxaj"), d.r_uxaj, "#eee5ff", "uxaj"],
          ["⏱", window.fmtOnline(window.JMStats.read(account,"online",d.online)), d.r_online, "#def7e8", "online"], ["❤️", val("spent"), d.r_spent, "#ffe0e0", "spent"]].forEach(c => {
             const withLock=own&&Number(d.id)===Number(u0.pid)&&c[4]==="kiss";
             const removable=own&&c[4]==="uxaj"&&d.heartReady&&d.love_by&&!d.pending;
-            const holder=withLock||removable?mk(grid,"div",""):grid;
-            if(withLock)holder.className="jh-stat";
-            const b = mk(holder, "button", `display:flex;gap:9px;align-items:center;text-align:left;border-radius:18px;padding:9px 11px;background:${c[3]};box-shadow:0 3px 10px rgba(110,80,170,.14)`);
+            const holder=mk(grid,"div","");holder.className="iceTile "+c[4];
+            const b=mk(holder,"button","");
             if(withLock){
                 const locked=c[4]==="kiss"?d.kiss_blocked:d.uxaj_locked;
                 const lock=mk(holder,"button","",locked?"🔒":"🔓");
@@ -18755,11 +18768,11 @@ if (document.readyState === "loading") {
                 lock.setAttribute("aria-label",(c[4]==="kiss"?"O‘pish":"Uxaj")+(locked?" ochish":" qulflash")+" · 300 ♥");
                 lock.onclick=()=>d.heartReady?window.JMActions.show(d,c[4]):window.showToast?.("R17 server ulanishini tekshiring");
             }
-            b.type="button"; b.dataset.metric=c[4]; b.title=({kiss:"O‘pish",music:"Musiqa",smile:"Smayl",uxaj:"Uxaj",online:"Vaqt",spent:"Sarflangan"})[c[4]]; b.setAttribute("aria-label", b.title+" "+c[1]);
-            mk(b, "span", "font-size:27px", c[0]); const v = mk(b, "div", ""); mk(v, "div", "font-size:16px;font-weight:900", c[1]); rank(v, c[2]);
+            b.type="button";b.dataset.metric=c[4];
+            b.title=({kiss:"O‘pish",music:"Musiqa",smile:"Smayl",uxaj:"iLove",online:"Vaqt",spent:"Bon"})[c[4]];
+            mk(b,"span","",c[0]);mk(b,"b","",b.title);mk(b,"strong","",c[1]);
+            if(c[2])mk(b,"em",glow(Number(c[2])),c[2]);
             if(removable){
-                holder.style.cssText="display:flex;align-items:center;background:"+c[3]+";border-radius:18px;padding:4px;gap:3px;flex-wrap:wrap";
-                b.style.cssText="display:flex;align-items:center;gap:3px;flex:1;padding:3px";
                 const remove=mk(holder,"button","padding:6px;border-radius:10px;color:#a01d46;background:#fff;font-size:11px;font-weight:800;max-width:67px","Olib tashlash");
                 remove.onclick=()=>window.JMActions.show(d,"remove");
             }
@@ -18784,7 +18797,7 @@ if (document.readyState === "loading") {
             const who = mk(col, "div", "font-weight:900;font-size:clamp(13px,4vw,17px);overflow-wrap:anywhere;line-height:1.2", d.love_name || "Hozircha egasi yo'q");
             if(lover)A.nick(who,lover);
             if (d.love_name && d.love_by) ph.onclick = who.onclick = () => window.openOtherProfile(d.love_by, d.love_name, d.love_avatar);
-            mk(col, "div", "font-size:21px;font-weight:900;color:#e11d6b", "I LOVE ♥");
+            mk(col, "div", "font-size:21px;font-weight:900;color:#e11d6b", "iLove ♥");
             love.dataset.love="1";
             if(own&&d.heartReady){
                 love.style.position="relative";love.style.paddingBottom="34px";
@@ -18794,14 +18807,13 @@ if (document.readyState === "loading") {
             }
             if(lover)mk(col,"div","font-size:13px;color:#a41350;font-weight:700","Oldi · "+A.money(d.paid??d.love));
             const mine=Number(me()?.pid)===Number(d.love_by);
-            const label=own?(d.pending?"Javob berish":"I LOVE · "+num(d.love)):mine?"Sizniki ♥":d.uxaj_locked?"Yopiq":d.pending?"Javob kutilmoqda":d.already_taken?"Avval olgansiz":"Olish · "+A.money(A.price(d));
+            const label=own?(d.pending?"Javob berish":"iLove · "+num(d.love)):mine?"Sizniki ♥":d.uxaj_locked?"Yopiq":d.pending?"Javob kutilmoqda":d.already_taken?"Avval olgansiz":"Olish · "+A.money(A.price(d));
             const b=mk(col,"button",gold+";width:100%;padding:7px",label);
             b.disabled=own?!d.pending:!A.canTake(d);
             if(!b.disabled)b.onclick=()=>d.heartReady?A.show({...d,name},own?"reply":"take",photoSrc):window.showToast?.("R17 server ulanishini tekshiring");
             rank(col, d.r_love);
         }
-        const foot = mk(card, "div", "display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 9px 0");
-        const colors = ["#dbeafe", "#ede9fe", "#fee2e2", "#ffe4e6", "#e2e8f0", "#fef3c7", "#dcfce7", "#fde68a"];
+        const foot=mk(card,"div",soft);foot.className="iceFoot";
         const addFriend=()=>friend?window.showToast?.("Siz allaqachon do‘stsiz"):window.JMMail.request({...d,name});
         const admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin;
         const music = { label: "🎵 Muzika", run: () => openMusicDedicateModal({name}) };
@@ -18812,8 +18824,9 @@ if (document.readyState === "loading") {
         if (admin) list.push({ label: "🛡 Admin panel", run: () => { closeProfileModal(); window.openAdminMenu(d.id || id); } });
         list.forEach((o, i) => {
             const label = o.label, icon = (label.match(/\p{Extended_Pictographic}\uFE0F?/u) || ["•"])[0];
-            const item = mk(foot, "button", "background:#fff;border-radius:16px;padding:8px 2px;font-size:11px;font-weight:800;box-shadow:0 3px 10px rgba(110,80,170,.14)");
-            mk(item, "div", `width:40px;height:40px;margin:0 auto 3px;border-radius:50%;background:${colors[i % 8]};display:flex;align-items:center;justify-content:center;font-size:20px`, icon);
+            const item=mk(foot,"button","");
+            if(own&&i<2)item.dataset.icecount=i?"messages":"friends";
+            mk(item,"div","",icon);
             mk(item, "div", "", label.replace(/\p{Extended_Pictographic}\uFE0F?/gu, "").trim());
             item.type="button";
             item.onclick = async () => {
@@ -18830,6 +18843,7 @@ if (document.readyState === "loading") {
             box.onclick = e => { if (e.target === box) close(); };
             box.appendChild(card);
         } else reconcile(box.firstElementChild, card);
+        Ice26.paint();
         sig = next;
     }
     window.jmRefreshProfileFrames=sync;

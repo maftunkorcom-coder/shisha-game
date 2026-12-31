@@ -2825,8 +2825,8 @@ html body #chat-list .jm-gift-row .jm-gift-count{font-size:11px!important;color:
 /* R14.1 — separate frame edges from profile controls */
 #pf2 #pf2-photo {
     isolation:isolate;
-    min-height:245px;
-    border-radius:24px 24px 0 0;
+    min-height:170px;
+    border-radius:22px;
     overflow:hidden!important;
 }
 #pf2 #pf2-photo > span, #pf2 #pf2-photo > button, #pf2 #pf2-photo > div {
@@ -2870,11 +2870,6 @@ html body #chat-list .chat-row-card [class*="nf-lux-"] * {
 .jh-buttons{display:flex;gap:8px;margin-top:14px}
 #jm-heart .jh-buttons button{flex:1;min-height:48px;padding:7px;border-radius:16px;font-weight:800;background:linear-gradient(135deg,#ffdf8c,#ffb540);color:#432542;font-size:14px}
 #jm-heart .jh-buttons .jh-no{background:#ffe4eb;color:#991938}
-.jh-stat{position:relative;display:flex;min-width:0}
-.jh-stat>[data-metric]{width:100%;padding:8px 5px 10px 8px!important;gap:5px!important}
-.jh-stat>[data-metric]>div{min-width:0;overflow-wrap:anywhere}
-.jh-stat>[data-metric]>div>div:first-child{font-size:clamp(12px,3.8vw,16px)!important}
-.jh-stat .jh-lock{position:absolute;right:0;bottom:0;width:34px;height:34px;background:transparent;font-size:17px;z-index:2}
 
 .seat-card.jk-live .bo-turn-badge{display:none!important}
 .seat-card .jk-clock{position:absolute;left:-6px;bottom:-4px;z-index:39;border:2px solid #ffd775;border-radius:50%;width:22px;height:22px;background:linear-gradient(#b92952,#520e38);box-shadow:0 1px 4px #32091c66;color:white!important;font:bold 12px/18px system-ui;text-align:center;padding:0;pointer-events:auto;font-variant-numeric:tabular-nums}
@@ -2967,3 +2962,40 @@ html body #top-nav>button[data-id=hearts]{display:flex!important;flex-direction:
 #bon-price-inputs [data-edit-pack] label{min-width:0}
 #bon-price-inputs [data-edit-pack] label:last-child{grid-column:1/-1}
 #bon-price-inputs input{background:white;color:#27203e;border-radius:9px;padding:8px;font-size:14px;min-width:0;box-sizing:border-box}
+
+/* JM 26 · Profile */
+#pf2 .ice26{width:min(100%,420px);max-height:95dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;border:3px double white;border-radius:25px;padding-bottom:8px;color:#09143e;font:700 14px/1.2 system-ui;background:linear-gradient(130deg,#49daff,#d2f6ff 38%,#62d8ff 80%,#cdfcff);box-shadow:0 0 0 2px cyan,0 0 18px #18caff;container-type:inline-size}
+.ice26 *{box-sizing:border-box}
+.ice26 #pf2-photo{box-shadow:0 2px 4px #0088ba;border:2px solid #aaffff}
+.ice26 [data-vote][aria-pressed=true]{background:#ffbe24!important;color:#06204d!important}
+.ice26 :is(.iceTile,.iceFoot button,.iceStatus,[data-love]),#iceAlerts button{
+ border-radius:15px;border:1.5px solid white;background:
+ linear-gradient(135deg,#fff9 8%,transparent 8.5% 84%,#fff5 85%,transparent 93%),
+ linear-gradient(42deg,transparent 13%,#fff9 14%,transparent 15% 80%,#fff6 81%,transparent 85%),
+ radial-gradient(ellipse,#fff 4%,#daf9ff 55%,#5bdcff 98%);
+ box-shadow:inset 0 0 0 1px #34dafa,inset 0 0 7px white,0 2px 4px #1584ba99}
+.iceStatus{display:flex;align-items:center;padding:6px 10px;gap:6px}
+.iceStatus button:first-child{text-align:left;flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35}
+.iceStatus [aria-expanded=false]{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.iceGrid,.iceFoot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.iceGrid .iceTile{position:relative;background-color:#9dfaff;min-width:0;background-image:linear-gradient(135deg,#fff9 11%,transparent 12% 85%,#fff8 86%,transparent 96%),linear-gradient(42deg,transparent 13%,#fffd 14%,transparent 15% 79%,#fff9 80%,transparent 84%),radial-gradient(ellipse,#ecffff 24%,#58efff 68%,#008bda)}
+.iceTile [data-metric]{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:4px 0;gap:2px;font-size:3.2cqw;font-weight:800}
+.iceTile span{font-size:6.5cqw}
+.iceTile strong{font-size:3.65cqw;letter-spacing:-.04em;overflow-wrap:anywhere;max-width:100%}
+.iceTile em{font-style:normal;padding:1px 9px;border-radius:7px;color:#12193a;max-width:100%;overflow-wrap:anywhere}
+.iceGrid .kiss,.iceGrid .music{grid-column:span 2;color:white;background:radial-gradient(ellipse at bottom left,#ff205e,transparent 45%),linear-gradient(125deg,#c20542,#730023 68%,#ec126b)}
+.iceGrid .music{background:radial-gradient(ellipse at bottom,#00bfee,transparent 32%),linear-gradient(140deg,#0058ad,#021648 70%,#077afe)}
+.iceGrid :is(.kiss,.music) [data-metric]{display:grid;grid-template-columns:12cqw 1fr;grid-template-rows:auto auto;padding:8px 7cqw 8px 3px;text-align:left;min-height:17cqw}
+.iceGrid :is(.kiss,.music) span{grid-row:1/3;text-align:center;border-right:1px solid #fffa;font-size:8cqw;filter:drop-shadow(0 0 3px #85ffff)}
+.iceGrid :is(.kiss,.music) strong{font-size:4.3cqw}
+.iceGrid :is(.kiss,.music) em{position:absolute;top:5px;right:4px;border-radius:50%;padding:1px 4px;font-size:11px}
+.iceGrid .jh-lock{position:absolute;right:0;bottom:0;width:8cqw;height:9cqw;font-size:15px}
+#pf2 .ice26 [data-love]{padding:8px!important;gap:7px!important}
+#pf2 .ice26 [data-love]>div:first-child{width:25cqw!important;border:4px ridge #42dfff!important;box-shadow:0 0 5px #0676ad}
+.ice26 [data-love]>div>button{background:linear-gradient(110deg,#00bdec,#304cff,#b12af1)!important;color:white;padding:4px!important;opacity:1}
+.iceFoot button{font-size:2.9cqw;letter-spacing:-.03em;font-weight:800;padding:5px 0;overflow-wrap:anywhere}
+.iceFoot button div:first-child{font-size:5.7cqw}
+[data-icecount]{position:relative}
+[data-badge]:after{content:attr(data-badge);position:absolute;top:-4px;right:-3px;padding:2px 5px;background:#da0643;color:white;font:bold 12px system-ui;border-radius:16px;border:1px solid white;z-index:3}
+#iceAlerts{position:fixed;top:max(12px,env(safe-area-inset-top));left:5%;width:90%;z-index:2147483646;display:grid;justify-content:center;gap:6px;pointer-events:none}
+#iceAlerts button{pointer-events:auto;color:#09143e;padding:12px;font:bold 14px system-ui;overflow-wrap:anywhere}
