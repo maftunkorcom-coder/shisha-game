@@ -17591,18 +17591,23 @@ if (document.readyState === "loading") {
     }
     // rasmning karta ichidagi o'rni (masshtabdan qat'i nazar)
     window.__picBox = c => { const a = c.querySelector(".seat-avatar") || c, A = a.getBoundingClientRect(), C = c.getBoundingClientRect(), k = C.width / (c.offsetWidth || C.width) || 1; return { x: (A.left - C.left) / k, y: (A.top - C.top) / k, w: A.width / k, h: A.height / k }; };
-    window.jmHeadAngle=slot=>slot==="head"?-32:slot==="headr"?32:0;
-    window.__spot = (slot,b,size) => {
-        if(slot==="full")return [b.x,b.y];
-        if(slot==="head"||slot==="headr")return [b.x+(slot==="headr"?b.w:0)-size/2,b.y-size/2];
-        if(slot==="cup"||slot==="cupl")return [b.x+(slot==="cup"?b.w:0)-size*(slot==="cup"?.41:.59),b.y+b.h-size];
-        return [b.x-6,b.y+b.h*.45];
+    window.jmHeadAngle=slot=>slot==="head"?-30:slot==="headr"?30:0;
+    window.jmGiftRect=(slot,b,id)=>{
+        const car=/^jm19-car-/.test(id||"");
+        const [x,y,w,h]=slot==="head"?[6,-2,32,28]:slot==="headr"?[57,0,38,30]:car?[62,47,24,27]:[61,47,27,27];
+        return {x:b.x+x*b.w/62,y:b.y+y*b.h/62,w:w*b.w/62,h:h*b.h/62};
     };
-    window.jmGiftSize=(slot,z)=>Math.round((slot.startsWith("head")?29:26)*Math.max(.75,Math.min(1.35,Number(z)||1)));
-    const points=[[0,0],[1,1],[1,0],[0,1],[.5,0],[.5,1],[0,.5],[1,.5],[.5,.5]];
+    window.jmGiftTransform=(slot,r,size)=>"perspective(500px) rotateZ("+window.jmHeadAngle(slot)+"deg) rotateX("+(slot.startsWith("head")?15:0)+"deg) scale("+r.w/size+","+r.h/size+")";
+    window.__spot = (slot,b,size,id) => {
+        if(slot==="full")return [b.x,b.y];
+        const r=window.jmGiftRect(slot,b,id);
+        return [r.x-size/2,r.y-size/2];
+    };
+    window.jmGiftSize=slot=>slot==="throw"?30:slot==="head"?32:slot==="headr"?38:27;
+    const points=Array.from({length:15},(_,i)=>[(i*7%15)%5/4,Math.floor(i*7%15/5)/2]);
     const positions=new Map();
     function nextPoint(key){
-        const index=positions.get(key)??Math.floor(Math.random()*4);
+        const index=positions.get(key)??Math.floor(Math.random()*points.length);
         positions.set(key,(index+1)%points.length);
         if(positions.size>128)positions.delete(positions.keys().next().value);
         return points[index].slice();
@@ -17616,9 +17621,9 @@ if (document.readyState === "loading") {
             Object.keys(w).forEach(slot => {
                 let e = c.querySelector(".fx-" + slot);
                 if (!e) { e = $("span", ""); e.className = "fx-" + slot; c.appendChild(e); }
-                const size = w[slot].size, at = window.__spot(slot, window.__picBox(c), size);
-                const tilt = window.jmHeadAngle(slot)+"deg";
-                e.style.cssText = `position:absolute;display:grid;place-items:center;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px;rotate:${tilt}`;
+                const size = w[slot].size, box=window.__picBox(c), at = window.__spot(slot,box,size,w[slot].itemId);
+                const tilt=window.jmGiftTransform(slot,window.jmGiftRect(slot,box,w[slot].itemId),size);
+                e.style.cssText = `position:absolute;display:grid;place-items:center;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px;transform:${tilt}`;
                 if (e._jmGift !== w[slot]) { e._jmGift = w[slot]; window.__fxPaint(e, w[slot].e, size); }
                 if(slot==="cup"||slot==="cupl"||slot==="head"||slot==="headr"){const img=e.querySelector("img");if(img)img.style.objectPosition=slot.startsWith("head")?"center center":"center bottom";}
             });
@@ -17639,7 +17644,7 @@ if (document.readyState === "loading") {
         if(!t.node||!t.replaced)return;
         t.node.animate([{opacity:1},{opacity:0}],{delay:t.replaced-Date.now(),duration:3000,easing:"ease-in-out",fill:"forwards"});
     }
-    window.__throwPoint=(b,size,at)=>[b.x+Math.max(0,b.w-size)*at[0],b.y+Math.max(0,b.h-size)*at[1]];
+    window.__throwPoint=(b,size,at)=>[b.x+b.w*(10+42*at[0])/62-size/2,b.y+b.h*(10+42*at[1])/62-size/2];
     function splat(p){
         const list=thrown[decorKey(p)] ||= [];
         const c=card(p.to,p.toId);
@@ -17734,6 +17739,7 @@ if (document.readyState === "loading") {
             visualRoom=Number(GAME_STATE.activeTable);
             for(const p of items||[]){
                 if(!slots.includes(p.slot)||typeof p.to!=="string"||typeof p.e!=="string"||p.e.length>350000)continue;
+                if(p.slot==="cupl")p.slot="cup";p.size=window.jmGiftSize(p.slot);
                 const key=JSON.stringify([decorKey(p),p.slot]);
                 if(latest.has(key))continue;
                 const rec={key,p};latest.set(key,rec);commit(rec);
@@ -17762,7 +17768,7 @@ if (document.readyState === "loading") {
         c.querySelector(".jm-full-gift")?.remove();
         const b = window.__picBox(c), g = c.appendChild($("span", `position:absolute;z-index:8;pointer-events:none;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.w}px;font-size:${b.w - 8}px`));
         g.className="jm-full-gift";c.style.position = "relative"; window.__fxPaint(g, p.e, b.w); g.animate([{opacity:1},{opacity:0}],{delay:7000,duration:3000,fill:"forwards"}); setTimeout(() => g.remove(), 10000); return; }
-        if (p.slot === "throw") { splat(p); } else { worn[decorKey(p)]={...worn[decorKey(p)],[p.slot]:{e:p.e,size:p.size||window.jmGiftSize(p.slot,1)}}; dress(); } };
+        if (p.slot === "throw") { splat(p); } else { worn[decorKey(p)]={...worn[decorKey(p)],[p.slot]:{e:p.e,itemId:p.itemId,size:p.size||window.jmGiftSize(p.slot,1)}}; dress(); } };
     window.__fxShow = function (p) {
         if(p.kind==="kick-refresh")return window.JMKick.signal();
         if (p.kind === "choice") {
@@ -19075,6 +19081,7 @@ if (document.readyState === "loading") {
         const it=window.JMCatalog.get("gift",p.e,p.itemId)||{};
         const packSlot=window.JMCatalog.packSlot(p.itemId||it.id);
         if(packSlot)p={...p,slot:it.slot||packSlot};
+        if(["cup","cupl"].includes(p.slot||it.slot))p={...p,slot:"cup"};
         const sender=window.JMChat.avatar(p.from,p.fromId),receiver=window.JMChat.avatar(p.to,p.toId);
         addChatMessage({isSystem:true,sender:p.from,text:"🎁 "+p.from+" → "+p.to,
             gift:{batch:String(p.batch||"").slice(0,80),from:p.from,to:p.to,fromId:String(p.fromId||""),toId:String(p.toId||""),
@@ -19113,7 +19120,7 @@ if (document.readyState === "loading") {
         const rnd = rec?.p.at||[Math.random(), Math.random()];
         if(slot==="full")size=Math.round(box.w);
         const target=(r,b,scale)=>{
-            const point=slot==="throw"?window.__throwPoint(b,size,rnd):window.__spot(slot,b,size);
+            const point=slot==="throw"?window.__throwPoint(b,size,rnd):window.__spot(slot,b,size,p.itemId||it.id);
             return [r.left+point[0]*scale,r.top+point[1]*scale];
         };
         const end=target(C,box,k);
@@ -19121,9 +19128,9 @@ if (document.readyState === "loading") {
         const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:50;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
         e.className = "gift-fly";e.style.display="grid";e.style.placeItems="center";e.style.lineHeight=size+"px";
         window.__fxPaint(e, p.e, size);
-        const deg = window.jmHeadAngle(slot), h = size / 2;
+        const pose=slot==="throw"||slot==="full"?"":window.jmGiftTransform(slot,window.jmGiftRect(slot,box,p.itemId||it.id),size), h=size/2;
         if(slot==="cup"||slot==="cupl"||slot==="head"||slot==="headr"){const img=e.querySelector("img");if(img)img.style.objectPosition=slot.startsWith("head")?"center center":"center bottom";}
-        const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) rotate(${deg}deg) translate(${-h}px,${-h}px)`;
+        const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) ${pose} translate(${-h}px,${-h}px)`;
         if(slot==="throw"){e.style.fontSize=(size-2)+"px";e.style.lineHeight=size+"px";}
         const duration=GAME_STATE.settings?.animations===false?0:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?140:
             1650;
