@@ -10,17 +10,34 @@ window.JMIdShop=(()=>{
   if(data.error)throw Error(errors[data.error]||"Qayta urinib ko‘ring");
   return data;
  }
+ const confirmed=new Map(),pending=new WeakMap();
+ function label(id){
+  let last;try{last=localStorage.getItem("jm28-display-"+id)}catch{}
+  return "ID "+(confirmed.get(+id)??(last&&/^[1-9][0-9]*$/.test(last)?last:"—"));
+ }
  async function badge(node,id,prefix="ID "){
   if(!node||!(Number(id)>0))return;
-  try{
+  const token={}; pending.set(node,token);
+  for(let attempt=0;attempt<3;attempt++){
+   if(pending.get(node)!==token)return;
    let entry=cache.get(+id);
    if(!entry||entry.until<Date.now()){
     entry={until:Date.now()+15000,value:call("display",+id)};
     cache.set(+id,entry);
    }
-   const d=await entry.value;
-   if(cache.get(+id)===entry)node.textContent=prefix+d.id;
-  }catch{}
+   try{
+    const d=await entry.value;
+    if(cache.get(+id)!==entry||pending.get(node)!==token)return;
+    if(!/^[1-9][0-9]*$/.test(String(d.id)))throw Error("ID");
+    confirmed.set(+id,d.id);
+    try{localStorage.setItem("jm28-display-"+id,String(d.id))}catch{}
+    node.textContent=prefix+d.id;
+    return;
+   }catch{
+    if(cache.get(+id)===entry)cache.delete(+id);
+    if(attempt<2)await new Promise(r=>setTimeout(r,800*(attempt+1)));
+   }
+  }
  }
  async function resolve(id){
   if(!Number.isSafeInteger(id)||id<1)return 0;
@@ -59,12 +76,12 @@ window.JMIdShop=(()=>{
    buy.textContent="Sotib olish · "+fmt(q.price)+" ♥";buy.hidden=false;
    buy.onclick=()=>run(async()=>{
     const d=await call("buy",num,{p_price:q.price,p_current:q.current});
-    cache.clear();show(d);input.value="";out.textContent="✓ Yangi ID faol";
+    cache.clear();confirmed.clear();if(d.current&&window.GAME_STATE?.currentUser?.pid){const uid=window.GAME_STATE.currentUser.pid;confirmed.set(+uid,d.current);try{localStorage.setItem("jm28-display-"+uid,String(d.current))}catch{}}show(d);input.value="";out.textContent="✓ Yangi ID faol";
     window.GAME_STATE.currentUser.hearts=d.balance;window.syncBalanceUI?.();window.scheduleSaveState?.();
    });
   })};
   for(const b of form.nextElementSibling.children)b.onclick=()=>{input.value=b.textContent;form.requestSubmit()};
   await run(async()=>{show(await call("me"));out.textContent=""});
  }
- return {mount,badge,resolve};
+ return {mount,badge,resolve,label};
 })();

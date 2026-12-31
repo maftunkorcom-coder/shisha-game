@@ -2943,6 +2943,7 @@ function openProfileSettingsModal(rec) {
     title.textContent = `⚙️ Profil Sozlamalari — ${rec.name}`;
     body.innerHTML = `
         <div class="space-y-2.5 text-xs">
+            ${window.JMTheme?.picker() || ""}
             <div class="flex items-center gap-2.5 p-2 rounded-xl bg-white/5 border border-white/10">
                 <img id="settings-avatar-preview" src="${_pfEsc(previewSrc)}" alt="" class="w-12 h-12 rounded-xl object-cover border border-pink-400/50" />
                 <label class="flex-1 py-2 px-3 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-100 text-center font-bold cursor-pointer active:scale-95 transition">
@@ -4020,6 +4021,7 @@ if (typeof window !== "undefined") {
                 titleEl.textContent = "⚙ Nastroyka";
                 bodyEl.innerHTML = `
                     <div class="space-y-2 text-xs">
+                        ${window.JMTheme?.picker() || ""}
                         <details class="rounded-xl bg-white p-3" ontoggle="if(this.open)JMIdShop.mount(this)"><summary class="font-extrabold py-2">💎 Chiroyli ID</summary><div class="jm-id"></div></details>
                         <details id="jm-performance" class="rounded-xl p-2">
                           <summary class="font-extrabold py-2">⚡ FPS va umumiy sozlamalar</summary>
@@ -13373,6 +13375,21 @@ function renderBonSectionInto(bodyEl, pkgs) {
         </div>
     `;
 
+    const visualRoot=bodyEl.querySelector("#bon-section-root");
+    if(visualRoot){
+        const list=visualRoot.querySelector(".bon-pkg-grid");
+        const time=list?.querySelector('[data-action="bon-open-activity"]');
+        const featured=list?.querySelector(".bon-pkg-card.featured");
+        if(time){
+            const summary=document.createElement("div");
+            summary.className="jm-bon-summary";
+            if(featured)summary.append(featured);
+            summary.append(time);
+            visualRoot.prepend(summary);
+        }
+        visualRoot.querySelector(".bon-event-card.friday")?.parentElement.classList.add("jm-bon-friday");
+        visualRoot.querySelector(".bon-vip-card")?.parentElement.classList.add("jm-bon-vip");
+    }
     _ensureBonListeners();
     _startBonLoop();
     updateBonModalUI();
@@ -17645,9 +17662,10 @@ if (document.readyState === "loading") {
     }
     // rasmning karta ichidagi o'rni (masshtabdan qat'i nazar)
     window.__picBox = c => { const a = c.querySelector(".seat-avatar") || c, A = a.getBoundingClientRect(), C = c.getBoundingClientRect(), k = C.width / (c.offsetWidth || C.width) || 1; return { x: (A.left - C.left) / k, y: (A.top - C.top) / k, w: A.width / k, h: A.height / k }; };
+    window.jmHeadAngle=slot=>slot==="head"?-32:slot==="headr"?32:0;
     window.__spot = (slot,b,size) => {
         if(slot==="full")return [b.x,b.y];
-        if(slot==="head"||slot==="headr")return [b.x+(slot==="headr"?b.w:0)-size*(slot==="headr"?.77:.23),b.y-size*.23];
+        if(slot==="head"||slot==="headr")return [b.x+(slot==="headr"?b.w:0)-size/2,b.y-size/2];
         if(slot==="cup"||slot==="cupl")return [b.x+(slot==="cup"?b.w:0)-size*(slot==="cup"?.41:.59),b.y+b.h-size];
         return [b.x-6,b.y+b.h*.45];
     };
@@ -17668,12 +17686,12 @@ if (document.readyState === "loading") {
             c.style.position = "relative";
             Object.keys(w).forEach(slot => {
                 let e = c.querySelector(".fx-" + slot);
-                if (!e) { e = $("span", "position:absolute;z-index:6;font-size:34px;pointer-events:none;" + (slot === "head" ? "left:-9px;top:-13px;transform:rotate(-20deg)" : slot === "cup" ? "right:-9px;top:40px" : "left:-7px;top:36px")); e.className = "fx-" + slot; c.appendChild(e); }
+                if (!e) { e = $("span", ""); e.className = "fx-" + slot; c.appendChild(e); }
                 const size = w[slot].size, at = window.__spot(slot, window.__picBox(c), size);
-                const tilt = "none";
-                e.style.cssText = `position:absolute;display:grid;place-items:center;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px;transform:${tilt}`;
+                const tilt = window.jmHeadAngle(slot)+"deg";
+                e.style.cssText = `position:absolute;display:grid;place-items:center;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px;rotate:${tilt}`;
                 if (e._jmGift !== w[slot]) { e._jmGift = w[slot]; window.__fxPaint(e, w[slot].e, size); }
-                if(slot==="cup"||slot==="cupl"||slot==="head"||slot==="headr"){const img=e.querySelector("img");if(img)img.style.objectPosition=slot.startsWith("head")?"center top":"center bottom";}
+                if(slot==="cup"||slot==="cupl"||slot==="head"||slot==="headr"){const img=e.querySelector("img");if(img)img.style.objectPosition=slot.startsWith("head")?"center center":"center bottom";}
             });
         });
     }
@@ -18115,7 +18133,7 @@ if (document.readyState === "loading") {
     };
     // Bon bo'limi: hashamatli qora-oltin ko'rinish
     const title = document.getElementById("feature-modal-title"), dialog = document.getElementById("feature-modal-dialog");
-    if (title && dialog) new MutationObserver(() => dialog.classList.toggle("bon-lux", /Bon va/.test(title.textContent))).observe(title, { childList: true, characterData: true, subtree: true });
+    if (title && dialog) dialog.classList.remove("bon-lux");
     // Aktiv o'yin boni: admin o'zgartiradi, hammaga qo'llanadi
     let activeRevision=0;
     const applyActive = raw => {
@@ -18405,6 +18423,7 @@ if (document.readyState === "loading") {
     // tepada son, pastda smayl, o'rtada bitta chiziq: 2 / 5
     const pair = (parent, list) => {
         const box = mk(parent, "span", "display:grid;grid-template-columns:1fr 1fr;flex-shrink:0;width:76px;text-align:center;border:1.5px solid #e6bd45;border-radius:12px;background:#fffdf5;overflow:hidden;padding:4px 0;line-height:1.25");
+        box.className="jm-lenta-counts";
         const g = list.filter(girl).length;
         [["💃", g], ["🕺", list.filter(boy).length]].forEach((c, i) => { const col = mk(box, "span", i ? "border-left:1.5px solid #e6bd45" : ""); mk(col, "div", "font-size:19px", c[0]); mk(col, "div", "font-size:16px;font-weight:900", c[1]); });
         return box;
@@ -18424,6 +18443,7 @@ if (document.readyState === "loading") {
         for(const person of people){ if(!groups.has(person.table_num)) groups.set(person.table_num,[]); groups.get(person.table_num).push(person); }
         const at=n=>groups.get(n)||[];
         const top = mk(root, "div", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px");
+        top.className="jm-lenta-top";
         const extra = form ? root.appendChild(form) : mk(root,"div","");
         extra.dataset.lentaForm="1";
         const big = pill + ";font-size:13px;padding:8px 4px;border-radius:14px;white-space:nowrap;background:linear-gradient(135deg,#fff6d5,#f7d36b);color:#4a3200;border:1px solid #e6bd45";
@@ -18451,12 +18471,14 @@ if (document.readyState === "loading") {
         mk(root, "button", big, "🎲 Tasodifiy stolga sakrash").onclick = () => { const free = Array.from({ length: 600 }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX && !owned.some(o=>Number(o.num)===n && o.locked)); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); else tell("Bo‘sh stol topilmadi"); };
         line(root);
         const chips = mk(root, "div", "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center");
+        chips.className="jm-lenta-filters";
         [["", "Hamma", "👫", people.length], ["f", "Qizlar", "💃", people.filter(girl).length], ["m", "Bolalar", "🕺", people.filter(boy).length]].forEach(c => {
-            const cell = mk(chips, "button", "padding:5px 2px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;border:1px solid #e6bd45;color:#4a3200;background:" + (filter === c[0] ? "linear-gradient(135deg,#fff1b8,#f5c542)" : "#fffdf5"), `${c[2]} ${c[1]} ${c[3]}`); cell.onclick = () => { filter = c[0]; draw(root); };
+            const cell = mk(chips, "button", "padding:5px 2px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;border:1px solid #e6bd45;color:#4a3200;background:" + (filter === c[0] ? "linear-gradient(135deg,#fff1b8,#f5c542)" : "#fffdf5"), `${c[2]} ${c[1]} ${c[3]}`); cell.setAttribute("aria-pressed",String(filter===c[0])); cell.onclick = () => { filter = c[0]; draw(root); };
         });
         line(root);
         people.filter(p => !filter || filter === gender(p)).forEach(p => {
             const lineRow = mk(root,"div",card);
+            lineRow.className="jm-lenta-player-card";
             const row = mk(lineRow,"button","display:flex;flex:1;min-width:0;align-items:center;gap:6px");
             row.className="jm-lenta-person";
             row.type="button"; row.setAttribute("aria-label",p.name+" profili");
@@ -18471,6 +18493,7 @@ if (document.readyState === "loading") {
                 else { window.closeFeatureModal(); window.openProfileByName(p.name); }
             };
             const jump=mk(lineRow,"button","flex-shrink:0;text-align:center;font-size:12px;font-weight:800");
+            jump.className="jm-lenta-jump";
             jump.type="button";jump.setAttribute("aria-label",p.table_num+"-stolga o‘tish");
             mk(jump,"span","display:block","#"+p.table_num);
             window.JMKick.mark(mk(jump,"span",""),p.table_num);
@@ -18478,6 +18501,7 @@ if (document.readyState === "loading") {
         });
         line(root);
         const bar = mk(root, "div", "display:flex;gap:8px;margin-bottom:8px");
+        bar.className="jm-lenta-listbar";
         mk(bar, "button", big + ";flex:1", (tablesOpen ? "⌃" : "⌄") + " Stollar").onclick = () => { tablesOpen = !tablesOpen; draw(root); };
         mk(bar, "button", big + ";width:52px;flex-shrink:0;font-size:17px", "🔀").onclick = () => {
             const set = new Set(); while (set.size < TABLES) set.add(1 + Math.floor(Math.random() * 600));
@@ -18489,10 +18513,20 @@ if (document.readyState === "loading") {
         Array.from(new Set([...window.JMKick.rooms(),...owned.map(o => Number(o.num)),...list])).slice(0, (tablesOpen ? 15 : 5) + owned.length + window.JMKick.rooms().length).forEach(n => {
             const tone = [["#ffe3ee", "#fff5f9"], ["#e4efff", "#f6faff"], ["#fff0c9", "#fffaf0"], ["#e6f8ec", "#f7fdf9"]][n % 4], here = n === current();
             const row = mk(root, "button", `display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;margin-bottom:7px;border-radius:22px;background:linear-gradient(120deg,${tone[0]},${tone[1]});border:${here ? "2.5px solid #f5b800" : "1px solid #fff"};box-shadow:0 4px 12px rgba(120,90,170,.18)`);
-            mk(row, "span", "width:52px;height:52px;flex-shrink:0;border-radius:50%;background:center/cover;border:3px solid #fff;box-shadow:0 2px 10px rgba(255,90,160,.35)").style.backgroundImage = TABLE_ART;
+            row.className="jm-lenta-room-card";
+            row.classList.toggle("is-current",here);
+            const art=mk(row, "span", "width:52px;height:52px;flex-shrink:0;border-radius:50%;background:center/cover;border:3px solid #fff;box-shadow:0 2px 10px rgba(255,90,160,.35)");
+            art.className="jm-lenta-room-art";
+            art.style.backgroundImage = TABLE_ART;
             const mid = mk(row, "span", "flex:1;text-align:center;font-size:28px;font-weight:900;line-height:1.15", n), own = owned.find(o => Number(o.num) === n);
             if (own) mk(mid, "div", "font-size:12px;color:#a87400", "👑 " + own.owner + (own.locked ? " 🔒" : ""));
             mk(mid,"span","display:block;font-size:12px;font-weight:700",status && !online.length && status!=="Hozir hech kim onlayn emas" ? "—" : at(n).length>=MAX?"To‘la":(MAX-at(n).length)+" / "+MAX+" bo‘sh");
+            mid.className="jm-lenta-room-number";
+            const dots=mk(mid,"span","");
+            dots.className="jm-lenta-seats";
+            dots.setAttribute("aria-hidden","true");
+            const free=Math.max(0,MAX-at(n).length);
+            for(let x=0;x<MAX;x++)mk(dots,"i",x<free?"":"opacity:.3");
             window.JMKick.mark(mk(mid,"span",""),n);
             pair(row, at(n));
             row.onclick = () => enter(n);
@@ -18504,6 +18538,7 @@ if (document.readyState === "loading") {
         stopRefresh();
         body.textContent="";
         const root=activeRoot=mk(body,"div","");
+        root.className="jm-theme-lenta";
         online=[];owned=[];status="Yuklanmoqda…";
         let inFlight=false; const omitTime=(k,v)=>k==="time"?undefined:v;
         const load=async()=>{
@@ -18715,7 +18750,7 @@ if (document.readyState === "loading") {
         const draft = document.createDocumentFragment();
 
         const card=mk(draft,"div","");card.className="ice26";
-        const photo = mk(card, "div", "position:relative;height:clamp(174px,27dvh,232px);background:#6a5acd center/cover no-repeat;color:#fff;text-align:center");
+        const photo = mk(card, "div", "position:relative;height:46dvh;background:#6a5acd center/contain no-repeat;color:#fff;text-align:center");
         photo.id = "pf2-photo";
         photo.onclick=ev=>{
             if(ev.target!==ev.currentTarget)return;
@@ -18736,7 +18771,14 @@ if (document.readyState === "loading") {
         mk(bottom, "div", "font-size:13px;margin-top:4px", "🌍 " + (rec.country || "O'zbekiston"));
         const row = mk(bottom, "div", "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;gap:4px");
         const chip = t => mk(row, "span", "background:rgba(255,255,255,.22);padding:5px 9px;border-radius:12px", t);
-        JMIdShop.badge(chip("ID …"),d.id||id);
+        const profileNumber=Number(d.id||id||(own?u0.pid:0));
+        const idChip=chip(profileNumber > 0 ? JMIdShop.label(profileNumber) : "ID —");
+        idChip.dataset.profileId=String(profileNumber);
+        idChip.title="Profil ID";
+        if(profileNumber>0 && /—$/.test(idChip.textContent)) {
+            idChip.textContent="ID "+profileNumber+" (asosiy)";
+            idChip.title="Asosiy ID · maxsus ID tekshirilmoqda";
+        }
         Ice26.like(mk(row,"button","background:#063f75;border-radius:15px;color:white"),Number(d.id||id),own);
         chip("Level: " + (rec.level || 1)); chip((rec.age || 20) + " yosh");
         if (own) mk(row, "button", "background:linear-gradient(90deg,#ec4899,#38bdf8);color:#fff;padding:5px 10px;border-radius:12px;font-weight:800", "💎 Ramka").onclick = () => openBannerFrameShop("banner");
@@ -18758,7 +18800,6 @@ if (document.readyState === "loading") {
         [["💋", val("kiss"), d.r_kiss, "#ffe3ea", "kiss"], ["🎵", val("music"), d.r_music, "#dff3ff", "music"], ["😊", val("smile"), d.r_smile, "#fff1cc", "smile"], ["💞", val("uxaj"), d.r_uxaj, "#eee5ff", "uxaj"],
          ["⏱", window.fmtOnline(window.JMStats.read(account,"online",d.online)), d.r_online, "#def7e8", "online"], ["❤️", val("spent"), d.r_spent, "#ffe0e0", "spent"]].forEach(c => {
             const withLock=own&&Number(d.id)===Number(u0.pid)&&c[4]==="kiss";
-            const removable=own&&c[4]==="uxaj"&&d.heartReady&&d.love_by&&!d.pending;
             const holder=mk(grid,"div","");holder.className="iceTile "+c[4];
             const b=mk(holder,"button","");
             if(withLock){
@@ -18772,10 +18813,6 @@ if (document.readyState === "loading") {
             b.title=({kiss:"O‘pish",music:"Musiqa",smile:"Smayl",uxaj:"iLove",online:"Vaqt",spent:"Bon"})[c[4]];
             mk(b,"span","",c[0]);mk(b,"b","",b.title);mk(b,"strong","",c[1]);
             if(c[2])mk(b,"em",glow(Number(c[2])),c[2]);
-            if(removable){
-                const remove=mk(holder,"button","padding:6px;border-radius:10px;color:#a01d46;background:#fff;font-size:11px;font-weight:800;max-width:67px","Olib tashlash");
-                remove.onclick=()=>window.JMActions.show(d,"remove");
-            }
             b.onclick = () => {
                 if(c[4]==="music")return openMusicDedicateModal({name});
                 if(c[4]==="uxaj" && box?.querySelector("[data-love]"))return box?.querySelector("[data-love]").scrollIntoView({block:"center"});
@@ -18799,11 +18836,12 @@ if (document.readyState === "loading") {
             if (d.love_name && d.love_by) ph.onclick = who.onclick = () => window.openOtherProfile(d.love_by, d.love_name, d.love_avatar);
             mk(col, "div", "font-size:21px;font-weight:900;color:#e11d6b", "iLove ♥");
             love.dataset.love="1";
-            if(own&&d.heartReady){
-                love.style.position="relative";love.style.paddingBottom="34px";
-                const lock=mk(love,"button","position:absolute;bottom:2px;right:6px;width:36px;height:34px;font-size:20px;z-index:5",d.uxaj_locked?"🔒":"🔓");
-                lock.title="I LOVE · 300 ♥";lock.setAttribute("aria-label",lock.title);
-                lock.onclick=()=>A.show(d,"uxaj");
+            if(d.heartReady){
+                const lock=mk(love,own?"button":"span","",d.uxaj_locked?"🔒":"🔓");
+                lock.className="iceLoveLock";
+                lock.title=own?"iLove · 300 ♥":d.uxaj_locked?"iLove yopiq":"iLove ochiq";
+                lock.setAttribute("aria-label",lock.title);
+                if(own)lock.onclick=()=>A.show(d,"uxaj");
             }
             if(lover)mk(col,"div","font-size:13px;color:#a41350;font-weight:700","Oldi · "+A.money(d.paid??d.love));
             const mine=Number(me()?.pid)===Number(d.love_by);
@@ -18811,6 +18849,10 @@ if (document.readyState === "loading") {
             const b=mk(col,"button",gold+";width:100%;padding:7px",label);
             b.disabled=own?!d.pending:!A.canTake(d);
             if(!b.disabled)b.onclick=()=>d.heartReady?A.show({...d,name},own?"reply":"take",photoSrc):window.showToast?.("R17 server ulanishini tekshiring");
+            if(own&&d.heartReady&&d.love_by&&!d.pending){
+                const remove=mk(col,"button","margin-top:4px;font-size:12px;border-radius:14px;padding:5px 10px","Olib tashlash");
+                remove.onclick=()=>A.show(d,"remove");
+            }
             rank(col, d.r_love);
         }
         const foot=mk(card,"div",soft);foot.className="iceFoot";
@@ -18843,6 +18885,8 @@ if (document.readyState === "loading") {
             box.onclick = e => { if (e.target === box) close(); };
             box.appendChild(card);
         } else reconcile(box.firstElementChild, card);
+        const badge=box.querySelector("[data-profile-id]");
+        if(badge)JMIdShop.badge(badge,Number(badge.dataset.profileId));
         Ice26.paint();
         sig = next;
     }
@@ -19120,8 +19164,8 @@ if (document.readyState === "loading") {
         const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:50;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
         e.className = "gift-fly";e.style.display="grid";e.style.placeItems="center";e.style.lineHeight=size+"px";
         window.__fxPaint(e, p.e, size);
-        const deg = 0, h = size / 2;
-        if(slot==="cup"||slot==="cupl"||slot==="head"||slot==="headr"){const img=e.querySelector("img");if(img)img.style.objectPosition=slot.startsWith("head")?"center top":"center bottom";}
+        const deg = window.jmHeadAngle(slot), h = size / 2;
+        if(slot==="cup"||slot==="cupl"||slot==="head"||slot==="headr"){const img=e.querySelector("img");if(img)img.style.objectPosition=slot.startsWith("head")?"center center":"center bottom";}
         const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) rotate(${deg}deg) translate(${-h}px,${-h}px)`;
         if(slot==="throw"){e.style.fontSize=(size-2)+"px";e.style.lineHeight=size+"px";}
         const duration=GAME_STATE.settings?.animations===false?0:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?140:

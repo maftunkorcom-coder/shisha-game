@@ -1,0 +1,384 @@
+/* JM · selectable visual themes (R31). Scope to the three requested windows.
+   Theme choice never changes data, balance, RPCs or existing game controls. */
+:root {
+    --jm-bg: linear-gradient(38deg,transparent 15%,#e6fcff8c 15.3%,transparent 16% 79%,#f0fcff96 79.5%,transparent 80%),linear-gradient(143deg,transparent 21%,#e6fcff99 21.3%,transparent 22% 72%,#f0fcff96 72.4%,transparent 73%),linear-gradient(130deg,#41c6ed,#e9fbff 36%,#6fcfea 72%,#a9f1ff);
+    --jm-card: linear-gradient(42deg,transparent 15%,#fff9 15.5%,transparent 17% 84%,#fff9 85%,transparent 86%),linear-gradient(145deg,#fff 4%,#e9faff 66%,#c6f1fb);
+    --jm-card-solid:#eafaff;
+    --jm-text:#101d48;
+    --jm-muted:#294768;
+    --jm-border:#10a7d8;
+    --jm-border-light:#d9fbff;
+    --jm-shadow:0 3px 6px #05638338,inset 0 0 0 1px #fff9;
+    --jm-glow:0 0 0 1px #00c9f5,0 0 18px #1dcafab3;
+    --jm-action:linear-gradient(145deg,#f8feff,#c8efff);
+    --jm-action-ink:#10284f;
+    --jm-accent:linear-gradient(110deg,#007bc9,#3545c7 65%,#8636dc);
+    --jm-accent-ink:white;
+    --jm-header:linear-gradient(155deg,#f1fdff,#a8e4fb);
+    --jm-love:linear-gradient(135deg,#f9ffff,#c5efff);
+    --jm-love-ink:#101d48;
+    --jm-love-title:#ba0052;
+    --jm-love-frame:#36c8ee;
+    --jm-dot:#ffbd21;
+    --jm-rank-ink:#17213a;
+    --jm-status-icon:#0877a8;
+}
+/* 1 · Purple neon profile and Lenta. */
+html[data-jm-theme="neon"] {
+    --jm-bg:radial-gradient(ellipse at 4% 4%,#ef90ff 0,transparent 26%),radial-gradient(ellipse at 90% 92%,#b264ed,transparent 35%),linear-gradient(150deg,#f8e5ff,#e4d3ff 48%,#c59aff);
+    --jm-card:linear-gradient(145deg,#fff,#f9f3ff 58%,#ead7ff);
+    --jm-card-solid:#f5ecff;
+    --jm-text:#281342;--jm-muted:#623c78;
+    --jm-border:#ae45e8;--jm-border-light:#ffeaff;
+    --jm-shadow:0 3px 7px #66239544,inset 0 0 0 1px #fff8;
+    --jm-glow:0 0 0 1px #eaa3ff,0 0 20px #bc36f5;
+    --jm-action:linear-gradient(145deg,#fff,#ead8ff);--jm-action-ink:#421164;
+    --jm-accent:linear-gradient(115deg,#7b0aad,#b62be4 72%,#df3bab);--jm-accent-ink:white;
+    --jm-header:linear-gradient(145deg,#fff,#ead0ff);
+    --jm-love:radial-gradient(ellipse at 15% 25%,#b33bf0,transparent 50%),linear-gradient(145deg,#3f056a,#840bb8 50%,#350265);
+    --jm-love-ink:#fff;--jm-love-title:#fff;--jm-love-frame:#ffb2fc;--jm-status-icon:#9c18d2;
+}
+html[data-jm-theme="neon"] #feature-modal-dialog[data-jm-panel="bon"] {
+    --jm-bg:radial-gradient(ellipse at 10% 5%,#ffdd95,transparent 35%),radial-gradient(ellipse at 100% 96%,#cd93f9,transparent 30%),linear-gradient(150deg,#ffd0ad,#ffa5a5 54%,#f4b9e9);
+    --jm-card:linear-gradient(150deg,#fff8f1,#ffe7e6);
+    --jm-card-solid:#fff0eb;--jm-text:#571343;--jm-muted:#743656;
+    --jm-border:#e98eaa;--jm-border-light:#fff7e9;
+    --jm-shadow:0 4px 8px #a94a7550,inset 0 1px 2px white;
+    --jm-glow:0 0 0 2px #ffe5cf,0 8px 24px #7b245a80;
+    --jm-header:linear-gradient(145deg,#fff7ec,#ffd9e6);
+    --jm-action:linear-gradient(145deg,#fff0a0,#ffd369);--jm-action-ink:#49240b;
+    --jm-accent:linear-gradient(145deg,#b852ed,#752bbd);--jm-accent-ink:#fff;
+}
+/* 2 · Royal navy and gold. */
+html[data-jm-theme="royal"] {
+    --jm-bg:radial-gradient(ellipse at 50% 0,#14387a,transparent 52%),linear-gradient(155deg,#06132c,#091c4b 45%,#02091d);
+    --jm-card:linear-gradient(135deg,#020c27 0%,#0b2a61 30%,#071534 53%,#0f3571 78%,#071329 100%);
+    --jm-card-solid:#0b234d;--jm-text:#f9f7f0;--jm-muted:#dfcda1;
+    --jm-border:#eac75b;--jm-border-light:#fff3aa;
+    --jm-shadow:0 3px 8px #0008,inset 0 0 0 1px #ffe38b70;
+    --jm-glow:0 0 0 1px #fdeb9f,0 0 15px #eebd4577;
+    --jm-action:linear-gradient(145deg,#fff2b1,#eec458 55%,#b87509);--jm-action-ink:#251706;
+    --jm-accent:linear-gradient(135deg,#fff0a4,#f9cd4d 55%,#d19319);--jm-accent-ink:#291807;
+    --jm-header:linear-gradient(155deg,#163b75,#041128);
+    --jm-love:radial-gradient(ellipse at 20% 10%,#153c82,transparent 60%),linear-gradient(155deg,#081e49,#030a21 55%,#0e2c67);
+    --jm-love-ink:white;--jm-love-title:#ffe4a0;--jm-love-frame:#e4bc4b;--jm-status-icon:#ecbd41;
+}
+/* 3 · Uzbek-inspired enamel and brass geometry. */
+html[data-jm-theme="national"] {
+    --jm-bg:repeating-conic-gradient(from 45deg at 50% 50%,#fff2d3 0 25%,#fff7e5 0 50%) 0 0 / 26px 26px;
+    --jm-card:linear-gradient(140deg,#fffdf0,#fff1d2 60%,#f8e4b7);
+    --jm-card-solid:#fff3d9;--jm-text:#093e43;--jm-muted:#275b5c;
+    --jm-border:#c5922d;--jm-border-light:#fef0b4;
+    --jm-shadow:0 3px 7px #93662830,inset 0 0 0 1px #fff8;
+    --jm-glow:0 0 0 2px #d1a244,0 0 0 4px #087f83,0 0 14px #003e4666;
+    --jm-action:linear-gradient(145deg,#fff4cb,#fce59d 65%,#ecc776);--jm-action-ink:#043c42;
+    --jm-accent:linear-gradient(145deg,#087a80,#034d53);--jm-accent-ink:#fff8dd;
+    --jm-header:linear-gradient(145deg,#086e76,#03404e);
+    --jm-love:linear-gradient(140deg,#fff9e8,#ffebc4);
+    --jm-love-ink:#093e43;--jm-love-title:#b4003f;--jm-love-frame:#0a7f84;--jm-status-icon:#05636d;
+}
+/* 4 · ice profile with forest-green Bon and Lenta (the supplied pairing). */
+html[data-jm-theme="ice"] #feature-modal-dialog[data-jm-panel] {
+    --jm-bg:radial-gradient(ellipse at 14% 0,#31834e,transparent 26%),radial-gradient(ellipse at 95% 80%,#147854,transparent 38%),linear-gradient(155deg,#062f25,#041d19 53%,#073e2c);
+    --jm-card:linear-gradient(145deg,#115c3d,#052d22 59%,#0b4935);
+    --jm-card-solid:#0c3e2e;--jm-text:#f6fff5;--jm-muted:#ccedca;
+    --jm-border:#83d18e;--jm-border-light:#d8f7bf;
+    --jm-shadow:0 3px 9px #001f1799,inset 0 0 0 1px #85e8a74d;
+    --jm-glow:0 0 0 1px #b8f0b8,0 0 18px #0ec28e88;
+    --jm-action:linear-gradient(145deg,#ffe0a0,#ffc58f 60%,#e78d57);--jm-action-ink:#371b0e;
+    --jm-accent:linear-gradient(145deg,#1a8555,#075a3b);--jm-accent-ink:white;
+    --jm-header:linear-gradient(145deg,#116248,#012c24);
+}
+/* Settings cards – the selected radio is always visible. */
+#feature-modal-dialog .jm-theme-picker {
+    margin:0 0 9px;padding:9px;border:1px solid #cfbddf;border-radius:17px;background:#fff;
+    color:#302640!important;min-width:0
+}
+#feature-modal-dialog .jm-theme-picker legend {padding:2px 6px;font-size:15px;font-weight:900;color:#332046!important}
+.jm-theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#feature-modal-dialog .jm-theme-option{position:relative;display:flex;flex-direction:column;gap:4px;border:1.5px solid #dac9e6;border-radius:13px;padding:7px;min-width:0;background:#fff;cursor:pointer}
+#feature-modal-dialog .jm-theme-option:has(input:checked){border-color:#722ad2;box-shadow:0 0 0 2px #dfc5fc;background:#faf3ff}
+.jm-theme-option input{position:absolute;top:10px;right:10px;width:18px;height:18px;accent-color:#7027c9;z-index:1}
+.jm-theme-preview{height:52px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:6px;border-radius:9px;background:#a6def2;border:1px solid #69c4e7}
+.jm-theme-preview i{border-radius:4px;background:#f3fdff;border:1px solid #acd2e5}
+[data-preview="neon"] .jm-theme-preview{background:linear-gradient(140deg,#e869ff,#5a13ac);border-color:#ab50e0}
+[data-preview="neon"] .jm-theme-preview i{background:#f7e9ff;border-color:#d4abf8}
+[data-preview="royal"] .jm-theme-preview{background:#091932;border-color:#d8aa37}
+[data-preview="royal"] .jm-theme-preview i{background:linear-gradient(145deg,#09295c,#0d1840);border-color:#e8c463}
+[data-preview="national"] .jm-theme-preview{background:#0e7980;border-color:#f1cb62}
+[data-preview="national"] .jm-theme-preview i{background:#fff0c9;border-color:#d8a038}
+#feature-modal-dialog .jm-theme-name{font-size:12px;font-weight:850;color:#25183d!important}
+#feature-modal-dialog .jm-theme-option small{font-size:10px;line-height:1.3;color:#584365!important}
+/* PROFILE: preserve the original 46dvh/245px photo rule and its contain sizing.
+   Scroll the entire card vertically rather than shrinking the header. */
+html[data-jm-theme] body #pf2 .ice26 {
+    color:var(--jm-text)!important;background:var(--jm-bg)!important;
+    border:3px solid var(--jm-border)!important;box-shadow:var(--jm-glow)!important;
+    max-height:95dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+}
+html[data-jm-theme] body #pf2 .ice26 #pf2-photo {
+    background-size:contain!important;background-position:center!important;
+    background-repeat:no-repeat!important;box-shadow:0 2px 0 var(--jm-border),0 4px 9px #00103445;
+}
+html[data-jm-theme] #pf2 .ice26 #pf2-photo [data-profile-id] {background:#081d35e8!important;border-color:var(--jm-border-light)!important;color:white!important;font-weight:900;white-space:normal!important}
+html[data-jm-theme] #pf2 .ice26 .iceStatus,
+html[data-jm-theme] #pf2 .ice26 .iceTile,
+html[data-jm-theme] #pf2 .ice26 .iceFoot button {
+    background:var(--jm-card)!important;border:1.5px solid var(--jm-border)!important;
+    color:var(--jm-text)!important;box-shadow:var(--jm-shadow)!important;
+}
+html[data-jm-theme] #pf2 .ice26 .iceStatus {
+    min-height:42px;padding:8px 11px;border-radius:14px;font-size:15px;font-weight:800;
+}
+html[data-jm-theme] #pf2 .iceStatus button {color:var(--jm-text)!important}
+html[data-jm-theme] #pf2 .ice26 .iceGrid{gap:6px;margin-top:8px!important;grid-template-columns:repeat(4,minmax(0,1fr))}
+html[data-jm-theme] body #pf2 .ice26 .iceGrid .iceTile.kiss {
+    background:radial-gradient(ellipse at 9% 98%,#db1372 0,transparent 50%),linear-gradient(135deg,#a90036,#63001d 60%,#a5044a)!important;
+    border:1.5px solid #ffcf8c!important;color:#fff!important;
+}
+html[data-jm-theme] body #pf2 .ice26 .iceGrid .iceTile.music {
+    background:radial-gradient(ellipse at 55% 100%,#126fb8 0,transparent 45%),linear-gradient(145deg,#063e85,#021432 52%,#075cb0)!important;
+    border:1.5px solid #80dbff!important;color:#fff!important;
+}
+html[data-jm-theme] #pf2 .ice26 .iceGrid .iceTile:not(.kiss):not(.music) [data-metric] {
+    color:var(--jm-text)!important;text-shadow:none;min-height:99px;padding:6px 1px;
+}
+html[data-jm-theme] #pf2 .ice26 .iceGrid :is(.kiss,.music) [data-metric] {
+    color:#fff!important;min-height:70px;grid-template-columns:11cqw minmax(0,1fr);
+    padding:8px 8cqw 8px 3px;column-gap:5px;
+}
+html[data-jm-theme] #pf2 .ice26 .iceGrid [data-metric] :is(b,strong) {
+    color:inherit!important;-webkit-text-fill-color:currentColor!important;font-weight:900;opacity:1;
+}
+html[data-jm-theme] #pf2 .ice26 .iceGrid [data-metric] b {
+    font-size:clamp(11px,3.55cqw,15px);overflow-wrap:anywhere;line-height:1.2;
+}
+html[data-jm-theme] #pf2 .ice26 .iceGrid [data-metric] strong {
+    font-size:clamp(11px,3.8cqw,16px);font-variant-numeric:tabular-nums;letter-spacing:-.035em;
+    overflow-wrap:anywhere;text-align:center;
+}
+html[data-jm-theme] #pf2 .ice26 .iceGrid :is(.kiss,.music) strong {
+    font-size:clamp(12px,4.4cqw,18px);text-align:left;
+}
+html[data-jm-theme] #pf2 .ice26 .iceGrid em{color:var(--jm-rank-ink)!important;text-shadow:none!important;min-width:22px;text-align:center}
+html[data-jm-theme] #pf2 .ice26 [data-love]{
+    background:var(--jm-love)!important;color:var(--jm-love-ink)!important;border:2px solid var(--jm-border)!important;
+    box-shadow:var(--jm-shadow),inset 0 0 0 2px var(--jm-border-light)!important;
+    border-radius:20px!important;margin-top:9px!important;
+}
+html[data-jm-theme] #pf2 .ice26 [data-love]>div:first-child {
+    border:4px ridge var(--jm-love-frame)!important;box-shadow:0 0 7px var(--jm-love-frame)!important;
+    height:25cqw!important;width:25cqw!important;
+}
+html[data-jm-theme] #pf2 .ice26 [data-love]>div:nth-child(2)>div:nth-child(2){
+    color:var(--jm-love-title)!important;font-size:clamp(19px,6cqw,25px)!important
+}
+html[data-jm-theme] #pf2 .ice26 [data-love]>div:nth-child(2)>div[style*="a41350"]{
+    color:var(--jm-love-ink)!important
+}
+html[data-jm-theme] #pf2 .ice26 [data-love]>div:nth-child(2)>button{
+    background:var(--jm-accent)!important;color:var(--jm-accent-ink)!important;
+    font-size:clamp(12px,3.8cqw,16px)!important;padding:6px 5px!important;
+}
+html[data-jm-theme] #pf2 .ice26 [data-love]>div:nth-child(2)>div:last-child span {color:#111735!important}
+html[data-jm-theme] #pf2 .ice26 [data-love]>.iceLoveLock {bottom:3px!important;right:5px!important;}
+html[data-jm-theme] #pf2 .ice26 .iceFoot{gap:6px;margin-top:9px!important}
+html[data-jm-theme] #pf2 .ice26 .iceFoot button{padding:7px 3px;min-height:58px;font-size:clamp(10px,3.2cqw,13px);line-height:1.2;letter-spacing:0;font-weight:850}
+html[data-jm-theme="ice"] #pf2 .ice26 .iceFoot {grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-jm-theme="ice"] #pf2 .ice26 .iceFoot button{display:flex;align-items:center;text-align:left;gap:7px;padding:5px 8px;font-size:13px;min-height:43px}
+html[data-jm-theme="ice"] #pf2 .ice26 .iceFoot button>div:first-child{background:#95dbf6;color:#075b96;min-width:33px;text-align:center;border-radius:11px;padding:3px;font-size:21px}
+html[data-jm-theme="national"] #pf2 .ice26 .iceStatus,
+html[data-jm-theme="national"] #pf2 .ice26 .iceFoot button,
+html[data-jm-theme="national"] #pf2 .ice26 [data-love] {
+    box-shadow:var(--jm-shadow),inset 0 0 0 2px #f9e6ac,inset 0 0 0 3px #0b858550!important;
+}
+/* FEATURE MODALS: stable scope avoids recoloring unrelated windows.
+   More specific selectors counter the historical global white/pastel selectors. */
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel] {
+    color:var(--jm-text)!important;background:var(--jm-bg)!important;
+    border:2.5px solid var(--jm-border)!important;border-radius:24px!important;
+    box-shadow:var(--jm-glow)!important;max-width:min(100%,408px)!important;
+    max-height:89dvh!important;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel] :where(:not([class*="nf-lux-"],[class*="nf-lux-"] *)) {
+    color:var(--jm-text)!important;text-shadow:none!important;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel]>div:first-child {
+    background:var(--jm-header)!important;border-bottom:1.5px solid var(--jm-border)!important;
+    padding:11px 13px!important;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel] #feature-modal-title{
+    font-size:17px!important;line-height:1.2;font-weight:900;white-space:normal!important;
+}
+html[data-jm-theme="national"] body #feature-modal-dialog[data-jm-panel] #feature-modal-title{color:#fff8e4!important}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel]>div:first-child>button{
+    border-radius:50%!important;border:1px solid var(--jm-border)!important;background:var(--jm-action)!important;
+    color:var(--jm-action-ink)!important;width:30px!important;height:30px!important;flex-shrink:0
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel] #feature-modal-body {background:transparent!important;padding:9px!important;overscroll-behavior:contain}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel] input{background:var(--jm-card-solid)!important;color:var(--jm-text)!important;border:1px solid var(--jm-border)!important}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel] input::placeholder{color:var(--jm-muted)!important;opacity:1}
+/* Lenta – same room directory and callbacks, with readable chips and occupancy. */
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-theme-lenta{
+    display:flex;flex-direction:column;gap:5px
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-theme-lenta>div[style*="height: 1.5px"]{
+    background:linear-gradient(90deg,transparent,var(--jm-border),transparent)!important;margin:1px 0!important
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-theme-lenta>button:not(.jm-lenta-room-card),
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] :is(.jm-lenta-top,.jm-lenta-listbar)>button,
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-filters button[aria-pressed="true"],
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] [data-lenta-form] button{
+    background:var(--jm-action)!important;color:var(--jm-action-ink)!important;
+    border:1.5px solid var(--jm-border)!important;box-shadow:var(--jm-shadow)!important;
+    padding:10px 4px!important;font-size:clamp(11px,3.7vw,14px)!important;font-weight:900;
+    white-space:normal!important;line-height:1.25;min-height:40px
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-filters button[aria-pressed="false"]{
+    background:var(--jm-card)!important;border:1.5px solid var(--jm-border)!important;
+    color:var(--jm-text)!important;padding:8px 2px!important;white-space:normal!important;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-room-card,
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-player-card,
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] [data-lenta-form]>div {
+    background:var(--jm-card)!important;border:1.5px solid var(--jm-border)!important;
+    box-shadow:var(--jm-shadow)!important;color:var(--jm-text)!important;min-width:0;border-radius:17px!important;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-room-card.is-current {
+    border:2.5px solid var(--jm-border-light)!important;box-shadow:var(--jm-shadow),0 0 0 1.5px var(--jm-border)!important;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-room-art {
+    border-color:var(--jm-border-light)!important;box-shadow:0 2px 6px #0003,0 0 0 1px var(--jm-border)!important;
+    width:49px!important;height:49px!important
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-counts {
+    width:66px!important;background:var(--jm-card-solid)!important;border-color:var(--jm-border)!important;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-counts>span+span{border-color:var(--jm-border)!important}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-jump>span:first-child{font-size:13px;font-weight:900}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-room-number {min-width:0;font-size:24px!important}
+.jm-lenta-seats {display:flex;justify-content:center;gap:2px;flex-wrap:wrap;max-width:100%;margin:5px auto 0}
+.jm-lenta-seats i{background:var(--jm-dot);border:1px solid #c58320;border-radius:50%;width:6px;height:6px}
+/* Bon layout: top overview, Friday and VIP, then the unchanged activity and
+   package controls. No duplicated packages, no hard-coded prices or amounts. */
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root{
+    gap:8px;padding:0 0 3px;font-size:13px
+}
+#bon-section-root .jm-bon-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;order:0}
+#bon-section-root .jm-bon-summary:has(> :only-child){grid-template-columns:1fr}
+#bon-section-root .jm-bon-friday{order:1}
+#bon-section-root .jm-bon-vip{order:2}
+#bon-section-root .bon-status-bar{order:3}
+#bon-section-root .bon-clock-warn{order:4}
+#bon-section-root .bon-timer-card{order:5}
+#bon-section-root .bon-pkg-grid{order:6}
+#bon-section-root .bon-two-grid:last-child{order:7}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root :is(
+ .bon-timer-card,.bon-status-bar,.bon-pkg-card,.bon-event-card,.bon-vip-card,.bon-staff-card,[data-action="bon-open-activity"]) {
+    color:var(--jm-text)!important;background:var(--jm-card)!important;
+    border:1.5px solid var(--jm-border)!important;border-radius:15px!important;box-shadow:var(--jm-shadow)!important;min-width:0;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root :is(.bon-sub-sm,.bon-staff-sub){color:var(--jm-muted)!important;font-size:11px!important}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root :is(.bon-amount-lg,.bon-title-sm,.bon-staff-label){
+    color:var(--jm-text)!important;font-weight:900;font-size:14px!important;line-height:1.25;overflow-wrap:anywhere
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root :is(.bon-btn,.bon-price-tag,#bon-activity-card-timer) {
+    background:var(--jm-action)!important;color:var(--jm-action-ink)!important;border:1px solid var(--jm-border)!important;
+    border-radius:10px!important;font-weight:850!important;white-space:normal!important;line-height:1.25;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-price-tag{display:inline-block;margin-top:4px;padding:4px 7px;font-size:11px!important;width:fit-content;max-width:100%}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-btn:disabled{opacity:.65;cursor:not-allowed}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root :is(.bon-btn-purple,.bon-btn-green) {
+    background:var(--jm-accent)!important;color:var(--jm-accent-ink)!important
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root :is(.bon-vip-pill,.bon-clock-val,#bon-active-timer-text) {
+    background:#14223c!important;color:#fff5d9!important;border:1px solid var(--jm-border-light)!important
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-badge-green {
+    background:#086c47!important;color:white!important;border:1px solid #63cd94!important;font-size:10px!important
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root #bon-active-label {
+    color:var(--jm-text)!important;white-space:normal!important;overflow-wrap:anywhere;font-size:12px!important;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-card{
+    grid-column:auto!important;padding:8px!important;display:flex!important;flex-direction:column!important;gap:4px!important;
+    justify-content:center!important;align-items:flex-start!important;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-card>div:first-child{
+    width:100%;flex-wrap:nowrap!important;align-items:flex-start!important;gap:5px!important
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-card .bon-icon-box{
+    width:27px!important;height:27px!important;flex:0 0 27px!important;border-radius:9px
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root [data-action="bon-open-activity"]{
+    padding:8px!important;gap:3px!important;font-size:11px!important;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-timer-top {
+    gap:6px!important;flex-wrap:wrap
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root #bon-active-timer-text{font-variant-numeric:tabular-nums;font-size:14px!important}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-timer-card>div:last-child>.bon-btn{flex:1;min-height:40px;padding:6px 4px!important}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-progress-track {background:#09152b50!important}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-progress-fill {background:linear-gradient(90deg,#e99716,#ffe96f)!important}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-status-bar {flex-wrap:wrap;gap:6px}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-sec-pill {min-width:0}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-icon-box {flex-shrink:0}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-vip-card > div > div:last-child{min-width:0;overflow-wrap:anywhere}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-vip-card .truncate{white-space:normal!important;overflow:visible!important}
+html[data-jm-theme="royal"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-grid,
+html[data-jm-theme="ice"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-grid{
+    grid-template-columns:1fr
+}
+html[data-jm-theme="royal"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-grid .bon-pkg-card,
+html[data-jm-theme="ice"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-grid .bon-pkg-card{
+    flex-direction:row!important;align-items:center!important;justify-content:space-between!important
+}
+html[data-jm-theme="royal"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-grid .bon-pkg-card>div:first-child,
+html[data-jm-theme="ice"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-grid .bon-pkg-card>div:first-child{flex:1;width:auto;min-width:0}
+html[data-jm-theme="national"] body #feature-modal-dialog[data-jm-panel] .jm-lenta-room-card,
+html[data-jm-theme="national"] body #feature-modal-dialog[data-jm-panel] #bon-section-root .bon-pkg-card{
+    box-shadow:var(--jm-shadow),inset 0 0 0 2px #ffefba,inset 0 0 0 3px #087f8355!important;
+}
+@media (max-width:340px){
+    #feature-modal-dialog .jm-theme-picker{padding:6px}
+    html[data-jm-theme] body #feature-modal-dialog[data-jm-panel] #feature-modal-body{padding:6px!important}
+    html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-room-card{gap:7px!important;padding:6px!important}
+    html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-counts{width:55px!important}
+    html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-room-art{width:40px!important;height:40px!important}
+    html[data-jm-theme] #pf2 .ice26 .iceGrid{gap:4px}
+    html[data-jm-theme] #pf2 .ice26 .iceGrid :is(.kiss,.music) [data-metric]{column-gap:2px}
+}
+
+/* Small enamel, glass and botanical accents without sacrificing text contrast. */
+html[data-jm-theme="national"] body #feature-modal-dialog[data-jm-panel]>div:first-child {
+    background:linear-gradient(90deg,#025363 0%,#064159 20%,#064159 80%,#025363 100%)!important;
+    box-shadow:inset 0 0 0 2px #d9ad47, inset 0 0 0 4px #0a9494!important;
+}
+html[data-jm-theme="national"] body #feature-modal-dialog[data-jm-panel] #feature-modal-body {
+    background-image: repeating-conic-gradient(from 45deg,#0b7f85 0 25%,#e4a83c 0 50%,#164c7b 0 75%,#f6e6b6 0 100%), repeating-conic-gradient(from 45deg,#0b7f85 0 25%,#e4a83c 0 50%,#164c7b 0 75%,#f6e6b6 0 100%)!important;
+    background-size:7px 14px,7px 14px!important;
+    background-repeat:repeat-y!important;
+    background-position:left top,right top!important;
+    padding-inline:13px!important
+}
+html[data-jm-theme="ice"] body #feature-modal-dialog[data-jm-panel]>div:first-child {
+    background:radial-gradient(ellipse at 0 0,#74b574 0,transparent 34%),radial-gradient(ellipse at 100% 100%,#3a9664,transparent 33%),var(--jm-header)!important;
+}
+html[data-jm-theme="royal"] body #feature-modal-dialog[data-jm-panel]>div:first-child{
+    box-shadow:inset 0 -1px 0 #ffe1a1,0 3px 8px #0005;
+}
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-card .bon-ai-svg,
+html[data-jm-theme] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-card .bon-ai-img {width:24px!important;height:24px!important}
+html[data-jm-theme="neon"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-event-card.friday {
+    background:linear-gradient(125deg,#65269d,#8b30b6,#6224a7)!important;
+}
+html[data-jm-theme="neon"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-event-card.friday :is(.bon-title-sm,.bon-sub-sm,.bon-amount-lg,#bon-friday-greet) {
+    color:#fff!important;
+}
+html[data-jm-theme="national"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-event-card.friday{
+    background:linear-gradient(145deg,#075c67,#043d46)!important;
+}
+html[data-jm-theme="national"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-event-card.friday :is(.bon-title-sm,.bon-sub-sm,.bon-amount-lg,#bon-friday-greet){
+    color:#fff8df!important;
+}
