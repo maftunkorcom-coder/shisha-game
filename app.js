@@ -17591,19 +17591,22 @@ if (document.readyState === "loading") {
     }
     // rasmning karta ichidagi o'rni (masshtabdan qat'i nazar)
     window.__picBox = c => { const a = c.querySelector(".seat-avatar") || c, A = a.getBoundingClientRect(), C = c.getBoundingClientRect(), k = C.width / (c.offsetWidth || C.width) || 1; return { x: (A.left - C.left) / k, y: (A.top - C.top) / k, w: A.width / k, h: A.height / k }; };
-    window.jmHeadAngle=slot=>slot==="head"?-30:slot==="headr"?30:0;
-    window.jmGiftRect=(slot,b,id)=>{
+    window.jmHeadAngle=slot=>slot==="head"?-33:slot==="headr"?30:0;
+    window.jmGiftSize=(slot,z)=>Math.round((slot==="throw"?30:slot==="full"?62:slot==="head"?48:slot==="headr"?38:37)*Math.min(2.2,Math.max(.75,Number(z)||1)));
+    window.jmGiftRect=(slot,b,id,size)=>{
         const car=/^jm19-car-/.test(id||"");
-        const [x,y,w,h]=slot==="head"?[6,-2,32,28]:slot==="headr"?[57,0,38,30]:car?[62,47,24,27]:[61,47,27,27];
-        return {x:b.x+x*b.w/62,y:b.y+y*b.h/62,w:w*b.w/62,h:h*b.h/62};
+        const [x,y,w,h]=slot==="head"?[8,1,48,36]:slot==="headr"?[57,0,38,30]:car?[66,44,42,36]:[67,48,37,27];
+        const f=(size||window.jmGiftSize(slot,1))/window.jmGiftSize(slot,1);
+        const width=w*f*b.w/62,height=h*f*b.h/62;
+        const edge=(height*Math.cos(Math.PI/180)+width*Math.sin(Math.PI/180))/2;
+        return {x:b.x+x*b.w/62,y:b.y+Math.min(y*b.h/62,slot.startsWith("head")?Infinity:b.h-(car?edge:height/2)),w:width,h:height,angle:car?1:0,tilt:car?0:33};
     };
-    window.jmGiftTransform=(slot,r,size)=>"perspective(500px) rotateZ("+window.jmHeadAngle(slot)+"deg) rotateX("+(slot.startsWith("head")?15:0)+"deg) scale("+r.w/size+","+r.h/size+")";
+    window.jmGiftTransform=(slot,r,size)=>"perspective(500px) rotateZ("+(window.jmHeadAngle(slot)||r.angle)+"deg) rotateX("+(slot.startsWith("head")?15:r.tilt)+"deg) scale("+r.w/size+","+r.h/size+")";
     window.__spot = (slot,b,size,id) => {
-        if(slot==="full")return [b.x,b.y];
-        const r=window.jmGiftRect(slot,b,id);
+        if(slot==="full")return [b.x+(b.w-size)/2,b.y+(b.h-size)/2];
+        const r=window.jmGiftRect(slot,b,id,size);
         return [r.x-size/2,r.y-size/2];
     };
-    window.jmGiftSize=slot=>slot==="throw"?30:slot==="head"?32:slot==="headr"?38:27;
     const points=Array.from({length:15},(_,i)=>[(i*7%15)%5/4,Math.floor(i*7%15/5)/2]);
     const positions=new Map();
     function nextPoint(key){
@@ -17622,7 +17625,7 @@ if (document.readyState === "loading") {
                 let e = c.querySelector(".fx-" + slot);
                 if (!e) { e = $("span", ""); e.className = "fx-" + slot; c.appendChild(e); }
                 const size = w[slot].size, box=window.__picBox(c), at = window.__spot(slot,box,size,w[slot].itemId);
-                const tilt=window.jmGiftTransform(slot,window.jmGiftRect(slot,box,w[slot].itemId),size);
+                const tilt=window.jmGiftTransform(slot,window.jmGiftRect(slot,box,w[slot].itemId,size),size);
                 e.style.cssText = `position:absolute;display:grid;place-items:center;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px;transform:${tilt}`;
                 if (e._jmGift !== w[slot]) { e._jmGift = w[slot]; window.__fxPaint(e, w[slot].e, size); }
                 if(slot==="cup"||slot==="cupl"||slot==="head"||slot==="headr"){const img=e.querySelector("img");if(img)img.style.objectPosition=slot.startsWith("head")?"center center":"center bottom";}
@@ -17739,7 +17742,7 @@ if (document.readyState === "loading") {
             visualRoom=Number(GAME_STATE.activeTable);
             for(const p of items||[]){
                 if(!slots.includes(p.slot)||typeof p.to!=="string"||typeof p.e!=="string"||p.e.length>350000)continue;
-                if(p.slot==="cupl")p.slot="cup";p.size=window.jmGiftSize(p.slot);
+                if(p.slot==="cupl")p.slot="cup";p.size=p.size||window.jmGiftSize(p.slot);
                 const key=JSON.stringify([decorKey(p),p.slot]);
                 if(latest.has(key))continue;
                 const rec={key,p};latest.set(key,rec);commit(rec);
@@ -17766,8 +17769,9 @@ if (document.readyState === "loading") {
     window.__fxLand = p => { if (p.slot === "full") {
         const c = card(p.to,p.toId); if (!c) return;
         c.querySelector(".jm-full-gift")?.remove();
-        const b = window.__picBox(c), g = c.appendChild($("span", `position:absolute;z-index:8;pointer-events:none;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.w}px;font-size:${b.w - 8}px`));
-        g.className="jm-full-gift";c.style.position = "relative"; window.__fxPaint(g, p.e, b.w); g.animate([{opacity:1},{opacity:0}],{delay:7000,duration:3000,fill:"forwards"}); setTimeout(() => g.remove(), 10000); return; }
+        const b=window.__picBox(c),size=p.size||b.w,[x,y]=window.__spot("full",b,size);
+        const g=c.appendChild($("span",`position:absolute;display:grid;place-items:center;z-index:8;pointer-events:none;left:${x}px;top:${y}px;width:${size}px;height:${size}px;font-size:${size-8}px`));
+        g.className="jm-full-gift";c.style.position="relative";window.__fxPaint(g,p.e,size); g.animate([{opacity:1},{opacity:0}],{delay:7000,duration:3000,fill:"forwards"}); setTimeout(() => g.remove(), 10000); return; }
         if (p.slot === "throw") { splat(p); } else { worn[decorKey(p)]={...worn[decorKey(p)],[p.slot]:{e:p.e,itemId:p.itemId,size:p.size||window.jmGiftSize(p.slot,1)}}; dress(); } };
     window.__fxShow = function (p) {
         if(p.kind==="kick-refresh")return window.JMKick.signal();
@@ -19118,7 +19122,7 @@ if (document.readyState === "loading") {
         const slot = ["throw","head","headr","cup","cupl","full"].includes(p.slot||it.slot)?(p.slot||it.slot):"throw"; let size = rec?.p.size||window.jmGiftSize(slot,p.z??it.z);
         const C = to.getBoundingClientRect(), k = C.width / (to.offsetWidth || C.width) || 1, box = window.__picBox(to), A = (from.querySelector(".seat-avatar") || from).getBoundingClientRect();
         const rnd = rec?.p.at||[Math.random(), Math.random()];
-        if(slot==="full")size=Math.round(box.w);
+        if(slot==="full")size=Math.round(box.w*size/62);
         const target=(r,b,scale)=>{
             const point=slot==="throw"?window.__throwPoint(b,size,rnd):window.__spot(slot,b,size,p.itemId||it.id);
             return [r.left+point[0]*scale,r.top+point[1]*scale];
@@ -19128,7 +19132,7 @@ if (document.readyState === "loading") {
         const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:50;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
         e.className = "gift-fly";e.style.display="grid";e.style.placeItems="center";e.style.lineHeight=size+"px";
         window.__fxPaint(e, p.e, size);
-        const pose=slot==="throw"||slot==="full"?"":window.jmGiftTransform(slot,window.jmGiftRect(slot,box,p.itemId||it.id),size), h=size/2;
+        const pose=slot==="throw"||slot==="full"?"":window.jmGiftTransform(slot,window.jmGiftRect(slot,box,p.itemId||it.id,size),size), h=size/2;
         if(slot==="cup"||slot==="cupl"||slot==="head"||slot==="headr"){const img=e.querySelector("img");if(img)img.style.objectPosition=slot.startsWith("head")?"center center":"center bottom";}
         const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) ${pose} translate(${-h}px,${-h}px)`;
         if(slot==="throw"){e.style.fontSize=(size-2)+"px";e.style.lineHeight=size+"px";}
@@ -19261,6 +19265,26 @@ html body .bo-actions-row .bo-btn{width:92px;min-width:0!important;padding:7px 0
 html body #bo-btn-refuse{background:#c62f22!important}html body #bo-btn-kiss{background:#8fd13f!important}
 html body #bo-result-note,html body #bo-arc-top-holder,html body #bo-arc-bot-holder{display:none!important}`;
     [["top", "before", false], ["bot", "after", true]].forEach(a => ["kiss", "pending", "refuse"].forEach(m => { css += `html body [data-${a[0]}="${m}"] .bo-pair-row::${a[1]}{background:${arrow(a[2], m === "refuse")} center/contain no-repeat!important}`; }));
+    css+=`
+#game-table #bo-panel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;padding:0!important;border:0!important;pointer-events:none}
+#bo-panel .bo-choice-title{position:absolute;left:calc(50% - 42px);top:calc(50% - 85px);width:88px;height:14px;line-height:14px;font-size:12px!important;white-space:nowrap;letter-spacing:0;margin:0;padding:0}
+#game-table #bo-panel .bo-pair-row,#game-table #bo-panel .bo-actions-row{position:absolute!important;inset:0!important;padding:0!important;margin:0!important;width:100%;height:100%;pointer-events:none}
+#bo-panel .bo-pair-card{position:absolute;left:calc(50% - 69.5px);top:calc(50% - 36.5px);width:57px!important;height:57px;pointer-events:auto}
+#bo-panel .bo-pair-card:last-child{left:calc(50% + 12.5px)}
+#game-table #bo-panel .bo-copy{transform:none!important;transition:none!important;width:57px!important;padding:0!important;justify-content:flex-start!important}
+#game-table #bo-panel .bo-copy :is(.bo-avatar-box,.seat-avatar){width:57px!important;height:57px!important;min-width:57px!important;min-height:57px!important;transition:none!important;box-sizing:border-box}
+#game-table #bo-panel .bo-copy .seat-name{max-width:79px;max-height:18px;padding:0!important}
+#game-table #bo-panel #bo-pair-mid{left:calc(50% + 1px)!important;top:50%!important;width:20px;height:16px;background:#28182cbb!important;border-radius:7px}
+#bo-panel #bo-timer-num{min-width:0;width:20px;height:16px;padding:0;font-size:13px!important}
+#bo-panel .bo-actions-row .bo-btn{position:absolute;box-sizing:border-box;width:76px!important;height:26px!important;min-height:0!important;padding:0!important;pointer-events:auto;gap:2px;font-size:11px!important}
+#bo-panel .bo-actions-row.bo-ui-hidden .bo-btn{pointer-events:none}
+#bo-panel #bo-btn-refuse{left:calc(50% - 82px);top:calc(50% + 47px)}
+#bo-panel #bo-btn-kiss{left:calc(50% + 7px);top:calc(50% + 46px)}
+#bo-panel .bo-pair-row::before{top:calc(50% - 72.5px);width:96px;height:79px;background-position:center 6px!important}
+#bo-panel .bo-pair-row::after{display:block;left:calc(50% + 1px);top:calc(50% - 18.5px);width:94px;height:71px;background-position:center bottom!important}
+#bo-panel .bo-pair-row::before,#bo-panel .bo-pair-row::after{z-index:0}
+#bo-panel .bo-pair-card{z-index:2}
+`;
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 })();
 

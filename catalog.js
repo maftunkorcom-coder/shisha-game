@@ -307,7 +307,7 @@
         const group=select(fields,"Bo‘lim",categories(k,list),c?.cat||(cat==="all"?"base":cat));
         const chat=k==="smile"?select(fields,"Chatda bepul ko‘rsatish",[["no","Yo‘q"],["yes","Ha"]],c?.chat?"yes":"no"):null;
         const price=input(fields,"Narxi (bon)",c?.p??(k==="smile"?2:0),"number");price.min="0";price.step="1";if(k==="smile"){price.value="0";price.parentElement.style.display="none";price.hidden=true;}
-        const size=select(fields,"O‘lcham",[["0.75","Kichik"],["1","O‘rta"],["1.35","Katta"]],c?.z??1);
+        const size=select(fields,"O‘lcham",[["0.75","Kichik"],["1","O‘rta"],["1.35","Katta"],...(k==="gift"?[["1.5","Katta +1"],["1.65","Katta +2"],["1.8","Katta +3"],["2","Katta +4"],["2.2","Katta +5"]]:[])],c?.z??1);
         const slot=k==="gift"?select(fields,"Joylashuv",[["throw","Rasmga"],["head","Tepa chap"],["headr","Tepa o‘ng"],["cupl","Past chap"],["cup","Past o‘ng"],["full","To‘liq rasm"]],c?.slot):null;
         const fx=select(fields,"Effekt",effects,c?.fx);
         const move=select(fields,"Harakat",[["","Oddiy"],["bounce","Sakrash"],["pulse","Kattalashish"],["turn","Tebranish"]],c?.motion);
