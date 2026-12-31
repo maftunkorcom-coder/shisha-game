@@ -23,7 +23,17 @@
     <script src="jm-themes.js?v=32"></script>
     <link rel="preload" href="https://cdn.tailwindcss.com" as="script">
     <link rel="preload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" as="script">
-    <link rel="preload" href="app.js?v=37live" as="script">
+    <link rel="preload" href="app.js?v=39chat" as="script">
+<style>
+#chat-form .jt-compose-field{position:relative;display:flex;flex:1;min-width:0}
+html body #chat-form #chat-input{padding-inline-start:var(--jt-smile-padding,11px)!important}
+#jt-draft-smiles{position:absolute;inset-inline-start:5px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:2px;z-index:3}
+#jt-draft-smiles[hidden]{display:none!important}
+#chat-form .jt-draft-chip{position:relative;display:grid;place-items:center;width:36px;height:34px;flex:none;padding:0;border:0;border-radius:9px;background:#ffffff19!important;color:#fff}
+.jt-draft-picture{width:27px;height:27px;display:grid;place-items:center;overflow:hidden}
+.jt-draft-remove{position:absolute;right:-1px;top:-2px;width:14px;height:14px;border-radius:50%;background:#9f1239;color:#fff;font:bold 12px/14px system-ui;text-align:center}
+#chat-list .jt-inline-smile{display:inline-flex;vertical-align:middle;width:38px;height:38px;align-items:center;justify-content:center;overflow:hidden}
+</style>
 </head>
 <body><div id="jmBoot">JM SPIN</div>
 <script>
@@ -151,6 +161,8 @@ try{
         <footer class="p-2.5 border-t border-white/20 bg-slate-950/90 backdrop-blur-md flex-shrink-0">
             <form id="chat-form" class="flex items-center gap-2" onsubmit="sendMessage(event)">
                 <button type="button" id="jt-folder" aria-label="Chat smayllari">😊</button>
+                <div class="jt-compose-field">
+                <div id="jt-draft-smiles" hidden aria-label="Tanlangan smayllar"></div>
                 <input
                     id="chat-input"
                     type="text"
@@ -159,6 +171,7 @@ try{
                     autocomplete="off"
                     class="flex-1 bg-white/10 border border-white/20 focus:border-pink-400 focus:bg-white/15 rounded-full px-4 py-2.5 text-sm text-white placeholder-slate-300/70 outline-none transition"
                 >
+                </div>
                 <button type="button" id="jt-mic" aria-label="Ovozli xabar · 30 soniya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg></button>
                 <button
                     type="submit"
@@ -353,22 +366,22 @@ try{
 <script src="join.js?v=19"></script>
 <script src="profile-stats.js?v=19"></script>
     <script src="design-assets.js?v=19"></script>
-    <script src="design-catalog.js?v=20b"></script>
+    <script src="design-catalog.js?v=39anim"></script>
     <script src="smile-wallet.js?v=24a"></script>
-    <script src="catalog.js?v=37live"></script>
+    <script src="catalog.js?v=39anim"></script>
     <script src="staff-roles.js?v=19"></script>
     <script src="moderation.js?v=19"></script>
-    <script src="admin-menu.js?v=19"></script>
-    <script src="chat-runtime.js?v=19"></script>
+    <script src="admin-menu.js?v=39anim"></script>
+    <script src="chat-runtime.js?v=39chat"></script>
     <script src="profile-actions.js?v=24a"></script>
     <script src="room-life.js?v=19"></script>
     <script src="mail.js?v=28ice"></script>
     <script src="kick.js?v=19"></script>
-    <script src="table-chat.js?v=19"></script>
+    <script src="table-chat.js?v=39chat"></script>
     <script src="gift-score.js?v=33"></script>
-    <script src="rank.js?v=37live"></script>
+    <script src="rank.js?v=38edge"></script>
     <script src="daily.js?v=21a"></script>
     <script src="id-shop.js?v=28ice"></script>
-    <script src="app.js?v=37live"></script>
+    <script src="app.js?v=39chat"></script>
 </body>
 </html>

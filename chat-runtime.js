@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-    const MAX_ROWS=30, TTL=3600000, GROUP_MS=8000;
+    const MAX_ROWS=100, TTL=3600000, GIFT_TTL=120000, GROUP_MS=8000;
     const firstSeen=new Map(), KEY="jm-chat-times-v1";
     try { for(const [id,t] of JSON.parse(localStorage.getItem(KEY)||"[]").slice(-1000)) if(typeof id==="string" && Number.isFinite(t))firstSeen.set(id,t); } catch {}
     let persistTimer=0;
@@ -25,7 +25,7 @@
         m._born=t;
         return t;
     }
-    const recent=(m,now=Date.now())=>!!m && now-stamp(m,now)<(m.gift||(m.isSystem&&/🎁|sovg/i.test(m.text||""))?10000:TTL);
+    const recent=(m,now=Date.now())=>!!m && now-stamp(m,now)<(m.gift||(m.isSystem&&/🎁|sovg/i.test(m.text||""))?GIFT_TTL:TTL);
     const trim=(rows,now=Date.now())=>rows.filter(m=>recent(m,now)).sort((a,b)=>a._born-b._born).slice(-MAX_ROWS);
     let frame=0;
     function schedule(fn){
@@ -148,7 +148,7 @@
     }
     document.addEventListener("visibilitychange",requestPump);
     function resetVisual(){epoch++;clearTimeout(wake);wake=next=0;pending.length=0;for(const finish of [...running])finish();document.querySelectorAll(".gift-fly,.gift-note,.jm-full-gift").forEach(e=>e.remove());}
-    window.JMChat={MAX_ROWS,TTL,stamp,recent,trim,schedule,giftUnique,addGift,avatar,giftRow,visual,resetVisual,
+    window.JMChat={MAX_ROWS,TTL,GIFT_TTL,stamp,recent,trim,schedule,giftUnique,addGift,avatar,giftRow,visual,resetVisual,
         load:()=>({active,pending:pending.length})};
 })();
 

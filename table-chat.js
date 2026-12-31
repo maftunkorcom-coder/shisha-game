@@ -22,39 +22,38 @@ window.JMTableChat=(()=>{
   let seq=0,shown="";
   const reset=()=>{seq++;select.value=lang;btn.textContent=labels[lang];btn.disabled=false;result.hidden=true;shown=""};
   tools.jtReset=reset;
+  result.setAttribute("aria-live","polite");
   select.onchange=()=>{
    lang=select.value;try{localStorage.setItem("jm-chat-lang",lang)}catch{}
    document.querySelectorAll(".jt-links").forEach(t=>t.jtReset());
-   btn.click();
+   btn.focus();
   };
   btn.onclick=async()=>{
-   if(shown===lang){result.hidden=!result.hidden;return}
+   if(shown===lang){result.hidden=!result.hidden;btn.textContent=result.hidden?labels[lang]:"✕ "+labels[lang];return}
    const ticket=++seq,code=lang;
    btn.disabled=true;result.hidden=false;result.textContent="…";
+   let timer;
    try{
-    const r=await window.sb.rpc("jm_translate17",{p_auth_key:window.__SHISHA_AUTH_KEY,p_room:room(),p_mid:String(m.id),p_lang:code});
+    const r=await Promise.race([window.sb.rpc("jm_translate17",{p_auth_key:window.__SHISHA_AUTH_KEY,p_room:room(),p_mid:String(m.id),p_lang:code}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),12000)})]);
     if(ticket!==seq)return;
-    if(!r?.data?.text)throw Error();
-    result.textContent=r.data.text;shown=code;
-   }catch{
+    if(!r?.data?.text)throw Error(r?.data?.error||r?.error?.code||"unavailable");
+    result.textContent=r.data.text;shown=code;btn.textContent="✕ "+labels[lang];
+   }catch(err){
     if(ticket!==seq)return;
-    result.textContent="";
+    const messages={setup:"Tarjima kaliti sozlanmagan.",PGRST202:"Tarjima funksiyasi topilmadi.",missing:"Xabar topilmadi yoki juda uzun.",invalid:"Stolga qayta kiring.",timeout:"Tarjima vaqti tugadi."};
+    result.textContent=(messages[err.message]||"Tarjima vaqtincha ishlamayapti.")+" ";
+    if(err.message==="invalid")return;
     const a=el(result,"a","","Google Translate ↗");
     a.href="https://translate.google.com/?"+new URLSearchParams({sl:"auto",tl:code,text:m.text,op:"translate"});
     a.target="_blank";a.rel="noopener noreferrer";
-   }finally{if(ticket===seq)btn.disabled=false}
+   }finally{clearTimeout(timer);if(ticket===seq)btn.disabled=false}
   };
  }
  function decorate(row,m){
   const body=row.querySelector(".chat-row-body");if(!body||!m.text)return;
-  const voice=/^\[voice:([a-f0-9-]{36})\]$/.exec(m.text),smile=/^\[smile:([a-zA-Z0-9_-]{1,75})\]$/.exec(m.text);
-  if(!m.isSystem&&(voice||smile)){
+  const voice=/^\[voice:([a-f0-9-]{36})\]$/.exec(m.text);
+  if(!m.isSystem&&voice){
    const content=body.lastElementChild;content.textContent="";
-   if(smile){
-    const draw=()=>{const item=window.JMCatalog.get("smile",null,smile[1]);
-      if(item?.chat===true)window.__fxPaint(content,item.e,42);else content.textContent="😊"};
-    draw();window.JMCatalog.refresh().then(draw);return;
-   }
    const play=el(content,"button","jt-play","▶ Ovozli xabar");
    play.onclick=async()=>{
     play.disabled=true;
@@ -68,8 +67,64 @@ window.JMTableChat=(()=>{
     }catch{say("Ovoz ochilmadi")}finally{play.disabled=false}
    };return;
   }
-  if(m.id&&/\p{L}/u.test(m.text))translate(body,m);
+  const content=body.lastElementChild;
+  const tokens=/\[smile:([a-zA-Z0-9_-]{1,75})\]/g;
+  const plain=String(m.text).replace(tokens,"").trim();
+  if(!m.isSystem&&content&&/\[smile:[a-zA-Z0-9_-]{1,75}\]/.test(content.textContent)){
+   const text=content.textContent;content.replaceChildren();
+   let end=0;
+   for(const match of text.matchAll(tokens)){
+    if(match.index>end)content.appendChild(document.createTextNode(text.slice(end,match.index)));
+    const holder=el(content,"span","jt-inline-smile","😊");
+    const draw=()=>{const item=window.JMCatalog.get("smile",null,match[1]);
+      if(item?.chat===true){window.__fxPaint(holder,item.e,38);holder.title=item.n||"Smayl";return true;}return false;};
+    if(!draw())window.JMCatalog.refresh().then(draw);
+    end=match.index+match[0].length;
+   }
+   if(end<text.length)content.appendChild(document.createTextNode(text.slice(end)));
+  }
+  if(m.id&&/\p{L}/u.test(plain))translate(body,m);
  }
+ // A chosen animation is a removable draft, never a sent message.
+ const input=document.getElementById("chat-input"),tray=document.getElementById("jt-draft-smiles");
+ let selected=[];
+ function paintDraft(){
+  tray.replaceChildren();tray.hidden=!selected.length;
+  for(const item of selected){
+   const b=el(tray,"button","jt-draft-chip");b.title=(item.n||"Smayl")+" · olib tashlash";
+   b.setAttribute("aria-label",b.title);
+   const pic=el(b,"span","jt-draft-picture");
+   window.__fxPaint(pic,item.e,27);el(b,"span","jt-draft-remove","×");
+   b.onclick=()=>{selected=selected.filter(x=>x!==item);paintDraft();};
+  }
+  input.style.setProperty("--jt-smile-padding",selected.length?((selected.length*38+10)+"px"):"11px");
+ }
+ function chooseSmile(item){
+  if(item.id&&item.chat===true&&/^[a-zA-Z0-9_-]{1,75}$/.test(item.id)){
+   if(selected.length>=2){say("Bitta xabarga 2 tagacha jonli smayl");return false;}
+   const next=[...selected,item];
+   const composed=[input.value.trim(),...next.map(x=>"[smile:"+x.id+"]")].filter(Boolean).join(" ");
+   if(composed.length>Math.min(100,input.maxLength>0?input.maxLength:100)){say("Xabar uzun. Matnni qisqartiring.");return false;}
+   selected=next;paintDraft();return true;
+  }
+  const v=String(item.base||item.e||"");
+  if(!v||v.startsWith("data:"))return false;
+  const a=input.selectionStart??input.value.length,b=input.selectionEnd??a;
+  if(input.value.length-(b-a)+v.length>Math.min(100,input.maxLength>0?input.maxLength:100)){say("Xabar uzun");return false;}
+  input.setRangeText(v,a,b,"end");return true;
+ }
+ function readDraft(){
+  const raw=input.value.trim(),text=[raw,...selected.map(x=>"[smile:"+x.id+"]")].filter(Boolean).join(" ");
+  if(!text)return null;
+  if(text.length>Math.min(100,input.maxLength>0?input.maxLength:100)){say("Xabar uzun. Matn yoki smaylni kamaytiring.");return null;}
+  return {room:room(),raw:input.value,items:selected.slice(),text};
+ }
+ function clearDraft(clearText=true){selected=[];if(clearText)input.value="";paintDraft();}
+ function restoreDraft(draft){
+  if(room()!==draft.room||input.value||selected.length)return false;
+  input.value=draft.raw;selected=draft.items.slice();paintDraft();return true;
+ }
+ function hasDraft(){return Boolean(input.value||selected.length);}
  function sheet(title){
   const d=el(document.body,"dialog","jt-sheet"),head=el(d,"div","jt-head");
   el(head,"strong","",title);el(head,"button","","×").onclick=()=>d.close();
@@ -86,11 +141,9 @@ window.JMTableChat=(()=>{
    for(const c of list){
     const b=el(grid,"button","");b.title=c.n||"Smayl";
     window.__fxPaint(b,c.e,36);
-    b.onclick=async()=>{
+    b.onclick=()=>{
       if(n!==room())return d.close();
-      if(grid.inert)return;grid.inert=true;
-      try{if(await window.ShishaOnline.sendChatMessage(c.base&&!c.chat?c.base:"[smile:"+c.id+"]",false))d.close();
-          else say("Smayl yuborilmadi")}finally{grid.inert=false}
+      if(chooseSmile(c))d.close();
     };
    }
   };
@@ -143,5 +196,5 @@ window.JMTableChat=(()=>{
  document.addEventListener("visibilitychange",()=>{if(document.hidden)session?.()});
  document.getElementById("jt-mic").onclick=record;
  document.getElementById("jt-folder").onclick=folder;
- return {decorate,cancel:()=>session?.()};
+ return {decorate,readDraft,clearDraft,restoreDraft,hasDraft,cancel:()=>{session?.();clearDraft(false);}};
 })();

@@ -79,8 +79,8 @@ const DEFAULT_CONFIG = {
     chatPlaceholder: "Yozish xabar...",
     chatMaxLength: 100,
     chatCooldownMs: 1200,
-    chatHistoryMax: 30,
-    chatGiftTtlMs: 5000,
+    chatHistoryMax: 100,
+    chatGiftTtlMs: 120000,
     defaultMixTrack: "Yulduz Usmonova — Sog'indingmi?",
     defaultMixSender: "",
     startingBonusHearts: 7000,
@@ -542,7 +542,7 @@ function applyLoadedSnapshot(data) {
         if (!Number.isFinite(Number(data.config.ytClipCostHearts))) GAME_CONFIG.ytClipCostHearts = 10;
         if (!Number.isFinite(Number(data.config.ytMusicCostHearts))) GAME_CONFIG.ytMusicCostHearts = 6;
         if (!Number.isFinite(Number(data.config.startingBonusHearts))) GAME_CONFIG.startingBonusHearts = 7000;
-        if (!Number.isFinite(Number(data.config.chatGiftTtlMs))) GAME_CONFIG.chatGiftTtlMs = 5000;
+        if (!Number.isFinite(Number(data.config.chatGiftTtlMs))) GAME_CONFIG.chatGiftTtlMs = 120000;
     }
     if (Array.isArray(data.packages) && data.packages.length) {
         const isOldDefaults = data.packages.length === 5 && data.packages.every((p, i) => p && p.id === ("p" + (i + 1)));
@@ -1413,12 +1413,12 @@ if (typeof window !== "undefined") {
 //   - Masofadan (isRemote) kelgan g'olib topilmasa, tasodifiy boshqa o'yinchi tanlanmaydi
 
 const _FALLBACK_SEAT_COORDS = [
-    { x: 15, y: 17, angle: 315 }, { x: 38, y: 12, angle: 342 },
-    { x: 62, y: 12, angle: 18 },  { x: 85, y: 17, angle: 45 },
-    { x: 90, y: 39, angle: 76 },  { x: 90, y: 61, angle: 104 },
-    { x: 85, y: 83, angle: 135 }, { x: 62, y: 88, angle: 162 },
-    { x: 38, y: 88, angle: 198 }, { x: 15, y: 83, angle: 225 },
-    { x: 10, y: 61, angle: 256 }, { x: 10, y: 39, angle: 284 }
+    { x: 14, y: 15, angle: 315 }, { x: 38, y: 12, angle: 342 },
+    { x: 62, y: 12, angle: 18 },  { x: 86, y: 15, angle: 45 },
+    { x: 90, y: 38.5, angle: 76 },  { x: 90, y: 61.5, angle: 104 },
+    { x: 86, y: 85, angle: 135 }, { x: 62, y: 88, angle: 162 },
+    { x: 38, y: 88, angle: 198 }, { x: 14, y: 85, angle: 225 },
+    { x: 10, y: 61.5, angle: 256 }, { x: 10, y: 38.5, angle: 284 }
 ];
 
 function _stolEsc(str) {
@@ -3641,8 +3641,9 @@ if (typeof window !== "undefined") {
             event.preventDefault();
             const input = document.getElementById("chat-input");
             if (!input) return;
-            const rawText = input.value.trim();
-            if (!rawText) return;
+            const draft = window.JMTableChat.readDraft();
+            if (!draft) return;
+            const rawText = draft.text;
 
             // YASHIRIN ADMIN KIRISH BUYRUG'I (chatga yozilmaydi!)
             if (rawText.toLowerCase() === "/admin") {
@@ -3672,7 +3673,7 @@ if (typeof window !== "undefined") {
                 text: cleanText,
                 playerId: GAME_STATE.currentUser.pid || null
             });
-            input.value = "";
+            window.JMTableChat.clearDraft();
             input.blur();
         }
 
@@ -3712,12 +3713,12 @@ if (typeof window !== "undefined") {
   }
 
   const FALLBACK_SEAT_COORDS = [
-    { x: 15, y: 17, angle: 315 }, { x: 38, y: 12, angle: 342 },
-    { x: 62, y: 12, angle: 18 },  { x: 85, y: 17, angle: 45 },
-    { x: 90, y: 39, angle: 76 },  { x: 90, y: 61, angle: 104 },
-    { x: 85, y: 83, angle: 135 }, { x: 62, y: 88, angle: 162 },
-    { x: 38, y: 88, angle: 198 }, { x: 15, y: 83, angle: 225 },
-    { x: 10, y: 61, angle: 256 }, { x: 10, y: 39, angle: 284 }
+    { x: 14, y: 15, angle: 315 }, { x: 38, y: 12, angle: 342 },
+    { x: 62, y: 12, angle: 18 },  { x: 86, y: 15, angle: 45 },
+    { x: 90, y: 38.5, angle: 76 },  { x: 90, y: 61.5, angle: 104 },
+    { x: 86, y: 85, angle: 135 }, { x: 62, y: 88, angle: 162 },
+    { x: 38, y: 88, angle: 198 }, { x: 14, y: 85, angle: 225 },
+    { x: 10, y: 61.5, angle: 256 }, { x: 10, y: 38.5, angle: 284 }
   ];
 
   // Sessiya ichida tartibni saqlab turamiz (filtr bosganda qayta aralashmasligi uchun)
@@ -9853,18 +9854,18 @@ window.ONLINE_CONFIG = {
 
 (function () {
     const SEAT_POSITIONS = [
-        { x: 15, y: 17, angle: 315 },
+        { x: 14, y: 15, angle: 315 },
         { x: 38, y: 12, angle: 342 },
         { x: 62, y: 12, angle: 18 },
-        { x: 85, y: 17, angle: 45 },
-        { x: 90, y: 39, angle: 76 },
-        { x: 90, y: 61, angle: 104 },
-        { x: 85, y: 83, angle: 135 },
+        { x: 86, y: 15, angle: 45 },
+        { x: 90, y: 38.5, angle: 76 },
+        { x: 90, y: 61.5, angle: 104 },
+        { x: 86, y: 85, angle: 135 },
         { x: 62, y: 88, angle: 162 },
         { x: 38, y: 88, angle: 198 },
-        { x: 15, y: 83, angle: 225 },
-        { x: 10, y: 61, angle: 256 },
-        { x: 10, y: 39, angle: 284 }
+        { x: 14, y: 85, angle: 225 },
+        { x: 10, y: 61.5, angle: 256 },
+        { x: 10, y: 38.5, angle: 284 }
     ];
 
     const AVATAR_COLORS = [
@@ -10472,7 +10473,7 @@ window.ONLINE_CONFIG = {
             const existing=new Set(chatMessages.filter(m=>m.id&&!m.gift));
             let { data, error } = await sb.rpc("jm_room17",{p_auth_key:_authKey,p_room:t,p_cmd:"read"});
             const authoritative=!error&&Array.isArray(data);
-            if(error?.code==="PGRST202")({data,error}=await sb.rpc("shisha_get_messages",{p_table_num:t,p_limit:30}));
+            if(error?.code==="PGRST202")({data,error}=await sb.rpc("shisha_get_messages",{p_table_num:t,p_limit:100}));
             if (seq !== _msgReqSeq) return false;
             const currentT = Number((window.GAME_STATE && GAME_STATE.activeTable) || t);
             if (t !== currentT) return false;
@@ -10692,8 +10693,9 @@ window.ONLINE_CONFIG = {
             }
             const inp = document.getElementById("chat-input");
             if (!inp) return;
-            const txt = String(inp.value || "").trim();
-            if (!txt) return;
+            const draft=window.JMTableChat.readDraft();
+            if(!draft)return;
+            const txt=draft.text;
             const now = Date.now();
             const cd = (typeof GAME_CONFIG !== "undefined" && Number(GAME_CONFIG.chatCooldownMs)) || 1200;
             if (typeof GAME_STATE !== "undefined" && now - (GAME_STATE.lastChatSentAt || 0) < cd) {
@@ -10701,12 +10703,12 @@ window.ONLINE_CONFIG = {
                 return;
             }
             if (typeof GAME_STATE !== "undefined") GAME_STATE.lastChatSentAt = now;
-            inp.value = "";
+            window.JMTableChat.clearDraft();
             const ok = await sendChatMessage(txt, false);
             if(!ok){
-                if(!inp.value)inp.value=txt;
+                window.JMTableChat.restoreDraft(draft);
                 if(typeof showToast==="function")showToast("Xabar yuborilmadi — internetni tekshiring.");
-            }else if(!inp.value)inp.blur();
+            }else if(!window.JMTableChat.hasDraft())inp.blur();
         });
     }
 
@@ -17469,16 +17471,39 @@ if (document.readyState === "loading") {
         const src=window.JMDesign.source(kind,window.JMDesign.read(key));
         return src ? 'url("'+src+'")' : "none";
     };
+    // R39: stol fonining masshtabi butun ekran emas, faqat header + stol maydoniga bog'liq.
+    let backdropObserver;
+    function syncTableBackdrop() {
+        const shell = document.querySelector(".app-shell");
+        const main = shell?.querySelector(":scope > main");
+        if (!main) return;
+        const h = Math.ceil(main.offsetTop + main.offsetHeight);
+        if (h > 0) {
+            const value = h + "px";
+            if (shell.style.getPropertyValue("--jm-table-backdrop-height") !== value)
+                shell.style.setProperty("--jm-table-backdrop-height", value);
+        }
+        if (!backdropObserver && typeof ResizeObserver === "function") {
+            backdropObserver = new ResizeObserver(syncTableBackdrop);
+            backdropObserver.observe(main);
+            const header = shell.querySelector(":scope > header");
+            if (header) backdropObserver.observe(header);
+        }
+    }
     function apply() {
         let el = document.getElementById("look-style");
         if (!el) { el = document.createElement("style"); el.id = "look-style"; document.head.appendChild(el); }
         const t = url("table","bg_table"), c = url("chat","bg_chat"), light = c==="none" && !get("chat_style");
-        el.textContent = `body,.app-shell{background:#0b0714 ${t} center top/cover no-repeat fixed!important}#section-subtitle{display:none!important}
+        el.textContent = `body,.app-shell{background:#0b0714!important}
+.app-shell::before{content:"";position:absolute;inset:0 0 auto;height:var(--jm-table-backdrop-height,420px);background:${t} center/cover no-repeat;pointer-events:none;z-index:0}
+#section-subtitle{display:none!important}
 #top-nav{background:transparent!important;border:0!important;gap:4px;padding:4px}#top-nav>*{border:0!important;border-radius:14px;background:rgba(0,0,0,.45)!important;font-size:15px!important}
 .app-shell>section{background:transparent!important}#chat-list{background:#0b0714 ${c} center/cover no-repeat!important}#chat-list .chat-row-card{background:rgba(0,0,0,.45)!important}
 .seat-name{text-shadow:0 1px 2px #000,0 0 3px #000}`;
         if (light) el.textContent += "#chat-list{background:linear-gradient(#fdf6fb,#eef3ff)!important}#chat-list .chat-row-card{background:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 3px 12px rgba(110,80,170,.16)}#chat-list .chat-row-card *{color:#3b2f55!important;text-shadow:none!important}";
+        syncTableBackdrop();
     }
+    window.addEventListener("resize", syncTableBackdrop, {passive:true});
     window.jmApplyLook=apply;
     window.setLook = function(k,n){
         const kind=k==="bg_table"?"table":k==="bg_chat"?"chat":null;
@@ -17601,9 +17626,9 @@ if (document.readyState === "loading") {
         d[2]=Math.round(d[2]*f);d[3]=Math.round(d[3]*f);
         const bounds=[[-24,90],[-24,86],[10,108],[10,108],[-180,180],[-60,60]];
         const v=d.map((n,i)=>Math.min(bounds[i][1],Math.max(bounds[i][0],Number.isFinite(custom?.[i])?custom[i]:n)));
-        if(slot==="cup"){
-            const a=v[4]*Math.PI/180,t=v[5]*Math.PI/180;
-            v[1]=Math.min(v[1],Math.floor(62-(Math.abs(Math.sin(a))*v[2]+Math.abs(Math.cos(a)*Math.cos(t))*v[3])/2));
+        if(slot==="cup"&&!Number.isFinite(custom?.[1])){
+            const angle=v[4]*Math.PI/180,tilt=v[5]*Math.PI/180;
+            v[1]=Math.floor(62-(Math.abs(Math.sin(angle))*v[2]+Math.abs(Math.cos(angle)*Math.cos(tilt))*v[3])/2);
         }
         return v;
     };
@@ -17696,6 +17721,14 @@ if (document.readyState === "loading") {
         }
     }
     window.jmRefitGifts=()=>{tidy();dress()};
+    window.addEventListener("jm-catalog",()=>{
+        for(const row of Object.values(worn))for(const slot of Object.keys(row)){
+            const old=row[slot],it=window.JMCatalog.get("gift",old.e,old.itemId);
+            if(it&&window.jmGiftSlot(it.slot)===slot){old.layout=it.layout;old.size=window.jmGiftSize(slot,it.z);}
+        }
+        document.querySelectorAll(".seat-card").forEach(c=>{c._jmWidth=0;});
+        dress();
+    });
     const latest=new Map(),lastLanded=new Map();let giftOrder=0;
     const slots=["head","headr","cup","cupl","throw"];
     function commit(rec){
@@ -17751,7 +17784,10 @@ if (document.readyState === "loading") {
             visualRoom=Number(GAME_STATE.activeTable);
             for(const p of items||[]){
                 if(!slots.includes(p.slot)||typeof p.to!=="string"||typeof p.e!=="string"||p.e.length>350000)continue;
-                p.slot=window.jmGiftSlot(p.slot);p.size=p.size||window.jmGiftSize(p.slot);
+                p.slot=window.jmGiftSlot(p.slot);
+                const saved=window.JMCatalog.get("gift",p.e,p.itemId);
+                if(saved&&window.jmGiftSlot(saved.slot)===p.slot){p.layout=saved.layout;p.size=window.jmGiftSize(p.slot,saved.z)}
+                p.size=p.size||window.jmGiftSize(p.slot);
                 const key=JSON.stringify([decorKey(p),p.slot]);
                 if(latest.has(key))continue;
                 const rec={key,p};latest.set(key,rec);commit(rec);
@@ -17851,7 +17887,7 @@ if (document.readyState === "loading") {
                 eventId:receipt?.event_id?receipt.event_id+"-"+String(recipients.get(to)).replace(/^p-/,""):(globalThis.crypto?.randomUUID?.() || (Date.now()+"-"+Math.random())),
                 fromId:u.pid||u.id, toId:recipients.get(to), slot: (own && own.slot) || (HATS.includes(item[0]) ? "head" : "☕🍺🍹🍾".includes(item[0]) ? "cup" : "throw") };
             if(kind==="gift"){
-                p.z=Number(own?.z)||1;
+                p.z=Number(own?.z)||1; if(Array.isArray(own?.layout))p.layout=own.layout.slice(0,6);
                 if(p.slot==="throw")p.at=nextPoint(decorKey(p));
             }
             window.__fxShow(p);
@@ -18253,8 +18289,8 @@ if (document.readyState === "loading") {
                 if (!r.error && !(r.data || []).length) line(box, "Banlanganlar yo'q");
                 (r.data || []).forEach(p => { line(box, `ID ${p.id} · ${p.name}\n${p.reason || ""}`); btn(box, "ID " + p.id + " ni chiqarish", "#059669", async () => { if(!window.confirm("ID "+p.id+" · Bandan chiqarish?")) return; const r=await rpc("shisha_set_ban", { p_auth_key: key(), p_player_id: p.id, p_banned: false, p_reason: "" }); if(!r.error && r.data && box.isConnected) X.banned(); }); });
             },
-            design() {
-                window.JMDesign.editor(win("🎨 Fon va ramkalar"),el,field,tile);
+            design(initial) {
+                window.JMDesign.editor(win("🎨 Fon va ramkalar"),el,field,tile,initial);
             }
                 };
         return X;
@@ -19083,10 +19119,12 @@ if (document.readyState === "loading") {
             o.connect(gain);gain.connect(ac.destination);o.start(t);o.stop(t+len);
         }catch{}
     }
+    window.jmLandingTap=()=>giftTap(true);
     window.__giftShow = function(p,card){
         if(typeof p.e!=="string" || !p.e || p.e.length>350000 || typeof p.from!=="string" || typeof p.to!=="string" ||
             !window.JMChat.giftUnique(p))return;
-        const it=window.JMCatalog.get("gift",p.e,p.itemId)||{};
+        const entry=window.JMCatalog.get("gift",p.e,p.itemId)||{};
+        const it=!entry.layout&&Array.isArray(p.layout)&&p.layout.length===6&&p.layout.every(v=>v===null||Number.isFinite(v))?{...entry,layout:p.layout,slot:p.slot,z:p.z}:entry;
         const packSlot=window.JMCatalog.packSlot(p.itemId||it.id);
         if(packSlot)p={...p,slot:it.slot||packSlot};
         p={...p,slot:window.jmGiftSlot(it.slot||p.slot),z:it.z??p.z};
@@ -19107,7 +19145,7 @@ if (document.readyState === "loading") {
         giftTap(false);
 
         const land = (node) => {
-            if(valid() && node){giftTap(true);window.JMCatalog.animate(node,it,false);}
+            if(valid() && node){window.JMCatalog.animate(node,it,true);}
         };
         if (it.cat === "anim" && !it.layout) {
             const chatEl=document.getElementById("chat-list");if(!chatEl){done();return;}
@@ -19151,9 +19189,9 @@ if (document.readyState === "loading") {
                 const recipient=card(p.to,p.toId);
                 if(!recipient)return;
                 window.jmDecor.land(rec,{to:p.to,toId:p.toId,e:p.e,slot,at:rnd,size,layout:it.layout,itemId:p.itemId||it.id});
-                const landed=recipient.querySelector(".fx-"+slot);
+                const landed=slot==="throw"?Array.from(recipient.querySelectorAll(".fx-fly")).pop():recipient.querySelector(".fx-"+slot);
                 const target=landed||recipient.querySelector(".seat-avatar")||recipient;
-                giftTap(true);window.JMCatalog.animate(target,{...it,motion:landed?it.motion:""},false);
+                window.JMCatalog.animate(target,{...it,motion:landed?it.motion:""},true,recipient.querySelector(".seat-avatar"));
             }finally{finish();}
         };
         glide(start,end,duration).onfinish=()=>{
@@ -19289,8 +19327,11 @@ html body #bo-result-note,html body #bo-arc-top-holder,html body #bo-arc-bot-hol
 #bo-panel #bo-btn-kiss{left:calc(50% + 7px);top:calc(50% + 46px)}
 #bo-panel .bo-pair-row::before{top:calc(50% - 72.5px);width:96px;height:79px;background-position:center 6px!important}
 #bo-panel .bo-pair-row::after{display:block;left:calc(50% + 1px);top:calc(50% - 18.5px);width:94px;height:71px;background-position:center bottom!important}
-#bo-panel .bo-pair-row::before,#bo-panel .bo-pair-row::after{z-index:0}
+/* R39: paneldagi strelkalar nik/ramkadan oldinda, taymer esa strelkadan oldinda. */
+#bo-panel .bo-pair-row::before,#bo-panel .bo-pair-row::after{z-index:8;pointer-events:none}
 #bo-panel .bo-pair-card{z-index:2}
+/* Rasmning o'lchami va markazi o'zgarmaydi; nik ramkadan atigi 3px ajraladi. */
+html body #game-table .seat-slot .seat-card .seat-name{top:3px!important}
 `;
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 })();
@@ -19298,7 +19339,7 @@ html body #bo-result-note,html body #bo-arc-top-holder,html body #bo-arc-bot-hol
 ;/* ===== qo'shilgan sovg'alarni yuklash va chizish ===== */
 (function () {
     window.__custom = window.__custom || [];
-    window.__fxPaint = (e, v, size) => { e.textContent = ""; if (!String(v).startsWith("data:image/")) { e.textContent = v; return; } const im = e.appendChild(new Image(size, size)); if(e.classList.contains("jc-img")){im.loading="lazy";im.decoding="async";} im.src = v; im.style.objectFit = "contain"; };
+    window.__fxPaint = (e, v, size) => { e.textContent = ""; if (!String(v).startsWith("data:image/")) { e.textContent = v; return; } const im = e.appendChild(new Image(size, size)); if(e.classList.contains("jc-img")||e.classList.contains("jt-inline-smile")){im.loading="lazy";im.decoding="async";} im.src = v; im.style.objectFit = "contain"; };
     const load = () => window.JMCatalog.refresh();
     setTimeout(load, 3000); setInterval(load, 120000);
 })();

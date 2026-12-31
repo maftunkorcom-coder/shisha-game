@@ -81,7 +81,7 @@
  function burst(x,y,fx){
     if(window.GAME_STATE?.settings?.animations===false||!fx||!effects.some(t=>t[0]===fx)||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
     for(let i=0;i<10;i++){
-        const e=make(document.body,"span","jc-particle",fx),a=i*Math.PI/5;
+        const e=make(document.body,"span","jc-particle",fx),a=i*Math.PI/5;e.style.translate="-50% -50%";e.style.zIndex="2147483646";
         e.style.left=x+"px";e.style.top=y+"px";
         const dx=Math.cos(a)*(38+i*3),dy=fx==="❄️"?35+i*6:fx==="🫧"?-40-i*6:Math.sin(a)*(40+i*3);
         e.animate?.([{transform:"scale(.3)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) rotate("+(i*27)+"deg)",opacity:0}],{duration:900,fill:"both"});
@@ -94,11 +94,38 @@
     if(window.GAME_STATE?.settings?.animations!==false&&Object.hasOwn(frames,mode)&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
         el.animate?.(frames[mode].map(transform=>({transform})),{duration:780,iterations:3});
  }
- function animate(el,item,withAudio=true){
-    const r=el.getBoundingClientRect();
-    burst(r.left+r.width/2,r.top+r.height/2,item.fx);
+ function effectPoint(el,face,where){
+    const r=(face&&["center","top","bottom"].includes(where)?face:el).getBoundingClientRect();
+    return [r.left+r.width/2,r.top+r.height*(where==="top"?0:where==="bottom"?1:.5)];
+ }
+ function animate(el,item,withAudio=true,face){
+    const [x,y]=effectPoint(el,face,item.fxAt);
+    burst(x,y,item.fx);
     motion(el,item.motion);
-    if(withAudio&&(item.file||item.snd)) window.giftSound?.(item.snd,item.file,item.id);
+    if(withAudio){
+        if(item.file||item.snd)window.giftSound?.(item.snd,item.file,item.id);
+        else if(item.k==="gift"&&item.landingMute!==true)window.jmLandingTap?.();
+    }
+ }
+ function visibleBottom(pixels,width,height,layout){
+    const [, ,w,h,angle,tilt]=layout;
+    const a=angle*Math.PI/180,dx=w*Math.sin(a)/Math.max(width,height),dy=h*Math.cos(a)*Math.cos(tilt*Math.PI/180)/Math.max(width,height);
+    let low=-Infinity;
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+        if(pixels[4*(y*width+x)+3]<24)continue;
+        low=Math.max(low,(x+.5-width/2)*dx+(y+.5-height/2)*dy);
+    }
+    if(!Number.isFinite(low))throw Error("Rasmda ko‘rinadigan qism topilmadi");
+    return low+(Math.abs(dx)+Math.abs(dy))/2;
+ }
+ async function alignBottom(pic,layout){
+    const img=pic.querySelector("img");
+    if(!img)throw Error("Avval rasm yoki GIF tanlang");
+    await img.decode();
+    const canvas=document.createElement("canvas"),scale=Math.min(1,512/Math.max(img.naturalWidth,img.naturalHeight));
+    const w=canvas.width=Math.max(1,Math.round(img.naturalWidth*scale)),h=canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,w,h);
+    return Math.floor(62-visibleBottom(ctx.getImageData(0,0,w,h).data,w,h,layout)+1e-6);
  }
  function showSmile(to,p){
     const item=get("smile",p.e,p.itemId)||{};
@@ -291,13 +318,15 @@
         const sample=make(page,"div","jc-sample"),pic=image(sample,src,76);
         const name=input(page,"Nomi",c?.n||"");name.maxLength=36;
         if(!base){
-            const file=input(page,"Rasm yoki GIF","","file");file.accept="image/jpeg,image/png,image/gif,image/webp";
+            const file=input(page,"Rasm, GIF yoki APNG","","file");file.accept="image/jpeg,image/png,image/gif,image/webp,image/apng,.apng";
             file.onchange=async()=>{
                 const f=file.files[0];if(!f)return;
                 pending=true;file.disabled=true;
                 try{
-                    if(!/^image\/(png|jpeg|gif|webp)$/.test(f.type)||f.size>8000000)throw Error("JPG, PNG, WEBP yoki GIF tanlang (8 MB gacha)");
-                    const url=await tools.picture(f);
+                    if(f.size>8000000)throw Error("Rasm 8 MB dan kichik bo‘lsin");
+                    const animated=await window.JMDesign.readAnimated(f,150000,384);
+                    if(!animated&&!/^image\/(png|jpeg|webp|apng)$/.test(f.type))throw Error("JPG, PNG, WEBP, GIF yoki APNG tanlang");
+                    const url=animated||await tools.picture(f);
                     const check=new Image();check.src=url;await check.decode();
                     src=url;window.__fxPaint(pic,src,76);redraw();notify("");if(!name.value)name.value=f.name.replace(/\.[^.]+$/,"").slice(0,36);
                 }catch(e){notify(e.message);file.value="";}
@@ -306,13 +335,14 @@
         }
         const fields=make(page,"div","jc-fields");
         const group=select(fields,"Bo‘lim",categories(k,list),c?.cat||(cat==="all"?"base":cat));
-        const chat=k==="smile"?select(fields,"Chatda bepul ko‘rsatish",[["no","Yo‘q"],["yes","Ha"]],c?.chat?"yes":"no"):null;
+        const chat=k==="smile"?select(fields,"Chat smayllariga qo‘shish",[["no","Yo‘q"],["yes","Ha"]],c?c.chat?"yes":"no":"yes"):null;
         const price=input(fields,"Narxi (bon)",c?.p??(k==="smile"?2:0),"number");price.min="0";price.step="1";if(k==="smile"){price.value="0";price.parentElement.style.display="none";price.hidden=true;}
         const size=select(fields,"O‘lcham",[["0.75","Kichik"],["1","O‘rta"],["1.35","Katta"],...(k==="gift"?[["1.5","Katta +1"],["1.65","Katta +2"],["1.8","Katta +3"],["2","Katta +4"],["2.2","Katta +5"]]:[])],c?.z??1);
         const slot=k==="gift"?select(fields,"Joylashuv",[["head","Tepa chap"],["throw","Rasmga"],["cup","Choy"]],window.jmGiftSlot(c?.slot)):null;
         const fx=select(fields,"Effekt",effects,c?.fx);
         const move=select(fields,"Harakat",[["","Oddiy"],["bounce","Sakrash"],["pulse","Kattalashish"],["turn","Tebranish"]],c?.motion);
-        const snd=select(fields,"Ovoz",[["","Ovozsiz"],...tools.sounds],c?.snd||"");
+        const fxAt=slot?select(fields,"Effekt joyi",[["gift","Sovg‘a ustida"],["center","Rasm markazida"],["top","Rasm tepasida"],["bottom","Rasm pastida"]],c?.fxAt):null;
+        const snd=select(fields,slot?"Tushgandagi ovoz":"Ovoz",[["","Ovozsiz"],...(slot?[["defaultTap","Oddiy tovush"]]:[]),...tools.sounds],c?.snd||(slot&&!c?.landingMute?"defaultTap":""));
         const saved=[...new Map(list.filter(x=>x.file).map(x=>[x.file,x])).values()];
         const prev=select(page,"Saqlangan ovoz",[["","Tanlanmagan"],...saved.map((x,i)=>[String(i),x.fileName||"MP3 "+(i+1)])],c?.file?String(saved.findIndex(x=>x.file===c.file)):"");
         const audio=input(page,"MP3 (80 KB gacha)","","file");audio.accept="audio/mpeg,.mp3";
@@ -320,10 +350,11 @@
             const f=audio.files?.[0];
             if(f && (f.size>80000 || !/\.mp3$/i.test(f.name)))throw Error("80 KB gacha MP3 tanlang");
             const selected=prev.value!==""?saved[Number(prev.value)]:null;
-            return {file:f?await tools.read(f):selected?.file||"",fileName:f?f.name:selected?.fileName||"",snd:snd.value};
+            return {file:f?await tools.read(f):selected?.file||"",fileName:f?f.name:selected?.fileName||"",snd:snd.value==="defaultTap"?"":snd.value,...(slot?{landingMute:snd.value==="",fxAt:fxAt.value}:{})};
         };
         snd.onchange=()=>{prev.value="";audio.value="";};
-        prev.onchange=()=>{audio.value="";};
+        prev.onchange=()=>{audio.value="";if(prev.value!=="")snd.value=""};
+        audio.onchange=()=>{if(audio.files?.length){prev.value="";snd.value=""}};
         function preview(){
             pic.style.width=pic.style.height=Math.round(76*Number(size.value))+"px";
             pic.style.fontSize=Math.round(58*Number(size.value))+"px";
@@ -343,6 +374,20 @@
             const controls=make(page,"div");page.insertBefore(controls,fields);
             const picks=make(controls,"div","jc-fields");picks.append(slot.parentElement,size.parentElement);
             const mode=select(controls,"Rasmga tushishi",[["auto","15 joyga navbat bilan"],["fixed","Belgilangan joyda"]],c?.layout?.[0]!=null?"fixed":"auto");
+            const guide=make(scene,"div");
+            guide.style.cssText="position:absolute;left:10px;right:10px;top:119px;border-top:1px dashed #9ef3ff;pointer-events:none";
+            const mark=make(scene,"span","","✦");
+            mark.style.cssText="position:absolute;color:#ffdc64;transform:translate(-50%,-50%);text-shadow:0 1px 4px #161522;pointer-events:none;font-size:16px;z-index:8";
+            slot.effectFace=face;
+            fxAt.onchange=fx.onchange=()=>redraw();
+            const align=button(controls,"Rasm tagiga tenglash",async()=>{
+                align.disabled=true;
+                try{
+                    const y=await alignBottom(pic,layout);
+                    layout[1]=y;mode.value="fixed";redraw();notify("");
+                }catch(e){notify(e.message)}finally{align.disabled=false}
+            });
+            align.style.width="100%";
             const ranges=make(controls,"div","jc-fields");
             const labels=["Chap / o‘ng","Tepa / past","Kenglik","Balandlik","Burilish","Egilish"];
             const sliders=labels.map((name,i)=>{
@@ -361,6 +406,10 @@
                 mode.parentElement.style.display=slot.value==="throw"?"":"none";
                 if(slot.value==="throw"&&mode.value==="auto")layout[0]=layout[1]=31;
                 layout=window.jmLayout(slot.value,c?.id,n,layout);
+                guide.hidden=align.hidden=slot.value!=="cup";
+                mark.hidden=!fx.value;
+                const pos=({gift:[layout[0],layout[1]],top:[31,0],bottom:[31,62],center:[31,31]})[fxAt.value]||[31,31];
+                mark.style.left=(64+pos[0])+"px";mark.style.top=(57+pos[1])+"px";
                 scene.style.transform="scale("+Math.min(1.23,(sample.clientWidth||240)/190,(sample.clientHeight||222)/176)+")";
                 window.jmPlace(holder,slot.value,c?.id,n,{x:64,y:57,w:62,h:62},null,layout);
                 pic.style.width=pic.style.height=n+"px";pic.style.fontSize=n*.82+"px";
@@ -388,7 +437,8 @@
         }
         const actions=make(page,"div","jc-actions");
         button(actions,"▷ Sinash",async()=>{
-            try {sample.scrollIntoView?.({block:"center"});animate(pic,{...await sound(),fx:fx.value,motion:move.value},k!=="smile");}catch(e){notify(e.message);}
+            try {sample.scrollIntoView?.({block:"center"});const settings=await sound();
+                animate(pic,{...settings,id:c?.id,k,fx:fx.value,motion:move.value},k!=="smile",slot?.effectFace);}catch(e){notify(e.message);}
         });
         button(actions,"Saqlash",async()=>{
             if(pending||saving)return;
