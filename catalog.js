@@ -149,20 +149,26 @@
     version++;window.__custom=rows;window.dispatchEvent(new Event("jm-catalog"));
     document.getElementById("fx-panel")?.refreshCatalog?.();
  }
- async function fetchList(){
+ async function fetchList(conditional=false){
     if(!window.sb)throw Error("Serverga ulanishni kuting");
-    const r=await window.sb.rpc("shisha_get_items");
+    const r=await (window.JMNet40?window.JMNet40.catalog(window.sb,conditional):window.sb.rpc("shisha_get_items"));
     if(r.error||!Array.isArray(r.data)||r.data.some(c=>!c||typeof c!=="object"))throw Error("Ro‘yxat yuklanmadi");
     packOnServer=r.data.some(x=>x.k==="pack"&&x.id===PACK);
     if(!window.JM19_GIFTS&&packOnServer)await loadPack().catch(()=>{});
     return mergePack(r.data);
  }
- let freshUntil=0;
- async function refresh(){
-    if(Date.now()<freshUntil)return;
+ let freshUntil=0,refreshPending=null;
+ function refresh(){
+    if(document.hidden||window.JMRoom?.paused)return Promise.resolve();
+    if(refreshPending)return refreshPending;
+    if(Date.now()<freshUntil)return Promise.resolve();
     freshUntil=Date.now()+8000;
     const token=++version;
-    try {const list=await fetchList();if(token===version&&JSON.stringify(list)!==JSON.stringify(data()))publish(list);} catch {freshUntil=0;}
+    refreshPending=(async()=>{
+      try {const list=await fetchList(true);if(token===version&&JSON.stringify(list)!==JSON.stringify(data()))publish(list);}
+      catch {freshUntil=Date.now()+30000;}
+    })().finally(()=>{refreshPending=null;});
+    return refreshPending;
  }
  function mount({box,head,grid,kind,target,send,kisses}){
     if(kind==="smile")window.JMSmiles.mount(box);

@@ -1,3 +1,8 @@
+;/* R40 partial-deployment compatibility: use existing RPCs until the helper loads. */
+window.JMNet40=window.JMNet40||{
+    catalog:client=>client.rpc("shisha_get_items"),
+    players:(client,room)=>room==null?client.rpc("shisha_get_all_online"):client.rpc("shisha_get_table_players",{p_table_num:Number(room)})
+};
 
 
 ;(function () {
@@ -5235,7 +5240,7 @@ function toggleSetting(key) {
       return lastSupabaseStatus;
     }
     try {
-      const res = await sb.rpc("shisha_get_all_online");
+      const res = await window.JMNet40.players(sb);
       if (res.error) {
         lastSupabaseStatus = { ok: false, text: "shisha_get_all_online xato: " + fmtErr(res.error), count: 0, table: "shisha_get_all_online" };
         updateHeaderStatusPill();
@@ -5317,7 +5322,7 @@ function toggleSetting(key) {
     }
     try {
       const mergedMap = new Map();
-      const allRes = await sb.rpc("shisha_get_all_online");
+      const allRes = await window.JMNet40.players(sb);
       if (allRes.error) {
         lastSupabaseStatus = { ok: false, text: fmtErr(allRes.error), count: 0, table: "shisha_get_all_online" };
         if (!silent) toast("⚠️ O'yinchilar olinmadi: " + fmtErr(allRes.error));
@@ -5331,7 +5336,7 @@ function toggleSetting(key) {
         if (k) mergedMap.set(k, norm);
       });
 
-      const tblRes = await sb.rpc("shisha_get_table_players", { p_table_num: getActiveTable() });
+      const tblRes = await window.JMNet40.players(sb,getActiveTable());
       if (!tblRes.error) {
         extractRpcRows(tblRes.data).forEach((row) => {
           const norm = normalizeRemotePlayer(row);
@@ -9892,7 +9897,7 @@ window.ONLINE_CONFIG = {
     let _initializing = false;
     let _started = false;
     let _registered = false;
-    let _presenceChannel = null;
+    let _presenceChannel = null, _presenceSent = "";
     let _tableChannel = null;
     let _activeChannelTable = 0, verifiedAdmin=false, recovering=false, lockedAccount="";
     async function claimAccount(id){
@@ -10428,7 +10433,7 @@ window.ONLINE_CONFIG = {
         const t = Number(tableNum || (window.GAME_STATE && GAME_STATE.activeTable) || 1);
         const seq = ++_tableReqSeq;
         try {
-            const { data, error } = await sb.rpc("shisha_get_table_players", { p_table_num: t });
+            const { data, error } = await window.JMNet40.players(sb,t);
             if (seq !== _tableReqSeq) return false;
             const currentT = Number((window.GAME_STATE && GAME_STATE.activeTable) || t);
             if (t !== currentT) return false;
@@ -10443,7 +10448,7 @@ window.ONLINE_CONFIG = {
         return false;
     }
 
-    let onlinePending=null;
+    let onlinePending=null, onlineLastSuccess=0;
     function refreshAllOnline(){
         if(onlinePending)return onlinePending;
         onlinePending=fetchAllOnline().finally(()=>{onlinePending=null});
@@ -10453,10 +10458,11 @@ window.ONLINE_CONFIG = {
         const sb = _getSb();
         if (!sb) return false;
         try {
-            const { data, error } = await sb.rpc("shisha_get_all_online");
+            const { data, error } = await window.JMNet40.players(sb);
             if (!error && Array.isArray(data)) {
                 _lastRefreshAt = Date.now();
                 _dbOnlineRows = data;
+                onlineLastSuccess=Date.now();
                 _rebuildOnlinePlayers();
                 return true;
             }
@@ -10533,6 +10539,7 @@ window.ONLINE_CONFIG = {
             .on("presence", { event: "leave" }, _mergePresenceState)
             .subscribe(async (status) => {
                 if (status === "SUBSCRIBED") {
+                    _presenceSent="";
                     await _trackPresence();
                 }
             });
@@ -10542,7 +10549,8 @@ window.ONLINE_CONFIG = {
         if (!_presenceChannel || typeof GAME_STATE === "undefined" || !GAME_STATE.currentUser) return;
         const u = GAME_STATE.currentUser;
         try {
-            await _presenceChannel.track({
+            const channel=_presenceChannel;
+            const payload={
                 player_id: Number(u.pid) || 0,
                 id: String(u.id || ""),
                 presence_key: _getPresenceKey(),
@@ -10557,7 +10565,11 @@ window.ONLINE_CONFIG = {
                 table_frame: String(u.tableFrame || "none"),
                 nick_frame: String(u.nickFrame || "none"),
                 is_online: true
-            });
+            };
+            const sig=JSON.stringify(payload);
+            if(sig===_presenceSent)return;
+            const sent=await channel.track(payload);
+            if(sent==="ok" && channel===_presenceChannel)_presenceSent=sig;
         } catch (_) {}
     }
 
@@ -10923,6 +10935,7 @@ window.ONLINE_CONFIG = {
         _leavingSent = true;
         try {
             if (_presenceChannel) {
+                _presenceSent="";
                 try { await _presenceChannel.untrack(); } catch (_) {}
             }
             await sb.rpc("shisha_leave_game", { p_auth_key: _authKey });
@@ -10934,6 +10947,7 @@ window.ONLINE_CONFIG = {
         if (_lifecycleBound) return;
         _lifecycleBound = true;
         window.addEventListener("pagehide", () => {
+            _presenceSent="";
             try { if (_presenceChannel) _presenceChannel.untrack(); } catch (_) {}
         });
         async function resume(){
@@ -10982,9 +10996,9 @@ window.ONLINE_CONFIG = {
             if (!document.hidden && _registered) heartbeat();
         }, hbMs);
         _pollTimer = setInterval(() => {
-            if (!document.hidden && _registered && !_switchingTable) {
+            if (!document.hidden && !window.JMRoom?.paused && _registered && !_switchingTable) {
                 refreshTablePlayers((window.GAME_STATE && GAME_STATE.activeTable) || 1);
-                refreshAllOnline();
+                if(Date.now()-onlineLastSuccess>=30000)refreshAllOnline();
             }
         }, pollMs);
     }
@@ -11555,7 +11569,7 @@ window.ONLINE_CONFIG = {
                 const user=_getMe();
                 if(!api?.isConnected?.() || Number(evt.targetPid)!==Number(user.pid))return;
                 const start=user.hearts;
-                api.getClient().rpc("shisha_get_table_players",{p_table_num:_getActiveTable()}).then(r=>{
+                window.JMNet40.players(api.getClient(),_getActiveTable()).then(r=>{
                     if(r.error || user!==_getMe() || start!==user.hearts || !Array.isArray(r.data))return;
                     const row=r.data.find(p=>Number(p.player_id||p.pid)===Number(user.pid));
                     const value=row?.hearts??row?.bon??row?.balance;
@@ -17990,7 +18004,7 @@ if (document.readyState === "loading") {
     let grantBusy=false,firstFor="",pendingBalance=false;
     async function pollGrants(){
         const key=window.__SHISHA_AUTH_KEY, u=window.GAME_STATE?.currentUser;
-        if(grantBusy || !window.sb || !key || !(u?.pid>0))return;
+        if(grantBusy || document.hidden || window.JMRoom?.paused || !window.sb || !key || !(u?.pid>0))return;
         const current=()=>key===window.__SHISHA_AUTH_KEY && u===GAME_STATE.currentUser;
         const first=firstFor!==key;
         if(first)pendingBalance=false;
@@ -18010,7 +18024,7 @@ if (document.readyState === "loading") {
         }
         if(pendingBalance){
             const old=u.hearts;
-            const t=await window.sb.rpc("shisha_get_table_players",{p_table_num:GAME_STATE.activeTable});
+            const t=await window.JMNet40.players(window.sb,GAME_STATE.activeTable);
             if(!current())return;
             const row=Array.isArray(t.data)&&t.data.find(p=>Number(p.player_id||p.pid)===Number(u.pid));
             const amount=row?.hearts??row?.bon??row?.balance;
@@ -18335,7 +18349,7 @@ if (document.readyState === "loading") {
     }
     const live = root => !!root && root===activeRoot && root.isConnected;
     async function rpc(fn,params) {
-        try { return await window.sb.rpc(fn,params); } catch { return {error:true}; }
+        try { return await (fn==="shisha_get_all_online"?window.JMNet40.players(window.sb):window.sb.rpc(fn,params)); } catch { return {error:true}; }
     }
     const current = () => Number(typeof GAME_STATE !== "undefined" && GAME_STATE.activeTable) || 1;
     let filter = "", online = [];
@@ -18542,7 +18556,7 @@ if (document.readyState === "loading") {
         online=[];owned=[];status="Yuklanmoqda…";
         let inFlight=false; const omitTime=(k,v)=>k==="time"?undefined:v;
         const load=async()=>{
-            if(!live(root) || inFlight) return;
+            if(!live(root) || inFlight || document.hidden || window.JMRoom?.paused) return;
             inFlight=true;
             try {
                 const result=await rpc("shisha_get_all_online");
@@ -19340,8 +19354,10 @@ html body #game-table .seat-slot .seat-card .seat-name{top:3px!important}
 (function () {
     window.__custom = window.__custom || [];
     window.__fxPaint = (e, v, size) => { e.textContent = ""; if (!String(v).startsWith("data:image/")) { e.textContent = v; return; } const im = e.appendChild(new Image(size, size)); if(e.classList.contains("jc-img")||e.classList.contains("jt-inline-smile")){im.loading="lazy";im.decoding="async";} im.src = v; im.style.objectFit = "contain"; };
-    const load = () => window.JMCatalog.refresh();
+    const load = () => {if(!document.hidden&&!window.JMRoom?.paused)window.JMCatalog.refresh();};
     setTimeout(load, 3000); setInterval(load, 120000);
+    window.addEventListener("jm-return",load);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)load();});
 })();
 
 ;/* ===== tuzatish: renderAdminPanel aniqlanmagan edi ===== */
