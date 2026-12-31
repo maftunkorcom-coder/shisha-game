@@ -56,6 +56,8 @@
         // Only these sections are themed. Leave all other feature modals alone.
         const text = title.textContent || "";
         const kind = /Bon va Paketlar/i.test(text) ? "bon" : /Lenta\s*(?:&|va)\s*Stollar/i.test(text) ? "lenta" : "";
+        if (/^\s*(?:🏆\s*)?Reyting\s*$/i.test(text)) dialog.dataset.jmRanking="1";
+        else delete dialog.dataset.jmRanking;
         if (kind) dialog.dataset.jmPanel=kind;
         else delete dialog.dataset.jmPanel;
     }

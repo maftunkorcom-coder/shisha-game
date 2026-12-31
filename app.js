@@ -9406,57 +9406,10 @@ if (document.readyState === "loading") {
   }
 
   function sendGift(giftId, targetName) {
-    const gift = getCatalog(true).find(g => g.id === giftId);
-    if (!gift) { _toast("Sovg'a topilmadi!"); return false; }
-
-    const gs = _getState();
-    const me = gs.currentUser || { name: "O'yinchi", hearts: 0 };
-    const to = String(targetName || gs.activeProfileName || me.name).trim();
-    const price = Math.max(0, Number(gift.price) || 0);
-
-    if (!gs.isAdmin && _getBon() < price) {
-      _toast(`Yetarli Bon yo'q! Kerak: ${price} ♥️`);
-      return false;
-    }
-    if (!gs.isAdmin && price > 0) _setBon(_getBon() - price);
-
-    // Qabul qiluvchining vitrinasiga saqlash
-    const st = _loadStore();
-    const key = to.toLowerCase();
-    if (!Array.isArray(st.received[key])) st.received[key] = [];
-    st.received[key].unshift({
-      giftId: gift.id,
-      name: gift.name,
-      icon: gift.icon,
-      rarity: gift.rarity || "common",
-      from: me.name || "O'yinchi",
-      at: Date.now()
-    });
-    if (st.received[key].length > 120) st.received[key] = st.received[key].slice(0, 120);
-    _saveStore(st);
-
-    window.JMStats.musicGift(to);
-    // O'yin profil recordidagi gifts sonini oshiramiz
-    if (typeof window.findPlayerRecord === "function") {
-      try {
-        const rec = window.findPlayerRecord(to);
-        if (rec) rec.gifts = (Number(rec.gifts) || 0) + 1;
-      } catch (_) {}
-    }
-
-    _showCelebration(gift, me.name || "O'yinchi", to);
-    const chatTxt = `🎁 ${me.name || "O'yinchi"} → ${to} ga "${gift.icon} ${gift.name}" sovg'a qildi!`;
-    if (typeof window.addChatMessage === "function") {
-      try { window.addChatMessage({ text: chatTxt, isSystem: true }); } catch (_) {}
-    }
-    if (window.ShishaOnline && typeof window.ShishaOnline.sendChatMessage === "function" && window.ShishaOnline.isConnected && window.ShishaOnline.isConnected()) {
-      try { window.ShishaOnline.sendChatMessage(chatTxt, true); } catch (_) {}
-    }
-    if (typeof window.scheduleSaveState === "function") try { window.scheduleSaveState(); } catch (_) {}
-
-    const balEl = document.getElementById("sgf-bal-val");
-    if (balEl) balEl.textContent = String(_getBon());
-    return true;
+    // R33: old local-only gift purchases are no longer a valid send path.
+    // Open the current catalog instead; nothing is debited here.
+    window.jmGiftPicker?.(targetName || "");
+    return false;
   }
 
   function _ensureShopDom() {
@@ -9535,29 +9488,8 @@ if (document.readyState === "loading") {
   }
 
   function openShop(targetName) {
-    const bd = _ensureShopDom();
-    const gs = _getState();
-    const me = gs.currentUser || { name: "O'yinchi" };
-    const preferred = String(targetName || gs.activeProfileName || me.name);
-
-    // Kimga yuborish ro'yxati
-    const names = new Set();
-    if (preferred) names.add(preferred);
-    _getPlayers().forEach(p => { if (p && p.name) names.add(p.name); });
-    if (Array.isArray(window.ONLINE_PLAYERS)) {
-      window.ONLINE_PLAYERS.forEach(p => { if (p && p.name) names.add(p.name); });
-    }
-    if (me.name) names.add(me.name);
-
-    const sel = bd.querySelector("#sgf-target-sel");
-    if (sel) {
-      sel.innerHTML = Array.from(names).map(n => `<option value="${_esc(n)}" ${n === preferred ? "selected" : ""}>${_esc(n)}${n === me.name ? " (O'zim)" : ""}</option>`).join("");
-    }
-    const balEl = bd.querySelector("#sgf-bal-val");
-    if (balEl) balEl.textContent = String(_getBon());
-    bd.querySelectorAll(".sgf-tab").forEach(t => t.classList.toggle("active", t.getAttribute("data-sgf-cat") === "all"));
-    _renderGrid("all");
-    bd.classList.add("open");
+    closeShop();
+    window.jmGiftPicker?.(targetName || "");
   }
 
   function closeShop() {
@@ -13332,27 +13264,26 @@ function renderBonSectionInto(bodyEl, pkgs) {
             </div>
 
             <div class="bon-pkg-grid">${pkgHtml}
-                <button type="button" data-action="bon-open-activity" style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:13px;border-radius:17px;background:linear-gradient(145deg,#243865,#402059);border:1px solid #ffce67;color:white;text-align:left;min-width:0">
-                  <span style="font-size:20px">⏱ <b style="font-size:14px;color:#ffdc83">Onlayn vaqt</b></span>
-                  <b style="font-size:13px">TOP 15 · Kunlik</b>
-                  <span style="font-size:12px">TOP 5 sovrini<br>🥇 ${formatBonNum(SECURITY_CONFIG.ACTIVITY_REWARDS[0])} ♥</span>
-                  <span id="bon-activity-card-timer" style="padding:4px 8px;border-radius:10px;background:#ffdf93;color:#321943;font-weight:900;font-variant-numeric:tabular-nums">--:--:--</span>
+                <button type="button" data-action="bon-open-activity" class="jm-bon-online-wide">
+                  <span class="jm-bon-online-icon" aria-hidden="true">⏱</span>
+                  <span class="jm-bon-online-copy"><b>Onlayn vaqt</b><span>TOP 15 · Kunlik</span></span>
+                  <span class="jm-bon-online-meta"><span>TOP 5 sovrini</span><b>🥇 ${formatBonNum(SECURITY_CONFIG.ACTIVITY_REWARDS[0])} ♥</b><span id="bon-activity-card-timer">--:--:--</span></span>
                 </button></div>
 
             <div class="bon-two-grid" style="grid-template-columns:1fr">
-                <div class="bon-event-card friday">
-                    <div>
-                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-                            <div class="bon-icon-box bon-icon-green">${getBonSvg("moon")}</div>
-                            <div>
-                                <div class="bon-title-sm">Juma sovg‘asi</div>
-                                <div class="bon-sub-sm">${_bonEsc(fridayRange)}</div>
-                            </div>
+                <div class="bon-event-card friday jm-bon-friday-wide">
+                    <div class="jm-bon-friday-top">
+                        <div class="bon-icon-box bon-icon-green">${getBonSvg("moon")}</div>
+                        <div class="jm-bon-friday-copy">
+                            <div class="bon-title-sm">Juma sovg‘asi</div>
+                            <div class="bon-sub-sm">${_bonEsc(fridayRange)}</div>
                         </div>
-                        <div class="bon-amount-lg" style="margin-bottom:3px;">${_bonEsc(formatBonNum(SECURITY_CONFIG.FRIDAY_REWARD))} bon</div>
-                        <div id="bon-friday-greet" style="font-size:10.5px;color:#86efac;font-weight:700;min-height:14px;"></div>
+                        <div class="jm-bon-friday-meta">
+                            <div class="bon-amount-lg">${_bonEsc(formatBonNum(SECURITY_CONFIG.FRIDAY_REWARD))} bon</div>
+                            <div id="bon-friday-greet"></div>
+                        </div>
                     </div>
-                    <button type="button" class="bon-btn bon-btn-green" id="bon-claim-friday-btn" data-action="bon-claim-friday" style="width:100%;" disabled>Juma kuni</button>
+                    <button type="button" class="bon-btn bon-btn-green" id="bon-claim-friday-btn" data-action="bon-claim-friday" disabled>Juma kuni</button>
                 </div>
 
 
@@ -13379,11 +13310,9 @@ function renderBonSectionInto(bodyEl, pkgs) {
     if(visualRoot){
         const list=visualRoot.querySelector(".bon-pkg-grid");
         const time=list?.querySelector('[data-action="bon-open-activity"]');
-        const featured=list?.querySelector(".bon-pkg-card.featured");
         if(time){
             const summary=document.createElement("div");
-            summary.className="jm-bon-summary";
-            if(featured)summary.append(featured);
+            summary.className="jm-bon-summary jm-bon-summary-wide";
             summary.append(time);
             visualRoot.prepend(summary);
         }
@@ -17862,15 +17791,10 @@ if (document.readyState === "loading") {
     window.jmIsKissGift=(e,it)=>it?.kiss===true||/^([💋👄😘])️?$/u.test(e)||(!Object.prototype.hasOwnProperty.call(it||{},"kiss")&&/^(kiss|o[‘’ʻ']?pish|o[‘’ʻ']?pich|ўпиш|поцелуй)$/i.test(String(it?.n||"").trim()));
     async function send(kind, item, targets, selected) {
         targets = [...new Set(targets.filter(Boolean))];
-        const u = me(), admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin, cost = item[1] * targets.length;
+        const u = me(), table=Number(GAME_STATE.activeTable), owner=String(u.pid||u.id);
         if (!targets.length) { if (window.showToast) showToast("Hech kim tanlanmadi"); return; }
         const free = kind==="smile";
-        if (!free && (Number(u.hearts) || 0) < cost) {
-            const old = document.getElementById("fx-panel"); if (old) old.remove();
-            if (window.showToast) showToast("Yurak tugadi — Bon bo'limidan oling");
-            if (typeof openNavModal === "function") openNavModal("hearts");
-            return;
-        }
+        const sameAccount=()=>String(me().pid||me().id)===owner;
         if (!card(u.name)) { if (window.showToast) showToast("Avval stolga o'tiring"); return; }
         const recipients=new Map();
         for(const name of targets){
@@ -17882,28 +17806,35 @@ if (document.readyState === "loading") {
             }
             recipients.set(name,chosen);
         }
-        if(kind==="gift"&&window.jmIsKissGift(item[0],item[3])){
-            const table=GAME_STATE.activeTable;
-            if(!await window.JMActions.allowKiss([...recipients.values()]))return;
-            if(me()!==u||table!==GAME_STATE.activeTable||targets.some(n=>!card(n,recipients.get(n))))return;
-            if(Number(u.hearts)<cost)return window.showToast?.("Bon yetmaydi");
+        let receipt=null;
+        if(kind==="gift"){
+            // R33: debit and gift points are one atomic authenticated server action.
+            // Kiss lock and price are checked again by the server.
+            if(window.jmIsKissGift(item[0],item[3])){
+                if(!await window.JMActions.allowKiss([...recipients.values()]))return;
+                if(!sameAccount()||table!==Number(GAME_STATE.activeTable)||targets.some(n=>!card(n,recipients.get(n))))return;
+            }
+            receipt=await window.JMGiftScore?.send(item[3],[...recipients.values()],item[1],table);
+            if(!receipt?.ok)return;
+            if(!sameAccount()||table!==Number(GAME_STATE.activeTable)){
+                window.showToast?.("Sovg‘a serverda tasdiqlandi. Stol o‘zgardi.");return;
+            }
+            // Gift-kiss stat is already written by the server. Do not increment again.
+            if(receipt.kiss)targets.forEach(n=>window.jmRefreshStats?.(n));
+            targets.forEach(to => window.JMStats.musicGift(to));
         }
         if(free && !await window.JMSmiles.use())return;
-        if (!free) u.hearts -= cost;
-        if (kind === "gift") targets.forEach(to => window.JMStats.musicGift(to));
-
-        if (kind==="gift" && window.jmIsKissGift(item[0],item[3])) targets.forEach(n => window.__statByName(n, "kiss"));
         if (kind === "smile") void window.JMStats.point(u.name,"smile");
 
 
 
         if (window.syncBalanceUI) window.syncBalanceUI();
         if (window.scheduleSaveState) window.scheduleSaveState();
-        const batch=targets.length>1?(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random()):"";
+        const batch=targets.length>1?(receipt?.event_id||globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random()):"";
         targets.forEach(to => {
             const own = item[3];
-            const p = { batch, kind: kind, kiss:kind==="gift"&&window.jmIsKissGift(item[0],own), itemId:own?.id, e: item[0], from: u.name, to: to,
-                eventId:globalThis.crypto?.randomUUID?.() || (Date.now()+"-"+Math.random()),
+            const p = { batch, kind: kind, kiss:kind==="gift"&&!!receipt?.kiss, itemId:own?.id, e: item[0], from: u.name, to: to,
+                eventId:receipt?.event_id?receipt.event_id+"-"+String(recipients.get(to)).replace(/^p-/,""):(globalThis.crypto?.randomUUID?.() || (Date.now()+"-"+Math.random())),
                 fromId:u.pid||u.id, toId:recipients.get(to), slot: (own && own.slot) || (HATS.includes(item[0]) ? "head" : "☕🍺🍹🍾".includes(item[0]) ? "cup" : "throw") };
             if(kind==="gift"){
                 p.z=Number(own?.z)||1;
@@ -17919,8 +17850,9 @@ if (document.readyState === "loading") {
         box.id = "fx-panel";
         const head = $("div", "display:flex;justify-content:space-between;padding:8px 14px;font-weight:800;font-size:13px");
         head.className="jc-head";
-        const title = head.appendChild($("span", "", kind === "smile" ? "😊 Smayllar" : "🎁 Sovg'a: " + target));
-        let targets = [target];
+        const title = head.appendChild($("span", "", kind === "smile" ? "😊 Smayllar" : (target ? "🎁 Sovg'a: " + target : "🎁 Kimga sovg‘a?")));
+        let targets = target ? [target] : [];
+        let openRecipientList;
         const selected=new Map();
         for(const seat of document.querySelectorAll(".seat-card")){
             const {name,pid,id}=seat.dataset;
@@ -17949,6 +17881,7 @@ if (document.readyState === "loading") {
                 });
                 markTimer=setInterval(()=>{if(!bar.isConnected)clear();},300);
             };
+            openRecipientList=()=>plus.click();
             chip("Hammaga", () => pick(others(), "Hammaga"));
             chip("Qizlarga", () => pick(others().filter(n => gender(n) === "Ayol"), "Qizlarga"));
             chip("Bolalarga", () => pick(others().filter(n => gender(n) === "Erkak"), "Bolalarga"));
@@ -17961,16 +17894,22 @@ if (document.readyState === "loading") {
         const x = $("button", "background:#7cc242;color:#fff;border-radius:50%;width:28px;height:28px", "✕"); x.onclick = () => {box.clearMarks?.();box.remove();}; head.appendChild(x);
         const grid = $("div", "overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 8px 20px");
         const kisses = Number((me().stsMetrics || {}).kiss) || 0;
-        if (kind !== "smile") {
+        if (kind !== "smile" && target) {
             const yt = grid.appendChild($("button", "grid-column:1/-1;background:#e11d48;color:#fff;border-radius:12px;padding:9px;font-weight:800", "▶ YouTube — " + target + " uchun musiqa"));
             yt.onclick = () => { box.remove(); window.openYtMusicModal?.("popular",target); };
         }
         box.appendChild(head);box.appendChild(bar);
         window.JMCatalog.mount({box,head,grid,kind,target,kisses,send:it=>send(kind,it,targets,selected)});
         box.appendChild(grid);document.body.appendChild(box);
+        if(!target&&kind==="gift")openRecipientList?.();
         window.JMCatalog.refresh();
 
     }
+    window.jmGiftPicker=(name)=>{
+        clearTimeout(timer);lastAt=0;
+        const target=name&&card(name)?name:"";
+        panel("gift",target);
+    };
     window.jmProfileCatalog=(name,own)=>{
         clearTimeout(timer);lastAt=0;
         panel(own?"smile":"gift",name);
@@ -18102,33 +18041,44 @@ if (document.readyState === "loading") {
     window.__statByName = (name, metric) => window.JMStats.point(name,metric);
     window.addMusicPoint = name => window.JMStats.point(name,"music");
 
-    const TABS = [["kiss", "💋", "O'pish"], ["music", "🎵", "Musiqa"], ["smile", "😊", "Smayl"], ["uxaj", "💞", "Uxaj"], ["spent", "❤️", "Sarflangan"], ["online", "⏱", "Faollik"]];
+    const TABS = [["kiss", "💋", "O'pish"], ["music", "🎵", "Musiqa"], ["smile", "😊", "Smayl"], ["uxaj", "💞", "iLove"], ["spent", "❤️", "Sarflangan"], ["online", "⏱", "Faollik"]];
     let tab = "kiss";
     const make = (p, css, txt) => { const e = p.appendChild(document.createElement("div")); e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
     window.renderRatingModalBody = async function (body) {
+        if (window.__ratingTab) {
+            const requested=window.__ratingTab;window.__ratingTab=null;
+            if(TABS.some(t=>t[0]===requested))tab=requested;
+        }
         body.textContent = "";
-        const bar = make(body, "display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px");
-
-
-
-        TABS.forEach(t => { const b = bar.appendChild(document.createElement("button")); b.type = "button"; b.textContent = t[1] + " " + t[2];
-            b.style.cssText = "padding:10px 2px;border-radius:16px;font-size:11px;font-weight:800;background:" + (t[0] === tab ? "#ffd1e3" : "#fff"); b.onclick = () => { tab = t[0]; window.renderRatingModalBody(body); }; });
-        const list = make(body, "", "Yuklanmoqda…");
-        if (window.__ratingTab) { tab = window.__ratingTab; window.__ratingTab = null; return window.renderRatingModalBody(body); }
+        const bar = make(body,"");
+        bar.className="jm-ice-rating-tabs";
+        TABS.forEach(t => {
+            const b=bar.appendChild(document.createElement("button"));
+            b.type="button";
+            b.className="jm-ice-rating-tab";
+            b.dataset.rankMetric=t[0];
+            b.setAttribute("aria-pressed",String(t[0]===tab));
+            b.textContent=t[2]; b.onclick=()=>{tab=t[0];window.renderRatingModalBody(body);};
+        });
+        const list = make(body,"","Yuklanmoqda…");list.className="jm-ice-rating-list";
         const want=tab;
         let r;
         try { r = window.sb ? await window.sb.rpc("shisha_top",{p_metric:want}) : {error:true}; }
         catch (_) { r={error:true}; }
         if (want !== tab || !list.isConnected) return;
         list.textContent = r.error ? "Reytingni yuklab bo'lmadi" : (r.data && r.data.length ? "" : "Hali ochko yo'q");
-        (Array.isArray(r.data) ? r.data : []).forEach((p, i) => {
-            const row = make(list, "display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:8px;border-radius:20px;box-shadow:0 3px 14px rgba(110,80,170,.16);background:" + (["linear-gradient(90deg,#ffe9a8,#fff6d8)", "linear-gradient(90deg,#e4e9f5,#fff)", "linear-gradient(90deg,#ffdcc2,#fff3ea)"][i] || "#fff"));
-            row.style.cursor = "pointer"; row.onclick = () => window.openOtherProfile(p.id, p.name, p.avatar);
-            make(row, "width:30px;text-align:center;font-weight:900;font-size:" + (i < 3 ? 22 : 14) + "px", ["🥇", "🥈", "🥉"][i] || i + 1);
-            const av = make(row, "width:42px;height:42px;border-radius:50%;background:#eee5ff center/cover;display:flex;align-items:center;justify-content:center", "");
-            if (/^(https:|data:image\/)/.test(p.avatar || "")) av.style.backgroundImage = `url("${p.avatar.replace(/["\\]/g, "")}")`; else av.textContent = "🙂";
-            make(row, "flex:1;min-width:0;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis", p.name);
-            make(row, "font-weight:900", want === "online" ? window.fmtOnline(p.value) : String(p.value).replace(/\B(?=(\d{3})+(?!\d))/g, " "));
+        (Array.isArray(r.data) ? r.data : []).forEach((p,i)=>{
+            const row=list.appendChild(document.createElement("button"));row.type="button";
+            row.className="jm-ice-ranking-row";
+            row.onclick=()=>window.openOtherProfile(p.id,p.name,p.avatar);
+            const medal=make(row,"",i+1);medal.className="jm-ice-medal";
+            if(i<3)medal.dataset.medal=String(i+1);
+            const av=make(row,"","");av.className="jm-ice-rank-avatar";
+            if (/^(https:|data:image\/)/.test(p.avatar || "")) {
+                av.style.backgroundImage=`url("${p.avatar.replace(/["\\]/g,"")}")`;
+            } else av.textContent="🙂";
+            make(row,"",p.name||"O‘yinchi").className="jm-ice-rank-name";
+            make(row,"",want==="online"?window.fmtOnline(p.value):String(p.value??0).replace(/\B(?=(\d{3})+(?!\d))/g," ")).className="jm-ice-rank-value";
         });
     };
     // Bon bo'limi: hashamatli qora-oltin ko'rinish
@@ -18626,6 +18576,13 @@ if (document.readyState === "loading") {
         prev = h;
     }
     window.jmSampleBalance = sample;
+    // R33: a rejected gift that merely refreshes the server balance is not spending.
+    window.jmResetBalanceSample=()=>{
+        const u=me();if(!u||!Number.isFinite(Number(u.hearts)))return;
+        const who=String(u.pid||u.id||u.name);
+        if(who!==owner){owner=who;pending=0;}
+        prev=Math.max(0,Number(u.hearts));
+    };
     sample(); setInterval(sample,1000);
     const tick = async () => {
         if (ticking || document.hidden || !window.sb || !window.__SHISHA_AUTH_KEY) return;

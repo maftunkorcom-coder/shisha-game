@@ -1,0 +1,88 @@
+/* R32: Permanent ice-crystal ranking panels. No theme/economy writes. */
+#jmRank,html body #feature-modal-dialog[data-jm-ranking="1"]{
+ --ri-ink:#102044;--ri-edge:#15bde6;--ri-surface:#eafaff;
+ --ri-bg:
+   linear-gradient(134deg,#efffffaa 0 6%,transparent 6.2% 85%,#f7ffffac 85.2% 87%,transparent 87.2%),
+   linear-gradient(42deg,transparent 8%,#f7ffffc7 8.2% 9%,transparent 9.2% 87%,#ffffffa6 87.2% 88%,transparent 88.3%),
+   linear-gradient(140deg,#61d9f5,#d2f7ff 35%,#9ee7fb 75%,#5bcfed);
+ color:var(--ri-ink)!important;background:var(--ri-bg)!important;
+ border:2.5px solid var(--ri-edge)!important;border-radius:24px!important;
+ box-shadow:inset 0 0 0 2px #e2fcff,0 0 0 1px #bffbff,0 0 17px #00c4e68c,0 14px 42px #05304e6e!important;
+ box-sizing:border-box;max-height:90dvh;max-width:min(94vw,410px);
+ font:14px/1.4 system-ui,-apple-system,sans-serif;
+}
+#jmRank{width:min(94vw,410px);padding:0;margin:auto;overflow:auto}
+#jmRank::backdrop{background:#091c3ba8}
+html body #feature-modal-dialog[data-jm-ranking="1"] *{color:var(--ri-ink)!important;text-shadow:none!important}
+html body #feature-modal-dialog[data-jm-ranking="1"]>div:first-child,.jm-ice-daily-head{
+ background:linear-gradient(150deg,#f1fdffb3,#a7e7f9b3)!important;
+ padding:13px 12px!important;border-bottom:1px solid #9cddf3!important;
+}
+html body #feature-modal-dialog[data-jm-ranking="1"] #feature-modal-title,#jmRank h2{
+ color:var(--ri-ink)!important;font-size:22px!important;font-weight:900!important;letter-spacing:-.025em;margin:0
+}
+html body #feature-modal-dialog[data-jm-ranking="1"]>div:first-child>button,#jmRank .jm-ice-rank-close{
+ width:32px!important;height:32px!important;background:#f0fcff!important;border:1px solid #a8e5f6!important;
+ color:#102044!important;border-radius:12px!important;box-shadow:0 2px 4px #145e8924;
+ display:grid;place-items:center;font-size:19px!important;font-weight:900;flex-shrink:0
+}
+#jmRank .jm-ice-rank-close{float:right;margin-left:4px}
+#jmRank .jm-ice-countdown{font-size:12px;font-weight:650;margin:7px 0 10px;background:#ffffffa6;border:1px solid #fff;border-radius:15px;padding:5px 8px;text-align:center;font-variant-numeric:tabular-nums}
+#jmRank .jm-ice-rules{border:1px solid #fff;border-radius:13px;background:#edfaffc4;overflow:hidden}
+#jmRank .jm-ice-rules summary{padding:9px;font-size:13px;font-weight:850;cursor:pointer}
+#jmRank .jm-ice-rules summary span{margin-right:5px}
+#jmRank .jm-ice-rules>div{padding:0 10px 10px;font-size:12px}
+#jmRank .jm-ice-rules p{margin:4px 0}
+#jmRank .jm-ice-daily-prizes{font-weight:800;color:#72470b}
+#jmRank .jm-ice-rules small{font-size:11px}
+#jmRank .jm-ice-daily-body{padding:9px}
+#jmRank .jm-ice-self-result{
+ background:linear-gradient(145deg,#edfcff,#9ee6fc);border:2px solid #14bde7;box-shadow:inset 0 0 0 1px #fff,0 2px 5px #007eaf33;
+ border-radius:15px;padding:11px 8px;color:#102044;font-size:14px;font-weight:900;text-align:center
+}
+#jmRank .jm-ice-daily-claim{width:100%;background:linear-gradient(#ffefb2,#f4bf43);border:1px solid #d69b24;border-radius:12px;margin-top:7px;padding:8px;color:#543608;font-weight:800}
+#jmRank .jm-ice-daily-claim[hidden]{display:none!important}
+#jmRank .jm-ice-daily-claim:disabled{opacity:.6}
+#jmRank .jm-ice-message:not(:empty){background:#eafaff;padding:7px;margin-top:7px;border-radius:9px;color:#284d6c}
+#jmRank .jm-ice-list-heading{background:#e6f9ff99;border:1px solid #fff;border-radius:11px;padding:7px 10px;margin:10px 0 6px;font-size:15px;font-weight:900}
+html body #feature-modal-dialog[data-jm-ranking="1"] #feature-modal-body{padding:9px!important;background:transparent!important;overscroll-behavior:contain}
+.jm-ice-rating-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 10px}
+html body #feature-modal-dialog[data-jm-ranking="1"] .jm-ice-rating-tab{
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ min-width:0;width:100%;aspect-ratio:3/1;min-height:42px;padding:4px 3px 4px 37%;
+ color:white!important;font-size:clamp(10px,3.55vw,14px)!important;font-weight:900!important;line-height:1.12;
+ text-shadow:0 1px 3px #000!important;overflow-wrap:anywhere;text-align:center;
+ border:1px solid #d9faff;border-radius:11px;
+ background-image:url("r32-ranking-icons.png?v=32");
+ background-size:200% 300%;background-repeat:no-repeat;box-shadow:0 3px 4px #124d7852;
+}
+.jm-ice-rating-tab[data-rank-metric="kiss"]{background-color:#83042d;background-position:0 0}
+.jm-ice-rating-tab[data-rank-metric="music"]{background-color:#072f68;background-position:100% 0}
+.jm-ice-rating-tab[data-rank-metric="smile"]{background-color:#8a4c00;background-position:0 50%}
+.jm-ice-rating-tab[data-rank-metric="uxaj"]{background-color:#771052;background-position:100% 50%}
+.jm-ice-rating-tab[data-rank-metric="spent"]{background-color:#932425;background-position:0 100%}
+.jm-ice-rating-tab[data-rank-metric="online"]{background-color:#065b59;background-position:100% 100%}
+html body #feature-modal-dialog[data-jm-ranking="1"] .jm-ice-rating-tab[aria-pressed="true"]{border-color:#fff;outline:2px solid #00a9d8;box-shadow:0 0 9px #00c3f2,0 2px 5px #004b6f7a}
+html body #feature-modal-dialog[data-jm-ranking="1"] .jm-ice-rating-tab:focus-visible{outline:2px solid #183d76;outline-offset:2px}
+.jm-ice-rating-list,#jmRank .jm-ice-ranking-list{display:grid;gap:6px}
+#jmRank .jm-ice-ranking-row,html body #feature-modal-dialog[data-jm-ranking="1"] .jm-ice-ranking-row{
+ box-sizing:border-box;width:100%;min-width:0;min-height:58px;display:flex;align-items:center;gap:8px;padding:8px;
+ color:#102044!important;background:linear-gradient(135deg,#fbfeff,#e1f7fc)!important;
+ border:1px solid #f6feff;border-radius:14px;box-shadow:0 2px 5px #086a9829;text-align:left;line-height:1.24;
+}
+#jmRank .jm-ice-ranking-row.is-mine{border:2px solid #13b7e3}
+.jm-ice-medal{
+ position:relative;display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:50%;
+ background:linear-gradient(145deg,#eefcff,#cce9f5);
+ border:1px solid #a7cfe2;color:#163750!important;font-size:14px;font-weight:900;box-shadow:0 2px 3px #2d56731f;
+}
+.jm-ice-medal[data-medal="1"]{background:linear-gradient(145deg,#fff8b6,#f7b514 60%,#fff082);border:2px solid #da9a11;box-shadow:inset 0 0 0 1px #ffea99,0 2px 4px #a36e135b;color:#4b2e04!important}
+.jm-ice-medal[data-medal="2"]{background:linear-gradient(145deg,#fff,#aebfd5 60%,#edf4fc);border:2px solid #8298b1;box-shadow:inset 0 0 0 1px #e6effc,0 2px 4px #495f7c45;color:#293b57!important}
+.jm-ice-medal[data-medal="3"]{background:linear-gradient(145deg,#ffedcc,#d88d47 60%,#ffcc9d);border:2px solid #b77638;box-shadow:inset 0 0 0 1px #ffd8b0,0 2px 4px #9e613c45;color:#5d3319!important}
+.jm-ice-rank-avatar{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:#d5effe center/cover no-repeat;display:grid;place-items:center;overflow:hidden;border:1px solid white;font-size:20px}
+.jm-ice-rank-avatar img{width:100%;height:100%;object-fit:cover}
+.jm-ice-rank-name{flex:1;min-width:0;font-size:clamp(12px,3.65vw,15px);font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jm-ice-rank-name b{display:block;text-overflow:ellipsis;overflow:hidden}
+.jm-ice-breakdown{display:block;font-size:10px;font-weight:600;color:#365d78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.jm-ice-rank-value{font-weight:900;font-size:clamp(11px,3.65vw,15px);font-variant-numeric:tabular-nums;text-align:right;max-width:43%;overflow-wrap:anywhere}
+@media(max-width:340px){.jm-ice-ranking-row{gap:5px!important;padding:6px!important}.jm-ice-rank-avatar{flex-basis:33px;width:33px;height:33px}.jm-ice-medal{flex-basis:25px;width:25px;height:25px}.jm-ice-rating-tabs{gap:5px}}
