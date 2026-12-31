@@ -89,6 +89,7 @@
     }
  }
  function motion(el,mode){
+    if(el.matches?.(".fx-head,.fx-cup,.fx-fly")){el=el.querySelector("img");if(!el)return;}
     const frames={bounce:["translateY(0)","translateY(-12px)","translateY(0)"],pulse:["scale(.8)","scale(1.16)","scale(.8)"],turn:["rotate(-18deg)","rotate(18deg)","rotate(-18deg)"]};
     if(window.GAME_STATE?.settings?.animations!==false&&Object.hasOwn(frames,mode)&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
         el.animate?.(frames[mode].map(transform=>({transform})),{duration:780,iterations:3});
@@ -298,7 +299,7 @@
                     if(!/^image\/(png|jpeg|gif|webp)$/.test(f.type)||f.size>8000000)throw Error("JPG, PNG, WEBP yoki GIF tanlang (8 MB gacha)");
                     const url=await tools.picture(f);
                     const check=new Image();check.src=url;await check.decode();
-                    src=url;window.__fxPaint(pic,src,76);notify("");if(!name.value)name.value=f.name.replace(/\.[^.]+$/,"").slice(0,36);
+                    src=url;window.__fxPaint(pic,src,76);redraw();notify("");if(!name.value)name.value=f.name.replace(/\.[^.]+$/,"").slice(0,36);
                 }catch(e){notify(e.message);file.value="";}
                 finally{pending=false;file.disabled=false;}
             };
@@ -308,7 +309,7 @@
         const chat=k==="smile"?select(fields,"Chatda bepul ko‘rsatish",[["no","Yo‘q"],["yes","Ha"]],c?.chat?"yes":"no"):null;
         const price=input(fields,"Narxi (bon)",c?.p??(k==="smile"?2:0),"number");price.min="0";price.step="1";if(k==="smile"){price.value="0";price.parentElement.style.display="none";price.hidden=true;}
         const size=select(fields,"O‘lcham",[["0.75","Kichik"],["1","O‘rta"],["1.35","Katta"],...(k==="gift"?[["1.5","Katta +1"],["1.65","Katta +2"],["1.8","Katta +3"],["2","Katta +4"],["2.2","Katta +5"]]:[])],c?.z??1);
-        const slot=k==="gift"?select(fields,"Joylashuv",[["throw","Rasmga"],["head","Tepa chap"],["headr","Tepa o‘ng"],["cupl","Past chap"],["cup","Past o‘ng"],["full","To‘liq rasm"]],c?.slot):null;
+        const slot=k==="gift"?select(fields,"Joylashuv",[["head","Tepa chap"],["throw","Rasmga"],["cup","Choy"]],window.jmGiftSlot(c?.slot)):null;
         const fx=select(fields,"Effekt",effects,c?.fx);
         const move=select(fields,"Harakat",[["","Oddiy"],["bounce","Sakrash"],["pulse","Kattalashish"],["turn","Tebranish"]],c?.motion);
         const snd=select(fields,"Ovoz",[["","Ovozsiz"],...tools.sounds],c?.snd||"");
@@ -328,7 +329,59 @@
             pic.style.fontSize=Math.round(58*Number(size.value))+"px";
             motion(pic,move.value);
         }
-        size.onchange=preview;move.onchange=preview;preview();
+                let layout=null,redraw=()=>{};
+        if(slot){
+            const scene=make(sample,"div"),face=make(scene,"div","","JM"),holder=make(scene,"div");
+            scene.style.cssText="width:190px;height:176px;position:relative;flex:none;transform-origin:center";
+            sample.style.cssText="height:min(222px,32dvh);display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse,#52658d,#14203a);overflow:hidden;position:sticky;top:0;z-index:4";
+            face.style.cssText="position:absolute;left:64px;top:57px;width:62px;height:62px;display:grid;place-items:center;border:2px solid #9ceeff;border-radius:9px;color:white;background:linear-gradient(145deg,#0da3cd,#34205e);font:bold 22px system-ui;box-sizing:border-box";
+            const avatar=document.querySelector(".seat-card .seat-avatar img");
+            if(avatar?.src){face.textContent="";const im=make(face,"img");im.src=avatar.src;im.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:7px;min-height:0";}
+            make(scene,"div","","O‘yinchi").style.cssText="position:absolute;top:122px;left:50%;transform:translateX(-50%);background:#10182f;color:white;padding:1px 5px;border-radius:4px;font-size:10px";
+            holder.appendChild(pic);
+            holder.style.cssText="position:absolute;touch-action:none;display:grid;place-items:center;outline:1px dashed #80ebff;cursor:move;user-select:none";
+            const controls=make(page,"div");page.insertBefore(controls,fields);
+            const picks=make(controls,"div","jc-fields");picks.append(slot.parentElement,size.parentElement);
+            const mode=select(controls,"Rasmga tushishi",[["auto","15 joyga navbat bilan"],["fixed","Belgilangan joyda"]],c?.layout?.[0]!=null?"fixed":"auto");
+            const ranges=make(controls,"div","jc-fields");
+            const labels=["Chap / o‘ng","Tepa / past","Kenglik","Balandlik","Burilish","Egilish"];
+            const sliders=labels.map((name,i)=>{
+                const l=label(ranges,""),o=make(l,"span"),r=make(l,"input");
+                r.type="range";r.min=[-24,-24,10,10,-180,-60][i];r.max=[90,86,108,108,180,60][i];r.step=1;
+                r.style.cssText="width:100%;height:28px;accent-color:#54dbff;touch-action:pan-y";
+                r.oninput=()=>{if(i<2)mode.value="fixed";layout[i]=+r.value;redraw()};
+                return {o,r};
+            });
+            const defaults=()=>window.jmLayout(slot.value,c?.id,window.jmGiftSize(slot.value,+size.value));
+            const reset=()=>{layout=defaults();mode.value="auto";redraw()};
+            if(!src)pic.textContent="🎁";
+            layout=window.jmLayout(slot.value,c?.id,window.jmGiftSize(slot.value,+size.value),c?.layout);
+            redraw=()=>{
+                const n=window.jmGiftSize(slot.value,+size.value);
+                mode.parentElement.style.display=slot.value==="throw"?"":"none";
+                if(slot.value==="throw"&&mode.value==="auto")layout[0]=layout[1]=31;
+                layout=window.jmLayout(slot.value,c?.id,n,layout);
+                scene.style.transform="scale("+Math.min(1.23,(sample.clientWidth||240)/190,(sample.clientHeight||222)/176)+")";
+                window.jmPlace(holder,slot.value,c?.id,n,{x:64,y:57,w:62,h:62},null,layout);
+                pic.style.width=pic.style.height=n+"px";pic.style.fontSize=n*.82+"px";
+                sliders.forEach(({o,r},i)=>{r.value=layout[i];o.textContent=labels[i]+" "+layout[i]+(i>3?"°":" px")});
+            };
+            slot.onchange=reset;mode.onchange=redraw;
+            size.onchange=()=>{const d=defaults();layout[2]=d[2];layout[3]=d[3];redraw()};
+            button(controls,"Joylashuvni tiklash",reset);
+            let drag;
+            holder.onpointerdown=e=>{e.preventDefault();holder.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,layout[0],layout[1]]};
+            holder.onpointermove=e=>{
+                if(!drag)return;
+                const scale=scene.getBoundingClientRect().width/190;
+                mode.value="fixed";layout[0]=Math.round(drag[2]+(e.clientX-drag[0])/scale);layout[1]=Math.round(drag[3]+(e.clientY-drag[1])/scale);redraw();
+            };
+            holder.onlostpointercapture=holder.onpointercancel=holder.onpointerup=()=>{drag=null};
+            slot.readLayout=()=>slot.value==="throw"&&mode.value==="auto"?[null,null,...layout.slice(2)]:layout.slice();
+            move.onchange=()=>motion(pic,move.value);
+            redraw();
+        }else{size.onchange=preview;move.onchange=preview;preview();}
+
         if(k==="gift"){
             const toggle=make(page,"label","jc-switch"),check=make(toggle,"input");check.type="checkbox";check.checked=!!c?.kiss;
             make(toggle,"span","","💋 Hisoblagich");toggle.dataset.kiss="1";
@@ -347,7 +400,7 @@
                 const item={...c,id:c?.id||uid(),k,e:src,n:name.value.trim(),p,cat:group.value,prem:group.value==="prem",z:Number(size.value),fx:fx.value,motion:move.value,...await sound()};
                 delete item.source;
                 if(chat)item.chat=chat.value==="yes";
-                if(slot){item.slot=slot.value;item.kiss=!!page.querySelector("[data-kiss] input")?.checked;}
+                if(slot){item.slot=slot.value;item.layout=slot.readLayout();item.layoutRev=LAYOUT_REV;item.kiss=!!page.querySelector("[data-kiss] input")?.checked;}
                 if(!c)item.order=Math.max(-1,...entries(k,list).map(x=>x.order))+1;
                 const next=list.slice(),i=c?list.indexOf(c.source):-1;
                 if(i>=0)next[i]=item;else next.push(item);

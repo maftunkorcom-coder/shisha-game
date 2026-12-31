@@ -17591,21 +17591,30 @@ if (document.readyState === "loading") {
     }
     // rasmning karta ichidagi o'rni (masshtabdan qat'i nazar)
     window.__picBox = c => { const a = c.querySelector(".seat-avatar") || c, A = a.getBoundingClientRect(), C = c.getBoundingClientRect(), k = C.width / (c.offsetWidth || C.width) || 1; return { x: (A.left - C.left) / k, y: (A.top - C.top) / k, w: A.width / k, h: A.height / k }; };
-    window.jmHeadAngle=slot=>slot==="head"?-33:slot==="headr"?30:0;
-    window.jmGiftSize=(slot,z)=>Math.round((slot==="throw"?30:slot==="full"?62:slot==="head"?48:slot==="headr"?38:37)*Math.min(2.2,Math.max(.75,Number(z)||1)));
-    window.jmGiftRect=(slot,b,id,size)=>{
+    window.jmGiftSlot=s=>s==="headr"||s==="head"?"head":s==="cupl"||s==="cup"?"cup":"throw";
+    window.jmGiftSize=(slot,z)=>Math.round((slot==="throw"?30:slot==="head"?48:37)*Math.min(2.2,Math.max(.75,Number(z)||1)));
+    window.jmLayout=(slot,id,size,custom,at)=>{
+        at=at||[.5,.5];
         const car=/^jm19-car-/.test(id||"");
-        const [x,y,w,h]=slot==="head"?[8,1,48,36]:slot==="headr"?[57,0,38,30]:car?[66,44,42,36]:[67,48,37,27];
-        const f=(size||window.jmGiftSize(slot,1))/window.jmGiftSize(slot,1);
-        const width=w*f*b.w/62,height=h*f*b.h/62;
-        const edge=(height*Math.cos(Math.PI/180)+width*Math.sin(Math.PI/180))/2;
-        return {x:b.x+x*b.w/62,y:b.y+Math.min(y*b.h/62,slot.startsWith("head")?Infinity:b.h-(car?edge:height/2)),w:width,h:height,angle:car?1:0,tilt:car?0:33};
+        const d=slot==="head"?[8,1,48,36,-33,15]:slot==="cup"?(car?[66,44,42,36,1,0]:[67,48,37,27,0,33]):[10+42*at[0],10+42*at[1],30,30,0,0];
+        const f=size/window.jmGiftSize(slot,1);
+        d[2]=Math.round(d[2]*f);d[3]=Math.round(d[3]*f);
+        const bounds=[[-24,90],[-24,86],[10,108],[10,108],[-180,180],[-60,60]];
+        const v=d.map((n,i)=>Math.min(bounds[i][1],Math.max(bounds[i][0],Number.isFinite(custom?.[i])?custom[i]:n)));
+        if(slot==="cup"){
+            const a=v[4]*Math.PI/180,t=v[5]*Math.PI/180;
+            v[1]=Math.min(v[1],Math.floor(62-(Math.abs(Math.sin(a))*v[2]+Math.abs(Math.cos(a)*Math.cos(t))*v[3])/2));
+        }
+        return v;
     };
-    window.jmGiftTransform=(slot,r,size)=>"perspective(500px) rotateZ("+(window.jmHeadAngle(slot)||r.angle)+"deg) rotateX("+(slot.startsWith("head")?15:r.tilt)+"deg) scale("+r.w/size+","+r.h/size+")";
-    window.__spot = (slot,b,size,id) => {
-        if(slot==="full")return [b.x+(b.w-size)/2,b.y+(b.h-size)/2];
-        const r=window.jmGiftRect(slot,b,id,size);
-        return [r.x-size/2,r.y-size/2];
+    window.jmPose=(slot,id,size,b,at,custom)=>{
+        const [x,y,w,h,a,t]=window.jmLayout(slot,id,size,custom,at);
+        return {left:b.x+x*b.w/62-size/2,top:b.y+y*b.h/62-size/2,
+            transform:"rotateZ("+a+"deg) rotateX("+t+"deg) scale("+w*b.w/(62*size)+","+h*b.h/(62*size)+")"};
+    };
+    window.jmPlace=(el,slot,id,size,b,at,custom)=>{
+        const r=window.jmPose(slot,id,size,b,at,custom);
+        Object.assign(el.style,{left:r.left+"px",top:r.top+"px",width:size+"px",height:size+"px",fontSize:size*.82+"px",lineHeight:size+"px",transform:r.transform});
     };
     const points=Array.from({length:15},(_,i)=>[(i*7%15)%5/4,Math.floor(i*7%15/5)/2]);
     const positions=new Map();
@@ -17624,20 +17633,20 @@ if (document.readyState === "loading") {
             Object.keys(w).forEach(slot => {
                 let e = c.querySelector(".fx-" + slot);
                 if (!e) { e = $("span", ""); e.className = "fx-" + slot; c.appendChild(e); }
-                const size = w[slot].size, box=window.__picBox(c), at = window.__spot(slot,box,size,w[slot].itemId);
-                const tilt=window.jmGiftTransform(slot,window.jmGiftRect(slot,box,w[slot].itemId,size),size);
-                e.style.cssText = `position:absolute;display:grid;place-items:center;z-index:6;pointer-events:none;width:${size}px;height:${size}px;left:${at[0]}px;top:${at[1]}px;font-size:${size - 8}px;line-height:${size}px;transform:${tilt}`;
+                const size=w[slot].size;
+                e.style.cssText="position:absolute;display:grid;place-items:center;z-index:45;pointer-events:none";
+                window.jmPlace(e,slot,w[slot].itemId,size,window.__picBox(c),null,w[slot].layout);
                 if (e._jmGift !== w[slot]) { e._jmGift = w[slot]; window.__fxPaint(e, w[slot].e, size); }
-                if(slot==="cup"||slot==="cupl"||slot==="head"||slot==="headr"){const img=e.querySelector("img");if(img)img.style.objectPosition=slot.startsWith("head")?"center center":"center bottom";}
+                
             });
         });
     }
     const thrown=Object.create(null),gone=Object.create(null);
     function mountThrow(c,t) {
-        if(t.node?.parentNode===c)return;
-        t.node?.remove();
-        const b=window.__picBox(c), pos=window.__throwPoint(b,t.size,t.at);
-        const node=$("span",`position:absolute;display:grid;place-items:center;z-index:6;pointer-events:none;font-size:${t.size-2}px;width:${t.size}px;height:${t.size}px;line-height:${t.size}px;left:${pos[0]}px;top:${pos[1]}px`);
+        if(t.node?.parentNode===c&&t.width===c.offsetWidth)return;
+        t.width=c.offsetWidth;t.node?.remove();
+        const node=$("span","position:absolute;display:grid;place-items:center;z-index:44;pointer-events:none");
+        window.jmPlace(node,"throw",t.itemId,t.size,window.__picBox(c),t.at,t.layout);
         node.className="fx-fly";
         c.style.position="relative"; c.appendChild(node); t.node=node;
         window.__fxPaint(node,t.e,t.size);
@@ -17647,7 +17656,6 @@ if (document.readyState === "loading") {
         if(!t.node||!t.replaced)return;
         t.node.animate([{opacity:1},{opacity:0}],{delay:t.replaced-Date.now(),duration:3000,easing:"ease-in-out",fill:"forwards"});
     }
-    window.__throwPoint=(b,size,at)=>[b.x+b.w*(10+42*at[0])/62-size/2,b.y+b.h*(10+42*at[1])/62-size/2];
     function splat(p){
         const list=thrown[decorKey(p)] ||= [];
         const c=card(p.to,p.toId);
@@ -17660,7 +17668,7 @@ if (document.readyState === "loading") {
                 setTimeout(()=>old.remove(),1020);
             }
         }
-        const t={born:Date.now(),size:p.size||22,at:p.at||[.5,.5],e:p.e};
+        const t={born:Date.now(),itemId:p.itemId,layout:p.layout,size:p.size||22,at:p.at||[.5,.5],e:p.e};
         list.push(t); if(c)mountThrow(c,t);
     }
     function tidy(){
@@ -17687,6 +17695,7 @@ if (document.readyState === "loading") {
             if(!thrown[n].length)delete thrown[n];
         }
     }
+    window.jmRefitGifts=()=>{tidy();dress()};
     const latest=new Map(),lastLanded=new Map();let giftOrder=0;
     const slots=["head","headr","cup","cupl","throw"];
     function commit(rec){
@@ -17697,12 +17706,12 @@ if (document.readyState === "loading") {
     window.jmDecor={
         note(p,it){
             const slot=p.slot||it.slot||"throw";
-            if(it.cat==="anim"||!slots.includes(slot))return;
+            if((it.cat==="anim"&&!it.layout)||!slots.includes(slot))return;
             const key=JSON.stringify([decorKey(p),slot]),prev=latest.get(key);
             if(prev)clearTimeout(prev.timer);
             const validAt=Array.isArray(p.at)&&p.at.length===2&&p.at.every(v=>Number.isFinite(v)&&v>=0&&v<=1);
             const at=slot==="throw"?(validAt?p.at:nextPoint(decorKey(p))):[.5,.5];
-            const rec={key,order:++giftOrder,p:{to:p.to,toId:p.toId,e:p.e,itemId:p.itemId||it.id,slot,size:window.jmGiftSize(slot,p.z??it.z),at}};
+            const rec={key,order:++giftOrder,p:{to:p.to,toId:p.toId,e:p.e,itemId:p.itemId||it.id,layout:it.layout,slot,size:window.jmGiftSize(slot,p.z??it.z),at}};
             latest.set(key,rec);
             if(window.JMRoom?.paused){commit(rec);window.JMRoom?.dirty?.();}
             else rec.timer=setTimeout(()=>commit(rec),8000+(window.JMChat.load().pending||0)*200);
@@ -17742,7 +17751,7 @@ if (document.readyState === "loading") {
             visualRoom=Number(GAME_STATE.activeTable);
             for(const p of items||[]){
                 if(!slots.includes(p.slot)||typeof p.to!=="string"||typeof p.e!=="string"||p.e.length>350000)continue;
-                if(p.slot==="cupl")p.slot="cup";p.size=p.size||window.jmGiftSize(p.slot);
+                p.slot=window.jmGiftSlot(p.slot);p.size=p.size||window.jmGiftSize(p.slot);
                 const key=JSON.stringify([decorKey(p),p.slot]);
                 if(latest.has(key))continue;
                 const rec={key,p};latest.set(key,rec);commit(rec);
@@ -17766,13 +17775,8 @@ if (document.readyState === "loading") {
         }
         if(!window.JMRoom?.paused && !document.hidden && (Object.keys(worn).length||Object.keys(thrown).length)){tidy();if(Object.keys(worn).length)dress();}
     },500);
-    window.__fxLand = p => { if (p.slot === "full") {
-        const c = card(p.to,p.toId); if (!c) return;
-        c.querySelector(".jm-full-gift")?.remove();
-        const b=window.__picBox(c),size=p.size||b.w,[x,y]=window.__spot("full",b,size);
-        const g=c.appendChild($("span",`position:absolute;display:grid;place-items:center;z-index:8;pointer-events:none;left:${x}px;top:${y}px;width:${size}px;height:${size}px;font-size:${size-8}px`));
-        g.className="jm-full-gift";c.style.position="relative";window.__fxPaint(g,p.e,size); g.animate([{opacity:1},{opacity:0}],{delay:7000,duration:3000,fill:"forwards"}); setTimeout(() => g.remove(), 10000); return; }
-        if (p.slot === "throw") { splat(p); } else { worn[decorKey(p)]={...worn[decorKey(p)],[p.slot]:{e:p.e,itemId:p.itemId,size:p.size||window.jmGiftSize(p.slot,1)}}; dress(); } };
+    window.__fxLand = p => {
+        if (p.slot === "throw") { splat(p); } else { worn[decorKey(p)]={...worn[decorKey(p)],[p.slot]:{e:p.e,itemId:p.itemId,layout:p.layout,size:p.size||window.jmGiftSize(p.slot,1)}}; dress(); } };
     window.__fxShow = function (p) {
         if(p.kind==="kick-refresh")return window.JMKick.signal();
         if (p.kind === "choice") {
@@ -19085,7 +19089,7 @@ if (document.readyState === "loading") {
         const it=window.JMCatalog.get("gift",p.e,p.itemId)||{};
         const packSlot=window.JMCatalog.packSlot(p.itemId||it.id);
         if(packSlot)p={...p,slot:it.slot||packSlot};
-        if(["cup","cupl"].includes(p.slot||it.slot))p={...p,slot:"cup"};
+        p={...p,slot:window.jmGiftSlot(it.slot||p.slot),z:it.z??p.z};
         const sender=window.JMChat.avatar(p.from,p.fromId),receiver=window.JMChat.avatar(p.to,p.toId);
         addChatMessage({isSystem:true,sender:p.from,text:"🎁 "+p.from+" → "+p.to,
             gift:{batch:String(p.batch||"").slice(0,80),from:p.from,to:p.to,fromId:String(p.fromId||""),toId:String(p.toId||""),
@@ -19105,7 +19109,7 @@ if (document.readyState === "loading") {
         const land = (node) => {
             if(valid() && node){giftTap(true);window.JMCatalog.animate(node,it,false);}
         };
-        if (it.cat === "anim") {
+        if (it.cat === "anim" && !it.layout) {
             const chatEl=document.getElementById("chat-list");if(!chatEl){done();return;}
             const chat=chatEl.getBoundingClientRect();
             const n = document.querySelectorAll(".gift-note").length % 4;
@@ -19122,20 +19126,19 @@ if (document.readyState === "loading") {
         const slot = ["throw","head","headr","cup","cupl","full"].includes(p.slot||it.slot)?(p.slot||it.slot):"throw"; let size = rec?.p.size||window.jmGiftSize(slot,p.z??it.z);
         const C = to.getBoundingClientRect(), k = C.width / (to.offsetWidth || C.width) || 1, box = window.__picBox(to), A = (from.querySelector(".seat-avatar") || from).getBoundingClientRect();
         const rnd = rec?.p.at||[Math.random(), Math.random()];
-        if(slot==="full")size=Math.round(box.w*size/62);
+        const poseFor=b=>window.jmPose(slot,p.itemId||it.id,size,b,rnd,it.layout);
         const target=(r,b,scale)=>{
-            const point=slot==="throw"?window.__throwPoint(b,size,rnd):window.__spot(slot,b,size,p.itemId||it.id);
-            return [r.left+point[0]*scale,r.top+point[1]*scale];
+            const point=poseFor(b);
+            return [r.left+point.left*scale,r.top+point.top*scale];
         };
         const end=target(C,box,k);
         const start = [A.left + A.width / 2 - size * k / 2, A.top + A.height / 2 - size * k / 2];
         const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:50;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
         e.className = "gift-fly";e.style.display="grid";e.style.placeItems="center";e.style.lineHeight=size+"px";
         window.__fxPaint(e, p.e, size);
-        const pose=slot==="throw"||slot==="full"?"":window.jmGiftTransform(slot,window.jmGiftRect(slot,box,p.itemId||it.id,size),size), h=size/2;
-        if(slot==="cup"||slot==="cupl"||slot==="head"||slot==="headr"){const img=e.querySelector("img");if(img)img.style.objectPosition=slot.startsWith("head")?"center center":"center bottom";}
+        const pose=poseFor(box).transform,h=size/2;
         const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) ${pose} translate(${-h}px,${-h}px)`;
-        if(slot==="throw"){e.style.fontSize=(size-2)+"px";e.style.lineHeight=size+"px";}
+        e.style.fontSize=size*.82+"px";
         const duration=GAME_STATE.settings?.animations===false?0:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?140:
             1650;
         function glide(a,b,time){
@@ -19147,7 +19150,7 @@ if (document.readyState === "loading") {
                 if(!e.isConnected||!valid())return;
                 const recipient=card(p.to,p.toId);
                 if(!recipient)return;
-                window.jmDecor.land(rec,{to:p.to,toId:p.toId,e:p.e,slot,at:rnd,size,itemId:p.itemId||it.id});
+                window.jmDecor.land(rec,{to:p.to,toId:p.toId,e:p.e,slot,at:rnd,size,layout:it.layout,itemId:p.itemId||it.id});
                 const landed=recipient.querySelector(".fx-"+slot);
                 const target=landed||recipient.querySelector(".seat-avatar")||recipient;
                 giftTap(true);window.JMCatalog.animate(target,{...it,motion:landed?it.motion:""},false);
@@ -19199,7 +19202,7 @@ if (document.readyState === "loading") {
             }
             travelers.delete(id);
         }
-        if(!cards.length)return;
+        if(!cards.length){window.jmRefitGifts?.();return;}
         const seats=Array.from(table.querySelectorAll(".seat-slot .seat-card"));
         const moves=[];
         for(const pc of cards){
@@ -19225,6 +19228,7 @@ if (document.readyState === "loading") {
             travelers.set(seat.dataset.id,t);
         }
 
+        if(moves.length)window.jmRefitGifts?.();
         const act = document.querySelector(".bo-actions-row"), row = document.querySelector(".bo-pair-row");
         if (!act || !row) return;
 
@@ -19266,6 +19270,9 @@ html body #bo-btn-refuse{background:#c62f22!important}html body #bo-btn-kiss{bac
 html body #bo-result-note,html body #bo-arc-top-holder,html body #bo-arc-bot-holder{display:none!important}`;
     [["top", "before", false], ["bot", "after", true]].forEach(a => ["kiss", "pending", "refuse"].forEach(m => { css += `html body [data-${a[0]}="${m}"] .bo-pair-row::${a[1]}{background:${arrow(a[2], m === "refuse")} center/contain no-repeat!important}`; }));
     css+=`
+#game-table .seat-card>.bo-avatar-box,#game-table .seat-card>.seat-avatar{isolation:isolate;z-index:1!important}
+#game-table .seat-card>:is(.fx-head,.fx-cup,.fx-fly){z-index:45!important;overflow:visible!important;pointer-events:none}
+#game-table .seat-card>:is(.fx-head,.fx-cup,.fx-fly)>img,.gift-fly>img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
 #game-table #bo-panel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;padding:0!important;border:0!important;pointer-events:none}
 #bo-panel .bo-choice-title{position:absolute;left:calc(50% - 42px);top:calc(50% - 85px);width:88px;height:14px;line-height:14px;font-size:12px!important;white-space:nowrap;letter-spacing:0;margin:0;padding:0}
 #game-table #bo-panel .bo-pair-row,#game-table #bo-panel .bo-actions-row{position:absolute!important;inset:0!important;padding:0!important;margin:0!important;width:100%;height:100%;pointer-events:none}
