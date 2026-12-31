@@ -2953,3 +2953,17 @@ html body .app-shell.jm-writing>main{overflow:hidden!important}
 .jm-archive .jm-media,.jm-mail .jm-media{display:block;max-width:100%;border-radius:12px;margin:8px 0;user-select:none;-webkit-touch-callout:none}
 .jm-archive img.jm-media{max-height:45dvh;object-fit:contain}
 .jm-archive audio.jm-media{width:100%}
+
+html body #top-nav>button[data-id=hearts]{display:flex!important;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(135deg,#50172bee,#271331ed)!important;border:1px solid #ffce78!important;border-radius:13px!important;box-shadow:0 3px 9px #45211244!important;line-height:1.1;color:#ffe4a1;flex:1.9!important;min-width:68px;padding:3px 1px;font-size:11px!important}
+#top-nav #nav-hearts-count{color:white;font-size:clamp(11px,3.6vw,15px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%}
+#bon-section-root .bon-timer-top{flex-wrap:wrap;gap:8px}
+#bon-section-root #bon-active-label{color:#ffda77;font-weight:800;white-space:nowrap;font-size:13px}
+#bon-section-root #bon-active-timer-text{margin-left:auto;padding:5px 7px;border-radius:9px;background:#080c21;color:white;font-size:14px}
+#bon-section-root .bon-pkg-grid .bon-price-tag,#bon-section-root .bon-pkg-grid .bon-sub-sm,#bon-section-root .bon-pkg-grid .bon-amount-lg,#bon-section-root .bon-pkg-grid .bon-badge-green{white-space:normal!important;overflow-wrap:anywhere;overflow:visible!important;text-overflow:clip!important;max-width:100%;line-height:1.35}
+#bon-section-root .bon-pkg-card{min-width:0;height:auto!important}
+#bon-section-root .bon-pkg-card>div:first-child{flex-wrap:wrap;width:100%}
+#bon-section-root .bon-pkg-card .bon-icon-box{width:28px;height:28px;flex:0 0 28px}
+#bon-price-inputs [data-edit-pack]{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:#ffe4ab;font-size:12px}
+#bon-price-inputs [data-edit-pack] label{min-width:0}
+#bon-price-inputs [data-edit-pack] label:last-child{grid-column:1/-1}
+#bon-price-inputs input{background:white;color:#27203e;border-radius:9px;padding:8px;font-size:14px;min-width:0;box-sizing:border-box}

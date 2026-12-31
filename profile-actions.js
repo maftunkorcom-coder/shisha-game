@@ -56,13 +56,13 @@ window.JMActions=(()=>{
  }
  let dismissed="";
  function show(d,mode,photo){
-   const u=user(),id=Number(d.id),own=id===Number(u?.pid),reply=mode==="reply",lock=["kiss","uxaj"].includes(mode);
-   if(!u||!id||own!==(reply||lock)||document.getElementById("jm-heart"))return;
+   const u=user(),id=Number(d.id),own=id===Number(u?.pid),remove=mode==="remove",reply=mode==="reply",lock=["kiss","uxaj"].includes(mode);
+   if(!u||!id||own!==(reply||lock||remove)||document.getElementById("jm-heart"))return;
    if(reply&&(!d.pending||!d.token))return;
    if(mode==="take"&&!canTake(d))return;
    const on=lock&&!d[mode==="kiss"?"kiss_blocked":"uxaj_locked"];
    const cost=lock?300:reply?Number(d.paid):price(d);
-   const p=reply?person(d.love_by,d.love_name,d.love_avatar):person(id,d.name,photo);
+   const p=reply||remove?person(d.love_by,d.love_name,d.love_avatar):person(id,d.name,photo);
    const root=part(document.body,"dialog","jm-heart");root.id="jm-heart";
    const title=lock?(mode==="kiss"?"O‘pish":"Uxaj"):"I LOVE";
    root.setAttribute("aria-label",title);
@@ -75,7 +75,7 @@ window.JMActions=(()=>{
      const img=part(pic,"img","");img.alt="";img.src=p.photo;img.onerror=()=>img.remove();
    }
    nick(part(root,"div","jh-name"),p);
-   const desc=part(root,"div","jh-desc",lock?(on?"Qulflash":"Qulfni ochish"):reply?"I LOVE oldi":"Olish narxi");
+   const desc=part(root,"div","jh-desc",lock?(on?"Qulflash":"Qulfni ochish"):reply?"I LOVE oldi":remove?"Olib tashlash narxi":"Olish narxi");
    part(root,"strong","jh-price",money(cost));
    const err=part(root,"div","jh-error");err.setAttribute("role","alert");
    const buttons=part(root,"div","jh-buttons");
@@ -98,12 +98,13 @@ window.JMActions=(()=>{
          if(action==="take"){
            buttons.remove();err.remove();desc.textContent="I LOVE oldingiz";return;
          }
-         close();notify(lock?(on?"Qulflandi":"Qulf ochildi"):action==="accept"?"Qabul qilindi":"Rad etildi");
+         close();notify(lock?(on?"Qulflandi":"Qulf ochildi"):remove?"Olib tashlandi":action==="accept"?"Qabul qilindi":"Rad etildi");
        }catch{err.textContent="Aloqa uzildi. Profilni tekshiring"}
        finally{x.disabled=false;root.oncancel=e=>{e.preventDefault();close()}}
      });
    };
    if(reply){add("Rad etish · "+money(cost+1),"reject",cost+1,"jh-no");add("Qabul qilish","accept",0)}
+   else if(remove)add("Olib tashlash","remove",cost,"jh-no");
    else add(lock?(on?"Qulflash":"Qulfni ochish"):"Olish",mode,cost);
    root.showModal();
  }

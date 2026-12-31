@@ -4,22 +4,33 @@
  const title=k=>k==="smile"?"Smayllar":"Sovg‘alar";
  const uid=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
  const scope=c=>c.scope==="smile"?"smile":"gift";
- const PACK="jm19-gift-pack";
+ const PACK="jm19-gift-pack", LAYOUT_REV=20;
+ function packSlot(id){
+    const m=/^jm19-(drink|car|heritage)-(\d+)$/.exec(String(id||""));
+    if(!m)return null;
+    const n=Number(m[2]);
+    if(n<1||n>(m[1]==="heritage"?20:12))return null;
+    return m[1]==="heritage"&&(n===4||n===8)?"head":"cup";
+ }
+ function normalizeLayout(row){
+    const slot=row.k==="gift"?packSlot(row.id):null;
+    return slot&&row.layoutRev!==LAYOUT_REV?{...row,slot,layoutRev:LAYOUT_REV}:row;
+ }
  let cachedRows,cachedPack,cachedMerged,packOnServer=false;
  function mergePack(rows){
     const pack=window.JM19_GIFTS;
-    if(!Array.isArray(pack))return rows;
     if(rows===cachedRows&&pack===cachedPack)return cachedMerged;
-    const byId=new Map(pack.filter(x=>x.k==="gift").map(x=>[x.id,x]));
-    const restored=rows.map(row=>{
+    const byId=new Map((pack||[]).filter(x=>x.k==="gift").map(x=>[x.id,x]));
+    const restored=rows.map(raw=>{
+       const row=normalizeLayout(raw);
        if(row.packRef===true&&byId.has(row.id)){
           const {packRef,...rest}=row;return {...rest,e:byId.get(row.id).e};
        }return row;
     });
     cachedRows=rows;cachedPack=pack;
-    if(rows.some(x=>x.k==="pack"&&x.id===PACK))return cachedMerged=restored;
+    if(!Array.isArray(pack)||rows.some(x=>x.k==="pack"&&x.id===PACK))return cachedMerged=restored;
     const ids=new Set(restored.map(x=>x.id));
-    return cachedMerged=[...pack.filter(x=>!ids.has(x.id)),...restored,{k:"pack",id:PACK}];
+    return cachedMerged=[...pack.filter(x=>!ids.has(x.id)).map(normalizeLayout),...restored,{k:"pack",id:PACK}];
  }
  function compact(rows){
     const map=new Map((window.JM19_GIFTS||[]).filter(x=>x.k==="gift").map(x=>[x.id,x]));
@@ -36,7 +47,7 @@
     if(packPromise)return packPromise;
     packPromise=new Promise((resolve,reject)=>{
        const script=document.createElement("script");
-       script.src="gift-pack.js?v=19";
+       script.src="gift-pack.js?v=20";
        script.onload=()=>{document.getElementById("fx-panel")?.refreshCatalog?.();resolve();};
        script.onerror=()=>{packPromise=null;script.remove();reject(Error("Yangi sovg‘alar yuklanmadi"));};
        document.head.appendChild(script);
@@ -68,7 +79,7 @@
  };
  const effects=[["","Effektsiz"],["✨","Uchqun"],["🎉","Konfetti"],["⭐","Yulduzlar"],["🌸","Gullar"],["❄️","Qor"],["🫧","Pufaklar"],["❤️","Yuraklar"],["💋","O‘pichlar"]];
  function burst(x,y,fx){
-    if(!fx||!effects.some(t=>t[0]===fx)||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+    if(window.GAME_STATE?.settings?.animations===false||!fx||!effects.some(t=>t[0]===fx)||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
     for(let i=0;i<10;i++){
         const e=make(document.body,"span","jc-particle",fx),a=i*Math.PI/5;
         e.style.left=x+"px";e.style.top=y+"px";
@@ -79,7 +90,7 @@
  }
  function motion(el,mode){
     const frames={bounce:["translateY(0)","translateY(-12px)","translateY(0)"],pulse:["scale(.8)","scale(1.16)","scale(.8)"],turn:["rotate(-18deg)","rotate(18deg)","rotate(-18deg)"]};
-    if(Object.hasOwn(frames,mode)&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+    if(window.GAME_STATE?.settings?.animations!==false&&Object.hasOwn(frames,mode)&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
         el.animate?.(frames[mode].map(transform=>({transform})),{duration:780,iterations:3});
  }
  function animate(el,item,withAudio=true){
@@ -102,7 +113,7 @@
         animated.onload=()=>{if(img.isConnected)img.replaceChildren(animated);};
         animated.src="https://fonts.gstatic.com/s/e/notoemoji/latest/"+code+"/512.webp";
     }
-    animate(img,item);
+    animate(img,item,false);
     setTimeout(()=>e.remove(),3500);
  }
  let version=0;
@@ -126,6 +137,7 @@
     try {const list=await fetchList();if(token===version&&JSON.stringify(list)!==JSON.stringify(data()))publish(list);} catch {freshUntil=0;}
  }
  function mount({box,head,grid,kind,target,send,kisses}){
+    if(kind==="smile")window.JMSmiles.mount(box);
     if(kind==="gift")loadPack().catch(()=>{});
     const bar=make(box,"div","jc-tabs");
     let cat="all";
@@ -147,14 +159,14 @@
         const visible=items.filter(c=>cat==="all"||c.cat===cat);
         if(!visible.length)make(grid,"div","jc-empty","Bu bo‘lim hozircha bo‘sh");
         for(const c of visible){
-            const lock=Number(c.lock)||0,locked=kisses<lock&&!admin();
-            const price=Math.max(0,Math.trunc(Number(c.p)||0));
+            const lock=kind==="smile"?0:Number(c.lock)||0,locked=kisses<lock&&!admin();
+            const price=kind==="smile"?0:Math.max(0,Math.trunc(Number(c.p)||0));
             const b=button(grid,"",()=>{if(!locked)send([c.e,price,lock,c]);},"jc-item");
             b.disabled=locked;b.dataset.cat=c.cat;
             if(c.prem||c.cat==="prem")b.classList.add("jc-prem");
             if(c.n)b.title=c.n;
             image(b,c.e,40);
-            make(b,"small","",locked?"🔒 "+lock:"❤️ "+price);
+            if(kind!=="smile")make(b,"small","",locked?"🔒 "+lock:"❤️ "+price);
         }
     }
     box.refreshCatalog=draw;box.showCategory=id=>{cat=id;draw();};box.dataset.kind=kind;draw();
@@ -294,7 +306,7 @@
         const fields=make(page,"div","jc-fields");
         const group=select(fields,"Bo‘lim",categories(k,list),c?.cat||(cat==="all"?"base":cat));
         const chat=k==="smile"?select(fields,"Chatda bepul ko‘rsatish",[["no","Yo‘q"],["yes","Ha"]],c?.chat?"yes":"no"):null;
-        const price=input(fields,"Narxi (bon)",c?.p??(k==="smile"?2:0),"number");price.min="0";price.step="1";
+        const price=input(fields,"Narxi (bon)",c?.p??(k==="smile"?2:0),"number");price.min="0";price.step="1";if(k==="smile"){price.value="0";price.parentElement.style.display="none";price.hidden=true;}
         const size=select(fields,"O‘lcham",[["0.75","Kichik"],["1","O‘rta"],["1.35","Katta"]],c?.z??1);
         const slot=k==="gift"?select(fields,"Joylashuv",[["throw","Rasmga"],["head","Tepa chap"],["headr","Tepa o‘ng"],["cupl","Past chap"],["cup","Past o‘ng"],["full","To‘liq rasm"]],c?.slot):null;
         const fx=select(fields,"Effekt",effects,c?.fx);
@@ -323,13 +335,13 @@
         }
         const actions=make(page,"div","jc-actions");
         button(actions,"▷ Sinash",async()=>{
-            try {sample.scrollIntoView?.({block:"center"});animate(pic,{...await sound(),fx:fx.value,motion:move.value});}catch(e){notify(e.message);}
+            try {sample.scrollIntoView?.({block:"center"});animate(pic,{...await sound(),fx:fx.value,motion:move.value},k!=="smile");}catch(e){notify(e.message);}
         });
         button(actions,"Saqlash",async()=>{
             if(pending||saving)return;
             try {
                 if(!src)throw Error("Rasm yoki GIF tanlang");
-                const p=Number(price.value);
+                const p=k==="smile"?0:Number(price.value);
                 if(price.value===""||!Number.isSafeInteger(p)||p<0)throw Error("Narx butun, manfiy bo‘lmagan son bo‘lsin");
                 if(list.some(x=>x.k===k&&x!==c?.source&&x.e===src))throw Error("Bu rasm allaqachon bor. Uni tahrirlang.");
                 const item={...c,id:c?.id||uid(),k,e:src,n:name.value.trim(),p,cat:group.value,prem:group.value==="prem",z:Number(size.value),fx:fx.value,motion:move.value,...await sound()};
@@ -346,6 +358,7 @@
     function draw(){
         page.replaceChildren();notify("");
         menu(page,[["smile","😊 Smayllar"],["gift","🎁 Sovg‘alar"]],k,key=>{k=key;cat="all";q="";draw();});
+        if(k==="smile")button(page,"😊 Smayl paketlari",()=>window.JMSmiles.shop(true));
         menu(page,[["items","Ro‘yxat"],["groups","Bo‘limlar"]],view,v=>{view=v;draw();});
         if(view==="groups"){groups();return;}
         if(!categories(k,list).some(x=>x[0]===cat))cat="all";
@@ -368,7 +381,7 @@
                 const r=row(results);
                 const b=button(r,"",()=>edit(c),"jc-entry");
                 image(b,c.e,40);
-                make(b,"span","",(c.n||"№ "+(i+1))+" · "+(c.p||0)+" ♥");
+                make(b,"span","",(c.n||"№ "+(i+1))+(k==="smile"?"":" · "+(c.p||0)+" ♥"));
                 if(!q)arrows(r,i,items.length,d=>save(swap(list,k,cat,i,d)));
                 button(r,"✎",()=>edit(c)).setAttribute("aria-label","Tahrirlash");
                 if(!c.base)button(r,"×",()=>{if(window.confirm("Bu element o‘chirilsinmi?"))save(list.filter(x=>x!==c.source));},"jc-btn jc-danger").setAttribute("aria-label","O‘chirish");
@@ -389,5 +402,5 @@
     const result=await fetchList();if(canon(result)!==canon(next))throw Error("Serverdagi ro‘yxat tasdiqlanmadi");
     publish(result);return result;
  }
- window.JMCatalog={chat:()=>entries("smile").filter(c=>(c.chat===true&&c.id)||(!c.id&&c.base&&!c.lock)),read:fetchList,write,editor,mount,refresh,animate,showSmile,get,register:(k,items)=>{builtin[k]=items;}};
+ window.JMCatalog={chat:()=>entries("smile").filter(c=>(c.chat===true&&c.id)||(!c.id&&c.base&&!c.lock)),read:fetchList,write,editor,mount,refresh,animate,showSmile,get,packSlot,register:(k,items)=>{builtin[k]=items;}};
 })();

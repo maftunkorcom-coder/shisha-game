@@ -56,8 +56,8 @@ window.JMMail=(()=>{
    if(account!==pid){account=pid;notified="";seenRefund=null}
    const d=await call("notice");
    if(pid!==me()?.pid)return;
-   if(d.waiting&&notified!==d.waiting){notified=d.waiting;toast("Do‘stlik so‘rovi · Profil → Do‘stlar")}
-   if(seenRefund!==null&&d.refund>seenRefund){sync(d.balance);toast("Do‘stlik rad etildi · "+(d.refund-seenRefund)*1500+" ♥ qaytdi")}
+   if(window.GAME_STATE?.settings?.notifications!==false&&d.waiting&&notified!==d.waiting){notified=d.waiting;toast("Do‘stlik so‘rovi · Profil → Do‘stlar")}
+   if(seenRefund!==null&&d.refund>seenRefund){sync(d.balance);if(window.GAME_STATE?.settings?.notifications!==false)toast("Do‘stlik rad etildi · "+(d.refund-seenRefund)*1500+" ♥ qaytdi")}
    seenRefund=d.refund;
   }catch{}finally{checking=false}
  }
@@ -75,13 +75,13 @@ window.JMMail=(()=>{
     for(const f of data){
       if(f.status==="yes"){friends.set(Number(f.id),f);continue}
       const row=el(list,"div",null,"jm-note");
-      el(row,"b",f.name+" · ID "+f.id);
+      JMIdShop.badge(el(row,"b",f.name+" · ID …"),f.id,f.name+" · ID ");
       el(row,"div",f.incoming?"Do‘stlik so‘rovi":"Javob kutilmoqda · 2 000 ♥");
       if(f.incoming)for(const [a,label] of [["no","Rad etish"],["yes","Qabul qilish"]]){
        btn(row,label,async()=>{await call(a,{p_id:f.request});window.jmRefreshStats?.(f.name);await load()});
       }
     }
-    for(const f of friends.values())btn(list,f.name+" · ID "+f.id,()=>{box.close();if(forChat)window.social.chat(f.id,f.name);else window.openOtherProfile(f.id,f.name,f.avatar)},"jm-person");
+    for(const f of friends.values())JMIdShop.badge(btn(list,f.name+" · ID …",()=>{box.close();if(forChat)window.social.chat(f.id,f.name);else window.openOtherProfile(f.id,f.name,f.avatar)},"jm-person"),f.id,f.name+" · ID ");
     if(!list.childElementCount)el(list,"p","Hali do‘st yo‘q");
   }
   await load();watch(box,load,8000);
