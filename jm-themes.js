@@ -1,11 +1,12 @@
 "use strict";
-/* JM · Four visual themes. UI-only; no server, pricing, or game-state writes. */
+/* JM · Five visual themes. UI-only; no server, pricing, or game-state writes. */
 (() => {
     const sets = [
         {id:"neon", name:"1. Neon binafsha", desc:"Profil · binafsha / Bon · pushti / Lenta · neon"},
         {id:"royal", name:"2. Oltin Royal", desc:"To‘q ko‘k va oltin"},
         {id:"national", name:"3. Milliy naqsh", desc:"Qaymoq rang, feruza va zar"},
-        {id:"ice", name:"4. Muzli kristall", desc:"Profil · muz / Bon va Lenta · zumrad"}
+        {id:"ice", name:"4. Muzli kristall", desc:"Profil · muz / Bon va Lenta · zumrad"},
+        {id:"classic", name:"5. JM Klassik", desc:"Oq va ixcham"}
     ];
     const valid = v => sets.some(s => s.id===v);
     const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -32,6 +33,10 @@
         chosen = valid(stored) ? stored : "ice";
         paint();
     }
+    function registerAccount(isNew) {
+        syncAccount();
+        if(isNew&&activeAccount!=="device"&&!valid(read(key(activeAccount))))set("classic");
+    }
     function set(value) {
         if (!valid(value)) return false;
         syncAccount();
@@ -46,7 +51,7 @@
           <label class="jm-theme-option" data-preview="${t.id}">
             <input type="radio" name="jm-ui-theme" data-jm-theme-choice value="${t.id}" ${chosen===t.id?"checked":""}>
             <span class="jm-theme-preview" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span class="jm-theme-name">${window.JMLang?.h(t.name)||t.name}</span><small>${window.JMLang?.h(t.desc)||t.desc}</small>
+            <span class="jm-theme-name">${t.id==="classic"?(window.JMR46?.t("theme")||t.name):(window.JMLang?.h(t.name)||t.name)}</span><small>${t.id==="classic"?(window.JMR46?.t("themeDesc")||t.desc):(window.JMLang?.h(t.desc)||t.desc)}</small>
           </label>`).join("")}</div></fieldset>`;
     }
     function panel() {
@@ -62,7 +67,7 @@
         if (kind) dialog.dataset.jmPanel=kind;
         else delete dialog.dataset.jmPanel;
     }
-    window.JMTheme = {set,picker,get:()=>chosen,syncAccount,panel};
+    window.JMTheme = {set,picker,get:()=>chosen,syncAccount,panel,registerAccount};
     paint();
     document.addEventListener("change", ev => {
         const input=ev.target;

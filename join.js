@@ -21,7 +21,7 @@ window.JMJoin=(()=>{
  }
  async function edit(box){
  const msg=add(box,'p','Ochiq Telegram kanali · faqat yangi o‘yinchilar');
- const input=add(box,'input','','width:100%;margin-top:15px;padding:12px;border-radius:12px;color:#172137;background:white');input.placeholder='https://t.me/kanal_nomi';
+ const input=add(box,'input','','width:100%;margin-top:15px;padding:12px;border-radius:12px;color:#172137;background:white');input.placeholder='https://t.me/jmspingame';
  const save=add(box,'button',window.JMLang.t("Saqlash"),button),off=add(box,'button',window.JMLang.t("Talabni o‘chirish"),button+';background:#514767');
  async function call(value){
  save.disabled=off.disabled=true;

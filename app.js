@@ -1579,7 +1579,7 @@ function renderPlayers() {
                 <div class="seat-avatar relative w-[62px] h-[62px] overflow-hidden bg-gradient-to-br ${safeColor} ${_stolEsc(avatarFrameCls)} ${isWinner ? "winner-ring" : ""} flex items-center justify-center text-3xl shadow-lg transition-all duration-300">
                     ${seatMedia}
                 </div>
-                <div class="seat-name -mt-[7px] relative z-20 max-w-[82px] text-center truncate transition-all duration-300">
+                <div class="seat-name -mt-[7px] relative z-20 max-w-[82px] text-center truncate transition-all duration-300" role="button" tabindex="0" data-jm-mention="1" aria-label="@${safeName}">
                     ${_stolNickHtml(p)}
                 </div>
             </div>
@@ -1720,6 +1720,8 @@ function spinBottle(forcedWinnerId, isRemote) {
         }
         function buildChatRowElement(msg,senderRec,reply=chatReply(msg)) {
             if(msg.gift)return window.JMChat.giftRow(msg);
+            const musicRow=window.JMR46.musicRow(msg,chatPlayer,chatPortrait);
+            if(musicRow)return musicRow;
             const maxLen = Math.max(10, Number(GAME_CONFIG.chatMaxLength) || 100);
             const row = document.createElement("div");
             if (msg.isSystem) {
@@ -10829,6 +10831,7 @@ window.ONLINE_CONFIG = {
             }
 
             const prevTable = Number((window.GAME_STATE && GAME_STATE.activeTable) || 1);
+            const prevSeat=Number(window.GAME_STATE?.currentUser?.seatSlot)||0;
             const { data, error } = await sb.rpc("shisha_join_table", {
                 p_auth_key: _authKey,
                 p_table_num: num
@@ -10860,8 +10863,9 @@ window.ONLINE_CONFIG = {
 
             const finalTable = Number(data.table_num) || num;
             if (!Number.isInteger(finalTable) || finalTable<1 || finalTable>600) return {ok:false,error:"invalid_table"};
+            const seatChanged=prevSeat>0 && Number(data.seat_slot)>0 && Number(data.seat_slot)!==prevSeat;
             if (typeof GAME_STATE !== "undefined") {
-                window.resetVisitKisses?.();
+                if(finalTable!==prevTable||seatChanged)window.resetVisitKisses?.();
                 GAME_STATE.activeTable = finalTable;
 
                 if (GAME_STATE.currentUser) {
@@ -10900,6 +10904,7 @@ window.ONLINE_CONFIG = {
                 ok: true,
                 tableNum: finalTable,
                 seatSlot: data.seat_slot || null,
+                seatChanged,
                 mode: "online"
             };
         } catch (e) {
@@ -11027,7 +11032,7 @@ window.ONLINE_CONFIG = {
             const defaultTable = window.JMRoom?.recent() || Math.max(1, Math.min(600, Number(window.GAME_STATE && window.GAME_STATE.activeTable) || Number(typeof GAME_STATE !== "undefined" && GAME_STATE.activeTable) || Number(c.DEFAULT_TABLE) || 1));
             const tgId = _tgUser ? String(_tgUser.id) : "";
             const tgUsername = _tgUser ? String(_tgUser.username || "") : "";
-            const displayName = _tgUser
+            let displayName = _tgUser
                 ? ([_tgUser.first_name, _tgUser.last_name].filter(Boolean).join(" ").trim() || _tgUser.username || ("User " + tgId.slice(-4)))
                 : _getGuestDisplayName();
             const _savedCustomAv = (() => {
@@ -11036,7 +11041,7 @@ window.ONLINE_CONFIG = {
                 return "";
             })();
             const avatarUrl = _savedCustomAv || ((_tgUser && _safeAvatar(_tgUser.photo_url, false)) ? _tgUser.photo_url : "");
-            const preferredGender = (window.GAME_STATE && GAME_STATE.currentUser && window.GAME_STATE.currentUser.gender)
+            let preferredGender = (window.GAME_STATE && GAME_STATE.currentUser && window.GAME_STATE.currentUser.gender)
                 ? String(window.GAME_STATE.currentUser.gender)
                 : "Erkak";
             _authKey = _tgUser ? ("tg:" + tgId) : (c.ALLOW_GUEST_BROWSER_TEST !== false ? _getOrCreateGuestKey() : "");
@@ -11085,6 +11090,8 @@ window.ONLINE_CONFIG = {
                 window.__SHISHA_AUTH_KEY="";
                 window.bigNotice?.("JM SPIN","Akkaunt boshqa oynada ochiq. Uni yoping va qayta kiring.");return;
             }
+            const selection=await window.JMR46.prepare(tgId,displayName);
+            if(selection){preferredGender=selection.gender;if(selection.name)displayName=selection.name;}
             const { data, error } = await sb.rpc("shisha_register_player", {
                 p_auth_key: _authKey,
                 p_tg_id: tgId,
@@ -11121,6 +11128,13 @@ window.ONLINE_CONFIG = {
             }
             verifiedAdmin=!!data.auth_key && isSrvAdmin;
             _applyCurrentUser(meMapped, verifiedAdmin);
+            window.JMTheme?.registerAccount(data.is_new===true);
+            if(selection){
+                const patch={};if(meMapped.gender!==selection.gender)patch.gender=selection.gender;
+                if(selection.name&&meMapped.name!==selection.name)patch.name=selection.name;
+                const confirmed=Object.keys(patch).length?await syncProfilePatch(patch):{ok:true};
+                if(confirmed.ok&&(!Object.keys(patch).length||(confirmed.player&&confirmed.player.gender===selection.gender&&(!selection.name||confirmed.player.name===selection.name))))window.JMR46.confirm(tgId);else window.showToast?.(window.JMR46.t("notSaved"));
+            }
             syncBalanceUI(); scheduleSaveState();
 
             const myTable = Number(meRow.table_num) || defaultTable;
@@ -18403,11 +18417,11 @@ if (document.readyState === "loading") {
         if(pending || waiting){tell(window.JMLang.t("Avval navbat yoki o‘tish tugashini kuting"));return {ok:false,busy:true};}
         const root=invited?null:activeRoot, close=()=>{if(invited){window.closeProfileModal?.();window.closeFeatureModal?.()}else if(root && live(root)) window.closeFeatureModal?.();};
         if(window.JMKick.blocked(n)){tell(window.JMKick.blocked(n));return {ok:false,blocked:true}}
-        if(n===current()){close();return {ok:true,tableNum:n};}
+        const sameTable=n===current();
         if(!window.ShishaOnline?.isConnected?.()){tell(window.JMLang.t("Serverga ulanishni kuting"));return {ok:false};}
         pending=true;
         try {
-            if(owned.some(o=>Number(o.num)===n && o.locked)){
+            if(!sameTable&&owned.some(o=>Number(o.num)===n && o.locked)){
                 const pw=window.prompt(n+" parollangan. Parolni yozing (egasi bo‘lsangiz bo‘sh qoldiring):","");
                 if(pw===null) return {ok:false,busy:true};
                 const u=await rpc("shisha_unlock_table",{p_auth_key:window.__SHISHA_AUTH_KEY,p_table_num:n,p_password:pw});
@@ -18415,7 +18429,8 @@ if (document.readyState === "loading") {
                 if(root && !live(root)) return {ok:false};
             }
             const r=await window.ShishaOnline.switchTable(n);
-            if(r?.ok && r.mode!=="local"){close();tell((r.tableNum||n)+window.JMLang.t("-stolga o‘tdingiz"));}
+            if(r?.ok && r.mode!=="local"){close();tell(sameTable&&Number(r.tableNum)===n?window.JMR46.t(r.seatChanged?"reseated":"sameSeat"):(r.tableNum||n)+window.JMLang.t("-stolga o‘tdingiz"));}
+            else if(r?.full && sameTable){tell(window.JMR46.t("sameSeat"));}
             else if(r?.full && (!root || live(root))){close();wait(n);return {...r,queued:true};}
             else tell(r?.busy?window.JMLang.t("Biroz kuting"):window.JMLang.t("Stolga o‘tib bo‘lmadi"));
             return r||{ok:false};
@@ -18424,7 +18439,7 @@ if (document.readyState === "loading") {
     }
 
     const TABLE_ART = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='g'><stop offset='0' stop-color='#ffe6f2'/><stop offset='1' stop-color='#c9a7f5'/></radialGradient></defs><rect width='100' height='100' fill='url(#g)'/><g transform='rotate(-38 50 50)'><rect x='44' y='8' width='12' height='8' rx='2' fill='#f5c542'/><path d='M45 15h10v20c9 5 11 10 11 18v34q0 7-7 7H41q-7 0-7-7V53c0-8 2-13 11-18z' fill='#0f9f8f'/><rect x='34' y='58' width='32' height='18' fill='#fff' opacity='.85'/></g><g fill='#ff3d7f'><path d='M19 30c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/><path d='M79 90c-13-8-11-22-1-20 3 1 4 3 4 5 1-3 3-5 6-5 9 0 9 12-9 20z'/></g></svg>")}")`;
-    let tablesOpen = false, seen = [], mix = null, owned = [];
+    let tablesOpen = false, tableLimit=10, playersOpen = false, seen = [], mix = null, owned = [];
     let ownedVersion=0;
     async function loadOwned(root){
         const version=++ownedVersion;
@@ -18441,7 +18456,7 @@ if (document.readyState === "loading") {
         const box = mk(parent, "span", "display:grid;grid-template-columns:1fr 1fr;flex-shrink:0;width:76px;text-align:center;border:1.5px solid #e6bd45;border-radius:12px;background:#fffdf5;overflow:hidden;padding:4px 0;line-height:1.25");
         box.className="jm-lenta-counts";
         const g = list.filter(girl).length;
-        [["💃", g], ["🕺", list.filter(boy).length]].forEach((c, i) => { const col = mk(box, "span", i ? "border-left:1.5px solid #e6bd45" : ""); mk(col, "div", "font-size:19px", c[0]); mk(col, "div", "font-size:16px;font-weight:900", c[1]); });
+        [["💃", g,"👧"], ["🕺", list.filter(boy).length,"👦"]].forEach((c, i) => { const col = mk(box, "span", i ? "border-left:1.5px solid #e6bd45" : ""); const icon=mk(col, "div", "font-size:19px", c[0]);icon.dataset.classicIcon=c[2]; mk(col, "div", "font-size:16px;font-weight:900", c[1]); });
         return box;
     };
     function draw(root) {
@@ -18492,17 +18507,19 @@ if (document.readyState === "loading") {
             const cell = mk(chips, "button", "padding:5px 2px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;border:1px solid #e6bd45;color:#4a3200;background:" + (filter === c[0] ? "linear-gradient(135deg,#fff1b8,#f5c542)" : "#fffdf5"), `${c[2]} ${window.JMLang.t(c[1])} ${c[3]}`); cell.setAttribute("aria-pressed",String(filter===c[0])); cell.onclick = () => { filter = c[0]; draw(root); };
         });
         line(root);
-        people.filter(p => !filter || filter === gender(p)).forEach(p => {
+        const filteredPeople=people.filter(p => !filter || filter === gender(p));
+        filteredPeople.slice(0,playersOpen?filteredPeople.length:15).forEach(p => {
             const lineRow = mk(root,"div",card);
             lineRow.className="jm-lenta-player-card";
-            const row = mk(lineRow,"button","display:flex;flex:1;min-width:0;align-items:center;gap:6px");
+            const row = mk(lineRow,"button","display:flex;flex:0 0 auto;align-items:center;gap:6px;background:none");
             row.className="jm-lenta-person";
             row.type="button"; row.setAttribute("aria-label",p.name+" profili");
             const fr = p.frames || {}, tf = fr.tableFrame || p.table_frame, nf = fr.nickFrame || p.nick_frame;
             const wrap = mk(row, "span", "position:relative;width:56px;height:56px;flex-shrink:0;margin:4px;border-radius:12px");
             square(wrap, p, "🙂");
             if (tf && tf !== "none" && typeof getTableFrameByKey === "function") wrap.className = (getTableFrameByKey(tf) || {}).cls || "";
-            const nick = mk(row, "span", "flex:1;min-width:0;text-align:center;font-weight:800;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis");
+            const nick = mk(lineRow, "button", "flex:1;min-width:0;text-align:left;font-weight:800;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:none;color:inherit");
+            nick.type="button";nick.className="jm-lenta-nick";nick.onclick=()=>enter(p.table_num);
             if (typeof getPlayerNickHtml === "function") nick.innerHTML = getPlayerNickHtml({ name: String(p.name), nickFrame: nf || "none" }); else nick.textContent = p.name;
             row.onclick=()=>{
                 if(p.pid) window.openOtherProfile(p.pid,p.name,avatar(p),p);
@@ -18511,22 +18528,24 @@ if (document.readyState === "loading") {
             const jump=mk(lineRow,"button","flex-shrink:0;text-align:center;font-size:12px;font-weight:800");
             jump.className="jm-lenta-jump";
             jump.type="button";jump.setAttribute("aria-label",p.table_num+"-stolga o‘tish");
-            mk(jump,"span","display:block","#"+p.table_num);
+            const roomNumber=mk(jump,"span","display:block",p.table_num);roomNumber.className="jm-lenta-person-table";
             window.JMKick.mark(mk(jump,"span",""),p.table_num);
             pair(jump,at(p.table_num));jump.onclick=()=>enter(p.table_num);
+            lineRow.onclick=e=>{if(!e.target.closest("button"))enter(p.table_num)};
         });
+        if(filteredPeople.length>15){const more=mk(root,"button",big,playersOpen?"⌃":"⌄");more.className="jm-lenta-expand";more.setAttribute("aria-label",window.JMR46.t(playersOpen?"less":"morePlayers"));more.setAttribute("aria-expanded",String(playersOpen));more.onclick=()=>{playersOpen=!playersOpen;draw(root)}}
         line(root);
         const bar = mk(root, "div", "display:flex;gap:8px;margin-bottom:8px");
         bar.className="jm-lenta-listbar";
-        mk(bar, "button", big + ";flex:1", (tablesOpen ? "⌃" : "⌄") + window.JMLang.t(" Stollar")).onclick = () => { tablesOpen = !tablesOpen; draw(root); };
+        mk(bar, "button", big + ";flex:1", (tablesOpen ? "⌃" : "⌄") + window.JMLang.t(" Stollar")).onclick = () => { tablesOpen = !tablesOpen;tableLimit=tablesOpen?50:10; draw(root); };
         mk(bar, "button", big + ";width:52px;flex-shrink:0;font-size:17px", "🔀").onclick = () => {
             const set = new Set(); while (set.size < TABLES) set.add(1 + Math.floor(Math.random() * 600));
             mix = Array.from(set); draw(root);
         };
         // odam bor stollar oldinda, qolgani 1 dan boshlab; aralashtirilganda 600 ichidan
         const busy = Array.from(new Set(people.map(p => Number(p.table_num)).concat(current()))).sort((a, b) => at(b).length - at(a).length || a - b);
-        const list = mix || Array.from(new Set(busy.concat(Array.from({ length: 15 }, (_, i) => i + 1))));
-        Array.from(new Set([...window.JMKick.rooms(),...owned.map(o => Number(o.num)),...list])).slice(0, (tablesOpen ? 15 : 5) + owned.length + window.JMKick.rooms().length).forEach(n => {
+        const list = Array.from(new Set([...(mix||[]),...busy,...Array.from({length:600},(_,i)=>i+1)]));
+        Array.from(new Set([...window.JMKick.rooms(),...owned.map(o => Number(o.num)),...list])).slice(0, tableLimit).forEach(n => {
             const tone = [["#ffe3ee", "#fff5f9"], ["#e4efff", "#f6faff"], ["#fff0c9", "#fffaf0"], ["#e6f8ec", "#f7fdf9"]][n % 4], here = n === current();
             const row = mk(root, "button", `display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;margin-bottom:7px;border-radius:22px;background:linear-gradient(120deg,${tone[0]},${tone[1]});border:${here ? "2.5px solid #f5b800" : "1px solid #fff"};box-shadow:0 4px 12px rgba(120,90,170,.18)`);
             row.className="jm-lenta-room-card";
@@ -18547,6 +18566,7 @@ if (document.readyState === "loading") {
             pair(row, at(n));
             row.onclick = () => enter(n);
         });
+        if(tableLimit<600){const more=mk(root,"button",big,"⌄");more.className="jm-lenta-expand";more.setAttribute("aria-label",window.JMR46.t("moreTables"));more.onclick=()=>{tablesOpen=true;tableLimit=Math.min(600,tableLimit+40);draw(root)}}
         root.parentElement.scrollTop=scroll;
         if (focus) focus.focus({preventScroll:true});
     }
@@ -18555,7 +18575,7 @@ if (document.readyState === "loading") {
         body.textContent="";
         const root=activeRoot=mk(body,"div","");
         root.className="jm-theme-lenta";
-        online=[];owned=[];status="Yuklanmoqda…";
+        online=[];owned=[];playersOpen=false;tablesOpen=false;tableLimit=10;status="Yuklanmoqda…";
         let inFlight=false; const omitTime=(k,v)=>k==="time"?undefined:v;
         const load=async()=>{
             if(!live(root) || inFlight || document.hidden || window.JMRoom?.paused) return;
@@ -18833,11 +18853,11 @@ if (document.readyState === "loading") {
                 lock.onclick=()=>d.heartReady?window.JMActions.show(d,c[4]):window.showToast?.("R17 server ulanishini tekshiring");
             }
             b.type="button";b.dataset.metric=c[4];
-            b.title=({kiss:"O‘pish",music:"Musiqa",smile:"Smayl",uxaj:"iLove",online:"Vaqt",spent:"Bon"})[c[4]];
+            b.title=window.JMLang.t(({kiss:"O‘pish",music:"Musiqa",smile:"Smayl",uxaj:"iLove",online:"Vaqt",spent:"Bon"})[c[4]]);b.setAttribute("aria-label",b.title+": "+c[1]);
             mk(b,"span","",c[0]);mk(b,"b","",b.title);mk(b,"strong","",c[1]);
-            if(c[2])mk(b,"em",glow(Number(c[2])),c[2]);
+            if(c[2]){const e=mk(b,"em",glow(Number(c[2])),c[2]);e.dataset.rankLabel=window.JMR46.t("place");}
             b.onclick = () => {
-                if(c[4]==="music")return openMusicDedicateModal({name});
+                if(c[4]==="music"){closeProfile();return window.jmProfileCatalog(name,false);}
                 if(c[4]==="uxaj" && box?.querySelector("[data-love]"))return box?.querySelector("[data-love]").scrollIntoView({block:"center"});
                 closeProfile();window.__ratingTab=c[4];window.openNavModal("rating");
             };
@@ -18881,11 +18901,11 @@ if (document.readyState === "loading") {
         const foot=mk(card,"div",soft);foot.className="iceFoot";
         const addFriend=()=>friend?window.showToast?.(window.JMLang.t("Siz allaqachon do‘stsiz")):window.JMMail.request({...d,name});
         const admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin;
-        const music = { label: "🎵 Muzika", run: () => openMusicDedicateModal({name}) };
+        const music = { label: "🎵 Muzika", run: () => {closeProfile();window.jmProfileCatalog(name,false);} };
         const list = own ? [{ label: "👥 Do'stlar", run: () => window.social.friends() }, { label: "💬 Xabarlar", run: () => window.social.friends(true) }, { label: "♥️ Bon so'rash", run: () => window.social.ask() }, { label: "📨 Chaqirish", run: () => window.social.invite() }, { label: "⚙️ Sozlama", run: () => openProfileSettingsModal(rec) }, music]
-            : [{ label: "💬 Xabar", run: () => friend ? window.social.chat(d.id, name) : window.showToast && showToast(window.JMLang.t("Xabar yozish uchun avval do'stlashing")) }, { label: "👥 " + (friend ? "Do'stingiz" : d.friendWaiting?"So‘rov":"Do‘stlashish"), run: ()=>d.friendWaiting?window.social.friends():window.JMActions.once("friend-"+d.id,addFriend) }, { label: "♥️ Bon berish", run: () => {closeProfileModal();openGiftBonModal(rec,id || d.id);} }, music, { label: "📨 Chaqirish", run: () => window.social.invite(d.id) }, { label: "🥾 Tepish", run: () => window.social.kick(d.id) }];
-        if(!own)list.push({label:"♥️ Bon so‘rash",run:()=>window.social.ask(id||d.id)});
-        list.push({label:"🏆 Reyting",run:()=>{closeProfile();window.openNavModal("rating")}});
+            : [{ label: "💬 Xabar", run: () => friend ? window.social.chat(d.id, name) : window.showToast && showToast(window.JMLang.t("Xabar yozish uchun avval do'stlashing")) }, { label: "👥 " + (friend ? "Do'stingiz" : d.friendWaiting?"So‘rov":"Do‘stlashish"), run: ()=>d.friendWaiting?window.social.friends():window.JMActions.once("friend-"+d.id,addFriend) }, { label: "♥️ Bon", run: () => window.JMR46.bonMenu(()=>{closeProfileModal();openGiftBonModal(rec,id||d.id)},()=>window.social.ask(id||d.id)) }, music, { label: "📨 Chaqirish", run: () => window.social.invite(d.id) }, { label: "🥾 Tepish", run: () => window.social.kick(d.id) }];
+        if(!own)list.push({label:"🗨️ "+window.JMR46.t("writeChat"),run:()=>{closeProfile();window.closeFeatureModal?.();window.JMR46.mention(name)}});
+        else list.push({label:"🏆 Reyting",run:()=>{closeProfile();window.openNavModal("rating")}});
         if (admin) list.push({ label: "🛡 Admin panel", run: () => { closeProfileModal(); window.openAdminMenu(d.id || id); } });
         list.forEach((o, i) => {
             const label = o.label, icon = (label.match(/\p{Extended_Pictographic}\uFE0F?/u) || ["•"])[0];
@@ -18893,13 +18913,14 @@ if (document.readyState === "loading") {
             if(own&&i<2)item.dataset.icecount=i?"messages":"friends";
             mk(item,"div","",icon);
             mk(item, "div", "", label.replace(/\p{Extended_Pictographic}\uFE0F?/gu, "").trim());
-            item.type="button";
-            item.onclick = async () => {
-                if (item.disabled) return;
-                item.disabled=true;
+            item.type="button";item.title=window.JMLang.t(label);item.setAttribute("aria-label",item.title);
+            item.onclick = async (evt) => {
+                const pressed=evt.currentTarget;
+                if (pressed.disabled) return;
+                pressed.disabled=true;
                 try { await o.run(); }
                 catch (_) { window.showToast?.("Ulanish amalga oshmadi. Qayta urinib ko‘ring."); }
-                finally { item.disabled=false; }
+                finally { pressed.disabled=false; }
             };
         });
         if (!box) {
