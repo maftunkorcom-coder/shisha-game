@@ -4672,12 +4672,7 @@ function toggleSetting(key) {
     gc.privateTables = clone(ADMIN_DATA.privateTables);
     window.SHISHA_ADMIN_CONFIG = ADMIN_DATA;
 
-    if (ADMIN_DATA.system.maintenanceMode && !checkIsAdmin()) {
-      syncMaintenanceBanner();
-    } else {
-      const m = document.getElementById("sa-maintenance-screen");
-      if (m) m.remove();
-    }
+    syncMaintenanceAccess();
     syncGlobalBanner();
   }
 
@@ -5656,6 +5651,16 @@ function toggleSetting(key) {
     }
     b.innerHTML = `📢 ${esc(ADMIN_DATA.content.globalBannerText)} <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.9;">✕</span>`;
     b.onclick = () => b.remove();
+  }
+
+  // Reconcile the maintenance overlay after the server-confirmed session changes.
+  // Do not trust a cached/local admin flag on its own.
+  function syncMaintenanceAccess() {
+    if (ADMIN_DATA.system.maintenanceMode && !checkIsAdmin()) {
+      syncMaintenanceBanner();
+    } else {
+      document.getElementById("sa-maintenance-screen")?.remove();
+    }
   }
 
   function syncMaintenanceBanner() {
@@ -6679,6 +6684,7 @@ function toggleSetting(key) {
     open: openPanel,
     close: closePanel,
     isAdmin: checkIsAdmin,
+    refreshMaintenanceAccess: syncMaintenanceAccess,
     getConfig: () => ADMIN_DATA,
     showRewardPopup: showRewardPopup,
     broadcastGlobalEvent: broadcastGlobalEvent,
@@ -10236,6 +10242,7 @@ window.ONLINE_CONFIG = {
         GAME_STATE.isAdmin = Boolean(isServerAdmin);
         window.IS_ADMIN = Boolean(isServerAdmin);
         window.CURRENT_USER = GAME_STATE.currentUser;
+        try { window.ShishaAdmin?.refreshMaintenanceAccess?.(); } catch (_) {}
         if (mapped.tableNum >= 1 && mapped.tableNum <= 600) {
             GAME_STATE.activeTable = mapped.tableNum;
         }
@@ -10340,7 +10347,9 @@ window.ONLINE_CONFIG = {
                 const isMe = (mePid > 0 && Number(p.pid) === mePid) || (meId && String(p.id) === meId);
                 if (isMe) {
                     if(p._roleFromDb&&p.role!=="admin"&&verifiedAdmin){
-                        verifiedAdmin=false;GAME_STATE.isAdmin=false;window.IS_ADMIN=false;window.jmAdminClose?.();
+                        verifiedAdmin=false;GAME_STATE.isAdmin=false;window.IS_ADMIN=false;
+                        window.ShishaAdmin?.refreshMaintenanceAccess?.();
+                        window.jmAdminClose?.();
                     }
                     _syncLocalBalancesToSelf(p);
                     return true;
