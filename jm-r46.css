@@ -93,3 +93,129 @@ html body #chat-list .jm-music-row{display:flex!important;align-items:center;max
 .jm46-primary,.jm46-secondary{width:100%;display:block;padding:12px;border-radius:12px;font-weight:700;font-size:16px;background:#21776e;color:#fff;min-height:44px}
 .jm46-secondary{background:#f2f4f5;color:#384751}
 .jm46-bon-menu button+button{margin-top:8px}
+
+/* R48: Classic-only profile expansion, original controls and a tighter Lenta. */
+.jm48-stats-toggle,.jm48-love-fee,.jm48-love-label{display:none!important}
+html[data-jm-theme="classic"] body #pf2 .ice26{overflow-anchor:none}
+html[data-jm-theme="classic"] body #pf2 .ice26 #pf2-photo{
+ background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
+ background-color:#263240!important;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid[data-jm48-expanded="false"]>.jm48-extra-metric{
+ display:none!important
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.jm48-stats-toggle{
+ grid-column:1/-1;display:grid!important;place-items:center;width:100%;height:26px;min-height:26px;
+ padding:0!important;margin:1px 0!important;border:0!important;border-radius:7px;background:transparent!important;
+ color:#63727c!important;box-shadow:none!important;font:700 21px/1 system-ui;cursor:pointer;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-legacy,
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-label-legacy,
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-has-remove{display:none!important}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-label{display:inline!important}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-fee{
+ display:block!important;font:750 17px/1.2 system-ui;color:#27313f!important;padding:0!important;
+ margin:4px 0!important;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-name{
+ font-size:15px!important;line-height:1.25!important;font-weight:750
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-empty{font-size:0!important;line-height:1!important}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-empty::after{content:"—";font-size:15px;color:#79828b}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love]{
+ padding:8px 12px!important;gap:9px!important;margin-top:5px!important
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love]>div:first-child{
+ width:clamp(64px,23cqw,90px)!important;height:clamp(64px,23cqw,90px)!important;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love]>div:nth-child(2){
+ padding-right:31px;min-width:0
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love]>div:nth-child(2)>:is(.jm48-love-primary,.jm48-love-remove){
+ width:100%;min-height:30px;margin-top:2px!important;padding:5px 6px!important;
+ font-size:clamp(11px,3.7cqw,14px)!important;line-height:1.2!important;border-radius:9px!important;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-primary:disabled{
+ opacity:.65!important;cursor:default
+}
+
+/* Seven equal actions, or eight only when the existing admin control is present. */
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceFoot{
+ display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:0!important;
+ margin:6px 6px 8px!important;padding:0!important;min-width:0;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceFoot>button{
+ position:relative;flex:1 1 0;min-width:0!important;max-width:none!important;min-height:42px!important;
+ padding:0 1px!important;margin:0!important;display:grid!important;place-items:center;border:0!important;
+ box-shadow:none!important;background:#fff!important;border-radius:0!important;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceFoot>button+button::before{
+ content:"";position:absolute;left:0;top:50%;width:1px;height:19px;
+ background:#d8dde1;transform:translateY(-50%) rotate(13deg);pointer-events:none;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceFoot>button>div:first-child{
+ font-size:clamp(17px,5.8cqw,23px)!important;line-height:1.1!important;white-space:nowrap
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceFoot>button:focus-visible{
+ outline:2px solid #2c766a;outline-offset:-2px;border-radius:6px!important
+}
+
+/* Soft color accents on the white directory; existing button actions unchanged. */
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-theme-lenta{
+ gap:0!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-top{
+ margin-bottom:5px!important;gap:6px!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-theme-lenta>[data-jm48-lenta-action="random"],
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-top>button[data-jm48-lenta-action]{
+ min-height:36px!important;padding:7px 4px!important;border-radius:12px!important;
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-top>button[data-jm48-lenta-action="buy"]{
+ background:#fff4dc!important;color:#74531f!important;border-color:#e7d3a6!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-top>button[data-jm48-lenta-action="jump"]{
+ background:#eaf4ff!important;color:#26557f!important;border-color:#c9dced!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-theme-lenta>button[data-jm48-lenta-action="random"]{
+ background:#eaf7ef!important;color:#276646!important;border-color:#c8e1d0!important;
+ margin:0 0 4px!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-filters{
+ gap:5px!important;margin:4px 0!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-filters button[data-jm48-filter]{
+ min-height:34px!important;padding:6px 3px!important;border-radius:10px!important;font-size:12px!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-filters button[data-jm48-filter="all"]{
+ background:#eef1f7!important;color:#3b506c!important;border-color:#d7dfe9!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-filters button[data-jm48-filter="f"]{
+ background:#fceef3!important;color:#8a3e5f!important;border-color:#ecd0de!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-filters button[data-jm48-filter="m"]{
+ background:#edf4fc!important;color:#2c5c86!important;border-color:#d0dfef!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-filters button[data-jm48-filter][aria-pressed="true"]{
+ border-color:currentColor!important;box-shadow:inset 0 0 0 1px currentColor!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-theme-lenta>.jm-lenta-player-card{
+ min-height:0!important;height:auto!important;padding:2px 5px!important;margin:0!important;gap:7px!important;
+ border-bottom:1px solid #e1e6e9!important;
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-player-card>.jm-lenta-person{
+ margin:0!important;padding:0!important;min-height:0!important;height:auto!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-player-card [data-jm48-player-photo]{
+ margin:1px 0!important;flex-shrink:0
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-player-card>.jm-lenta-jump,
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-player-card>.jm-lenta-nick{
+ padding:0!important;margin:0!important;min-height:0!important;height:auto!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-nick [class*="nf-"]{
+ display:inline-block;vertical-align:middle;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-nick [class*="nf-lux-"]{
+ color:var(--jm-nick,#fff)!important;-webkit-text-fill-color:var(--jm-nick,#fff)!important;text-shadow:0 1px 2px #000!important
+}

@@ -11,7 +11,17 @@ const words={
 };
 const keys=["theme","themeDesc","setup","nick","gender","male","female","next","photoHint","give","ask","close","writeChat","place","reseated","sameSeat","morePlayers","less","notSaved","table"];
 const moreTables={uz:"Ko‘proq stollar",ru:"Больше столов",en:"More tables",tr:"Daha fazla masa",az:"Daha çox masa",tg:"Мизҳои бештар",ky:"Көбүрөөк стол"};
-const t=k=>k==="moreTables"?(moreTables[window.JMLang?.code]||moreTables.uz):words[window.JMLang?.code||"uz"]?.[keys.indexOf(k)]||words.uz[keys.indexOf(k)]||k;
+const compactWords={
+ uz:["Barcha statistikani ko‘rsatish","Statistikani yig‘ish","i löve olish","i löve rad qilish"],
+ ru:["Показать статистику","Свернуть статистику","i löve получить","i löve отклонить"],
+ en:["Show all statistics","Collapse statistics","i löve take","i löve decline"],
+ tr:["Tüm istatistikleri göster","İstatistikleri daralt","i löve al","i löve reddet"],
+ az:["Bütün statistikanı göstər","Statistikanı yığ","i löve al","i löve rədd et"],
+ tg:["Нишон додани ҳамаи омор","Ҷамъ кардани омор","i löve гирифтан","i löve рад кардан"],
+ ky:["Бардык статистиканы көрсөтүү","Статистиканы жыйноо","i löve алуу","i löve четке кагуу"]
+};
+const compactKeys=["statsMore","statsLess","loveTake","loveReject"];
+const t=k=>compactKeys.includes(k)?(compactWords[window.JMLang?.code]||compactWords.uz)[compactKeys.indexOf(k)]:k==="moreTables"?(moreTables[window.JMLang?.code]||moreTables.uz):words[window.JMLang?.code||"uz"]?.[keys.indexOf(k)]||words.uz[keys.indexOf(k)]||k;
 function add(p,tag,cls,txt){const el=document.createElement(tag);el.className=cls||"";if(txt!==undefined)el.textContent=txt;p.appendChild(el);return el}
 const pending=new Map(), key=id=>"jm-r46-profile-choice:"+String(id||"guest");
 function prepare(id,name){
@@ -56,5 +66,12 @@ function musicRow(msg,player,portrait){
  function person(parent,name,table=false){const p=table?null:player(name);const box=add(parent,"div","jm-gift-person");box.title=table?t("table"):name;box.setAttribute("aria-label",box.title);const icon=add(box,"span","jm-gift-avatar",p?.emoji||(table?"👥":"🙂"));const src=p&&portrait(p);if(src){const img=add(icon,"img","");img.alt="";img.loading="lazy";img.decoding="async";img.onerror=()=>icon.replaceChildren(p.emoji||"🙂");img.src=src;}return box;}
  person(row,m[1]);const middle=add(row,"div","jm-gift-middle jm-music-middle");add(middle,"span","jm-gift-picture","🎵");const title=add(middle,"span","jm-music-title",m[3]);title.title=m[3];add(middle,"span","jm-gift-arrow","»");person(row,m[2]==="o‘zi"?m[1]:m[2],m[2]==="stol");return row
 }
-window.JMR46={t,prepare,confirm,mention,bonMenu,musicRow};
+function existingLoveFee(d,own,price){
+ if(!d?.heartReady)return null;
+ // Same costs as the existing read/confirmation handlers; no new action or charge.
+ if(own&&!d.pending&&!d.love_by)return null;
+ const n=own&&d.pending?(d.paid==null?NaN:Number(d.paid)+1):price(d);
+ return Number.isSafeInteger(n)&&n>=0?n:null;
+}
+window.JMR46={t,prepare,confirm,mention,bonMenu,musicRow,existingLoveFee};
 })();

@@ -18478,7 +18478,7 @@ if (document.readyState === "loading") {
         const extra = form ? root.appendChild(form) : mk(root,"div","");
         extra.dataset.lentaForm="1";
         const big = pill + ";font-size:13px;padding:8px 4px;border-radius:14px;white-space:nowrap;background:linear-gradient(135deg,#fff6d5,#f7d36b);color:#4a3200;border:1px solid #e6bd45";
-        mk(top, "button", big, window.JMLang.t("👑 Stol sotib olish")).onclick = () => {
+        const buyTableButton=mk(top, "button", big, window.JMLang.t("👑 Stol sotib olish"));buyTableButton.dataset.jm48LentaAction="buy";buyTableButton.onclick = () => {
             extra.textContent = "";
             const box = mk(extra, "div", "padding:10px;margin-bottom:8px;border-radius:18px;background:#fffdf5;border:1.5px solid #e6bd45");
             mk(box, "div", "font-weight:800;margin-bottom:6px", window.JMLang.t("Stol 30 kunga: 10 000 ♥️"));
@@ -18498,13 +18498,13 @@ if (document.readyState === "loading") {
                 extra.textContent = ""; if (live(root)) loadOwned(root);
             };
         };
-        mk(top, "button", big, window.JMLang.t("🔢 Raqamga sakrash")).onclick = () => { extra.textContent = ""; const row = mk(extra, "div", "display:flex;gap:8px;margin-bottom:8px"); const i = mk(row, "input", "flex:1;min-width:0;padding:10px;border-radius:16px;border:1.5px solid #e3d6f7;background:#fff;font-size:16px"); i.type = "number"; i.placeholder = window.JMLang.t("Stol raqami"); mk(row, "button", big + ";width:auto;padding:10px 18px", window.JMLang.t("O'tish")).onclick = () => { const n = Number(i.value); enter(n); }; };
-        mk(root, "button", big, window.JMLang.t("🎲 Tasodifiy stolga sakrash")).onclick = () => { const free = Array.from({ length: 600 }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX && !owned.some(o=>Number(o.num)===n && o.locked)); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); else tell(window.JMLang.t("Bo‘sh stol topilmadi")); };
+        const jumpTableButton=mk(top, "button", big, window.JMLang.t("🔢 Raqamga sakrash"));jumpTableButton.dataset.jm48LentaAction="jump";jumpTableButton.onclick = () => { extra.textContent = ""; const row = mk(extra, "div", "display:flex;gap:8px;margin-bottom:8px"); const i = mk(row, "input", "flex:1;min-width:0;padding:10px;border-radius:16px;border:1.5px solid #e3d6f7;background:#fff;font-size:16px"); i.type = "number"; i.placeholder = window.JMLang.t("Stol raqami"); mk(row, "button", big + ";width:auto;padding:10px 18px", window.JMLang.t("O'tish")).onclick = () => { const n = Number(i.value); enter(n); }; };
+        const randomTableButton=mk(root, "button", big, window.JMLang.t("🎲 Tasodifiy stolga sakrash"));randomTableButton.dataset.jm48LentaAction="random";randomTableButton.onclick = () => { const free = Array.from({ length: 600 }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX && !owned.some(o=>Number(o.num)===n && o.locked)); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); else tell(window.JMLang.t("Bo‘sh stol topilmadi")); };
         line(root);
         const chips = mk(root, "div", "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center");
         chips.className="jm-lenta-filters";
         [["", "Hamma", "👫", people.length], ["f", "Qizlar", "💃", people.filter(girl).length], ["m", "Bolalar", "🕺", people.filter(boy).length]].forEach(c => {
-            const cell = mk(chips, "button", "padding:5px 2px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;border:1px solid #e6bd45;color:#4a3200;background:" + (filter === c[0] ? "linear-gradient(135deg,#fff1b8,#f5c542)" : "#fffdf5"), `${c[2]} ${window.JMLang.t(c[1])} ${c[3]}`); cell.setAttribute("aria-pressed",String(filter===c[0])); cell.onclick = () => { filter = c[0]; draw(root); };
+            const cell = mk(chips, "button", "padding:5px 2px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;border:1px solid #e6bd45;color:#4a3200;background:" + (filter === c[0] ? "linear-gradient(135deg,#fff1b8,#f5c542)" : "#fffdf5"), `${c[2]} ${window.JMLang.t(c[1])} ${c[3]}`); cell.dataset.jm48Filter=c[0]||"all";cell.setAttribute("aria-pressed",String(filter===c[0])); cell.onclick = () => { filter = c[0]; draw(root); };
         });
         line(root);
         const filteredPeople=people.filter(p => !filter || filter === gender(p));
@@ -18515,7 +18515,7 @@ if (document.readyState === "loading") {
             row.className="jm-lenta-person";
             row.type="button"; row.setAttribute("aria-label",p.name+" profili");
             const fr = p.frames || {}, tf = fr.tableFrame || p.table_frame, nf = fr.nickFrame || p.nick_frame;
-            const wrap = mk(row, "span", "position:relative;width:56px;height:56px;flex-shrink:0;margin:4px;border-radius:12px");
+            const wrap = mk(row, "span", "position:relative;width:56px;height:56px;flex-shrink:0;margin:4px;border-radius:12px");wrap.dataset.jm48PlayerPhoto="1";
             square(wrap, p, "🙂");
             if (tf && tf !== "none" && typeof getTableFrameByKey === "function") wrap.className = (getTableFrameByKey(tf) || {}).cls || "";
             const nick = mk(lineRow, "button", "flex:1;min-width:0;text-align:left;font-weight:800;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:none;color:inherit");
@@ -18685,11 +18685,11 @@ if (document.readyState === "loading") {
     setTimeout(tick, 8000); setInterval(tick, 60000);
 
     let box = null, sig = "", data = null, dataFor = "", at = 0, friend = false;
-    let current = null, targetInfo = null, request = 0, timer = null, busy = false;
+    let current = null, targetInfo = null, request = 0, timer = null, busy = false, classicStatsExpanded=false;
     function closeProfile() {
         document.querySelector("#fx-panel[data-profile-panel]")?.remove();
         request++; clearInterval(timer); timer = null; busy = false;
-        current = targetInfo = data = null; dataFor = sig = ""; at = 0; friend = false;
+        current = targetInfo = data = null; dataFor = sig = ""; at = 0; friend = false; classicStatsExpanded=false;
         box?.remove(); box = null; _pfGetState().activeProfileName = "";
     }
     async function load(id, name) {
@@ -18740,7 +18740,7 @@ if (document.readyState === "loading") {
         if (rec.isBlocked && !st.isAdmin && !(target?.id ? Number(me()?.pid)===target.id : _pfIsSelf(rec))) return window.showToast?.(window.JMLang.t("Bu profil bloklangan"));
         const changed = current !== rec.name || targetInfo?.id !== target?.id;
         targetInfo = target; st.activeProfileName = current = rec.name;
-        if (changed) { sig = ""; box?.querySelector(".sg-banner-gif")?.remove(); }
+        if (changed) { sig = ""; classicStatsExpanded=false; box?.querySelector(".sg-banner-gif")?.remove(); }
         sync();
         if (changed && box) { box.firstElementChild.scrollTop = 0; window.ShishaSmayls?.syncBadges?.(); }
         if (timer === null) timer = setInterval(sync, 1000);
@@ -18838,12 +18838,26 @@ if (document.readyState === "loading") {
         }; }
         if (localOnly) mk(card,"div","text-align:center;font-size:11px;padding-top:6px","Ayrim ballar faqat shu qurilmada saqlandi");
         const grid = mk(card,"div",soft), val = k => num(window.JMStats.read(account,k,d[k]));
-        grid.className="iceGrid";const glow = r => r === 1 ? "background:linear-gradient(135deg,#fff3a6,#ffb800);border:2px solid #ff9d00;box-shadow:0 0 12px 3px #ffc400;font-weight:900;font-size:15px" : r === 2 ? "background:linear-gradient(135deg,#fff,#c9d6ea);border:2px solid #8ea6c8;box-shadow:0 0 9px 2px #b4c8e8;font-weight:900" : r === 3 ? "background:linear-gradient(135deg,#ffe3c8,#e59a5c);border:2px solid #c8743a;box-shadow:0 0 7px 1px #e59a5c" : "background:#fff;border:1.5px solid #f0c85a";
+        grid.className="iceGrid";grid.dataset.jm48Expanded=String(classicStatsExpanded);const glow = r => r === 1 ? "background:linear-gradient(135deg,#fff3a6,#ffb800);border:2px solid #ff9d00;box-shadow:0 0 12px 3px #ffc400;font-weight:900;font-size:15px" : r === 2 ? "background:linear-gradient(135deg,#fff,#c9d6ea);border:2px solid #8ea6c8;box-shadow:0 0 9px 2px #b4c8e8;font-weight:900" : r === 3 ? "background:linear-gradient(135deg,#ffe3c8,#e59a5c);border:2px solid #c8743a;box-shadow:0 0 7px 1px #e59a5c" : "background:#fff;border:1.5px solid #f0c85a";
         const rank = (p, r) => { if (!r) return; const l = mk(p, "div", "font-size:12px;font-weight:700;margin-top:2px", window.JMLang.t("O'rin ")); mk(l, "span", "display:inline-block;border-radius:8px;padding:0 9px;" + glow(Number(r)), r); };
         [["💋", val("kiss"), d.r_kiss, "#ffe3ea", "kiss"], ["🎵", val("music"), d.r_music, "#dff3ff", "music"], ["😊", val("smile"), d.r_smile, "#fff1cc", "smile"], ["💞", val("uxaj"), d.r_uxaj, "#eee5ff", "uxaj"],
          ["⏱", window.fmtOnline(window.JMStats.read(account,"online",d.online)), d.r_online, "#def7e8", "online"], ["❤️", val("spent"), d.r_spent, "#ffe0e0", "spent"]].forEach(c => {
             const withLock=own&&Number(d.id)===Number(u0.pid)&&c[4]==="kiss";
-            const holder=mk(grid,"div","");holder.className="iceTile "+c[4];
+            if(c[4]==="uxaj"){
+                const toggle=mk(grid,"button","",classicStatsExpanded?"⌃":"⌄");
+                toggle.type="button";toggle.className="jm48-stats-toggle";
+                toggle.setAttribute("aria-expanded",String(classicStatsExpanded));
+                toggle.setAttribute("aria-label",window.JMR46.t(classicStatsExpanded?"statsLess":"statsMore"));
+                toggle.onclick=e=>{
+                    const t=e.currentTarget, actual=t.closest(".iceGrid");if(!actual)return;
+                    classicStatsExpanded=actual.dataset.jm48Expanded!=="true";
+                    actual.dataset.jm48Expanded=String(classicStatsExpanded);
+                    t.textContent=classicStatsExpanded?"⌃":"⌄";
+                    t.setAttribute("aria-expanded",String(classicStatsExpanded));
+                    t.setAttribute("aria-label",window.JMR46.t(classicStatsExpanded?"statsLess":"statsMore"));
+                };
+            }
+            const holder=mk(grid,"div","");holder.className="iceTile "+c[4]+(["uxaj","online","spent"].includes(c[4])?" jm48-extra-metric":"");
             const b=mk(holder,"button","");
             if(withLock){
                 const locked=c[4]==="kiss"?d.kiss_blocked:d.uxaj_locked;
@@ -18875,9 +18889,11 @@ if (document.readyState === "loading") {
             if(rec.uxajOuterFrame && rec.uxajOuterFrame!=="none")applyUxajOuterFrameClass(love,visibleFrame(rec.uxajOuterFrame));
             const col = mk(love, "div", "flex:1;min-width:0;text-align:center");
             const who = mk(col, "div", "font-weight:900;font-size:clamp(13px,4vw,17px);overflow-wrap:anywhere;line-height:1.2", d.love_name || "Hozircha egasi yo'q");
+            who.className="jm48-love-name";
             if(lover)A.nick(who,lover);
+            else{who.classList.add("jm48-love-empty");who.setAttribute("aria-label",window.JMLang.t("Hozircha egasi yo'q"));}
             if (d.love_name && d.love_by) ph.onclick = who.onclick = () => window.openOtherProfile(d.love_by, d.love_name, d.love_avatar);
-            mk(col, "div", "font-size:21px;font-weight:900;color:#e11d6b", "iLove ♥");
+            mk(col, "div", "font-size:21px;font-weight:900;color:#e11d6b", "iLove ♥").className="jm48-love-legacy";
             love.dataset.love="1";
             if(d.heartReady){
                 const lock=mk(love,own?"button":"span","",d.uxaj_locked?"🔒":"🔓");
@@ -18886,17 +18902,33 @@ if (document.readyState === "loading") {
                 lock.setAttribute("aria-label",lock.title);
                 if(own)lock.onclick=()=>A.show(d,"uxaj");
             }
-            if(lover)mk(col,"div","font-size:13px;color:#a41350;font-weight:700","Oldi · "+A.money(d.paid??d.love));
+            if(lover)mk(col,"div","font-size:13px;color:#a41350;font-weight:700","Oldi · "+A.money(d.paid??d.love)).className="jm48-love-legacy";
+            const fee=window.JMR46.existingLoveFee(d,own,A.price);
+            const feeText=fee===null?"—":num(fee)+" ♥️";
+            const compactFee=mk(col,"div","",feeText);
+            compactFee.className="jm48-love-fee";
             const mine=Number(me()?.pid)===Number(d.love_by);
             const label=own?(d.pending?"Javob berish":"iLove · "+num(d.love)):mine?"Sizniki ♥":d.uxaj_locked?"Yopiq":d.pending?"Javob kutilmoqda":d.already_taken?"Avval olgansiz":"Olish · "+A.money(A.price(d));
-            const b=mk(col,"button",gold+";width:100%;padding:7px",label);
+            const b=mk(col,"button",gold+";width:100%;padding:7px");
+            b.className="jm48-love-primary";
+            mk(b,"span","",label).className="jm48-love-label-legacy";
+            mk(b,"span","",window.JMR46.t(own?"loveReject":"loveTake")).className="jm48-love-label";
+            b.title=window.JMLang.t(label);
+            b.setAttribute("aria-label",window.JMLang.t(label)+(fee!==null?" · "+feeText:""));
             b.disabled=own?!d.pending:!A.canTake(d);
             if(!b.disabled)b.onclick=()=>d.heartReady?A.show({...d,name},own?"reply":"take",photoSrc):window.showToast?.("R17 server ulanishini tekshiring");
             if(own&&d.heartReady&&d.love_by&&!d.pending){
-                const remove=mk(col,"button","margin-top:4px;font-size:12px;border-radius:14px;padding:5px 10px",window.JMLang.t("Olib tashlash"));
+                const remove=mk(col,"button","margin-top:4px;font-size:12px;border-radius:14px;padding:5px 10px");
+                remove.className="jm48-love-remove";
+                mk(remove,"span","",window.JMLang.t("Olib tashlash")).className="jm48-love-label-legacy";
+                mk(remove,"span","",window.JMR46.t("loveReject")).className="jm48-love-label";
+                remove.title=window.JMLang.t("Olib tashlash");
+                remove.setAttribute("aria-label",window.JMLang.t("Olib tashlash")+(fee!==null?" · "+feeText:""));
+                b.classList.add("jm48-love-has-remove");
                 remove.onclick=()=>A.show(d,"remove");
             }
             rank(col, d.r_love);
+            if(d.r_love)col.lastElementChild.classList.add("jm48-love-legacy");
         }
         const foot=mk(card,"div",soft);foot.className="iceFoot";
         const addFriend=()=>friend?window.showToast?.(window.JMLang.t("Siz allaqachon do‘stsiz")):window.JMMail.request({...d,name});
