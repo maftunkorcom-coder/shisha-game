@@ -13,14 +13,47 @@ window.JMTableChat=(()=>{
   if(r.error||!r.data||r.data.error)throw Error("Server javob bermadi");
   return r.data;
  }
+ const consentCopy={
+  uz:["Tarjimaga ruxsat","Shu xabarning matni tarjima uchun Lara xizmatiga yuborilishi mumkin. Ism, ID va boshqa profil ma’lumotlari yuborilmaydi. Shaxsiy ma’lumot yozilgan xabarga ruxsat bermang.","Ruxsat berish","Ruxsatni bekor qilish","Saqlangan","Muallif hali tarjimaga ruxsat bermagan."],
+  ru:["Разрешение перевода","Текст этого сообщения может быть отправлен сервису Lara для перевода. Имя, ID и данные профиля не отправляются. Не разрешайте перевод сообщений с личными данными.","Разрешить","Отозвать разрешение","Сохранено","Автор пока не разрешил перевод."],
+  tr:["Çeviri izni","Bu mesajın metni çeviri için Lara hizmetine gönderilebilir. Ad, kimlik ve profil verileri gönderilmez. Kişisel bilgi içeren mesajlara izin vermeyin.","İzin ver","İzni kaldır","Kaydedildi","Yazar çeviriye henüz izin vermedi."],
+  az:["Tərcümə icazəsi","Bu mesajın mətni tərcümə üçün Lara xidmətinə göndərilə bilər. Ad, ID və profil məlumatları göndərilmir. Şəxsi məlumat olan mesajlara icazə verməyin.","İcazə ver","İcazəni ləğv et","Saxlanıldı","Müəllif hələ tərcüməyə icazə verməyib."],
+  tg:["Иҷозати тарҷума","Матни ин паём метавонад барои тарҷума ба Lara фиристода шавад. Ном, ID ва маълумоти профил фиристода намешаванд. Ба паёмҳои дорои маълумоти шахсӣ иҷозат надиҳед.","Иҷозат додан","Бекор кардани иҷозат","Сабт шуд","Муаллиф ҳанӯз иҷозати тарҷума надодааст."],
+  ky:["Которууга уруксат","Бул билдирүүнүн тексти которуу үчүн Lara кызматына жөнөтүлүшү мүмкүн. Аты, ID жана профиль маалыматы жөнөтүлбөйт. Жеке маалымат камтылган билдирүүлөргө уруксат бербеңиз.","Уруксат берүү","Уруксатты жокко чыгаруу","Сакталды","Автор которууга азырынча уруксат берген жок."],
+  en:["Translation permission","This message’s text may be sent to Lara for translation. Your name, ID and profile fields will not be sent. Do not allow translation of messages containing personal information.","Allow","Revoke permission","Saved","The sender has not allowed translation yet."]
+ };
+ function consentDialog(m){
+  const n=room(),copy=consentCopy[lang],d=sheet(copy[0]);
+  el(d,"p","jt-info",copy[1]);
+  const allow=el(d,"button","jt-main",copy[2]);
+  const revoke=el(d,"button","jt-main",copy[3]);
+  const info=el(d,"p","jt-info","");
+  const save=async value=>{
+   if(n!==room())return d.close();
+   allow.disabled=revoke.disabled=true;
+   try{
+    const r=await window.sb.rpc("jm_lara41_consent",{
+     p_auth_key:window.__SHISHA_AUTH_KEY,p_room:n,p_mid:String(m.id),p_allow:value
+    });
+    if(r.error||typeof r.data?.allowed!=="boolean")throw Error();
+    if(d.open)d.close();say(copy[4]);
+   }catch{if(d.open)info.textContent="Server xatosi. Qayta urinib ko‘ring.";}
+   finally{allow.disabled=revoke.disabled=false;}
+  };
+  allow.onclick=()=>save(true);revoke.onclick=()=>save(false);
+ }
  function translate(body,m){
   const tools=el(body,"div","jt-links"),btn=el(tools,"button","jt-tr",labels[lang]),select=el(tools,"select","jt-lang");
-  select.setAttribute("aria-label","Tarjima tili");
+  tools.style.flexWrap="wrap";select.setAttribute("aria-label","Tarjima tili");
   for(const [code,title] of Object.entries(langs))el(select,"option","",title).value=code;
   select.value=lang;
+  let permit;
+  if(m.playerId!=null&&String(m.playerId)===String(window.GAME_STATE?.currentUser?.pid)){
+   permit=el(tools,"button","jt-tr",consentCopy[lang][0]);permit.onclick=()=>consentDialog(m);
+  }
   const result=el(body,"div","jt-result");result.hidden=true;
   let seq=0,shown="";
-  const reset=()=>{seq++;select.value=lang;btn.textContent=labels[lang];btn.disabled=false;result.hidden=true;shown=""};
+  const reset=()=>{seq++;select.value=lang;btn.textContent=labels[lang];btn.disabled=false;result.hidden=true;result.textContent="";shown="";if(permit)permit.textContent=consentCopy[lang][0]};
   tools.jtReset=reset;
   result.setAttribute("aria-live","polite");
   select.onchange=()=>{
@@ -29,23 +62,19 @@ window.JMTableChat=(()=>{
    btn.focus();
   };
   btn.onclick=async()=>{
-   if(shown===lang){result.hidden=!result.hidden;btn.textContent=result.hidden?labels[lang]:"✕ "+labels[lang];return}
-   const ticket=++seq,code=lang;
+   if(shown===lang){reset();return}
+   const ticket=++seq,code=lang,n=room();
    btn.disabled=true;result.hidden=false;result.textContent="…";
    let timer;
    try{
-    const r=await Promise.race([window.sb.rpc("jm_translate17",{p_auth_key:window.__SHISHA_AUTH_KEY,p_room:room(),p_mid:String(m.id),p_lang:code}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),12000)})]);
-    if(ticket!==seq)return;
-    if(!r?.data?.text)throw Error(r?.data?.error||r?.error?.code||"unavailable");
+    const r=await Promise.race([window.sb.functions.invoke("jm-lara-chat",{body:{auth:window.__SHISHA_AUTH_KEY,room:n,mid:String(m.id),lang:code}}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),16000)})]);
+    if(ticket!==seq||room()!==n||!result.isConnected)return;
+    if(typeof r?.data?.text!=="string"||!r.data.text)throw Error(r?.data?.error||"unavailable");
     result.textContent=r.data.text;shown=code;btn.textContent="✕ "+labels[lang];
    }catch(err){
-    if(ticket!==seq)return;
-    const messages={setup:"Tarjima kaliti sozlanmagan.",PGRST202:"Tarjima funksiyasi topilmadi.",missing:"Xabar topilmadi yoki juda uzun.",invalid:"Stolga qayta kiring.",timeout:"Tarjima vaqti tugadi."};
-    result.textContent=(messages[err.message]||"Tarjima vaqtincha ishlamayapti.")+" ";
-    if(err.message==="invalid")return;
-    const a=el(result,"a","","Google Translate ↗");
-    a.href="https://translate.google.com/?"+new URLSearchParams({sl:"auto",tl:code,text:m.text,op:"translate"});
-    a.target="_blank";a.rel="noopener noreferrer";
+    if(ticket!==seq||room()!==n||!result.isConnected)return;
+    const messages={setup:"Tarjima hali sozlanmagan.",consent:consentCopy[code][5],missing:"Xabar topilmadi yoki juda uzun.",invalid:"Stolga qayta kiring.",timeout:"Tarjima vaqti tugadi.",pending:"Tarjima tayyorlanmoqda. Biroz kuting.",rate:"10 soniya kutib, qayta urinib ko‘ring.",quota:"Oylik tarjima limiti tugadi."};
+    result.textContent=messages[err.message]||"Tarjima vaqtincha ishlamayapti.";
    }finally{clearTimeout(timer);if(ticket===seq)btn.disabled=false}
   };
  }
@@ -83,7 +112,7 @@ window.JMTableChat=(()=>{
    }
    if(end<text.length)content.appendChild(document.createTextNode(text.slice(end)));
   }
-  if(m.id&&/\p{L}/u.test(plain))translate(body,m);
+  if(!m.isSystem&&m.id&&/\p{L}/u.test(plain))translate(body,m);
  }
  // A chosen animation is a removable draft, never a sent message.
  const input=document.getElementById("chat-input"),tray=document.getElementById("jt-draft-smiles");
