@@ -34,6 +34,16 @@ html body #chat-form #chat-input{padding-inline-start:var(--jt-smile-padding,11p
 .jt-draft-remove{position:absolute;right:-1px;top:-2px;width:14px;height:14px;border-radius:50%;background:#9f1239;color:#fff;font:bold 12px/14px system-ui;text-align:center}
 #chat-list .jt-inline-smile{display:inline-flex;vertical-align:middle;width:38px;height:38px;align-items:center;justify-content:center;overflow:hidden}
 </style>
+    <style id="jm-r42-translate">
+      #chat-list .jt-translate-icon{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;padding:0;margin-left:4px;vertical-align:middle;flex:none;font-size:14px;line-height:1;border:1px solid #72b6c970;border-radius:8px;background:#d7f4fb80;color:#126382;cursor:pointer}
+      .jt-translate-sheet{width:min(94%,360px)!important;max-height:72dvh!important;border-radius:20px!important;margin:auto!important;inset:0!important;padding:14px!important;overflow:auto}
+      .jt-translate-sheet .jt-translate-select{width:100%;height:40px;padding:0 12px;border-radius:12px;border:1px solid #d3dde7;background:#f8fbff;color:#22283c;font-weight:700;margin:12px 0 8px}
+      .jt-translate-notice{font-size:13px;line-height:1.4;margin:4px 0 10px;color:#51445b}
+      .jt-translate-action{min-height:42px;padding:9px!important}
+      .jt-translate-revoke{display:block;margin:9px auto 0;font-size:12px;color:#734165;text-decoration:underline;background:none;border:0;padding:5px}
+      .jt-translate-notice[hidden],.jt-translate-revoke[hidden],.jt-translate-result[hidden]{display:none!important}
+      .jt-translate-result{margin:10px 0 0;padding:10px 12px;border-radius:11px;border:1px solid #acd9e5;background:#edf8fb;color:#172e41;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+    </style>
 </head>
 <body><div id="jmBoot">JM SPIN</div>
 <script>
@@ -378,7 +388,7 @@ try{
     <script src="room-life.js?v=19"></script>
     <script src="mail.js?v=28ice"></script>
     <script src="kick.js?v=19"></script>
-    <script src="table-chat.js?v=41lara"></script>
+    <script src="table-chat.js?v=42compact"></script>
     <script src="gift-score.js?v=33"></script>
     <script src="rank.js?v=38edge"></script>
     <script src="daily.js?v=21a"></script>
