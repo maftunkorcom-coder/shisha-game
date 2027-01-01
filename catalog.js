@@ -56,7 +56,7 @@
  }
  window.addEventListener("DOMContentLoaded",()=>setTimeout(()=>loadPack().catch(()=>{}),700),{once:true});
  const builtin={gift:[],smile:[]};
- const tabs=k=>[["base",title(k)],["prem","💎 Premium"],["gif","GIF"],...(k==="gift"?[["anim","✨ Animatsion"]]:[])];
+ const tabs=k=>[["base",title(k)],["prem","💎 Premium"],["gif","GIF"],...(k==="gift"?[["anim","✨ Animatsion"]]:[])].map(([id,label])=>[id,window.JMLang.t(label)]);
  function categories(k,list=data()){
     return tabs(k).concat(list.filter(c=>c.k==="cat"&&scope(c)===k).map(c=>[String(c.id),c.n]));
  }
@@ -177,7 +177,7 @@
     let cat="all";
     const isAdmin=admin();
     if(isAdmin){
-        const b=button(head,"⚙ Admin",()=>{if(!admin())return;window.openAdminMenu(undefined,"items",kind,cat);},"jc-manage");
+        const b=button(head,window.JMLang.t("⚙ Admin"),()=>{if(!admin())return;window.openAdminMenu(undefined,"items",kind,cat);},"jc-manage");
         head.insertBefore(b,b.previousElementSibling);
     }
     function draw(){
@@ -185,7 +185,7 @@
         if(!cats.some(t=>t[0]===cat))cat="all";
         bar.replaceChildren();
         for(const [key,name] of [["all","Hammasi"],...cats]){
-            const b=button(bar,name,()=>{cat=key;grid.scrollTop=0;draw();},"jc-tab");
+            const b=button(bar,key==="all"?window.JMLang.t(name):name,()=>{cat=key;grid.scrollTop=0;draw();},"jc-tab");
             b.setAttribute("aria-pressed",String(cat===key));
             if(cat===key)queueMicrotask(()=>{if(b.isConnected)bar.scrollLeft=Math.max(0,b.offsetLeft-bar.offsetLeft-24);});
         }
@@ -296,7 +296,7 @@
     }
     function groups(){
         const add=row(),name=input(add,window.JMLang.t("Yangi bo‘lim nomi"));name.placeholder="Masalan, Kulgili";name.maxLength=28;
-        button(add,"+ Ochish",()=>{
+        button(add,window.JMLang.t("+ Ochish"),()=>{
             try {const next=categoryChange(list,k,null,name.value);save(next,()=>{cat=next[next.length-1].id;view="items";q="";});}catch(e){notify(e.message);}
         },"jc-btn jc-primary");
         const groups=list.filter(c=>c.k==="cat"&&scope(c)===k);
@@ -495,7 +495,7 @@
                 button(r,"✎",()=>edit(c)).setAttribute("aria-label",window.JMLang.t("Tahrirlash"));
                 if(!c.base)button(r,"×",()=>{if(window.confirm("Bu element o‘chirilsinmi?"))save(list.filter(x=>x!==c.source));},"jc-btn jc-danger").setAttribute("aria-label",window.JMLang.t("O‘chirish"));
             });
-            if(!shown)make(results,"p","jc-hint",q?window.JMLang.t("Topilmadi"):"Bo‘lim hozircha bo‘sh");
+            if(!shown)make(results,"p","jc-hint",q?window.JMLang.t("Topilmadi"):window.JMLang.t("Bo‘lim hozircha bo‘sh"));
         }
         search.oninput=()=>{q=search.value;show();};show();
     }

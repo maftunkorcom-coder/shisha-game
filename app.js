@@ -701,7 +701,7 @@ function applyGlobalConfigUI() {
     const inp = document.getElementById("chat-input");
     if (inp) {
         inp.maxLength = Math.max(10, Math.min(300, Number(GAME_CONFIG.chatMaxLength) || 100));
-        inp.placeholder = GAME_CONFIG.chatPlaceholder || "Yozish xabar...";
+        inp.placeholder = window.JMLang.t(GAME_CONFIG.chatPlaceholder || "Yozish xabar...");
     }
     const pill = document.getElementById("admin-active-pill");
     if (pill) pill.classList.toggle("hidden", !GAME_STATE.isAdmin);
@@ -1604,7 +1604,7 @@ function spinBottle(forcedWinnerId, isRemote) {
     const list = _getStolPlayersArr();
     if (gs.isSpinning) return;
     if (!isRemote && list.length < 2) {
-        _stolToast("Stolda kamida 2 ta o'yinchi kerak!");
+        _stolToast(window.JMLang.t("Stolda kamida 2 ta o'yinchi kerak!"));
         return;
     }
 
@@ -1956,7 +1956,7 @@ function _pfSyncProfileCloud(rec, oldName) {
     const av = String((rec && rec.customAvatar) || "");
     if (window.sb && key && /^(data:image|https:)/.test(av) && av.length <= 300000) {
         window.sb.rpc("shisha_set_avatar", { p_auth_key: key, p_avatar: av }).then(r => {
-            if (r && r.error && typeof showToast === "function") showToast("Rasm serverga saqlanmadi");
+            if (r && r.error && typeof showToast === "function") showToast(window.JMLang.t("Rasm serverga saqlanmadi"));
         });
     }
     try {
@@ -2159,7 +2159,7 @@ function _safeToggleBlockFallback(name) {
     }
     const rec = getProfileRecord(name);
     if (Number(rec.pid) === 1 || rec.id === "admin-1" || _pfIsSelf(rec)) {
-        _pfToast("🔒 Bu foydalanuvchini bloklab bo'lmaydi!");
+        _pfToast(window.JMLang.t("🔒 Bu foydalanuvchini bloklab bo'lmaydi!"));
         return;
     }
     rec.isBlocked = !rec.isBlocked;
@@ -2169,10 +2169,10 @@ function _safeToggleBlockFallback(name) {
     if (rec.isBlocked) {
         if (typeof closeProfileModal === "function") closeProfileModal();
 
-        _pfToast(`🚫 ${rec.name} bloklandi!`);
+        _pfToast(`🚫 ${rec.name}${window.JMLang.t(" bloklandi!")}`);
     } else {
         if (typeof selectProfileTopTab === "function") selectProfileTopTab(5);
-        _pfToast(`✅ ${rec.name} blokdan chiqarildi!`);
+        _pfToast(`✅ ${rec.name}${window.JMLang.t(" blokdan chiqarildi!")}`);
     }
 }
 
@@ -2183,7 +2183,7 @@ function _safeStartKickFallback(name) {
     }
     const rec = getProfileRecord(name);
     if (Number(rec.pid) === 1 || rec.id === "admin-1" || _pfIsSelf(rec)) {
-        _pfToast("🔒 Bu foydalanuvchini chiqarib bo'lmaydi!");
+        _pfToast(window.JMLang.t("🔒 Bu foydalanuvchini chiqarib bo'lmaydi!"));
         return;
     }
     if (typeof addChatMessage === "function") {
@@ -2198,7 +2198,7 @@ function _safeOpenAdminEditFallback(name) {
         return;
     }
     const st = _pfGetState();
-    if (!st.isAdmin) { _pfToast("🔒 Faqat Admin uchun!"); return; }
+    if (!st.isAdmin) { _pfToast(window.JMLang.t("🔒 Faqat Admin uchun!")); return; }
     const rec = getProfileRecord(name);
     if (typeof openProfileSettingsModal === "function") openProfileSettingsModal(rec);
 }
@@ -2305,7 +2305,7 @@ function _bindProfileDelegationOnce() {
             }
         } catch (err) {
             console.error("Profile action error:", action, err);
-            _pfToast("Xatolik: " + action);
+            _pfToast(window.JMLang.t("Xatolik: ") + action);
         }
     }, true);
 }
@@ -2443,7 +2443,7 @@ function saveFramesToServer(me) {
     UNIFIED_FRAME_CATS.forEach(c => {
         [c.field, c.expField, c.ownedField].forEach(f => { if (me[f] !== undefined) frames[f] = me[f]; });
     });
-    const failed=()=>window.showToast?.("Ramka serverga saqlanmadi");
+    const failed=()=>window.showToast?.(window.JMLang.t("Ramka serverga saqlanmadi"));
     return Promise.resolve(window.sb.rpc("shisha_set_frames",{p_auth_key:key,p_frames:frames})).then(r=>{
         if(r?.error||r?.data===false||r?.data?.ok===false)failed();
     }).catch(failed);
@@ -2484,7 +2484,7 @@ function buyUnifiedFrame(catId, key, days) {
     window.jmRefreshProfileFrames?.();
 
     const fObj = getUnifiedFramesByCat(catId).find(x => x.key === key);
-    _rmkToast(key === "none" ? "✅ Standart ramkaga qaytarildi" : `✅ "${fObj ? fObj.name : key}" (${d === 30 ? "1 oylik" : "7 kunlik"}) faollashtirildi!`);
+    _rmkToast(key === "none" ? window.JMLang.t("✅ Standart ramkaga qaytarildi") : `✅ "${fObj ? fObj.name : key}" (${d === 30 ? "1 oylik" : "7 kunlik"}${window.JMLang.t(") faollashtirildi!")}`);
     _rmkPreviewKey = null;
     _renderUnifiedShop();
 }
@@ -2495,7 +2495,7 @@ function _renderAdminPricePanel(bodyEl) {
         const sample = getUnifiedFramesByCat(c.id)[1] || { p7: 150, p30: 450 };
         return `
           <div class="rounded-xl bg-white/5 border border-amber-400/25 p-2.5 space-y-1.5">
-            <div class="text-[11px] font-extrabold text-amber-200">${c.icon} ${c.title} (barchasiga umumiy narx)</div>
+            <div class="text-[11px] font-extrabold text-amber-200">${c.icon} ${window.JMLang.h(c.title)} (${window.JMLang.h("barchasiga umumiy narx")})</div>
             <div class="grid grid-cols-3 gap-1.5 items-center">
               <label class="text-[9px] text-slate-300">7 kunlik ♥️
                 <input type="number" min="0" id="adm-p7-${c.id}" value="${sample.p7}" class="mt-0.5 w-full rounded-lg bg-black/50 border border-white/20 px-2 py-1 text-[11px] text-white" />
@@ -2521,7 +2521,7 @@ function _renderAdminPricePanel(bodyEl) {
 function saveAdminCatPrices(catId) {
     if(!window.ShishaOnline?.serverAdmin?.())return;
     const st = _rmkGetState();
-    if (!st.isAdmin) { _rmkToast("🔒 Faqat Admin uchun!"); return; }
+    if (!st.isAdmin) { _rmkToast(window.JMLang.t("🔒 Faqat Admin uchun!")); return; }
     const p7 = document.getElementById(`adm-p7-${catId}`)?.value ?? 150;
     const p30 = document.getElementById(`adm-p30-${catId}`)?.value ?? 450;
     setUnifiedCategoryDefaultPrices(catId, p7, p30);
@@ -2541,10 +2541,10 @@ function _renderUnifiedShop() {
     if (tabsEl) {
         const cls = st.isAdmin ? "rmk-modal-tabs has-admin" : "rmk-modal-tabs";
         let html = UNIFIED_FRAME_CATS.map(c =>
-            `<button type="button" onclick="switchUnifiedFrameCat('${c.id}')" class="rmk-tab-btn ${_rmkActiveCat === c.id ? "active" : ""}">${c.icon} ${c.label}</button>`
+            `<button type="button" onclick="switchUnifiedFrameCat('${c.id}')" class="rmk-tab-btn ${_rmkActiveCat === c.id ? "active" : ""}">${c.icon} ${window.JMLang.h(c.label)}</button>`
         ).join("");
         if (st.isAdmin) {
-            html += `<button type="button" onclick="switchUnifiedFrameCat('admin')" class="rmk-tab-btn is-admin-tab ${_rmkActiveCat === "admin" ? "active" : ""}">🛡️ Admin</button>`;
+            html += `<button type="button" onclick="switchUnifiedFrameCat('admin')" class="rmk-tab-btn is-admin-tab ${_rmkActiveCat === "admin" ? "active" : ""}">${window.JMLang.h("🛡️ Admin")}</button>`;
         }
         tabsEl.innerHTML = `<div class="${cls}">${html}</div>`;
     }
@@ -2585,7 +2585,7 @@ function _renderUnifiedShop() {
             `;
         } else {
             prevEl.innerHTML = remTxt
-                ? `<div class="text-[10px] text-emerald-300 font-bold text-center py-0.5">Faol ramka: ${_rmkEsc((items.find(x => x.key === equippedKey) || items[0]).name)} (${remTxt})</div>`
+                ? `<div class="text-[10px] text-emerald-300 font-bold text-center py-0.5">${window.JMLang.h("Faol ramka: ")}${_rmkEsc((items.find(x => x.key === equippedKey) || items[0]).name)} (${remTxt})</div>`
                 : `<div class="text-[10px] text-slate-400 text-center py-0.5">${window.JMLang.h("Ko'rib chiqish uchun istalgan ramkani bosing")}</div>`;
         }
     }
@@ -2605,7 +2605,7 @@ function _renderUnifiedShop() {
                 ${prevVisual}
                 <div class="text-[10px] font-extrabold text-white leading-tight truncate w-full">${_rmkEsc(it.name)}</div>
                 <div class="text-[8.5px] font-bold ${isEq ? "text-emerald-300" : "text-amber-200"}">
-                  ${isEq ? "✓ Faol" : (it.key === "none" ? "Bepul" : `7k: ${it.p7} • 30k: ${it.p30} ♥️`)}
+                  ${isEq ? window.JMLang.h("✓ Faol") : (it.key === "none" ? window.JMLang.h("Bepul") : `7k: ${it.p7} • 30k: ${it.p30} ♥️`)}
                 </div>
               </button>
             `;
@@ -2730,7 +2730,7 @@ function sendDmMessage(event) {
     const st = _pfGetState();
     const me = _pfGetCurrentUser();
     const target = st.activeDmTarget;
-    if (!target) { _pfToast("Avval suhbatdoshni tanlang!"); return; }
+    if (!target) { _pfToast(window.JMLang.t("Avval suhbatdoshni tanlang!")); return; }
 
     const inp = document.getElementById("dm-chat-input");
     if (!inp) return;
@@ -2783,7 +2783,7 @@ window.__receiveIncomingDm = function (fromName, msgObj) {
 function openGiftBonModal(rec, gameId) {
     const st = _pfGetState();
     if (_pfIsSelf(rec) && !st.isAdmin) {
-        _pfToast("O'zingizga bon yubora olmaysiz!");
+        _pfToast(window.JMLang.t("O'zingizga bon yubora olmaysiz!"));
         return;
     }
     const used = _safeGetDailyBonUsed();
@@ -2803,11 +2803,11 @@ function openGiftBonModal(rec, gameId) {
             <div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-100 leading-relaxed">
                 Sizdan yechilgan bonning <strong>${pct}%</strong> qismi <strong>${_pfEsc(rec.name)}</strong> hisobiga o'tadi.
                 ${pct === 50 ? "Faqat juft son kiriting (masalan: 10 → 5)." : ""}
-                <div class="mt-1 text-[10.5px] text-amber-200 font-bold">Kunlik limit: ${used} / ${limit} (Qoldi: ${remaining} ♥️)</div>
+                <div class="mt-1 text-[10.5px] text-amber-200 font-bold">${window.JMLang.h("Kunlik limit: ")}${used} / ${limit} (Qoldi: ${remaining} ♥️)</div>
             </div>
             ${remaining < minAmt
-                ? `<div class="p-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-100 font-bold text-center">Bugungi kunlik limit tugadi</div>`
-                : `<input id="gift-bon-amount" type="number" min="${minAmt}" max="${remaining}" step="${pct === 50 ? "2" : "1"}" placeholder="Miqdor kiriting..." class="adm-input w-full bg-black/40 border border-white/20 rounded-xl px-3 py-2 text-white font-bold outline-none">`
+                ? `<div class="p-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-100 font-bold text-center">${window.JMLang.h("Bugungi kunlik limit tugadi")}</div>`
+                : `<input id="gift-bon-amount" type="number" min="${minAmt}" max="${remaining}" step="${pct === 50 ? "2" : "1"}" placeholder="${window.JMLang.h("Miqdor kiriting...")}" class="adm-input w-full bg-black/40 border border-white/20 rounded-xl px-3 py-2 text-white font-bold outline-none">`
             }
             <div id="gift-bon-preview" class="text-[10.5px] text-cyan-200 font-bold"></div>
             <div class="flex gap-2">
@@ -2837,7 +2837,7 @@ async function confirmGiftBon(targetName) {
     if(!inp?.bonTarget || bonTransferBusy || inp.disabled)return;
     const {rec,pid}=inp.bonTarget;
     const me=_pfGetCurrentUser();
-    if(!rec || rec===me || (pid>0 && Number(me.pid)===pid))return _pfToast("O‘zingizga bon yubora olmaysiz");
+    if(!rec || rec===me || (pid>0 && Number(me.pid)===pid))return _pfToast(window.JMLang.t("O‘zingizga bon yubora olmaysiz"));
     const raw = Number(inp ? inp.value : 0);
     const cfg = (typeof GAME_CONFIG !== "undefined" && GAME_CONFIG) ? GAME_CONFIG : {};
     const pct = 50;
@@ -2850,11 +2850,11 @@ async function confirmGiftBon(targetName) {
     if (used + raw > limit) { _pfToast(`Kunlik limit (${limit}) dan oshib ketdi!`); return; }
     if ((Number(me.hearts) || 0) < raw) { _pfToast(`Yetarli ♥️ yo'q! Balans: ${Number(me.hearts) || 0}`); return; }
     const received=Math.floor(raw*pct/100);
-    if(!Number.isSafeInteger(raw)||received<1)return _pfToast("Miqdorni tekshiring");
+    if(!Number.isSafeInteger(raw)||received<1)return _pfToast(window.JMLang.t("Miqdorni tekshiring"));
     const api=window.ShishaOnline, connected=!!api?.isConnected?.();
     if(!connected && (window.__SHISHA_AUTH_KEY || api?.isActive?.() || api?.hasTgInitData?.()))
-        return _pfToast("Serverga ulanishni kuting");
-    if(connected && (!Number.isSafeInteger(pid)||pid<=0))return _pfToast("Qabul qiluvchi ID topilmadi");
+        return _pfToast(window.JMLang.t("Serverga ulanishni kuting"));
+    if(connected && (!Number.isSafeInteger(pid)||pid<=0))return _pfToast(window.JMLang.t("Qabul qiluvchi ID topilmadi"));
     if(!confirm("Sizdan −"+raw+window.JMLang.t(" bon. ")+rec.name+" ga +"+received+" bon (50%). Tasdiqlaysizmi?"))return;
     bonTransferBusy=true;inp.disabled=true;
     try {
@@ -2870,7 +2870,7 @@ async function confirmGiftBon(targetName) {
         if(!connected)_pfSyncAcrossRefs(rec,rec.name);
         inp.bonTarget=null;
         if(document.getElementById("gift-bon-amount")===inp)_safeCloseFeatureModal();
-        _pfToast((connected?"✅ ":"Sinov · ")+rec.name+" ga +"+amount+" bon");
+        _pfToast((connected?"✅ ":"Sinov · ")+rec.name+" ga +"+amount+window.JMLang.t(" bon"));
         if(typeof addChatMessage==="function")addChatMessage({text:"♥️ "+me.name+" → "+rec.name+" ga "+amount+" bon yubordi (-"+raw+" ♥️)!",isSystem:true});
     } catch { _pfToast("Holatni tekshirib bo‘lmadi. Qayta yuborishdan oldin balansni tekshiring"); }
     finally {bonTransferBusy=false;inp.disabled=false;}
@@ -2892,11 +2892,11 @@ function handleSafeImageUpload(file, callback) {
     if (!file) return;
     const allowed = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
     if (!allowed.includes(String(file.type || "").toLowerCase())) {
-        _pfToast("❌ Faqat JPG, PNG yoki WebP rasm ruxsat etiladi!");
+        _pfToast(window.JMLang.t("❌ Faqat JPG, PNG yoki WebP rasm ruxsat etiladi!"));
         return;
     }
     if (file.size > 8 * 1024 * 1024) {
-        _pfToast("❌ Rasm hajmi 8 MB dan kichik bo'lsin!");
+        _pfToast(window.JMLang.t("❌ Rasm hajmi 8 MB dan kichik bo'lsin!"));
         return;
     }
     const reader = new FileReader();
@@ -2907,7 +2907,7 @@ function handleSafeImageUpload(file, callback) {
             const maxDim = 800;
             let w = img.naturalWidth || img.width;
             let h = img.naturalHeight || img.height;
-            if (!w || !h) { _pfToast("Rasm o'qib bo'lmadi!"); return; }
+            if (!w || !h) { _pfToast(window.JMLang.t("Rasm o'qib bo'lmadi!")); return; }
             if (w > maxDim || h > maxDim) {
                 const scale = Math.min(maxDim / w, maxDim / h);
                 w = Math.round(w * scale);
@@ -2923,10 +2923,10 @@ function handleSafeImageUpload(file, callback) {
             const compressed = canvas.toDataURL("image/jpeg", 0.85);
             callback(compressed);
         };
-        img.onerror = function () { _pfToast("Rasm formati xato!"); };
+        img.onerror = function () { _pfToast(window.JMLang.t("Rasm formati xato!")); };
         img.src = e.target.result;
     };
-    reader.onerror = function () { _pfToast("Fayl o'qishda xatolik!"); };
+    reader.onerror = function () { _pfToast(window.JMLang.t("Fayl o'qishda xatolik!")); };
     reader.readAsDataURL(file);
 }
 
@@ -2951,9 +2951,7 @@ function openProfileSettingsModal(rec) {
             ${window.JMTheme?.picker() || ""}
             <div class="flex items-center gap-2.5 p-2 rounded-xl bg-white/5 border border-white/10">
                 <img id="settings-avatar-preview" src="${_pfEsc(previewSrc)}" alt="" class="w-12 h-12 rounded-xl object-cover border border-pink-400/50" />
-                <label class="flex-1 py-2 px-3 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-100 text-center font-bold cursor-pointer active:scale-95 transition">
-                    📷 Galereyadan rasm
-                    <input id="settings-gallery-file" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+                <label class="flex-1 py-2 px-3 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-100 text-center font-bold cursor-pointer active:scale-95 transition">${window.JMLang.h("\n                    📷 Galereyadan rasm\n                    ")}<input id="settings-gallery-file" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
                 </label>
             </div>
             <div>
@@ -2979,7 +2977,7 @@ function openProfileSettingsModal(rec) {
             </div>
             <div>
                 <label class="adm-label block text-[10px] font-bold text-slate-300 mb-0.5">${window.JMLang.h("Maqola / qisqa iqtibos")}</label>
-                <input id="set-prof-quote" type="text" maxlength="90" value="${_pfEsc(rec.quote || "")}" placeholder="Profil rasmi ostida ko'rinadi..." class="adm-input w-full bg-black/40 border border-white/20 rounded-xl px-3 py-1.5 text-white outline-none">
+                <input id="set-prof-quote" type="text" maxlength="90" value="${_pfEsc(rec.quote || "")}" placeholder="${window.JMLang.h("Profil rasmi ostida ko'rinadi...")}" class="adm-input w-full bg-black/40 border border-white/20 rounded-xl px-3 py-1.5 text-white outline-none">
             </div>
             <div class="flex gap-2 pt-1">
                 <button type="button" data-action="close-feature" class="flex-1 py-2 rounded-xl bg-white/10 text-slate-200 font-bold">${window.JMLang.h("Bekor")}</button>
@@ -2997,7 +2995,7 @@ function openProfileSettingsModal(rec) {
                 st._pendingGalleryAvatar = dataUrl;
                 const prev = document.getElementById("settings-avatar-preview");
                 if (prev) prev.src = dataUrl;
-                _pfToast("Rasm siqildi — Saqlashni bosing");
+                _pfToast(window.JMLang.t("Rasm siqildi — Saqlashni bosing"));
             });
         });
     }
@@ -3043,7 +3041,7 @@ function propagatePlayerRename(oldName, newName) {
 function saveProfileSettings(oldName) {
     const st = _pfGetState();
     const rec = getProfileRecord(oldName);
-    if (!_pfCanEdit(rec)) { _pfToast("🔒 Ruxsat yo'q!"); return; }
+    if (!_pfCanEdit(rec)) { _pfToast(window.JMLang.t("🔒 Ruxsat yo'q!")); return; }
 
     const nickEl = document.getElementById("set-prof-nick");
     const ageEl = document.getElementById("set-prof-age");
@@ -3052,11 +3050,11 @@ function saveProfileSettings(oldName) {
     const quoteEl = document.getElementById("set-prof-quote");
 
     const newNick = (nickEl ? nickEl.value.trim() : rec.name).slice(0, 20);
-    if (!newNick) { _pfToast("Nik bo'sh bo'lmasin!"); return; }
+    if (!newNick) { _pfToast(window.JMLang.t("Nik bo'sh bo'lmasin!")); return; }
     if (newNick !== oldName) {
         const clash = findPlayerRecord(newNick);
         if (clash && clash !== rec && !(_pfIsSelf(clash) && _pfIsSelf(rec))) {
-            _pfToast("Bu nik band! Boshqa nik yozing.");
+            _pfToast(window.JMLang.t("Bu nik band! Boshqa nik yozing."));
             return;
         }
     }
@@ -3082,7 +3080,7 @@ function saveProfileSettings(oldName) {
     if (typeof renderPlayers === "function") renderPlayers();
     if (typeof renderChat === "function") renderChat();
     _safeCloseFeatureModal();
-    _pfToast("✅ Profil sozlamalari saqlandi!");
+    _pfToast(window.JMLang.t("✅ Profil sozlamalari saqlandi!"));
 }
 
 function openMusicDedicateModal(rec) {
@@ -3560,12 +3558,8 @@ function _ensureUxajActionModal() {
         </div>
         <div id="uxaj-act-log" class="mt-3 max-h-28 overflow-y-auto space-y-1 rounded-xl bg-black/35 border border-white/10 p-2 text-[10px] text-slate-300"></div>
         <div class="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" id="uxaj-act-repeat" class="py-2 px-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white text-xs font-extrabold shadow-md active:scale-95 transition">
-            💞 Yana olish
-          </button>
-          <button type="button" id="uxaj-act-close" class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 text-xs font-bold active:scale-95 transition">
-            Oynani yopish
-          </button>
+          <button type="button" id="uxaj-act-repeat" class="py-2 px-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white text-xs font-extrabold shadow-md active:scale-95 transition">${window.JMLang.h("\n            💞 Yana olish\n          ")}</button>
+          <button type="button" id="uxaj-act-close" class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 text-xs font-bold active:scale-95 transition">${window.JMLang.h("\n            Oynani yopish\n          ")}</button>
         </div>
       </div>
     `;
@@ -3596,7 +3590,7 @@ function openUxajActionModal(opts) {
     if (cntEl) {
         if (typeof o.count === "number") {
             cntEl.classList.remove("hidden");
-            cntEl.textContent = `Jami: ${o.count}`;
+            cntEl.textContent = `${window.JMLang.t("Jami: ")}${o.count}`;
         } else {
             cntEl.classList.add("hidden");
         }
@@ -4011,7 +4005,7 @@ if (typeof window !== "undefined") {
                 bodyEl.innerHTML = `
                     <div class="space-y-3 text-xs">
                         <div class="p-3 rounded-xl bg-white/5 border border-white/15">
-                            <button type="button" onclick="openNavModal('season')" class="w-full mb-2 py-2 font-extrabold text-left">📅 Sezon</button>
+                            <button type="button" onclick="openNavModal('season')" class="w-full mb-2 py-2 font-extrabold text-left">${window.JMLang.h("📅 Sezon")}</button>
                     <h4 class="font-extrabold text-pink-200 mb-1.5">${window.JMLang.h("📰 Yangiliklar")}</h4>
                             <ul class="space-y-1.5 text-slate-200 list-disc pl-4">
                                 ${(GAME_CONFIG.newsList || []).map(n => `<li>${escapeHtml(n)}</li>`).join("")}
@@ -4019,7 +4013,7 @@ if (typeof window !== "undefined") {
                         </div>
                         <div class="p-3 rounded-xl bg-white/5 border border-white/15">
                             <h4 class="font-extrabold text-amber-200 mb-1.5">${window.JMLang.h("📜 H/K (Qoidalar)")}</h4>
-                            <p class="text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(GAME_CONFIG.rulesText || "")}</p>
+                            <p class="text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(window.JMLang.t(GAME_CONFIG.rulesText || ""))}</p>
                         </div>
                     </div>
                 `;
@@ -4064,7 +4058,7 @@ if (typeof window !== "undefined") {
                     <button type="button" data-action="season-tab" data-tab="free" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold border ${tab === "free" ? "bg-emerald-500/30 border-emerald-300 text-white" : "bg-white/5 border-white/15 text-slate-300"}">${window.JMLang.h("Bepul")}</button>
                     <button type="button" data-action="season-tab" data-tab="paid" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold border ${tab === "paid" ? "bg-amber-500/30 border-amber-300 text-white" : "bg-white/5 border-white/15 text-slate-300"}">${window.JMLang.h("Pullik (VIP)")}</button>
                 </div>
-                ${tab === "paid" && !GAME_STATE.currentUser.hasPaidSeason ? `<div class="p-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-[11px] text-amber-100 mb-2.5 text-center">Pullik sezon qulflangan (admin faollashtiradi).</div>` : ""}
+                ${tab === "paid" && !GAME_STATE.currentUser.hasPaidSeason ? `<div class="p-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-[11px] text-amber-100 mb-2.5 text-center">${window.JMLang.h("Pullik sezon qulflangan (admin faollashtiradi).")}</div>` : ""}
                 <div class="grid grid-cols-5 gap-1.5">
                     ${list.map(it => {
                         const d = Number(it.day);
@@ -4073,7 +4067,7 @@ if (typeof window !== "undefined") {
                             <button type="button" data-action="claim-season" data-day="${d}" data-tab="${tab}" class="p-1.5 rounded-xl border text-center active:scale-95 transition ${isClaimed ? "bg-emerald-500/25 border-emerald-400/60 opacity-75" : "bg-white/5 border-white/15 hover:bg-white/10"}">
                                 <div class="text-[9.5px] text-slate-300 font-bold">${window.JMLang.h("Kun ")}${d}</div>
                                 <div class="text-[10px] font-extrabold ${tab === "paid" ? "text-amber-200" : "text-pink-200"} mt-0.5 leading-tight">${escapeHtml(it.label)}</div>
-                                <div class="text-[8.5px] mt-0.5 ${isClaimed ? "text-emerald-300" : "text-slate-400"}">${isClaimed ? "Olindi" : "Olish"}</div>
+                                <div class="text-[8.5px] mt-0.5 ${isClaimed ? "text-emerald-300" : "text-slate-400"}">${isClaimed ? window.JMLang.h("Olindi") : window.JMLang.h("Olish")}</div>
                             </button>
                         `;
                     }).join("")}
@@ -4083,9 +4077,9 @@ if (typeof window !== "undefined") {
 
         function claimSeasonReward(day, type) {
             const d = Number(day);
-            if (type === "paid" && !GAME_STATE.currentUser.hasPaidSeason) { showToast("Pullik sezon hali ochilmagan!"); return; }
+            if (type === "paid" && !GAME_STATE.currentUser.hasPaidSeason) { showToast(window.JMLang.t("Pullik sezon hali ochilmagan!")); return; }
             const set = type === "free" ? GAME_STATE.claimedFreeDays : GAME_STATE.claimedPaidDays;
-            if (set.has(d)) { showToast(`${d}-kun sovg'asi olingan`); return; }
+            if (set.has(d)) { showToast(`${d}${window.JMLang.t("-kun sovg'asi olingan")}`); return; }
             const list = type === "free" ? SEASON_FREE : SEASON_PAID;
             const item = list.find(x => Number(x.day) === d);
             if (!item || !["hearts","gift"].includes(item.type)) return;
@@ -4100,7 +4094,7 @@ if (typeof window !== "undefined") {
             set.add(d);
             syncBalanceUI();
             scheduleSaveState();
-            showToast(`✅ ${d}-kun mukofoti: ${item ? item.label : amt}`);
+            showToast(`✅ ${d}${window.JMLang.t("-kun mukofoti: ")}${item ? item.label : amt}`);
             renderSeasonModalBody(document.getElementById("feature-modal-body"));
         }
 
@@ -4260,7 +4254,7 @@ if (typeof window !== "undefined") {
         const now = Date.now();
         if (enable && now - state._lastNotifyMs > 60000 && typeof showToast === "function") {
             state._lastNotifyMs = now;
-            showToast("⚡ Qotishni oldini olish uchun yengil rejim yoqildi");
+            showToast(window.JMLang.t("⚡ Qotishni oldini olish uchun yengil rejim yoqildi"));
         }
     }
 
@@ -4374,7 +4368,7 @@ function renderSettingToggle(key, label) {
     return `
         <button type="button" data-action="toggle-setting" data-key="${escapeHtml(key)}" class="w-full p-2.5 rounded-xl bg-white/5 border border-white/15 flex items-center justify-between active:scale-95 transition">
             <span class="font-bold text-slate-100">${escapeHtml(label)}</span>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${on ? "bg-emerald-500/30 text-emerald-200 border border-emerald-400/50" : "bg-rose-500/25 text-rose-200 border border-rose-400/40"}">${on ? "YOQILGAN" : "O'CHIQ"}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${on ? "bg-emerald-500/30 text-emerald-200 border border-emerald-400/50" : "bg-rose-500/25 text-rose-200 border border-rose-400/40"}">${on ? window.JMLang.h("YOQILGAN") : window.JMLang.h("O'CHIQ")}</span>
         </button>
     `;
 }
@@ -4399,17 +4393,17 @@ function renderFpsSelector() {
                 <span id="fps-live-badge" class="fps-live-pill ${stats.lowFpsActive || stats.liveFps < 35 ? "warn" : ""}">${stats.liveFps} FPS • ${stats.lowFpsActive ? "Yengil" : "Barqaror"}</span>
             </div>
             <div class="fps-chip-grid">
-                ${btn("auto", "Avto", "Tavsiya")}
-                ${btn("60", "60", "Tejamkor")}
-                ${btn("90", "90", "Silliq")}
-                ${btn("120", "120", "Maks")}
+                ${btn("auto", window.JMLang.t("Avto"), window.JMLang.t("Tavsiya"))}
+                ${btn("60", "60", window.JMLang.t("Tejamkor"))}
+                ${btn("90", "90", window.JMLang.t("Silliq"))}
+                ${btn("120", "120", window.JMLang.t("Maks"))}
             </div>
             <div id="fps-mode-hint" class="text-[10px] text-slate-300 leading-snug">
-                ${curMode === "auto" ? `Avto rejim faol (${stats.targetFps} FPS maqsad). ` : `${curMode} FPS rejimi yoqilgan.`}
+                ${curMode === "auto" ? `Avto rejim faol (${stats.targetFps} FPS maqsad). ` : `${curMode}${window.JMLang.h(" FPS rejimi yoqilgan.")}`}
             </div>
             <button type="button" data-action="toggle-anti-lag" onclick="toggleAutoAntiLag()" class="w-full p-2 rounded-lg bg-black/30 border border-white/15 flex items-center justify-between active:scale-95 transition">
                 <span class="text-[10.5px] font-bold text-slate-100">${window.JMLang.h("🛡️ Avto qotishga qarshi himoya")}</span>
-                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${antiLagOn ? "bg-emerald-500/30 text-emerald-200 border border-emerald-400/50" : "bg-rose-500/25 text-rose-200 border border-rose-400/40"}">${antiLagOn ? "YOQILGAN" : "O'CHIQ"}</span>
+                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${antiLagOn ? "bg-emerald-500/30 text-emerald-200 border border-emerald-400/50" : "bg-rose-500/25 text-rose-200 border border-rose-400/40"}">${antiLagOn ? window.JMLang.h("YOQILGAN") : window.JMLang.h("O'CHIQ")}</span>
             </button>
         </div>
     `;
@@ -4426,7 +4420,7 @@ function setFpsMode(mode) {
     }
     scheduleSaveState();
     if (typeof showToast === "function") {
-        showToast(clean === "auto" ? "⚡ FPS: Avto rejim yoqildi" : `⚡ FPS: ${clean} rejimi yoqildi`);
+        showToast(clean === "auto" ? window.JMLang.t("⚡ FPS: Avto rejim yoqildi") : `⚡ FPS: ${clean}${window.JMLang.t(" rejimi yoqildi")}`);
     }
     const card = document.getElementById("fps-settings-card");
     if (card && card.parentElement) {
@@ -5197,7 +5191,7 @@ function toggleSetting(key) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ADMIN_DATA)); } catch (_) {}
       syncGlobalBanner();
       if (p.active && p.text) {
-        toast("📌 Yangi e'lon: " + p.text);
+        toast(window.JMLang.t("📌 Yangi e'lon: ") + p.text);
       }
     }
 
@@ -5228,7 +5222,7 @@ function toggleSetting(key) {
       pill.textContent = "🟢 RPC ✓";
       pill.className = "sa-status-pill ok";
     } else {
-      pill.textContent = "🟡 Ulanmoqda";
+      pill.textContent = window.JMLang.t("🟡 Ulanmoqda");
       pill.className = "sa-status-pill";
     }
   }
@@ -5481,14 +5475,14 @@ function toggleSetting(key) {
       if (res.error) {
         if (isMissingRpcError(res.error)) configRpcReady = false;
         lastConfigSyncStatus = { ok: false, text: "Saqlash xatosi", updatedAt: "", error: fmtErr(res.error) };
-        if (showFeedback) toast("❌ Bazaga saqlanmadi: " + fmtErr(res.error));
+        if (showFeedback) toast(window.JMLang.t("❌ Bazaga saqlanmadi: ") + fmtErr(res.error));
         updateHeaderStatusPill();
         return { ok: false, error: fmtErr(res.error) };
       }
       if (res.data && res.data.ok === false) {
         const errCode = String(res.data.error || "failed");
         lastConfigSyncStatus = { ok: false, text: "Xato: " + errCode, updatedAt: "", error: errCode };
-        if (showFeedback) toast("❌ Bazaga saqlanmadi: " + errCode);
+        if (showFeedback) toast(window.JMLang.t("❌ Bazaga saqlanmadi: ") + errCode);
         updateHeaderStatusPill();
         return { ok: false, error: errCode };
       }
@@ -5507,7 +5501,7 @@ function toggleSetting(key) {
       return { ok: true };
     } catch (err) {
       lastConfigSyncStatus = { ok: false, text: "Tarmoq xatosi", updatedAt: "", error: fmtErr(err) };
-      if (showFeedback) toast("❌ Tarmoq xatosi: " + fmtErr(err));
+      if (showFeedback) toast(window.JMLang.t("❌ Tarmoq xatosi: ") + fmtErr(err));
       updateHeaderStatusPill();
       return { ok: false, error: fmtErr(err) };
     } finally {
@@ -5673,7 +5667,7 @@ function toggleSetting(key) {
       document.body.appendChild(m);
     }
     m.innerHTML = `<div style="font-size:48px;margin-bottom:12px;">🛠️</div>
-      <h2 style="margin:0 0 8px;font-size:20px;color:#fbbf24;">Texnik ishlar</h2>
+      <h2 style="margin:0 0 8px;font-size:20px;color:#fbbf24;">${window.JMLang.h("Texnik ishlar")}</h2>
       <p style="margin:0 0 18px;font-size:14px;color:#cbd5e1;max-width:340px;">${esc(ADMIN_DATA.system.maintenanceText)}</p>
       <a href="https://t.me/${esc(ADMIN_USERNAME)}" target="_blank" style="color:#38bdf8;font-weight:700;text-decoration:none;">Bog'lanish: @${esc(ADMIN_USERNAME)}</a>`;
   }
@@ -5786,7 +5780,7 @@ function toggleSetting(key) {
       if (sbRes.rpcOk) statusTag = " (Supabase ✓)";
       else if (sbRes.localOnly) statusTag = " (⚠️ Lokal: " + sbRes.error + ")";
       else {
-        toast("❌ Bazaga saqlanmadi: " + sbRes.error);
+        toast(window.JMLang.t("❌ Bazaga saqlanmadi: ") + sbRes.error);
         addLog(`XATO Bon [${targetRec.name}]: ${sbRes.error}`);
         return false;
       }
@@ -6009,7 +6003,7 @@ function toggleSetting(key) {
       ov.innerHTML = `
         <div class="sa-header">
           <button class="jm-return" id="sa-menu-btn" type="button">${window.JMLang.h("‹ Menyu")}</button>
-          <div class="sa-title"><span id="sa-current"></span><span id="sa-sb-status" class="sa-status-pill">🟡 Ulanmoqda</span></div>
+          <div class="sa-title"><span id="sa-current"></span><span id="sa-sb-status" class="sa-status-pill">${window.JMLang.h("🟡 Ulanmoqda")}</span></div>
           <button class="sa-close" id="sa-close-btn" aria-label="${window.JMLang.h("Yopish")}" type="button">✕</button>
         </div>
         <div class="sa-body" id="sa-body"></div>
@@ -6085,10 +6079,10 @@ function toggleSetting(key) {
     const banCount = all.filter((p) => p.isBlocked).length;
     return `
       <div class="sa-grid-2" style="margin-bottom:10px;">
-        <div class="sa-stat"><div class="l">Jami o'yinchilar</div><div class="v">${num(all.length)}</div></div>
+        <div class="sa-stat"><div class="l">${window.JMLang.h("Jami o'yinchilar")}</div><div class="v">${num(all.length)}</div></div>
         <div class="sa-stat"><div class="l">Jami Bon aylanmasi</div><div class="v" style="color:#fbbf24;">${num(totalBon)}</div></div>
-        <div class="sa-stat"><div class="l">VIP o'yinchilar</div><div class="v" style="color:#fde047;">${num(vipCount)}</div></div>
-        <div class="sa-stat"><div class="l">Bloklanganlar</div><div class="v" style="color:#f87171;">${num(banCount)}</div></div>
+        <div class="sa-stat"><div class="l">${window.JMLang.h("VIP o'yinchilar")}</div><div class="v" style="color:#fde047;">${num(vipCount)}</div></div>
+        <div class="sa-stat"><div class="l">${window.JMLang.h("Bloklanganlar")}</div><div class="v" style="color:#f87171;">${num(banCount)}</div></div>
       </div>
       <div class="sa-card">
         <h3><span>👑 Mening hisobim (Admin ID 1)</span><span class="sa-badge adm">${esc(ADMIN_DISPLAY_NAME)}</span></h3>
@@ -6108,17 +6102,17 @@ function toggleSetting(key) {
         </div>
       </div>
       <div class="sa-card">
-        <h3>⚡ Tezkor boshqaruv</h3>
+        <h3>${window.JMLang.h("⚡ Tezkor boshqaruv")}</h3>
         <div class="sa-grid-2">
           <button class="sa-btn gold" data-sa-goto="broadcast">📢 Hammaga SMS</button>
           <button class="sa-btn green" data-sa-goto="players">${window.JMLang.h("👥 O'yinchilar")}</button>
           <button class="sa-btn purple" data-sa-goto="economy">💎 Narx/VIP</button>
-          <button class="sa-btn blue" data-sa-action="refresh-all">🔄 Bazadan yangilash</button>
+          <button class="sa-btn blue" data-sa-action="refresh-all">${window.JMLang.h("🔄 Bazadan yangilash")}</button>
         </div>
       </div>
       <div class="sa-card">
-        <h3><span>📜 Oxirgi amallar</span><button class="sa-btn sm" data-sa-goto="system">${window.JMLang.h("Barchasi")}</button></h3>
-        ${ADMIN_DATA.actionLogs.slice(0, 6).map((l) => `<div class="sa-muted" style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);"><b>[${esc(l.ts)}]</b> ${esc(l.text)}</div>`).join("") || `<div class="sa-muted">Hali amallar yo'q.</div>`}
+        <h3><span>${window.JMLang.h("📜 Oxirgi amallar")}</span><button class="sa-btn sm" data-sa-goto="system">${window.JMLang.h("Barchasi")}</button></h3>
+        ${ADMIN_DATA.actionLogs.slice(0, 6).map((l) => `<div class="sa-muted" style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);"><b>[${esc(l.ts)}]</b> ${esc(l.text)}</div>`).join("") || `<div class="sa-muted">${window.JMLang.h("Hali amallar yo'q.")}</div>`}
       </div>
     `;
   }
@@ -6140,7 +6134,7 @@ function toggleSetting(key) {
           <div class="sa-row">
             ${selected.customAvatar ? `<img class="sa-avatar" src="${esc(selected.customAvatar)}" alt="">` : `<div class="sa-avatar">${esc(selected.emoji || "👤")}</div>`}
             <div>
-              <div style="font-weight:800;font-size:15px;">${esc(selected.name)} ${getPlayerDisplayId(selected) === "1" ? `<span class="sa-badge adm">ADMIN</span>` : ""} ${isVip(selected) ? `<span class="sa-badge vip">VIP</span>` : ""} ${selected.top ? `<span class="sa-badge top">TOP</span>` : ""} ${selected.isBlocked ? `<span class="sa-badge ban">BAN</span>` : ""}</div>
+              <div style="font-weight:800;font-size:15px;">${esc(selected.name)} ${getPlayerDisplayId(selected) === "1" ? `<span class="sa-badge adm">${window.JMLang.h("ADMIN")}</span>` : ""} ${isVip(selected) ? `<span class="sa-badge vip">VIP</span>` : ""} ${selected.top ? `<span class="sa-badge top">TOP</span>` : ""} ${selected.isBlocked ? `<span class="sa-badge ban">BAN</span>` : ""}</div>
               <div class="sa-muted">ID: <b>${esc(getPlayerDisplayId(selected))}</b> • TG: <b>${esc(selected.telegramId || selected.tgId || "—")}</b> • ${selected._remote ? "🌐 Server" : "📱 Lokal"}</div>
             </div>
           </div>
@@ -6151,7 +6145,7 @@ function toggleSetting(key) {
         </div>
         <label class="sa-label">💰 Bon balansini boshqarish</label>
         <div class="sa-row" style="margin-bottom:6px;">
-          <input class="sa-input" id="sa-p-bon-amt" type="number" placeholder="Miqdor (masalan 5000)" style="flex:1;">
+          <input class="sa-input" id="sa-p-bon-amt" type="number" placeholder="${window.JMLang.h("Miqdor (masalan 5000)")}" style="flex:1;">
         </div>
         <div class="sa-grid-3" style="margin-bottom:8px;">
           <button class="sa-btn green sm" data-sa-action="p-bon-add">${window.JMLang.h("+ Qo'shish")}</button>
@@ -6172,27 +6166,27 @@ function toggleSetting(key) {
           <button class="sa-btn purple sm" data-sa-action="p-vip" data-days="-1">VIP ∞</button>
           <button class="sa-btn sm" data-sa-action="p-vip" data-days="0">VIP o'chir</button>
           <button class="sa-btn blue sm" data-sa-action="p-toggle-top">${selected.top ? "TOP o'chir" : "TOP yoq"}</button>
-          <button class="sa-btn ${selected.isBlocked ? "green" : "red"} sm" data-sa-action="p-toggle-ban">${selected.isBlocked ? "Blokdan chiqar" : "🚫 Bloklash"}</button>
+          <button class="sa-btn ${selected.isBlocked ? "green" : "red"} sm" data-sa-action="p-toggle-ban">${selected.isBlocked ? window.JMLang.h("Blokdan chiqar") : window.JMLang.h("🚫 Bloklash")}</button>
         </div>
         <div class="sa-divider"></div>
-        <label class="sa-label">✏️ Profil va statistika tahriri</label>
+        <label class="sa-label">${window.JMLang.h("✏️ Profil va statistika tahriri")}</label>
         <div class="sa-grid-2">
-          <div><label class="sa-label">Ism / Nik</label><input class="sa-input" id="sa-pe-name" value="${esc(selected.name || "")}"></div>
-          <div><label class="sa-label">O'yin ID (pid)</label><input class="sa-input" id="sa-pe-pid" value="${esc(getPlayerDisplayId(selected) === "—" ? "" : getPlayerDisplayId(selected))}"></div>
-          <div><label class="sa-label">Daraja (Level)</label><input class="sa-input" id="sa-pe-level" type="number" value="${esc(selected.level || 1)}"></div>
+          <div><label class="sa-label">${window.JMLang.h("Ism / Nik")}</label><input class="sa-input" id="sa-pe-name" value="${esc(selected.name || "")}"></div>
+          <div><label class="sa-label">${window.JMLang.h("O'yin ID (pid)")}</label><input class="sa-input" id="sa-pe-pid" value="${esc(getPlayerDisplayId(selected) === "—" ? "" : getPlayerDisplayId(selected))}"></div>
+          <div><label class="sa-label">${window.JMLang.h("Daraja (Level)")}</label><input class="sa-input" id="sa-pe-level" type="number" value="${esc(selected.level || 1)}"></div>
 
           <div><label class="sa-label">555 Layklar</label><input class="sa-input" id="sa-pe-likes" type="number" value="${esc(selected.likes555 || 0)}"></div>
           <div><label class="sa-label">${window.JMLang.h("Sovg'alar")}</label><input class="sa-input" id="sa-pe-gifts" type="number" value="${esc(selected.gifts || 0)}"></div>
-          <div><label class="sa-label">Mamlakat</label><input class="sa-input" id="sa-pe-country" value="${esc(selected.country || "")}"></div>
+          <div><label class="sa-label">${window.JMLang.h("Mamlakat")}</label><input class="sa-input" id="sa-pe-country" value="${esc(selected.country || "")}"></div>
           <div><label class="sa-label">Avatar URL</label><input class="sa-input" id="sa-pe-avatar" value="${esc(selected.customAvatar || "")}"></div>
         </div>
         <label class="sa-label">Bio</label><input class="sa-input" id="sa-pe-bio" value="${esc(selected.bio || "")}">
-        <label class="sa-label">Status / Iqtibos</label><input class="sa-input" id="sa-pe-quote" value="${esc(selected.quote || "")}">
+        <label class="sa-label">${window.JMLang.h("Status / Iqtibos")}</label><input class="sa-input" id="sa-pe-quote" value="${esc(selected.quote || "")}">
         <div class="sa-grid-2" style="margin-top:8px;">
           <div><label class="sa-label">O'pichlar (sts)</label><input class="sa-input" id="sa-pe-kiss" type="number" value="${esc((selected.stsMetrics && selected.stsMetrics.kiss) || 0)}"></div>
           <div><label class="sa-label">G'amxo'rlik (sts)</label><input class="sa-input" id="sa-pe-care" type="number" value="${esc((selected.stsMetrics && selected.stsMetrics.care) || 0)}"></div>
         </div>
-        <button class="sa-btn gold block" style="margin-top:10px;" data-sa-action="save-player-edit">💾 O'yinchi o'zgarishlarini saqlash</button>
+        <button class="sa-btn gold block" style="margin-top:10px;" data-sa-action="save-player-edit">${window.JMLang.h("💾 O'yinchi o'zgarishlarini saqlash")}</button>
       </div>
     ` : ((ql||listRequested)&&filtered.length ? `<div class="sa-muted">Tahrirlash uchun ro‘yxatdan o‘yinchini tanlang.</div>` : "");
 
@@ -6203,7 +6197,7 @@ function toggleSetting(key) {
           <button class="sa-btn blue sm" data-sa-action="refresh-players">🔄</button>
         </div>
         <div style="max-height:220px;overflow-y:auto;">
-          ${!ql && !listRequested ? `<button type="button" class="sa-btn block" data-jm-list>Barcha o‘yinchilarni ko‘rsatish</button>` : selected ? "" : filtered.map((p) => {
+          ${!ql && !listRequested ? `<button type="button" class="sa-btn block" data-jm-list>${window.JMLang.h("Barcha o‘yinchilarni ko‘rsatish")}</button>` : selected ? "" : filtered.map((p) => {
             const pk = getPlayerKey(p);
             const isSel = selected && getPlayerKey(selected) === pk;
             return `<div class="sa-player-item ${isSel ? "selected" : ""}" data-sa-select-player="${esc(pk)}">
@@ -6219,7 +6213,7 @@ function toggleSetting(key) {
           }).join("") || `<div class="sa-muted">${window.JMLang.h("O'yinchi topilmadi.")}</div>`}
         </div>
       </div>
-      ${selected ? '<button class="sa-btn" type="button" data-jm-list>‹ Ro‘yxatga qaytish</button>' : ""}
+      ${selected ? ("<button class=\"sa-btn\" type=\"button\" data-jm-list>"+window.JMLang.h("‹ Ro‘yxatga qaytish")+"</button>") : ""}
       ${detailHtml}
     `;
   }
@@ -6230,31 +6224,31 @@ function toggleSetting(key) {
       <div class="sa-card">
         <h3>📢 Chatga xabar va barcha ekranlarga popup yuborish</h3>
         <div class="sa-muted" style="margin-bottom:6px;">Yuborilgan xabar chatda <b>(админ)</b> belgisi bilan chiqadi va barcha o'yinchilar ekranida <b>oyna (popup)</b> bo'lib ochiladi.</div>
-        <textarea class="sa-textarea" id="sa-bc-text" placeholder="E'lon yoki tabrik matnini yozing..."></textarea>
+        <textarea class="sa-textarea" id="sa-bc-text" placeholder="${window.JMLang.h("E'lon yoki tabrik matnini yozing...")}"></textarea>
         <div class="sa-grid-2" style="margin-top:8px;">
-          <button class="sa-btn gold" data-sa-action="send-admin-sms">📤 Hammaga yuborish</button>
-          <button class="sa-btn blue" data-sa-action="set-top-banner">📌 Yuqoriga muhrlash</button>
+          <button class="sa-btn gold" data-sa-action="send-admin-sms">${window.JMLang.h("📤 Hammaga yuborish")}</button>
+          <button class="sa-btn blue" data-sa-action="set-top-banner">${window.JMLang.h("📌 Yuqoriga muhrlash")}</button>
         </div>
         ${hasBanner ? `
           <div style="margin-top:10px;padding:9px 10px;border-radius:10px;background:rgba(217,119,6,.15);border:1px solid rgba(251,191,36,.45);">
             <div class="sa-muted" style="color:#fde68a;margin-bottom:6px;">Hozir muhrlangan SMS: <b>${esc(ADMIN_DATA.content.globalBannerText)}</b></div>
-            <button class="sa-btn red block sm" data-sa-action="clear-top-banner">❌ Muhrlangan SMS ni o'chirish</button>
+            <button class="sa-btn red block sm" data-sa-action="clear-top-banner">${window.JMLang.h("❌ Muhrlangan SMS ni o'chirish")}</button>
           </div>
-        ` : `<button class="sa-btn red block sm" style="margin-top:8px;opacity:.6;" data-sa-action="clear-top-banner">❌ Muhrlangan SMS ni o'chirish</button>`}
+        ` : `<button class="sa-btn red block sm" style="margin-top:8px;opacity:.6;" data-sa-action="clear-top-banner">${window.JMLang.h("❌ Muhrlangan SMS ni o'chirish")}</button>`}
       </div>
 
       <div class="sa-card">
         <h3>🎁 Hammaga ommaviy Bon tarqatish</h3>
         <div class="sa-grid-2">
           <div><label class="sa-label">Har bir o'yinchiga Bon</label><input class="sa-input" id="sa-mass-bon" type="number" value="500"></div>
-          <div><label class="sa-label">Tabrik matni</label><input class="sa-input" id="sa-mass-text" value="Bayram muborak! Hammaga sovg'a Bon!"></div>
+          <div><label class="sa-label">${window.JMLang.h("Tabrik matni")}</label><input class="sa-input" id="sa-mass-text" value="Bayram muborak! Hammaga sovg'a Bon!"></div>
         </div>
         <button class="sa-btn green block" style="margin-top:10px;" data-sa-action="mass-bon-confirm">🎉 Barchaga Bon tarqatish</button>
       </div>
 
       <div class="sa-card">
         <h3>📜 Yuborilgan SMS tarixi</h3>
-        ${ADMIN_DATA.broadcastHistory.slice(0, 15).map((h) => `<div class="sa-list-item"><div><div style="font-size:13px;">${esc(h.text)}</div><div class="sa-muted">${esc(h.ts)} • ${esc(h.kind)}</div></div></div>`).join("") || `<div class="sa-muted">Hali xabar yuborilmagan.</div>`}
+        ${ADMIN_DATA.broadcastHistory.slice(0, 15).map((h) => `<div class="sa-list-item"><div><div style="font-size:13px;">${esc(h.text)}</div><div class="sa-muted">${esc(h.ts)} • ${esc(h.kind)}</div></div></div>`).join("") || `<div class="sa-muted">${window.JMLang.h("Hali xabar yuborilmagan.")}</div>`}
       </div>
     `;
   }
@@ -6281,13 +6275,13 @@ function toggleSetting(key) {
           <div><label class="sa-label">VIP 7 kun narxi (so'm)</label><input class="sa-input" id="sa-ec-vip7" value="${esc(e.vip7PriceSum)}"></div>
           <div><label class="sa-label">VIP 1 oy narxi (so'm)</label><input class="sa-input" id="sa-ec-vip30" value="${esc(e.vip30PriceSum)}"></div>
         </div>
-        <button class="sa-btn gold block" style="margin-top:10px;" data-sa-action="save-economy">💾 Narxlarni saqlash</button>
+        <button class="sa-btn gold block" style="margin-top:10px;" data-sa-action="save-economy">${window.JMLang.h("💾 Narxlarni saqlash")}</button>
       </div>
       <div class="sa-card">
         <h3>🏆 Kunlik liga sozlamalari</h3>
         <div class="sa-switch-row"><span>Liga faol</span><button class="sa-toggle ${dl.enabled ? "on" : ""}" data-sa-toggle="league-enabled"></button></div>
         <div class="sa-grid-2">
-          <div><label class="sa-label">Tugash vaqti</label><input class="sa-input" id="sa-dl-end" value="${esc(dl.endTime)}"></div>
+          <div><label class="sa-label">${window.JMLang.h("Tugash vaqti")}</label><input class="sa-input" id="sa-dl-end" value="${esc(dl.endTime)}"></div>
           <div><label class="sa-label">Mukofot olish (soat)</label><input class="sa-input" id="sa-dl-claim" type="number" value="${esc(dl.claimHours)}"></div>
         </div>
         <label class="sa-label">Sovrinlar (vergul bilan)</label>
@@ -6295,7 +6289,7 @@ function toggleSetting(key) {
         <button class="sa-btn gold block" style="margin-top:10px;" data-sa-action="save-league">💾 Ligani saqlash</button>
       </div>
       <div class="sa-card">
-        <h3>💎 Bon paketlari</h3>
+        <h3>${window.JMLang.h("💎 Bon paketlari")}</h3>
         ${currentPackages().map((pk, idx) => `
           <div class="sa-list-item">
             <div style="flex:1;">
@@ -6308,12 +6302,12 @@ function toggleSetting(key) {
         `).join("")}
         <div class="sa-divider"></div>
         <div class="sa-grid-2">
-          <input class="sa-input" id="sa-pkg-title" placeholder="Paket nomi">
+          <input class="sa-input" id="sa-pkg-title" placeholder="${window.JMLang.h("Paket nomi")}">
           <input class="sa-input" id="sa-pkg-bon" type="number" placeholder="${window.JMLang.h("Bon soni")}">
           <input class="sa-input" id="sa-pkg-price" placeholder="Narxi (150 000 so'm)">
           <input class="sa-input" id="sa-pkg-badge" placeholder="Belgi (TOP/HIT)"><input class="sa-input" id="sa-pkg-extra" placeholder="Bonus yozuvi (+20 bonus)">
         </div>
-        <button class="sa-btn green block" style="margin-top:8px;" data-sa-action="save-pkg">➕ Paket qo'shish / yangilash</button>
+        <button class="sa-btn green block" style="margin-top:8px;" data-sa-action="save-pkg">${window.JMLang.h("➕ Paket qo'shish / yangilash")}</button>
       </div>
     `;
   }
@@ -6322,16 +6316,16 @@ function toggleSetting(key) {
     return `
       <div class="sa-card">
         <h3>🪑 Yopiq stollar (${ADMIN_DATA.privateTables.length})</h3>
-        ${ADMIN_DATA.privateTables.map((t, idx) => `<div class="sa-list-item"><div><div style="font-size:13px;font-weight:700;">#${esc(t.tableNum)} ${esc(t.name)}</div><div class="sa-muted">Parol: <b>${esc(t.password || "Yo'q")}</b></div></div><button class="sa-btn sm red" data-sa-action="del-pt" data-idx="${idx}">🗑️</button></div>`).join("")}
-        <div class="sa-grid-3" style="margin-top:8px;"><input class="sa-input" id="sa-pt-num" type="number" placeholder="№"><input class="sa-input" id="sa-pt-name" placeholder="Stol nomi"><input class="sa-input" id="sa-pt-pass" placeholder="Parol"></div>
+        ${ADMIN_DATA.privateTables.map((t, idx) => `<div class="sa-list-item"><div><div style="font-size:13px;font-weight:700;">#${esc(t.tableNum)} ${esc(t.name)}</div><div class="sa-muted">${window.JMLang.h("Parol: ")}<b>${esc(t.password || "Yo'q")}</b></div></div><button class="sa-btn sm red" data-sa-action="del-pt" data-idx="${idx}">🗑️</button></div>`).join("")}
+        <div class="sa-grid-3" style="margin-top:8px;"><input class="sa-input" id="sa-pt-num" type="number" placeholder="№"><input class="sa-input" id="sa-pt-name" placeholder="${window.JMLang.h("Stol nomi")}"><input class="sa-input" id="sa-pt-pass" placeholder="${window.JMLang.h("Parol")}"></div>
         <button class="sa-btn green block" style="margin-top:8px;" data-sa-action="add-pt">➕ Yopiq stol ochish</button>
       </div>
       <div class="sa-card">
         <h3>🎵 Standart musiqa treklari</h3>
         ${ADMIN_DATA.defaultTracks.map((tr, idx) => `<div class="sa-list-item"><div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:700;">${esc(tr.title)}</div><div class="sa-muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(tr.url || "URL yo'q")}</div></div><button class="sa-btn sm red" data-sa-action="del-tr" data-idx="${idx}">🗑️</button></div>`).join("")}
-        <input class="sa-input" id="sa-tr-title" placeholder="Trek nomi" style="margin-top:6px;">
+        <input class="sa-input" id="sa-tr-title" placeholder="${window.JMLang.h("Trek nomi")}" style="margin-top:6px;">
         <input class="sa-input" id="sa-tr-url" placeholder="Audio/YouTube havola" style="margin-top:6px;">
-        <button class="sa-btn blue block" style="margin-top:8px;" data-sa-action="add-tr">➕ Trek qo'shish</button>
+        <button class="sa-btn blue block" style="margin-top:8px;" data-sa-action="add-tr">${window.JMLang.h("➕ Trek qo'shish")}</button>
       </div>
     `;
   }
@@ -6340,16 +6334,16 @@ function toggleSetting(key) {
     const c = ADMIN_DATA.content;
     return `
       <div class="sa-card">
-        <h3>📰 O'yin matnlari va banner</h3>
+        <h3>${window.JMLang.h("📰 O'yin matnlari va banner")}</h3>
         <div class="sa-switch-row"><span>Yuqori muhrlangan SMS bannerni yoqish</span><button class="sa-toggle ${c.globalBannerActive ? "on" : ""}" data-sa-toggle="banner-active"></button></div>
-        <label class="sa-label">Banner matni</label>
+        <label class="sa-label">${window.JMLang.h("Banner matni")}</label>
         <input class="sa-input" id="sa-ct-banner" value="${esc(c.globalBannerText || "")}">
         <button class="sa-btn red block sm" style="margin-top:6px;" data-sa-action="clear-top-banner">❌ Muhrlangan SMS ni butunlay o'chirish</button>
-        <label class="sa-label">Salomlashish xabari</label><textarea class="sa-textarea" id="sa-ct-welcome">${esc(c.welcomeMessage || "")}</textarea>
-        <label class="sa-label">O'yin qoidalari</label><textarea class="sa-textarea" id="sa-ct-rules">${esc(c.rulesText || "")}</textarea>
+        <label class="sa-label">${window.JMLang.h("Salomlashish xabari")}</label><textarea class="sa-textarea" id="sa-ct-welcome">${esc(c.welcomeMessage || "")}</textarea>
+        <label class="sa-label">${window.JMLang.h("O'yin qoidalari")}</label><textarea class="sa-textarea" id="sa-ct-rules">${esc(c.rulesText || "")}</textarea>
         <label class="sa-label">${window.JMLang.h("Yangiliklar")}</label><textarea class="sa-textarea" id="sa-ct-news">${esc(c.newsText || "")}</textarea>
-        <label class="sa-label">Qo'llab-quvvatlash aloqa</label><input class="sa-input" id="sa-ct-support" value="${esc(c.supportContact || "")}">
-        <button class="sa-btn gold block" style="margin-top:10px;" data-sa-action="save-content">💾 Kontentni saqlash</button>
+        <label class="sa-label">${window.JMLang.h("Qo'llab-quvvatlash aloqa")}</label><input class="sa-input" id="sa-ct-support" value="${esc(c.supportContact || "")}">
+        <button class="sa-btn gold block" style="margin-top:10px;" data-sa-action="save-content">${window.JMLang.h("💾 Kontentni saqlash")}</button>
       </div>
     `;
   }
@@ -6363,44 +6357,44 @@ function toggleSetting(key) {
 
     return `
       <div class="sa-card">
-        <h3>🛠️ Tizim kalitlari</h3>
-        <div class="sa-switch-row"><span>Texnik ishlar rejimi</span><button class="sa-toggle ${s.maintenanceMode ? "on" : ""}" data-sa-toggle="sys-maint"></button></div>
+        <h3>${window.JMLang.h("🛠️ Tizim kalitlari")}</h3>
+        <div class="sa-switch-row"><span>${window.JMLang.h("Texnik ishlar rejimi")}</span><button class="sa-toggle ${s.maintenanceMode ? "on" : ""}" data-sa-toggle="sys-maint"></button></div>
         <div class="sa-switch-row"><span>Yangi o'yinchi ro'yxatdan o'tishi</span><button class="sa-toggle ${s.registrationOpen ? "on" : ""}" data-sa-toggle="sys-reg"></button></div>
         <div class="sa-switch-row"><span>Global chat ochiq</span><button class="sa-toggle ${s.globalChatOpen ? "on" : ""}" data-sa-toggle="sys-chat"></button></div>
         <div class="sa-switch-row"><span>Sovg'alar tizimi</span><button class="sa-toggle ${s.giftsEnabled ? "on" : ""}" data-sa-toggle="sys-gifts"></button></div>
         <div class="sa-switch-row"><span>YouTube musiqa / klip</span><button class="sa-toggle ${s.youtubeEnabled ? "on" : ""}" data-sa-toggle="sys-yt"></button></div>
 
         <div class="sa-switch-row"><span>Lite GPU rejimi</span><button class="sa-toggle ${s.liteGpuMode ? "on" : ""}" data-sa-toggle="sys-litegpu"></button></div>
-        <label class="sa-label">Texnik ishlar matni</label><input class="sa-input" id="sa-sys-mtext" value="${esc(s.maintenanceText)}">
+        <label class="sa-label">${window.JMLang.h("Texnik ishlar matni")}</label><input class="sa-input" id="sa-sys-mtext" value="${esc(s.maintenanceText)}">
         <label class="sa-label">Standart FPS</label>
         <select class="sa-select" id="sa-sys-fps"><option value="60" ${Number(s.defaultFps) === 60 ? "selected" : ""}>60 FPS</option><option value="90" ${Number(s.defaultFps) === 90 ? "selected" : ""}>90 FPS</option><option value="120" ${Number(s.defaultFps) === 120 ? "selected" : ""}>120 FPS</option></select>
-        <button class="sa-btn gold block" style="margin-top:10px;" data-sa-action="save-sys">💾 Tizimni saqlash</button>
+        <button class="sa-btn gold block" style="margin-top:10px;" data-sa-action="save-sys">${window.JMLang.h("💾 Tizimni saqlash")}</button>
       </div>
       <div class="sa-card">
-        <h3>🩺 Diagnostika</h3>
+        <h3>${window.JMLang.h("🩺 Diagnostika")}</h3>
         <div class="sa-muted" style="line-height:1.8;">
           • Telegram WebApp: <b>${tg ? `✅ (${esc(tg.id)} / @${esc(tg.username || "—")})` : "⚠️ Brauzer rejimi"}</b><br>
-          • Admin ruxsati: <b>${checkIsAdmin() ? "✅ Ha (ID 1)" : "⛔ Yo'q"}</b><br>
-          • Supabase mijoz: <b>${sb ? "✅ Topildi" : "❌ Topilmadi"}</b><br>
-          • Admin auth_key: <b>${hasAuthKey ? "✅ Topildi" : "⚠️ Topilmadi"}</b><br>
-          • Realtime kanal: <b>${_globalChannelReady ? "✅ Live ulandi (shisha-global-events)" : "🟡 Ulanmoqda..."}</b><br>
+          • Admin ruxsati: <b>${checkIsAdmin() ? "✅ Ha (ID 1)" : window.JMLang.h("⛔ Yo'q")}</b><br>
+          • Supabase mijoz: <b>${sb ? window.JMLang.h("✅ Topildi") : window.JMLang.h("❌ Topilmadi")}</b><br>
+          • Admin auth_key: <b>${hasAuthKey ? window.JMLang.h("✅ Topildi") : window.JMLang.h("⚠️ Topilmadi")}</b><br>
+          • Realtime kanal: <b>${_globalChannelReady ? "✅ Live ulandi (shisha-global-events)" : window.JMLang.h("🟡 Ulanmoqda...")}</b><br>
           • Config RPC: <b>${rpcLabel}</b><br>
           • Oxirgi Config sync: <b>${esc(lastConfigSyncStatus.text)}</b> ${lastConfigSyncStatus.updatedAt ? `(${esc(lastConfigSyncStatus.updatedAt)})` : ""}<br>
           • Supabase o'yinchilar: <b>${esc(lastSupabaseStatus.text)}</b>
         </div>
         <div class="sa-grid-2" style="margin-top:8px;">
-          <button class="sa-btn blue" data-sa-action="test-sb">🔍 Tekshirish</button>
+          <button class="sa-btn blue" data-sa-action="test-sb">${window.JMLang.h("🔍 Tekshirish")}</button>
           <button class="sa-btn green" data-sa-action="force-sync-config">☁️ Bazaga sinxronlash</button>
         </div>
       </div>
       <div class="sa-card">
-        <h3>💾 Zaxira nusxa (JSON)</h3>
+        <h3>${window.JMLang.h("💾 Zaxira nusxa (JSON)")}</h3>
         <div class="sa-grid-2">
-          <button class="sa-btn green" data-sa-action="export-json">⬇️ Yuklab olish</button>
-          <button class="sa-btn red" data-sa-action="reset-data">♻️ Standartga qaytarish</button>
+          <button class="sa-btn green" data-sa-action="export-json">${window.JMLang.h("⬇️ Yuklab olish")}</button>
+          <button class="sa-btn red" data-sa-action="reset-data">${window.JMLang.h("♻️ Standartga qaytarish")}</button>
         </div>
         <textarea class="sa-textarea" id="sa-import-json" placeholder="Zaxira JSON..." style="margin-top:8px;"></textarea>
-        <button class="sa-btn blue block" style="margin-top:6px;" data-sa-action="import-json">⬆️ JSON dan tiklash</button>
+        <button class="sa-btn blue block" style="margin-top:6px;" data-sa-action="import-json">${window.JMLang.h("⬆️ JSON dan tiklash")}</button>
       </div>
     `;
   }
@@ -6463,7 +6457,7 @@ function toggleSetting(key) {
       const btn = ev.target.closest("[data-sa-action]");
       if (!btn) return;
       const act = btn.getAttribute("data-sa-action");
-      if ((act.startsWith("p-") || act==="save-player-edit") && !getSelectedPlayer()) { toast("O‘yinchini qayta tanlang"); return; }
+      if ((act.startsWith("p-") || act==="save-player-edit") && !getSelectedPlayer()) { toast(window.JMLang.t("O‘yinchini qayta tanlang")); return; }
       const cu = getCurrentUser();
 
       if (act === "self-bon") await modifyPlayerBon(cu, "add", Number(btn.getAttribute("data-amt")), false);
@@ -6513,7 +6507,7 @@ function toggleSetting(key) {
       // --- SMS / E'lon / Banner ---
       else if (act === "send-admin-sms") {
         const txt = String((document.getElementById("sa-bc-text") || {}).value || "").trim();
-        if (!txt) { toast("Matn kiriting!"); return; }
+        if (!txt) { toast(window.JMLang.t("Matn kiriting!")); return; }
         await postAdminChat(txt, true);
         broadcastGlobalEvent({ kind: "sms", text: txt });
         ADMIN_DATA.broadcastHistory.unshift({ ts: new Date().toLocaleString("uz-UZ", { hour12: false }), kind: "SMS + Popup", text: txt });
@@ -6522,7 +6516,7 @@ function toggleSetting(key) {
         renderBody();
       } else if (act === "set-top-banner") {
         const txt = String((document.getElementById("sa-bc-text") || {}).value || "").trim();
-        if (!txt) { toast("Matn kiriting!"); return; }
+        if (!txt) { toast(window.JMLang.t("Matn kiriting!")); return; }
         ADMIN_DATA.content.globalBannerText = txt;
         ADMIN_DATA.content.globalBannerActive = true;
         broadcastGlobalEvent({ kind: "banner", active: true, text: txt });
@@ -6544,7 +6538,7 @@ function toggleSetting(key) {
         const authKey = getAuthKey();
         if (sb && authKey) {
           const bRes = await sb.rpc("shisha_admin_broadcast_bon", { p_auth_key: authKey, p_amount: amt });
-          if (bRes.error) { toast("❌ Xato: " + fmtErr(bRes.error)); return; }
+          if (bRes.error) { toast(window.JMLang.t("❌ Xato: ") + fmtErr(bRes.error)); return; }
           if (bRes.data && bRes.data.ok === false) { toast(window.JMLang.t("❌ Rad etildi: ") + String(bRes.data.error)); return; }
           await loadPlayersFromSupabase(true);
           refreshGameUI();
@@ -6602,7 +6596,7 @@ function toggleSetting(key) {
         const bonus=document.getElementById("sa-pkg-extra").value.trim(),bonusNum=Number(bonus.replace(/[^0-9]/g,""))||0;
         if(!Number.isSafeInteger(bon)||bon<=0||!price){toast("Bon va narx kiriting");return;}
         ADMIN_DATA.packages=currentPackages();
-        if (_editingItemId) { const found = ADMIN_DATA.packages.find((x) => x.id === _editingItemId); if(!found) return toast("Paket topilmadi");
+        if (_editingItemId) { const found = ADMIN_DATA.packages.find((x) => x.id === _editingItemId); if(!found) return toast(window.JMLang.t("Paket topilmadi"));
 
         Object.assign(found,{title:updatedTitle(found,title,bon),bon,price,badge,bonus,bonusNum});_editingItemId=null;}
         else ADMIN_DATA.packages.push({id:"pkg_"+Date.now(),title,bon,price,badge,bonus,bonusNum});
@@ -6632,7 +6626,7 @@ function toggleSetting(key) {
         a.download = "shisha-admin-backup-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
       } else if (act === "import-json") {
         try { ADMIN_DATA = mergeDefaults(DEFAULT_DATA, JSON.parse(document.getElementById("sa-import-json").value)); await saveData("JSON dan tiklandi", { immediate: true, toast: true }); renderBody(); }
-        catch (_) { toast("❌ JSON noto'g'ri!"); }
+        catch (_) { toast(window.JMLang.t("❌ JSON noto'g'ri!")); }
       } else if (act === "reset-data") {
         if (!confirm("Standartga qaytarishni tasdiqlaysizmi?")) return;
         ADMIN_DATA = clone(DEFAULT_DATA); await saveData("Standartga qaytarildi", { immediate: true, toast: true }); renderBody();
@@ -7029,7 +7023,7 @@ function _ensureKlipStageDom() {
         controls.id = "klip-yt-controls";
         controls.innerHTML = [
             ("<button type=\"button\" id=\"klip-yt-mute-btn\" class=\"klip-yt-mini-btn\" title=\""+window.JMLang.h("Ovoz")+"\" aria-label=\""+window.JMLang.h("Ovoz")+"\">🔊</button>"),
-            '<button type="button" id="klip-yt-ext-btn" class="klip-yt-mini-btn" title="YouTube\'da ochish" aria-label="YouTube\'da ochish">↗</button>',
+            ("<button type=\"button\" id=\"klip-yt-ext-btn\" class=\"klip-yt-mini-btn\" title=\""+window.JMLang.h("YouTube'da ochish")+"\" aria-label=\""+window.JMLang.h("YouTube'da ochish")+"\">↗</button>"),
             ("<button type=\"button\" id=\"klip-yt-stop-btn\" class=\"klip-yt-mini-btn\" title=\""+window.JMLang.h("To'xtatish")+"\" aria-label=\""+window.JMLang.h("To'xtatish")+"\">✕</button>")
         ].join("");
         stage.appendChild(controls);
@@ -7068,7 +7062,7 @@ function _ensureKlipStageDom() {
         fallback = document.createElement("div");
         fallback.id = "klip-yt-fallback";
         fallback.className = "hidden";
-        fallback.innerHTML = '<div>🎬 Video klip tanlanmagan</div><button type="button" id="klip-yt-pick-btn">YouTube klip tanlash</button>';
+        fallback.innerHTML = ("<div>"+window.JMLang.h("🎬 Video klip tanlanmagan")+"</div><button type=\"button\" id=\"klip-yt-pick-btn\">"+window.JMLang.h("YouTube klip tanlash")+"</button>");
         stage.insertAdjacentElement("afterend", fallback);
         document.getElementById("klip-yt-pick-btn")?.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -8009,7 +8003,7 @@ function toggleYtFavorite(id) {
         const emptyEl = document.getElementById("smEmpty");
         if (emptyEl) {
             emptyEl.style.display = _ytItems.length ? "none" : "block";
-            emptyEl.textContent = "Sevimlilar ro'yxati bo'sh.";
+            emptyEl.textContent = window.JMLang.t("Sevimlilar ro'yxati bo'sh.");
         }
     }
     renderYtGrid();
@@ -8237,7 +8231,7 @@ function _renderYtEmptyWithHelper(emptyEl, queryText) {
         return;
     }
     if (_ytTab === "history") {
-        emptyEl.textContent = "Hali qo'yilgan musiqa yo'q.";
+        emptyEl.textContent = window.JMLang.t("Hali qo'yilgan musiqa yo'q.");
         return;
     }
     if (_ytTab === "search" && queryText) {
@@ -9005,20 +8999,20 @@ if (document.readyState === "loading") {
     bd = document.createElement("div");
     bd.id = "sg-picker-backdrop";
     bd.innerHTML = `
-      <div class="sg-sheet" role="dialog" aria-label="Smayllar va GIFlar">
+      <div class="sg-sheet" role="dialog" aria-label="${window.JMLang.h("Smayllar va GIFlar")}">
         <div class="sg-sheet-head">
-          <div style="font-size:14px;font-weight:900;color:#fbcfe8;">😄 Smayllar va Animatsion GIFlar</div>
+          <div style="font-size:14px;font-weight:900;color:#fbcfe8;">${window.JMLang.h("😄 Smayllar va Animatsion GIFlar")}</div>
           <button type="button" id="sg-close-btn" class="sg-bar-btn sg-bar-btn--ghost">${window.JMLang.h("✕ Yopish")}</button>
         </div>
         <div id="sg-target-lbl" style="font-size:11px;color:#cbd5e1;"></div>
         <label class="sg-pin-row" id="sg-pin-wrap">
-          <span>📌 O'z rasmimda doimiy harakatlanib tursin</span>
+          <span>${window.JMLang.h("📌 O'z rasmimda doimiy harakatlanib tursin")}</span>
           <input type="checkbox" id="sg-pin-check">
         </label>
         <div class="sg-sheet-tabs" id="sg-tabs">
           <button type="button" class="sg-tab active" data-sg-cat="all">${window.JMLang.h("Barchasi")}</button>
           <button type="button" class="sg-tab" data-sg-cat="love">Sevgi & O'pish</button>
-          <button type="button" class="sg-tab" data-sg-cat="mood">Kayfiyat</button>
+          <button type="button" class="sg-tab" data-sg-cat="mood">${window.JMLang.h("Kayfiyat")}</button>
           <button type="button" class="sg-tab" data-sg-cat="vip">VIP & Aksiya</button>
           <button type="button" class="sg-tab" data-sg-cat="custom">Custom GIF</button>
         </div>
@@ -9075,7 +9069,7 @@ if (document.readyState === "loading") {
     _pickerTargetName = String(targetName || (_getState().activeProfileName) || me.name || "O'yinchi");
     const isSelf = _isSelfName(_pickerTargetName);
     const lbl = bd.querySelector("#sg-target-lbl");
-    if (lbl) lbl.textContent = isSelf ? "Smaylni bosing — rasmingiz ustida bir marta harakatlanadi" : `${_pickerTargetName} ga animatsion GIF yuborish`;
+    if (lbl) lbl.textContent = isSelf ? window.JMLang.t("Smaylni bosing — rasmingiz ustida bir marta harakatlanadi") : `${_pickerTargetName} ga animatsion GIF yuborish`;
     const pinWrap = bd.querySelector("#sg-pin-wrap");
     if (pinWrap) pinWrap.style.display = "none";
     bd.querySelectorAll(".sg-tab").forEach(t => t.classList.toggle("active", t.getAttribute("data-sg-cat") === "all"));
@@ -9094,7 +9088,7 @@ if (document.readyState === "loading") {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = "sg-float-trigger";
-    btn.title = "Smayllar va GIFlar";
+    btn.title = window.JMLang.t("Smayllar va GIFlar");
     btn.textContent = "😄";
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -9426,9 +9420,9 @@ if (document.readyState === "loading") {
     bd = document.createElement("div");
     bd.id = "sgf-backdrop";
     bd.innerHTML = `
-      <div class="sgf-modal" role="dialog" aria-label="Sovg'alar do'koni">
+      <div class="sgf-modal" role="dialog" aria-label="${window.JMLang.h("Sovg'alar do'koni")}">
         <div class="sgf-head">
-          <div style="font-size:15px;font-weight:900;color:#fde68a;">🎁 Sovg'alar do'koni</div>
+          <div style="font-size:15px;font-weight:900;color:#fde68a;">${window.JMLang.h("🎁 Sovg'alar do'koni")}</div>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="sgf-bal">♥️ <span id="sgf-bal-val">0</span></span>
             <button type="button" class="sgf-close" id="sgf-close-btn">✕</button>
@@ -9443,7 +9437,7 @@ if (document.readyState === "loading") {
           <button type="button" class="sgf-tab" data-sgf-cat="love">Romantik</button>
           <button type="button" class="sgf-tab" data-sgf-cat="vip">VIP & Luks</button>
           <button type="button" class="sgf-tab" data-sgf-cat="cafe">Kafe & Shisha</button>
-          <button type="button" class="sgf-tab" data-sgf-cat="fun">Qiziqarli</button>
+          <button type="button" class="sgf-tab" data-sgf-cat="fun">${window.JMLang.h("Qiziqarli")}</button>
         </div>
         <div class="sgf-grid" id="sgf-grid"></div>
       </div>
@@ -9478,7 +9472,7 @@ if (document.readyState === "loading") {
     if (!grid) return;
     const list = getCatalog(false).filter(g => cat === "all" || g.cat === cat);
     if (!list.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;font-size:12px;padding:24px 0;">Bu bo'limda sovg'alar yo'q</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;font-size:12px;padding:24px 0;">${window.JMLang.h("Bu bo'limda sovg'alar yo'q")}</div>`;
       return;
     }
     grid.innerHTML = list.map(g => {
@@ -9510,7 +9504,7 @@ if (document.readyState === "loading") {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = "sgf-float-trigger";
-    btn.title = "Sovg'alar do'koni";
+    btn.title = window.JMLang.t("Sovg'alar do'koni");
     btn.textContent = "🎁";
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -9635,17 +9629,17 @@ if (document.readyState === "loading") {
                 case "adm-broadcast": {
                     if (!GAME_STATE.isAdmin) break;
                     const t = document.getElementById("adm-broadcast-text")?.value.trim();
-                    if (!t) { showToast("Xabar matnini yozing!"); break; }
+                    if (!t) { showToast(window.JMLang.t("Xabar matnini yozing!")); break; }
                     DataService.sendBroadcast(t);
                     const bEl = document.getElementById("adm-broadcast-text"); if (bEl) bEl.value = "";
-                    showToast("E'lon yuborildi!");
+                    showToast(window.JMLang.t("E'lon yuborildi!"));
                     break;
                 }
                 case "adm-clear-chat":
                     if (!GAME_STATE.isAdmin) break;
                     chatMessages = [];
                     renderChat();
-                    showToast("Chat tozalandi");
+                    showToast(window.JMLang.t("Chat tozalandi"));
                     break;
                 case "adm-save-general":
                     if (GAME_STATE.isAdmin) saveAdminGeneralTab();
@@ -11099,7 +11093,7 @@ window.ONLINE_CONFIG = {
                 if(gate){window.dispatchEvent(new Event("jm-unlock"));window.JMJoin.show(gate[1],init);return}
                 window.JMJoin.error();
                 console.warn("shisha_register_player xatosi:", error || data);
-                if (typeof showToast === "function") showToast("Serverga ulanib bo'lmadi: " + ((data && data.error) || (error && error.message) || "noma'lum"));
+                if (typeof showToast === "function") showToast(window.JMLang.t("Serverga ulanib bo'lmadi: ") + ((data && data.error) || (error && error.message) || "noma'lum"));
                 return;
             }
 
@@ -11133,7 +11127,7 @@ window.ONLINE_CONFIG = {
             window.JMDaily?.();
 
             if (data.is_new && typeof showToast === "function") {
-                showToast("Xush kelibsiz! Sizning ID: " + meRow.player_id);
+                showToast(window.JMLang.t("Xush kelibsiz! Sizning ID: ") + meRow.player_id);
             }
         } catch (e) {
             console.warn("ShishaOnline init error:", e);
@@ -11762,7 +11756,7 @@ window.ONLINE_CONFIG = {
             } else {
                 const errTxt = (res && res.error) ? String(res.error) : "saqlanmadi";
                 console.warn("ShishaSync DB save warning:", errTxt);
-                _toast("⚠️ Profil bazaga saqlanmadi: " + errTxt);
+                _toast(window.JMLang.t("⚠️ Profil bazaga saqlanmadi: ") + errTxt);
             }
         } catch (err) {
             _pendingRetryRec = target;
@@ -13256,9 +13250,7 @@ function renderBonSectionInto(bodyEl, pkgs) {
                 </div>
             </div>
 
-            <div id="bon-clock-warn" class="bon-clock-warn" style="display:${_clockTampered && !SECURITY_CONFIG.SERVER_API_URL ? "block" : "none"};">
-                Qurilma vaqtida keskin o'zgarish aniqlandi. Vaqtga bog'liq bonuslar tekshirilmaguncha cheklandi.
-            </div>
+            <div id="bon-clock-warn" class="bon-clock-warn" style="display:${_clockTampered && !SECURITY_CONFIG.SERVER_API_URL ? "block" : "none"};">${window.JMLang.h("\n                Qurilma vaqtida keskin o'zgarish aniqlandi. Vaqtga bog'liq bonuslar tekshirilmaguncha cheklandi.\n            ")}</div>
 
             <div class="bon-timer-card">
                 <div class="bon-timer-top">
@@ -13375,7 +13367,7 @@ function updateBonModalUI() {
         const ready = rem <= 0 && !_bonClaimBusy.timer && (!_clockTampered || Boolean(SECURITY_CONFIG.SERVER_API_URL));
         claimTimerBtn.disabled = !ready;
         claimTimerBtn.textContent = _bonClaimBusy.timer
-            ? "Kutilmoqda..."
+            ? window.JMLang.t("Kutilmoqda...")
             : rem <= 0
                 ? ("Olish (+" + formatBonNum(SECURITY_CONFIG.ACTIVE_TIMER_REWARD) + ")")
                 : (_clockTampered && !SECURITY_CONFIG.SERVER_API_URL ? window.JMLang.t("Tekshirilmoqda") : window.JMLang.t("Jarayonda"));
@@ -13389,14 +13381,14 @@ function updateBonModalUI() {
     const fridayClaimed = _bonState.fridayClaimDate === tk.dateKey;
     const fridayRange = String(SECURITY_CONFIG.FRIDAY_START_HOUR).padStart(2, "0") + ":00–" + String(SECURITY_CONFIG.FRIDAY_END_HOUR).padStart(2, "0") + ":00";
 
-    if (fridayGreet) fridayGreet.textContent = isFriday ? "Juma muborak!" : "Har juma kuni";
+    if (fridayGreet) fridayGreet.textContent = isFriday ? window.JMLang.t("Juma muborak!") : window.JMLang.t("Har juma kuni");
     if (fridayBtn) {
         if (fridayClaimed) {
             fridayBtn.disabled = true;
-            fridayBtn.textContent = "Olingan";
+            fridayBtn.textContent = window.JMLang.t("Olingan");
         } else if (_bonClaimBusy.friday) {
             fridayBtn.disabled = true;
-            fridayBtn.textContent = "Kutilmoqda...";
+            fridayBtn.textContent = window.JMLang.t("Kutilmoqda...");
         } else if (inFridayWindow && (!_clockTampered || Boolean(SECURITY_CONFIG.SERVER_API_URL))) {
             fridayBtn.disabled = false;
             fridayBtn.textContent = window.JMLang.t("Olish");
@@ -13428,16 +13420,16 @@ function updateBonModalUI() {
         if (_clockTampered && !SECURITY_CONFIG.SERVER_API_URL) {
             leagueBtn.disabled = true;
             leagueBtn.textContent = window.JMLang.t("Tekshirilmoqda");
-            leagueStatus.textContent = "Vaqt xatoligi";
+            leagueStatus.textContent = window.JMLang.t("Vaqt xatoligi");
             leagueTimer.textContent = "--:--:--";
         } else if (cycle.inWindow && isRank1 && alreadyClaimed) {
             leagueBtn.disabled = true;
-            leagueBtn.textContent = "Olingan";
+            leagueBtn.textContent = window.JMLang.t("Olingan");
             leagueStatus.textContent = "Keyingi ochilish 23:59";
             leagueTimer.textContent = formatBonClock(cycle.nextUnlockSec);
         } else if (cycle.inWindow && isRank1 && !alreadyClaimed) {
             leagueBtn.disabled = Boolean(_bonClaimBusy.league);
-            leagueBtn.textContent = _bonClaimBusy.league ? "Kutilmoqda..." : window.JMLang.t("Olish");
+            leagueBtn.textContent = _bonClaimBusy.league ? window.JMLang.t("Kutilmoqda...") : window.JMLang.t("Olish");
             leagueStatus.textContent = "1-o'rin! Olmasangiz kuyadi:";
             leagueTimer.className = "bon-league-timer open";
             leagueTimer.textContent = formatBonClock(cycle.remainingClaimSec);
@@ -13446,13 +13438,13 @@ function updateBonModalUI() {
             leagueBtn.textContent = "Kuygan";
             leagueStatus.textContent = "10 soatlik muddat tugagan";
             leagueTimer.className = "bon-league-timer expired";
-            leagueTimer.textContent = "Keyingi: " + formatBonClock(cycle.nextUnlockSec);
+            leagueTimer.textContent = window.JMLang.t("Keyingi: ") + formatBonClock(cycle.nextUnlockSec);
         } else {
             leagueBtn.disabled = true;
             leagueBtn.textContent = cycle.inWindow ? "1-o'rin uchun" : "23:59 da ochiladi";
             leagueStatus.textContent = isRank1
                 ? "Siz #1! Ochilishiga:"
-                : ("Hozirgi o'rin: #" + (Number(user.rank) || "-") + " • Ochilishiga:");
+                : ("Hozirgi o'rin: #" + (Number(user.rank) || "-") + window.JMLang.t(" • Ochilishiga:"));
             leagueTimer.textContent = formatBonClock(cycle.nextUnlockSec);
         }
     }
@@ -13499,7 +13491,7 @@ function openPackageOrderModal(opts) {
     overlay.innerHTML = `
         <div class="bon-v21-sheet" role="dialog" aria-modal="true">
             <div class="bon-sheet-head">
-                <div class="bon-sheet-title">Buyurtmani rasmiylashtirish</div>
+                <div class="bon-sheet-title">${window.JMLang.h("Buyurtmani rasmiylashtirish")}</div>
                 <button type="button" class="bon-sheet-close" data-action="bon-close-order">×</button>
             </div>
             <div class="bon-order-hero">
@@ -13510,15 +13502,15 @@ function openPackageOrderModal(opts) {
                 </div>
             </div>
             <div class="bon-order-meta">
-                <div class="bon-order-row"><span>Bonus / turi</span><span style="color:#34d399;">${_bonEsc(bonusTxt)}</span></div>
-                <div class="bon-order-row"><span>Jami olasiz</span><span>${_bonEsc(totalTxt)}</span></div>
-                <div class="bon-order-row"><span>Sizning ID</span><span>ID ${_bonEsc(playerId || "kutilmoqda")}</span></div>
-                <div class="bon-order-row"><span>Ismingiz</span><span>${_bonEsc(playerName)}</span></div>
-                <div class="bon-order-row"><span>Qabul qiluvchi</span><span>Admin (${_bonEsc(SECURITY_CONFIG.ADMIN_ID)})</span></div>
+                <div class="bon-order-row"><span>${window.JMLang.h("Bonus / turi")}</span><span style="color:#34d399;">${_bonEsc(bonusTxt)}</span></div>
+                <div class="bon-order-row"><span>${window.JMLang.h("Jami olasiz")}</span><span>${_bonEsc(totalTxt)}</span></div>
+                <div class="bon-order-row"><span>${window.JMLang.h("Sizning ID")}</span><span>ID ${_bonEsc(playerId || "kutilmoqda")}</span></div>
+                <div class="bon-order-row"><span>${window.JMLang.h("Ismingiz")}</span><span>${_bonEsc(playerName)}</span></div>
+                <div class="bon-order-row"><span>${window.JMLang.h("Qabul qiluvchi")}</span><span>Admin (${_bonEsc(SECURITY_CONFIG.ADMIN_ID)})</span></div>
             </div>
             <div style="display:flex;flex-direction:column;gap:8px;">
                 <a class="bon-btn bon-btn-blue" id="bon-order-tg-link" href="${_bonEsc(adminUrl || "#")}" ${adminUrl ? 'target="_blank" rel="noopener noreferrer"' : ""} style="text-align:center;text-decoration:none;display:block;">${_bonEsc("@"+SECURITY_CONFIG.ADMIN_TG_USERNAME.replace(/^@/,""))} ga yozish</a>
-                <button type="button" class="bon-btn bon-btn-ghost" id="bon-order-copy-btn">Buyurtma matnini nusxalash</button>
+                <button type="button" class="bon-btn bon-btn-ghost" id="bon-order-copy-btn">${window.JMLang.h("Buyurtma matnini nusxalash")}</button>
             </div>
             ${!adminUrl ? `<div class="bon-clock-warn" style="margin-top:9px;">O‘yin ID yoki admin manzili topilmadi. Ulanishni tekshiring.</div>` : ""}
         </div>
@@ -13601,7 +13593,7 @@ function updateActivityModalIfOpen(force) {
                 ${p.prize > 0 ? `<div class="bon-act-win${p.rank === 5 ? " heart" : ""}">+${formatBonNum(p.prize)}${p.rank === 5 ? " ♥️" : " bon"}</div>` : ""}
             </div>
         </div>`;
-    }).join("") : `<div class="bon-sub-sm" style="text-align:center;padding:18px;">Hozircha bugungi faollik yozilmoqda...</div>`;
+    }).join("") : `<div class="bon-sub-sm" style="text-align:center;padding:18px;">${window.JMLang.h("Hozircha bugungi faollik yozilmoqda...")}</div>`;
 
     const lastWinnersHtml = (lastHist && lastHist.winners && lastHist.winners.length) ? `
         <div style="margin-top:10px;padding-top:9px;border-top:1px solid rgba(148,163,184,.2);">
@@ -13615,11 +13607,11 @@ function updateActivityModalIfOpen(force) {
     overlay.innerHTML = `
         <div class="bon-v21-sheet" role="dialog" aria-modal="true">
             <div class="bon-sheet-head">
-                <div class="bon-sheet-title"><span style="width:28px;height:28px;display:inline-flex;">${getBonSvg("activity")}</span> Onlayn vaqt · TOP 15</div>
+                <div class="bon-sheet-title"><span style="width:28px;height:28px;display:inline-flex;">${getBonSvg("activity")}</span>${window.JMLang.h(" Onlayn vaqt · TOP 15")}</div>
                 <button type="button" class="bon-sheet-close" data-action="bon-close-activity">×</button>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:11px;background:rgba(136,19,55,.35);border:1px solid rgba(251,113,133,.35);margin-bottom:10px;font-size:12px;">
-                <span style="color:#fecdd3;font-weight:700;">Toshkent · 00:00 gacha</span>
+                <span style="color:#fecdd3;font-weight:700;">${window.JMLang.h("Toshkent · 00:00 gacha")}</span>
                 <span id="bon-act-live-clock" style="color:#fde047;font-weight:800;font-variant-numeric:tabular-nums;">${formatBonClock(secLeft)}</span>
             </div>
             <div class="bon-act-prizes">${prizeChips}</div>
@@ -14139,13 +14131,13 @@ if (document.readyState === "loading") {
                 ta.select();
                 const ok = document.execCommand("copy");
                 document.body.removeChild(ta);
-                showToast(ok ? (txt + " nusxalandi") : txt);
+                showToast(ok ? (txt + window.JMLang.t(" nusxalandi")) : txt);
             } catch (_) {
                 showToast(txt);
             }
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(() => showToast(txt + " nusxalandi")).catch(legacyCopy);
+            navigator.clipboard.writeText(txt).then(() => showToast(txt + window.JMLang.t(" nusxalandi"))).catch(legacyCopy);
         } else {
             legacyCopy();
         }
@@ -14990,7 +14982,7 @@ if (document.readyState === "loading") {
             hub.id = "bo-hub-ring";
             hub.className = "bo-hub-ring";
             hub.setAttribute("role", "button");
-            hub.setAttribute("aria-label", "Butelkani aylantirish");
+            hub.setAttribute("aria-label", window.JMLang.t("Butelkani aylantirish"));
             hub.innerHTML = getHubRingSvg();
             hub.addEventListener("click", function (ev) {
                 ev.stopPropagation();
@@ -15201,7 +15193,7 @@ if (document.readyState === "loading") {
         if (!turnBadge) {
             turnBadge = document.createElement("span");
             turnBadge.className = "bo-turn-badge";
-            turnBadge.setAttribute("title", "Aylantirish navbati");
+            turnBadge.setAttribute("title", window.JMLang.t("Aylantirish navbati"));
             turnBadge.textContent = "🍾";
             box.appendChild(turnBadge);
         }
@@ -15579,7 +15571,7 @@ if (document.readyState === "loading") {
         const botMode = boState.choices.target === "kiss" ? "pending" : "hidden";
         syncChoiceArrows(topMode, botMode);
         const note = document.getElementById("bo-result-note");
-        if (note) note.textContent = "Sherik kutilmoqda...";
+        if (note) note.textContent = window.JMLang.t("Sherik kutilmoqda...");
     };
 
     function resolveChoice(outcome) {
@@ -15611,7 +15603,7 @@ if (document.readyState === "loading") {
                 if (note) note.textContent = "💋 " + who + " (+1)";
                 safeChat("💋 " + who + " profiliga +1 o'pish qo'shildi.");
             } else {
-                if (note) note.textContent = "O'pish yopiq";
+                if (note) note.textContent = window.JMLang.t("O'pish yopiq");
                 safeChat("💋 " + spinner.name + " va " + target.name + " — o'pish qulfi faol.");
             }
             safeSave();
@@ -15620,12 +15612,12 @@ if (document.readyState === "loading") {
             const refusedTarget = boState.choices.target === "refuse";
             syncChoiceArrows(refusedSpinner ? "refuse" : "hidden", refusedTarget || !refusedSpinner ? "refuse" : "hidden");
             if (mid) mid.classList.add("is-refuse");
-            if (note) note.textContent = "Rad qilindi";
+            if (note) note.textContent = window.JMLang.t("Rad qilindi");
             safeChat("🍾 " + spinner.name + " va " + target.name + " — rad qilindi.");
         } else {
             syncChoiceArrows("timeout", "timeout");
             if (mid) mid.classList.add("is-refuse");
-            if (note) note.textContent = "Vaqt tugadi";
+            if (note) note.textContent = window.JMLang.t("Vaqt tugadi");
             safeChat("🍾 " + spinner.name + " va " + target.name + " — 10 soniya tugadi.");
         }
 
@@ -16358,9 +16350,9 @@ if (document.readyState === "loading") {
         bd.id = "yt-v36-cd-bd";
         bd.innerHTML =
             '<div class="yt-v36-cd-box" role="dialog" aria-modal="true">' +
-                '<div class="yt-v36-cd-title">⏳ Kutish vaqti</div>' +
+                ("<div class=\"yt-v36-cd-title\">"+window.JMLang.h("⏳ Kutish vaqti")+"</div>") +
                 '<div class="yt-v36-cd-num" id="yt-v36-cd-num">60s</div>' +
-                '<div class="yt-v36-cd-sub">Keyingi klipni shu vaqtdan keyin qo\'yishingiz mumkin.</div>' +
+                ("<div class=\"yt-v36-cd-sub\">"+window.JMLang.h("Keyingi klipni shu vaqtdan keyin qo'yishingiz mumkin.")+"</div>") +
                 ("<button type=\"button\" class=\"yt-v36-cd-btn\" id=\"yt-v36-cd-ok\">"+window.JMLang.h("Yopish")+"</button>") +
             '</div>';
         document.body.appendChild(bd);
@@ -16388,7 +16380,7 @@ if (document.readyState === "loading") {
 
         var numEl = document.getElementById("yt-v36-cd-num");
         if (numEl) {
-            numEl.textContent = rem > 0 ? (rem + "s") : "Tayyor!";
+            numEl.textContent = rem > 0 ? (rem + "s") : window.JMLang.t("Tayyor!");
         }
         if (rem <= 0) {
             closeCooldownModal();
@@ -16555,8 +16547,8 @@ if (document.readyState === "loading") {
             if (empty) {
                 empty.style.display = "block";
                 empty.textContent = state.tab === "search"
-                    ? "Klip topilmadi. Boshqa nom yozing yoki YouTube havola (link) tashlang."
-                    : "Ro'yxat bo'sh";
+                    ? window.JMLang.t("Klip topilmadi. Boshqa nom yozing yoki YouTube havola (link) tashlang.")
+                    : window.JMLang.t("Ro'yxat bo'sh");
             }
             return;
         }
@@ -16631,7 +16623,7 @@ if (document.readyState === "loading") {
         bd.id = "yt-v33-confirm-bd";
         bd.innerHTML =
             '<div class="yt-v33-confirm-box" role="dialog" aria-modal="true">' +
-                '<div class="yt-v33-confirm-badge">⚠️ Ogohlantirish</div>' +
+                ("<div class=\"yt-v33-confirm-badge\">"+window.JMLang.h("⚠️ Ogohlantirish")+"</div>") +
                 '<h3 class="yt-v33-confirm-title">' + KLIP_PRICE_BON + ' ♥️ ga qo\'yasizmi?</h3>' +
                 '<img id="yt-v33-c-img" class="yt-v33-confirm-thumb" src="" alt="">' +
                 '<div id="yt-v33-c-song" class="yt-v33-confirm-song"></div>' +
@@ -16774,7 +16766,7 @@ if (document.readyState === "loading") {
         dock = document.createElement("button");
         dock.id = "yt-v37-dock-btn";
         dock.type = "button";
-        dock.title = "YouTube klip";
+        dock.title = window.JMLang.t("YouTube klip");
         dock.innerHTML =
             '<svg viewBox="0 0 24 24" aria-hidden="true">' +
                 '<rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="#ffffff"/>' +
@@ -16829,7 +16821,7 @@ if (document.readyState === "loading") {
         shell = document.createElement("div");
         shell.id = "yt-v37-shell";
         shell.innerHTML =
-            '<div class="yt-v37-avatar-col" id="yt-v37-avatar-col" title="YouTube klip qo\'yish">' +
+            ("<div class=\"yt-v37-avatar-col\" id=\"yt-v37-avatar-col\" title=\""+window.JMLang.h("YouTube klip qo'yish")+"\">") +
                 '<div class="yt-v37-avatar-ring">' +
                     '<div class="yt-v37-avatar-inner" id="yt-v37-avatar">♪</div>' +
                     '<span class="yt-v37-av-yt-badge" id="yt-v37-av-badge" aria-hidden="true">' +
@@ -16839,10 +16831,10 @@ if (document.readyState === "loading") {
             '</div>' +
             '<div class="yt-v37-video-col" id="yt-v37-video-col">' +
                 '<div class="yt-v37-tap-zone" id="yt-v37-tap-zone"></div>' +
-                '<button type="button" class="yt-v37-center-play" id="yt-v37-center-play" title="Pauza/Davom">⏸</button>' +
+                ("<button type=\"button\" class=\"yt-v37-center-play\" id=\"yt-v37-center-play\" title=\""+window.JMLang.h("Pauza/Davom")+"\">⏸</button>") +
                 ("<button type=\"button\" class=\"yt-v37-ov-btn yt-v37-ov-close\" id=\"yt-v37-close-btn\" title=\""+window.JMLang.h("Yig'ish")+"\">×</button>") +
                 ("<button type=\"button\" class=\"yt-v37-ov-btn yt-v37-ov-vol\" id=\"yt-v37-vol-btn\" title=\""+window.JMLang.h("Ovoz")+"\">") + getSpeakerSvg(false, 12) + '</button>' +
-                '<button type="button" class="yt-v37-ov-btn yt-v37-ov-x2" id="yt-v37-x2-btn" title="O\'lcham (X1 / X2)">X2</button>' +
+                ("<button type=\"button\" class=\"yt-v37-ov-btn yt-v37-ov-x2\" id=\"yt-v37-x2-btn\" title=\""+window.JMLang.h("O'lcham (X1 / X2)")+"\">X2</button>") +
             '</div>';
 
         card.appendChild(shell);
@@ -16852,7 +16844,7 @@ if (document.readyState === "loading") {
             pop = document.createElement("div");
             pop.id = "yt-v37-vol-pop";
             pop.innerHTML =
-                '<button type="button" class="yt-v37-pop-mute" id="yt-v37-pop-mute" title="Ovoz o\'chirish/yoqish">' + getSpeakerSvg(false, 14) + '</button>' +
+                ("<button type=\"button\" class=\"yt-v37-pop-mute\" id=\"yt-v37-pop-mute\" title=\""+window.JMLang.h("Ovoz o'chirish/yoqish")+"\">") + getSpeakerSvg(false, 14) + '</button>' +
                 '<input type="range" class="yt-v37-pop-slider" id="yt-v37-vol-slider" min="0" max="100" value="85">';
             card.appendChild(pop);
         }
@@ -16999,7 +16991,7 @@ if (document.readyState === "loading") {
                 var tapBtn = document.createElement("button");
                 tapBtn.type = "button";
                 tapBtn.className = "yt-tap-unlock";
-                tapBtn.innerHTML = "<span>▶ Yoqish</span>";
+                tapBtn.innerHTML = ("<span>"+window.JMLang.h("▶ Yoqish")+"</span>");
                 tapBtn.onclick = function (e) {
                     e.stopPropagation();
                     tapBtn.remove();
@@ -17321,11 +17313,11 @@ if (document.readyState === "loading") {
             renderGrid(state.items);
         } else if (state.tab === "favorites") {
             if (box) box.style.display = "none";
-            if (head) head.textContent = "Sevimli kliplar";
+            if (head) head.textContent = window.JMLang.t("Sevimli kliplar");
             renderGrid(state.favorites);
         } else if (state.tab === "history") {
             if (box) box.style.display = "none";
-            if (head) head.textContent = "Oxirgi qo'yilganlar";
+            if (head) head.textContent = window.JMLang.t("Oxirgi qo'yilganlar");
             renderGrid(state.history);
         } else {
             if (box) box.style.display = "none";
@@ -17360,7 +17352,7 @@ if (document.readyState === "loading") {
         if (grid) grid.innerHTML = "";
         if (empty) {
             empty.style.display = "block";
-            empty.textContent = "Qidirilmoqda...";
+            empty.textContent = window.JMLang.t("Qidirilmoqda...");
         }
         smartSearch(q)
             .then(function (results) {
@@ -17561,7 +17553,7 @@ if (document.readyState === "loading") {
         const v=Math.min(100,Math.max(0,Number(value)||0));
         try{localStorage.setItem(k,String(v));if(v)localStorage.setItem(k+"_last",String(v))}catch{}
         const input=document.getElementById(k);
-        if(input){input.value=v;input.nextElementSibling.textContent=v+"%";const btn=input.parentNode.querySelector("button");btn.textContent=v?"🔇":"🔊";btn.setAttribute("aria-label",v?"Ovozni o‘chirish":"Ovozni yoqish")}
+        if(input){input.value=v;input.nextElementSibling.textContent=v+"%";const btn=input.parentNode.querySelector("button");btn.textContent=v?"🔇":"🔊";btn.setAttribute("aria-label",v?window.JMLang.t("Ovozni o‘chirish"):window.JMLang.t("Ovozni yoqish"))}
         if(k==="vol_music")musicVolume();
     };
     window.jmToggleVol=k=>window.setVol(k,vol(k)?0:vol(k+"_last")||100);
@@ -17585,12 +17577,12 @@ if (document.readyState === "loading") {
         const grid=k=>window.JMDesign.bgGrid(k==="bg_table"?"table":"chat",k);
         const sec = (t, h) => `<details class="rounded-xl bg-white/5 border border-white/15 p-2"><summary class="font-extrabold py-1">${t}</summary>${h}</details>`;
         const panel = admin() ? `<button type="button" onclick="closeFeatureModal(); window.openAdminMenu()" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold">${window.JMLang.h("🛡 Admin panel")}</button>` : "";
-        const slider=(k,title)=>`<section class="rounded-xl p-3 bg-white"><label class="font-extrabold" for="${k}">${title}</label><div class="flex items-center gap-2 pt-2">🔈<input id="${k}" type="range" min="0" max="100" value="${vol(k)}" oninput="setVol(this.id,this.value)" style="flex:1;min-width:0;height:36px;accent-color:#087fea"><output style="width:42px;text-align:right">${vol(k)}%</output><button type="button" style="width:40px;height:40px" aria-label="${vol(k)?'Ovozni o‘chirish':'Ovozni yoqish'}" onclick="jmToggleVol('${k}')">${vol(k)?'🔇':'🔊'}</button></div></section>`;
-        const list = (k, arr, color) => `<div class="grid grid-cols-3 gap-1 pt-2">${arr.map((x, i) => `<button type="button" onclick="setStyle('${k}',${i})" class="py-2 rounded-lg border border-white/30 text-[10px] font-bold" style="${color(x)}">${x[0]}</button>`).join("")}</div>`;
-        return slider("vol_music","🎵 Musiqa ovozi")+slider("vol_gift","🎁 Sovg‘alar ovozi")
-            + sec("🎨 Stol foni", grid("bg_table")) + sec("🖼 Chat foni", grid("bg_chat"))
-            + sec("✨ O'yin dizayni", list("game_style", GAME, x => x[1] ? `background:${x[1]};color:#111` : ""))
-            + sec("💬 Chat stili", list("chat_style", CHAT, x => x[1] ? `background:${x[1]};color:${x[3]}` : "")) + panel;
+        const slider=(k,title)=>`<section class="rounded-xl p-3 bg-white"><label class="font-extrabold" for="${k}">${title}</label><div class="flex items-center gap-2 pt-2">🔈<input id="${k}" type="range" min="0" max="100" value="${vol(k)}" oninput="setVol(this.id,this.value)" style="flex:1;min-width:0;height:36px;accent-color:#087fea"><output style="width:42px;text-align:right">${vol(k)}%</output><button type="button" style="width:40px;height:40px" aria-label="${vol(k)?window.JMLang.h("Ovozni o‘chirish"):window.JMLang.h("Ovozni yoqish")}" onclick="jmToggleVol('${k}')">${vol(k)?'🔇':'🔊'}</button></div></section>`;
+        const list = (k, arr, color) => `<div class="grid grid-cols-3 gap-1 pt-2">${arr.map((x, i) => `<button type="button" onclick="setStyle('${k}',${i})" class="py-2 rounded-lg border border-white/30 text-[10px] font-bold" style="${color(x)}">${window.JMLang.h(x[0])}</button>`).join("")}</div>`;
+        return slider("vol_music",window.JMLang.t("🎵 Musiqa ovozi"))+slider("vol_gift",window.JMLang.t("🎁 Sovg‘alar ovozi"))
+            + sec(window.JMLang.t("🎨 Stol foni"), grid("bg_table")) + sec(window.JMLang.t("🖼 Chat foni"), grid("bg_chat"))
+            + sec(window.JMLang.t("✨ O'yin dizayni"), list("game_style", GAME, x => x[1] ? `background:${x[1]};color:#111` : ""))
+            + sec(window.JMLang.t("💬 Chat stili"), list("chat_style", CHAT, x => x[1] ? `background:${x[1]};color:${x[3]}` : "")) + panel;
     };
     apply();
 
@@ -17857,16 +17849,16 @@ if (document.readyState === "loading") {
     async function send(kind, item, targets, selected) {
         targets = [...new Set(targets.filter(Boolean))];
         const u = me(), table=Number(GAME_STATE.activeTable), owner=String(u.pid||u.id);
-        if (!targets.length) { if (window.showToast) showToast("Hech kim tanlanmadi"); return; }
+        if (!targets.length) { if (window.showToast) showToast(window.JMLang.t("Hech kim tanlanmadi")); return; }
         const free = kind==="smile";
         const sameAccount=()=>String(me().pid||me().id)===owner;
-        if (!card(u.name)) { if (window.showToast) showToast("Avval stolga o'tiring"); return; }
+        if (!card(u.name)) { if (window.showToast) showToast(window.JMLang.t("Avval stolga o'tiring")); return; }
         const recipients=new Map();
         for(const name of targets){
             const chosen=selected.get(name);
             const seat=chosen && card(name,chosen);
             if(!seat||seat.dataset.name!==name){
-                window.showToast?.("O‘yinchi o‘zgardi. Qayta tanlang.");
+                window.showToast?.(window.JMLang.t("O‘yinchi o‘zgardi. Qayta tanlang."));
                 return;
             }
             recipients.set(name,chosen);
@@ -18123,7 +18115,7 @@ if (document.readyState === "loading") {
             b.className="jm-ice-rating-tab";
             b.dataset.rankMetric=t[0];
             b.setAttribute("aria-pressed",String(t[0]===tab));
-            b.textContent=t[2]; b.onclick=()=>{tab=t[0];window.renderRatingModalBody(body);};
+            b.textContent=window.JMLang.t(t[2]); b.onclick=()=>{tab=t[0];window.renderRatingModalBody(body);};
         });
         const list = make(body,"","Yuklanmoqda…");list.className="jm-ice-rating-list";
         const want=tab;
@@ -18197,7 +18189,7 @@ if (document.readyState === "loading") {
     const rpc = async (n,a) => {
         try {
             const r=await window.sb.rpc(n,a||{});
-            if(r.error) window.showToast?.("Xato: "+r.error.message);
+            if(r.error) window.showToast?.(window.JMLang.t("Xato: ")+r.error.message);
             return r;
         } catch {window.showToast?.(window.JMLang.t("Ulanish xatosi"));return {error:true};}
     };
@@ -18208,7 +18200,7 @@ if (document.readyState === "loading") {
             b.onclick=async()=>{
                 if(!box.isConnected || box.dataset.sending || !window.GAME_STATE?.isAdmin) return;
                 box.dataset.sending="1";b.disabled=true;
-                try {await fn();} catch {window.showToast?.("Amal bajarilmadi");}
+                try {await fn();} catch {window.showToast?.(window.JMLang.t("Amal bajarilmadi"));}
                 finally {delete box.dataset.sending;b.disabled=false;}
             };
             return b;
@@ -18217,13 +18209,13 @@ if (document.readyState === "loading") {
         const idInput = (box, pid) => { const i = box.appendChild(el("input", field)); i.type = "number"; i.placeholder = window.JMLang.t("O'yinchi ID"); if (pid) i.value = pid; return i; };
         const X = {
             give(pid) {
-                const box = win("🎁 Berish"), id = idInput(box, pid);
+                const box = win(window.JMLang.t("🎁 Berish")), id = idInput(box, pid);
                 const fields = [["hearts", "❤️ Bon"], ["music", "🎵 Musiqa"], ["smile", "😊 Smayl"], ["uxaj", "💞 Uxaj"], ["kiss", "💋 O'pish"], ["love", "♥️ I LOVE"]].map(k => {
                     const row = box.appendChild(el("div", "display:flex;align-items:center;gap:8px")); row.appendChild(el("span", "width:90px;font-size:13px;font-weight:700", k[1]));
                     const i = row.appendChild(el("input", field)); i.type = "number"; i.placeholder = "0"; return [k[0], i];
                 });
                 const picker=box.appendChild(el("select",field));
-                picker.setAttribute("aria-label","Bon paketi");
+                picker.setAttribute("aria-label",window.JMLang.t("Bon paketi"));
                 const manual=picker.appendChild(el("option","","Miqdorni qo‘lda kiritish"));
                 manual.value="";
                 for(const pack of window.SHISHA_BON_UI.packages()){
@@ -18280,29 +18272,29 @@ if (document.readyState === "loading") {
                     const a = Number(id.value), n = Math.trunc(Number(nid.value));
                     if (!(a > 1) || !(n > 1) || !window.confirm("ID " + a + " → " + n + "?")) return;
                     const r = await rpc("shisha_set_player_id", { p_auth_key: key(), p_old: a, p_new: n });
-                    if (!r.error && window.showToast) showToast(r.data ? "ID o'zgardi" : "ID topilmadi");
+                    if (!r.error && window.showToast) showToast(r.data ? "ID o'zgardi" : window.JMLang.t("ID topilmadi"));
                 });
             },
             history(pid) {
                 const box = win(window.JMLang.t("📜 Bon tarixi")), id = idInput(box, pid), out = el("div", "");
                 btn(box, "Ko'rish", "#2563eb", async () => {
                     const r = await rpc("shisha_history", { p_auth_key: key(), p_player_id: Number(id.value) || 0 });
-                    out.textContent = r.error || (r.data && r.data.length) ? "" : "Yozuv yo'q";
+                    out.textContent = r.error || (r.data && r.data.length) ? "" : window.JMLang.t("Yozuv yo'q");
                     (r.data || []).forEach(h => line(out, `ID ${h.target || "HAMMA"} · ${h.kind}: ${h.amount}\nKim berdi: ID ${h.admin}\n${new Date(h.at).toLocaleString("ru-RU")}`));
                 });
                 box.appendChild(out);
             },
             ban(pid) {
-                const box = win("🚫 Ban"), id = idInput(box, pid), why = box.appendChild(el("input", field)); why.placeholder = "Sababi";
+                const box = win("🚫 Ban"), id = idInput(box, pid), why = box.appendChild(el("input", field)); why.placeholder = window.JMLang.t("Sababi");
                 const set = async on => { if (!(Number(id.value) > 1) || !Number.isSafeInteger(Number(id.value))) return window.showToast?.("ID ni tekshiring");
-                    if (!window.confirm("ID "+id.value+" · "+(on?"Banlash":"Bandan chiqarish")+"?")) return;
-                    const r = await rpc("shisha_set_ban", { p_auth_key: key(), p_player_id: Number(id.value), p_banned: on, p_reason: why.value }); if (!r.error && window.showToast) showToast(r.data ? (on ? "Banlandi" : "Bandan chiqarildi") : "ID topilmadi"); };
-                btn(box, "Banlash", "#b91c1c", () => set(true)); btn(box, "Bandan chiqarish", "#059669", () => set(false));
+                    if (!window.confirm("ID "+id.value+" · "+(on?window.JMLang.t("Banlash"):window.JMLang.t("Bandan chiqarish"))+"?")) return;
+                    const r = await rpc("shisha_set_ban", { p_auth_key: key(), p_player_id: Number(id.value), p_banned: on, p_reason: why.value }); if (!r.error && window.showToast) showToast(r.data ? (on ? window.JMLang.t("Banlandi") : window.JMLang.t("Bandan chiqarildi")) : window.JMLang.t("ID topilmadi")); };
+                btn(box, window.JMLang.t("Banlash"), "#b91c1c", () => set(true)); btn(box, window.JMLang.t("Bandan chiqarish"), "#059669", () => set(false));
             },
             async banned() {
-                const box = win("⛔ Banlanganlar"), r = await rpc("shisha_banned", { p_auth_key: key() });
+                const box = win(window.JMLang.t("⛔ Banlanganlar")), r = await rpc("shisha_banned", { p_auth_key: key() });
                 if (!r.error && !(r.data || []).length) line(box, "Banlanganlar yo'q");
-                (r.data || []).forEach(p => { line(box, `ID ${p.id} · ${p.name}\n${p.reason || ""}`); btn(box, "ID " + p.id + " ni chiqarish", "#059669", async () => { if(!window.confirm("ID "+p.id+" · Bandan chiqarish?")) return; const r=await rpc("shisha_set_ban", { p_auth_key: key(), p_player_id: p.id, p_banned: false, p_reason: "" }); if(!r.error && r.data && box.isConnected) X.banned(); }); });
+                (r.data || []).forEach(p => { line(box, `ID ${p.id} · ${p.name}\n${p.reason || ""}`); btn(box, "ID " + p.id + " ni chiqarish", "#059669", async () => { if(!window.confirm("ID "+p.id+window.JMLang.t(" · Bandan chiqarish?"))) return; const r=await rpc("shisha_set_ban", { p_auth_key: key(), p_player_id: p.id, p_banned: false, p_reason: "" }); if(!r.error && r.data && box.isConnected) X.banned(); }); });
             },
             design(initial) {
                 window.JMDesign.editor(win("🎨 Fon va ramkalar"),el,field,tile,initial);
@@ -18369,8 +18361,8 @@ if (document.readyState === "loading") {
         const box=mk(document.body,"div","position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9800;width:270px;padding:14px;border-radius:22px;background:#fff;color:#3b2f55;text-align:center;font-weight:800;box-shadow:0 10px 30px rgba(80,40,120,.45)");
         const text=mk(box,"div","",n+" to‘la. Navbatga yozilyapsiz…");
         const job=waiting={box,timer:null,busy:false,origin:current(),joining:false};
-        const cancel=mk(box,"button","margin-top:10px;padding:8px 24px;border-radius:16px;background:#f4eefc;font-weight:800","Yopish (navbatdan chiqish)");
-        const other=mk(box,"button","margin-top:8px;padding:8px 20px;border-radius:16px;background:#ffd679;font-weight:800","Boshqa stol");
+        const cancel=mk(box,"button","margin-top:10px;padding:8px 24px;border-radius:16px;background:#f4eefc;font-weight:800",window.JMLang.t("Yopish (navbatdan chiqish)"));
+        const other=mk(box,"button","margin-top:8px;padding:8px 20px;border-radius:16px;background:#ffd679;font-weight:800",window.JMLang.t("Boshqa stol"));
         cancel.onclick=()=>{if(!job.joining)void stopWaiting()};
         other.onclick=async()=>{
             if(job.joining||waiting!==job)return;
@@ -18385,40 +18377,40 @@ if (document.readyState === "loading") {
                 if(current()!==job.origin){stopWaiting();return}
                 const r=await rpc("shisha_queue",{p_auth_key:window.__SHISHA_AUTH_KEY,p_table_num:n});
                 if(waiting!==job) return;
-                if(r.error || !(Number(r.data)>0)) {text.textContent="Navbatni tekshirib bo‘lmadi. Qayta urinilmoqda";return;}
-                text.textContent=n+"-stol. Navbatdagi o‘rningiz: "+r.data;
+                if(r.error || !(Number(r.data)>0)) {text.textContent=window.JMLang.t("Navbatni tekshirib bo‘lmadi. Qayta urinilmoqda");return;}
+                text.textContent=n+window.JMLang.t("-stol. Navbatdagi o‘rningiz: ")+r.data;
                 if(Number(r.data)!==1) return;
                 job.joining=cancel.disabled=other.disabled=true;
                 const m=await window.ShishaOnline.switchTable(n);
-                if(waiting===job && m?.ok){stopWaiting(); tell((m.tableNum||n)+"-stolga o‘tdingiz");}
-            } catch {text.textContent="Ulanish xatosi. Qayta urinilmoqda";}
+                if(waiting===job && m?.ok){stopWaiting(); tell((m.tableNum||n)+window.JMLang.t("-stolga o‘tdingiz"));}
+            } catch {text.textContent=window.JMLang.t("Ulanish xatosi. Qayta urinilmoqda");}
             finally {job.busy=false;job.joining=cancel.disabled=other.disabled=false;}
         };
         job.timer=setInterval(tick,5000);queueMicrotask(tick);
     }
     async function enter(n,invited=false) {
         n=Number(n);
-        if(!valid(n)){tell("Stol raqami 1–600 bo‘lishi kerak");return {ok:false};}
-        if(pending || waiting){tell("Avval navbat yoki o‘tish tugashini kuting");return {ok:false,busy:true};}
+        if(!valid(n)){tell(window.JMLang.t("Stol raqami 1–600 bo‘lishi kerak"));return {ok:false};}
+        if(pending || waiting){tell(window.JMLang.t("Avval navbat yoki o‘tish tugashini kuting"));return {ok:false,busy:true};}
         const root=invited?null:activeRoot, close=()=>{if(invited){window.closeProfileModal?.();window.closeFeatureModal?.()}else if(root && live(root)) window.closeFeatureModal?.();};
         if(window.JMKick.blocked(n)){tell(window.JMKick.blocked(n));return {ok:false,blocked:true}}
         if(n===current()){close();return {ok:true,tableNum:n};}
-        if(!window.ShishaOnline?.isConnected?.()){tell("Serverga ulanishni kuting");return {ok:false};}
+        if(!window.ShishaOnline?.isConnected?.()){tell(window.JMLang.t("Serverga ulanishni kuting"));return {ok:false};}
         pending=true;
         try {
             if(owned.some(o=>Number(o.num)===n && o.locked)){
                 const pw=window.prompt(n+" parollangan. Parolni yozing (egasi bo‘lsangiz bo‘sh qoldiring):","");
                 if(pw===null) return {ok:false,busy:true};
                 const u=await rpc("shisha_unlock_table",{p_auth_key:window.__SHISHA_AUTH_KEY,p_table_num:n,p_password:pw});
-                if(u.error || !u.data || u.data.ok===false){tell("Parol tasdiqlanmadi");return {ok:false};}
+                if(u.error || !u.data || u.data.ok===false){tell(window.JMLang.t("Parol tasdiqlanmadi"));return {ok:false};}
                 if(root && !live(root)) return {ok:false};
             }
             const r=await window.ShishaOnline.switchTable(n);
-            if(r?.ok && r.mode!=="local"){close();tell((r.tableNum||n)+"-stolga o‘tdingiz");}
+            if(r?.ok && r.mode!=="local"){close();tell((r.tableNum||n)+window.JMLang.t("-stolga o‘tdingiz"));}
             else if(r?.full && (!root || live(root))){close();wait(n);return {...r,queued:true};}
-            else tell(r?.busy?"Biroz kuting":"Stolga o‘tib bo‘lmadi");
+            else tell(r?.busy?window.JMLang.t("Biroz kuting"):window.JMLang.t("Stolga o‘tib bo‘lmadi"));
             return r||{ok:false};
-        } catch {tell("Server bilan aloqa uzildi");return {ok:false};}
+        } catch {tell(window.JMLang.t("Server bilan aloqa uzildi"));return {ok:false};}
         finally {pending=false;}
     }
 
@@ -18448,7 +18440,7 @@ if (document.readyState === "loading") {
         const form=root.querySelector("[data-lenta-form]");
         const focus=form?.contains(document.activeElement) ? document.activeElement : null;
         root.textContent = "";
-        if(status) mk(root,"div","font-size:12px;text-align:center;padding:4px",status);
+        if(status) mk(root,"div","font-size:12px;text-align:center;padding:4px",window.JMLang.t(status));
         // bitta odam bir marta, yangi kirganlar pastdan qo'shiladi
         const byKey = new Map(online.map(p => [p.key,p]));
         seen = [...new Set([...seen.filter(k=>byKey.has(k)),...byKey.keys()])];
@@ -18462,33 +18454,33 @@ if (document.readyState === "loading") {
         const extra = form ? root.appendChild(form) : mk(root,"div","");
         extra.dataset.lentaForm="1";
         const big = pill + ";font-size:13px;padding:8px 4px;border-radius:14px;white-space:nowrap;background:linear-gradient(135deg,#fff6d5,#f7d36b);color:#4a3200;border:1px solid #e6bd45";
-        mk(top, "button", big, "👑 Stol sotib olish").onclick = () => {
+        mk(top, "button", big, window.JMLang.t("👑 Stol sotib olish")).onclick = () => {
             extra.textContent = "";
             const box = mk(extra, "div", "padding:10px;margin-bottom:8px;border-radius:18px;background:#fffdf5;border:1.5px solid #e6bd45");
-            mk(box, "div", "font-weight:800;margin-bottom:6px", "Stol 30 kunga: 10 000 ♥️");
+            mk(box, "div", "font-weight:800;margin-bottom:6px", window.JMLang.t("Stol 30 kunga: 10 000 ♥️"));
             const input = (type, hint) => { const i = mk(box, "input", "width:100%;padding:10px;margin-bottom:6px;border-radius:12px;border:1.5px solid #e3d6f7;background:#fff;font-size:15px"); i.type = type; i.placeholder = hint; return i; };
-            const num = input("number", "Stol raqami (1–600)"), pass = input("password", "Parol (bo'sh qoldirsa ham bo'ladi)");
-            const buy=mk(box,"button",big,"Sotib olish"); buy.onclick=async()=>{ if(buy.disabled) return;
+            const num = input("number", window.JMLang.t("Stol raqami (1–600)")), pass = input("password", window.JMLang.t("Parol (bo'sh qoldirsa ham bo'ladi)"));
+            const buy=mk(box,"button",big,window.JMLang.t("Sotib olish")); buy.onclick=async()=>{ if(buy.disabled) return;
                 const n = Number(num.value), u = GAME_STATE.currentUser;
-                if (!valid(n)) return window.showToast && showToast("Stol raqamini yozing");
+                if (!valid(n)) return window.showToast && showToast(window.JMLang.t("Stol raqamini yozing"));
                 if ((Number(u.hearts) || 0) < 10000) return window.showToast && showToast("10 000 ♥️ kerak");
                 if (!window.confirm(n + " raqamli stolni 10 000 ♥️ ga olasizmi?")) return;
                 buy.disabled=true;
                 const r = await rpc("shisha_buy_table", { p_auth_key: window.__SHISHA_AUTH_KEY, p_table_num: n, p_password: pass.value.trim() });
                 buy.disabled=false;
-                if (r.error || !r.data || !r.data.ok) return window.showToast && showToast(r.error ? "Xato: " + (r.error.message || "Ulanish xatosi") : (r.data && r.data.error) || "Sotib olinmadi");
+                if (r.error || !r.data || !r.data.ok) return window.showToast && showToast(r.error ? window.JMLang.t("Xato: ") + (r.error.message || "Ulanish xatosi") : (r.data && r.data.error) || "Sotib olinmadi");
                 u.hearts -= 10000; if (window.syncBalanceUI) window.syncBalanceUI(); if (window.scheduleSaveState) window.scheduleSaveState();
                 if (window.showToast) showToast(n + " endi sizniki!");
                 extra.textContent = ""; if (live(root)) loadOwned(root);
             };
         };
-        mk(top, "button", big, "🔢 Raqamga sakrash").onclick = () => { extra.textContent = ""; const row = mk(extra, "div", "display:flex;gap:8px;margin-bottom:8px"); const i = mk(row, "input", "flex:1;min-width:0;padding:10px;border-radius:16px;border:1.5px solid #e3d6f7;background:#fff;font-size:16px"); i.type = "number"; i.placeholder = "Stol raqami"; mk(row, "button", big + ";width:auto;padding:10px 18px", "O'tish").onclick = () => { const n = Number(i.value); enter(n); }; };
-        mk(root, "button", big, "🎲 Tasodifiy stolga sakrash").onclick = () => { const free = Array.from({ length: 600 }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX && !owned.some(o=>Number(o.num)===n && o.locked)); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); else tell("Bo‘sh stol topilmadi"); };
+        mk(top, "button", big, window.JMLang.t("🔢 Raqamga sakrash")).onclick = () => { extra.textContent = ""; const row = mk(extra, "div", "display:flex;gap:8px;margin-bottom:8px"); const i = mk(row, "input", "flex:1;min-width:0;padding:10px;border-radius:16px;border:1.5px solid #e3d6f7;background:#fff;font-size:16px"); i.type = "number"; i.placeholder = window.JMLang.t("Stol raqami"); mk(row, "button", big + ";width:auto;padding:10px 18px", window.JMLang.t("O'tish")).onclick = () => { const n = Number(i.value); enter(n); }; };
+        mk(root, "button", big, window.JMLang.t("🎲 Tasodifiy stolga sakrash")).onclick = () => { const free = Array.from({ length: 600 }, (_, i) => i + 1).filter(n => n !== current() && at(n).length < MAX && !owned.some(o=>Number(o.num)===n && o.locked)); if (free.length) enter(free[Math.floor(Math.random() * free.length)]); else tell(window.JMLang.t("Bo‘sh stol topilmadi")); };
         line(root);
         const chips = mk(root, "div", "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center");
         chips.className="jm-lenta-filters";
         [["", "Hamma", "👫", people.length], ["f", "Qizlar", "💃", people.filter(girl).length], ["m", "Bolalar", "🕺", people.filter(boy).length]].forEach(c => {
-            const cell = mk(chips, "button", "padding:5px 2px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;border:1px solid #e6bd45;color:#4a3200;background:" + (filter === c[0] ? "linear-gradient(135deg,#fff1b8,#f5c542)" : "#fffdf5"), `${c[2]} ${c[1]} ${c[3]}`); cell.setAttribute("aria-pressed",String(filter===c[0])); cell.onclick = () => { filter = c[0]; draw(root); };
+            const cell = mk(chips, "button", "padding:5px 2px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;border:1px solid #e6bd45;color:#4a3200;background:" + (filter === c[0] ? "linear-gradient(135deg,#fff1b8,#f5c542)" : "#fffdf5"), `${c[2]} ${window.JMLang.t(c[1])} ${c[3]}`); cell.setAttribute("aria-pressed",String(filter===c[0])); cell.onclick = () => { filter = c[0]; draw(root); };
         });
         line(root);
         people.filter(p => !filter || filter === gender(p)).forEach(p => {
@@ -18517,7 +18509,7 @@ if (document.readyState === "loading") {
         line(root);
         const bar = mk(root, "div", "display:flex;gap:8px;margin-bottom:8px");
         bar.className="jm-lenta-listbar";
-        mk(bar, "button", big + ";flex:1", (tablesOpen ? "⌃" : "⌄") + " Stollar").onclick = () => { tablesOpen = !tablesOpen; draw(root); };
+        mk(bar, "button", big + ";flex:1", (tablesOpen ? "⌃" : "⌄") + window.JMLang.t(" Stollar")).onclick = () => { tablesOpen = !tablesOpen; draw(root); };
         mk(bar, "button", big + ";width:52px;flex-shrink:0;font-size:17px", "🔀").onclick = () => {
             const set = new Set(); while (set.size < TABLES) set.add(1 + Math.floor(Math.random() * 600));
             mix = Array.from(set); draw(root);
@@ -18535,7 +18527,7 @@ if (document.readyState === "loading") {
             art.style.backgroundImage = TABLE_ART;
             const mid = mk(row, "span", "flex:1;text-align:center;font-size:28px;font-weight:900;line-height:1.15", n), own = owned.find(o => Number(o.num) === n);
             if (own) mk(mid, "div", "font-size:12px;color:#a87400", "👑 " + own.owner + (own.locked ? " 🔒" : ""));
-            mk(mid,"span","display:block;font-size:12px;font-weight:700",status && !online.length && status!=="Hozir hech kim onlayn emas" ? "—" : at(n).length>=MAX?"To‘la":(MAX-at(n).length)+" / "+MAX+" bo‘sh");
+            mk(mid,"span","display:block;font-size:12px;font-weight:700",status && !online.length && status!=="Hozir hech kim onlayn emas" ? "—" : at(n).length>=MAX?window.JMLang.t("To‘la"):(MAX-at(n).length)+" / "+MAX+window.JMLang.t(" bo‘sh"));
             mid.className="jm-lenta-room-number";
             const dots=mk(mid,"span","");
             dots.className="jm-lenta-seats";
@@ -18614,7 +18606,7 @@ if (document.readyState === "loading") {
         const btn = ev.target.closest && ev.target.closest('[data-id="lenta"]');
         if (!btn || left() <= 0) return;
         ev.stopPropagation(); ev.preventDefault();
-        if (window.showToast) showToast(`Kuting: ${left()}${window.JMLang.t(" soniya")}`);
+        if (window.showToast) showToast(`${window.JMLang.t("Kuting: ")}${left()}${window.JMLang.t(" soniya")}`);
     }, true);
 })();
 
@@ -18716,7 +18708,7 @@ if (document.readyState === "loading") {
     }
     function open(name, target = null, emoji, color) {
         const rec = recordFor(name || _pfGetDefaultName(),target,emoji,color), st = _pfGetState();
-        if (rec.isBlocked && !st.isAdmin && !(target?.id ? Number(me()?.pid)===target.id : _pfIsSelf(rec))) return window.showToast?.("Bu profil bloklangan");
+        if (rec.isBlocked && !st.isAdmin && !(target?.id ? Number(me()?.pid)===target.id : _pfIsSelf(rec))) return window.showToast?.(window.JMLang.t("Bu profil bloklangan"));
         const changed = current !== rec.name || targetInfo?.id !== target?.id;
         targetInfo = target; st.activeProfileName = current = rec.name;
         if (changed) { sig = ""; box?.querySelector(".sg-banner-gif")?.remove(); }
@@ -18796,14 +18788,14 @@ if (document.readyState === "loading") {
         const profileNumber=Number(d.id||id||(own?u0.pid:0));
         const idChip=chip(profileNumber > 0 ? JMIdShop.label(profileNumber) : "ID —");
         idChip.dataset.profileId=String(profileNumber);
-        idChip.title="Profil ID";
+        idChip.title=window.JMLang.t("Profil ID");
         if(profileNumber>0 && /—$/.test(idChip.textContent)) {
             idChip.textContent="ID "+profileNumber+" (asosiy)";
-            idChip.title="Asosiy ID · maxsus ID tekshirilmoqda";
+            idChip.title=window.JMLang.t("Asosiy ID · maxsus ID tekshirilmoqda");
         }
         Ice26.like(mk(row,"button","background:#063f75;border-radius:15px;color:white"),Number(d.id||id),own);
         chip("Level: " + (rec.level || 1)); chip((rec.age || 20) + " yosh");
-        if (own) mk(row, "button", "background:linear-gradient(90deg,#ec4899,#38bdf8);color:#fff;padding:5px 10px;border-radius:12px;font-weight:800", "💎 Ramka").onclick = () => openBannerFrameShop("banner");
+        if (own) mk(row, "button", "background:linear-gradient(90deg,#ec4899,#38bdf8);color:#fff;padding:5px 10px;border-radius:12px;font-weight:800", window.JMLang.t("💎 Ramka")).onclick = () => openBannerFrameShop("banner");
         const soft = "margin:6px 7px 0";
         const sts=mk(card,"div",soft);sts.className="iceStatus";
         const bio=mk(sts,"button","","STS: "+(rec.bio||""));
@@ -18818,7 +18810,7 @@ if (document.readyState === "loading") {
         if (localOnly) mk(card,"div","text-align:center;font-size:11px;padding-top:6px","Ayrim ballar faqat shu qurilmada saqlandi");
         const grid = mk(card,"div",soft), val = k => num(window.JMStats.read(account,k,d[k]));
         grid.className="iceGrid";const glow = r => r === 1 ? "background:linear-gradient(135deg,#fff3a6,#ffb800);border:2px solid #ff9d00;box-shadow:0 0 12px 3px #ffc400;font-weight:900;font-size:15px" : r === 2 ? "background:linear-gradient(135deg,#fff,#c9d6ea);border:2px solid #8ea6c8;box-shadow:0 0 9px 2px #b4c8e8;font-weight:900" : r === 3 ? "background:linear-gradient(135deg,#ffe3c8,#e59a5c);border:2px solid #c8743a;box-shadow:0 0 7px 1px #e59a5c" : "background:#fff;border:1.5px solid #f0c85a";
-        const rank = (p, r) => { if (!r) return; const l = mk(p, "div", "font-size:12px;font-weight:700;margin-top:2px", "O'rin "); mk(l, "span", "display:inline-block;border-radius:8px;padding:0 9px;" + glow(Number(r)), r); };
+        const rank = (p, r) => { if (!r) return; const l = mk(p, "div", "font-size:12px;font-weight:700;margin-top:2px", window.JMLang.t("O'rin ")); mk(l, "span", "display:inline-block;border-radius:8px;padding:0 9px;" + glow(Number(r)), r); };
         [["💋", val("kiss"), d.r_kiss, "#ffe3ea", "kiss"], ["🎵", val("music"), d.r_music, "#dff3ff", "music"], ["😊", val("smile"), d.r_smile, "#fff1cc", "smile"], ["💞", val("uxaj"), d.r_uxaj, "#eee5ff", "uxaj"],
          ["⏱", window.fmtOnline(window.JMStats.read(account,"online",d.online)), d.r_online, "#def7e8", "online"], ["❤️", val("spent"), d.r_spent, "#ffe0e0", "spent"]].forEach(c => {
             const withLock=own&&Number(d.id)===Number(u0.pid)&&c[4]==="kiss";
@@ -18828,7 +18820,7 @@ if (document.readyState === "loading") {
                 const locked=c[4]==="kiss"?d.kiss_blocked:d.uxaj_locked;
                 const lock=mk(holder,"button","",locked?"🔒":"🔓");
                 lock.className="jh-lock";lock.type="button";
-                lock.setAttribute("aria-label",(c[4]==="kiss"?window.JMLang.t("O‘pish"):"Uxaj")+(locked?" ochish":window.JMLang.t(" qulflash"))+" · 300 ♥");
+                lock.setAttribute("aria-label",(c[4]==="kiss"?window.JMLang.t("O‘pish"):"Uxaj")+(locked?window.JMLang.t(" ochish"):window.JMLang.t(" qulflash"))+" · 300 ♥");
                 lock.onclick=()=>d.heartReady?window.JMActions.show(d,c[4]):window.showToast?.("R17 server ulanishini tekshiring");
             }
             b.type="button";b.dataset.metric=c[4];
@@ -18872,17 +18864,17 @@ if (document.readyState === "loading") {
             b.disabled=own?!d.pending:!A.canTake(d);
             if(!b.disabled)b.onclick=()=>d.heartReady?A.show({...d,name},own?"reply":"take",photoSrc):window.showToast?.("R17 server ulanishini tekshiring");
             if(own&&d.heartReady&&d.love_by&&!d.pending){
-                const remove=mk(col,"button","margin-top:4px;font-size:12px;border-radius:14px;padding:5px 10px","Olib tashlash");
+                const remove=mk(col,"button","margin-top:4px;font-size:12px;border-radius:14px;padding:5px 10px",window.JMLang.t("Olib tashlash"));
                 remove.onclick=()=>A.show(d,"remove");
             }
             rank(col, d.r_love);
         }
         const foot=mk(card,"div",soft);foot.className="iceFoot";
-        const addFriend=()=>friend?window.showToast?.("Siz allaqachon do‘stsiz"):window.JMMail.request({...d,name});
+        const addFriend=()=>friend?window.showToast?.(window.JMLang.t("Siz allaqachon do‘stsiz")):window.JMMail.request({...d,name});
         const admin = typeof GAME_STATE !== "undefined" && GAME_STATE.isAdmin;
         const music = { label: "🎵 Muzika", run: () => openMusicDedicateModal({name}) };
         const list = own ? [{ label: "👥 Do'stlar", run: () => window.social.friends() }, { label: "💬 Xabarlar", run: () => window.social.friends(true) }, { label: "♥️ Bon so'rash", run: () => window.social.ask() }, { label: "📨 Chaqirish", run: () => window.social.invite() }, { label: "⚙️ Sozlama", run: () => openProfileSettingsModal(rec) }, music]
-            : [{ label: "💬 Xabar", run: () => friend ? window.social.chat(d.id, name) : window.showToast && showToast("Xabar yozish uchun avval do'stlashing") }, { label: "👥 " + (friend ? "Do'stingiz" : d.friendWaiting?"So‘rov":"Do‘stlashish"), run: ()=>d.friendWaiting?window.social.friends():window.JMActions.once("friend-"+d.id,addFriend) }, { label: "♥️ Bon berish", run: () => {closeProfileModal();openGiftBonModal(rec,id || d.id);} }, music, { label: "📨 Chaqirish", run: () => window.social.invite(d.id) }, { label: "🥾 Tepish", run: () => window.social.kick(d.id) }];
+            : [{ label: "💬 Xabar", run: () => friend ? window.social.chat(d.id, name) : window.showToast && showToast(window.JMLang.t("Xabar yozish uchun avval do'stlashing")) }, { label: "👥 " + (friend ? "Do'stingiz" : d.friendWaiting?"So‘rov":"Do‘stlashish"), run: ()=>d.friendWaiting?window.social.friends():window.JMActions.once("friend-"+d.id,addFriend) }, { label: "♥️ Bon berish", run: () => {closeProfileModal();openGiftBonModal(rec,id || d.id);} }, music, { label: "📨 Chaqirish", run: () => window.social.invite(d.id) }, { label: "🥾 Tepish", run: () => window.social.kick(d.id) }];
         if(!own)list.push({label:"♥️ Bon so‘rash",run:()=>window.social.ask(id||d.id)});
         list.push({label:"🏆 Reyting",run:()=>{closeProfile();window.openNavModal("rating")}});
         if (admin) list.push({ label: "🛡 Admin panel", run: () => { closeProfileModal(); window.openAdminMenu(d.id || id); } });
@@ -18925,7 +18917,7 @@ if (document.readyState === "loading") {
         try{
             const r=await window.sb.rpc(n,{p_auth_key:window.__SHISHA_AUTH_KEY,...a});
             if(r.error || r.data?.ok===false || r.data?.success===false || r.data?.error){
-                if(n!=="shisha_inbox")toast("Server tasdiqlamadi");
+                if(n!=="shisha_inbox")toast(window.JMLang.t("Server tasdiqlamadi"));
                 return {error:true};
             }
             return r;
@@ -18957,7 +18949,7 @@ if (document.readyState === "loading") {
     }
     const inviteError=d=>({same:"O‘yinchi shu stolda",offline:"O‘yinchi topilmadi yoki oflayn",moved:"Stol o‘zgardi. Qayta oching",invalid:"ID ni tekshiring",funds:"40 ♥ kerak",pending:"Taklif yuborilgan. Javobni kuting",expired:"Taklif eskirgan yoki o‘yinchi stoldan ketgan"})[d?.error]||"Taklif tasdiqlanmadi. Ulanishni tekshiring";
     const S = window.social = {
-        async pay(fn, args, price) { if ((Number(me().hearts) || 0) < price) { toast(price + " ♥️ kerak"); return false; } const r = await rpc(fn, args); if (!r.data) { if (!r.error) toast("Bajarib bo'lmadi"); return false; } spend(price); return true; },
+        async pay(fn, args, price) { if ((Number(me().hearts) || 0) < price) { toast(price + " ♥️ kerak"); return false; } const r = await rpc(fn, args); if (!r.data) { if (!r.error) toast(window.JMLang.t("Bajarib bo'lmadi")); return false; } spend(price); return true; },
         async friends(forChat) {
             const box=win(forChat?window.JMLang.t("💬 Xabarlar"):window.JMLang.t("👥 Do‘stlar"));
             try{await window.JMMail.contacts(box,forChat)}catch(e){toast(e.message)}
@@ -18967,14 +18959,14 @@ if (document.readyState === "loading") {
             try{await window.JMMail.thread(box,id)}catch(e){toast(e.message)}
         },
         ask(id) {
-            const box = win("♥️ Bon so'rash"), who = field(box, "number", "Kimdan? (ID)", id), sum = field(box, "number", "Nechta bon (100 000 gacha)");
+            const box = win(window.JMLang.t("♥️ Bon so'rash")), who = field(box, "number", "Kimdan? (ID)", id), sum = field(box, "number", "Nechta bon (100 000 gacha)");
             half(box,sum);
-            mk(box,"button",gold,"So‘rov yuborish").onclick=()=>window.JMActions.once("ask",async()=>{
+            mk(box,"button",gold,window.JMLang.t("So‘rov yuborish")).onclick=()=>window.JMActions.once("ask",async()=>{
                 const n=Number(sum.value),target=await JMIdShop.resolve(Number(who.value));
-                if(!Number.isSafeInteger(target)||target<=0||target===Number(me().pid)||!window.JMActions.amount(n))return toast("Boshqa o‘yinchi ID sini va juft son kiriting");
+                if(!Number.isSafeInteger(target)||target<=0||target===Number(me().pid)||!window.JMActions.amount(n))return toast(window.JMLang.t("Boshqa o‘yinchi ID sini va juft son kiriting"));
                 const r=await rpc("shisha_send",{p_kind:"bon",p_to:target,p_amount:n,p_text:""});
-                if(!window.JMActions.accepted(r))return toast("So‘rov tasdiqlanmadi");
-                box.close();toast("So‘rov yuborildi");
+                if(!window.JMActions.accepted(r))return toast(window.JMLang.t("So‘rov tasdiqlanmadi"));
+                box.close();toast(window.JMLang.t("So‘rov yuborildi"));
             });
         },
         invite(id) {
@@ -18988,9 +18980,9 @@ if (document.readyState === "loading") {
             send.onclick=()=>window.JMActions.once("send-invite",async()=>{
                 if(!box.isConnected||me()!==u)return;
                 const target=await JMIdShop.resolve(Number(who.value));
-                if(!Number.isSafeInteger(target)||target<=0||target===Number(u.pid))return toast("Boshqa o‘yinchining ID raqamini kiriting");
+                if(!Number.isSafeInteger(target)||target<=0||target===Number(u.pid))return toast(window.JMLang.t("Boshqa o‘yinchining ID raqamini kiriting"));
                 if(!(Number(u.hearts)>=40))return toast("40 ♥ kerak");
-                if(room!==Number(GAME_STATE.activeTable))return toast("Stol o‘zgardi. Qayta oching");
+                if(room!==Number(GAME_STATE.activeTable))return toast(window.JMLang.t("Stol o‘zgardi. Qayta oching"));
                 if(to!==target){token=crypto.randomUUID();to=target}
                 send.disabled=who.disabled=text.disabled=true;
                 try{
@@ -19027,7 +19019,7 @@ if (document.readyState === "loading") {
                 answered.add(q.id);if(answered.size>256)answered.delete(answered.values().next().value);
                 box.close();
                 const ack=await invitation(yes?"yes":"no",{p_token:q.id});
-                if(!ack?.ok)toast("Javob serverda saqlanmadi");
+                if(!ack?.ok)toast(window.JMLang.t("Javob serverda saqlanmadi"));
                 return;
             }
             const n=yes&&sum?Number(sum.value):0;
@@ -19036,16 +19028,16 @@ if (document.readyState === "loading") {
             let before=null,fee=0;
             if(q.kind==="love"&&!yes){
                 const check=await window.sb.rpc("shisha_profile_stats",{p_player_id:me().pid,p_name:""});
-                if(!window.JMActions.accepted(check)||Number(check.data.id)!==Number(me().pid))return toast("Profil tasdiqlanmadi");
+                if(!window.JMActions.accepted(check)||Number(check.data.id)!==Number(me().pid))return toast(window.JMLang.t("Profil tasdiqlanmadi"));
                 before=check.data;
-                if(before.love_by && Number(before.love_by)!==Number(q.from))return toast("So‘rov eskirgan");
+                if(before.love_by && Number(before.love_by)!==Number(q.from))return toast(window.JMLang.t("So‘rov eskirgan"));
                 fee=window.JMActions.price(before);
                 if(Number(me().hearts)<fee)return toast(window.JMLang.t("Bon yetmaydi"));
                 if(!box.dataset.confirmed){box.dataset.confirmed="1";box.lastElementChild.textContent="Rad etish · "+fee+" ♥";return;}
             }
             if(!box.isConnected)return;
             const r=await rpc("shisha_answer",{p_id:q.id,p_yes:yes,p_amount:n});
-            if(!window.JMActions.accepted(r))return toast("Javob tasdiqlanmadi");
+            if(!window.JMActions.accepted(r))return toast(window.JMLang.t("Javob tasdiqlanmadi"));
             answered.add(q.id);if(answered.size>256)answered.delete(answered.values().next().value);
             box.close();
             if(yes&&sum){
@@ -19065,8 +19057,8 @@ if (document.readyState === "loading") {
             if(q.kind==="love"){window.jmRefreshStats?.(me().name);toast(yes?window.JMLang.t("Qabul qilindi"):window.JMLang.t("Rad etildi"));}
             if(yes&&q.kind==="invite")await window.LentaModule.enter(q.table,true);
         });
-        mk(box, "button", gold, q.kind === "bon" ? "Ha, beraman" : "Qabul qilish").onclick = () => answer(true);
-        mk(box, "button", css, q.kind !== "bon" ? "Rad etish" : "Yo'q").onclick = () => answer(false);
+        mk(box, "button", gold, q.kind === "bon" ? "Ha, beraman" : window.JMLang.t("Qabul qilish")).onclick = () => answer(true);
+        mk(box, "button", css, q.kind !== "bon" ? window.JMLang.t("Rad etish") : window.JMLang.t("Yo'q")).onclick = () => answer(false);
     }
     let polling=false;
     async function poll() {

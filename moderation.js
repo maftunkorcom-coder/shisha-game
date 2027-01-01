@@ -34,7 +34,7 @@
     const b=btn(row,window.JMLang.t("⚑ Shikoyat"),async()=>{
         if(!confirm("Faqat shu xabar va ikkala o‘yinchi ID raqami adminga yuborilsinmi?"))return;
         b.disabled=true;
-        try{if(await call("report",0,id,text)!==true)throw Error();notify("Shikoyat yuborildi");b.textContent="Yuborildi"}
+        try{if(await call("report",0,id,text)!==true)throw Error();notify(window.JMLang.t("Shikoyat yuborildi"));b.textContent=window.JMLang.t("Yuborildi")}
         catch{b.disabled=false;notify("Tasdiqlanmadi. 20 soniyadan keyin qayta urining.")} 
     });
     b.style.cssText="display:block;font-size:11px;color:#8a244c;margin-top:5px;font-weight:bold";
@@ -45,9 +45,9 @@
     if(!reports){
         const input=make(box,"input","","width:90px;padding:10px;color:white;background:#132342;border:1px solid #657290;border-radius:10px");
         input.type="number";input.value=current;input.min=1;input.max=600;
-        btn(box,"Stolni ochish",()=>{const n=Number(input.value);if(!Number.isInteger(n)||n<1||n>600)return notify("Stol 1–600");current=n;load()});
+        btn(box,window.JMLang.t("Stolni ochish"),()=>{const n=Number(input.value);if(!Number.isInteger(n)||n<1||n>600)return notify("Stol 1–600");current=n;load()});
     }
-    btn(box,"↻ Yangilash",()=>load());
+    btn(box,window.JMLang.t("↻ Yangilash"),()=>load());
     const status=make(box,"p","","margin:10px 0;color:#ffe19b"),list=make(box,"div","");
     async function load(auto=false){
         if(!box.isConnected||!admin()||(auto&&busy))return;
@@ -64,14 +64,14 @@
                 make(r,"strong",reports?"ID "+m.reporter+" shikoyati · ID "+m.other_id:(m.sender_name||"Stol")+" · ID "+(m.player_id||"—"));
                 make(r,"p",reports?m.body:m.text,"margin:7px 0;white-space:pre-wrap");
                 make(r,"small",new Date(m.sent_at||m.created_at).toLocaleTimeString());
-                const b=btn(r,reports?"Yakunlash":window.JMLang.t("O‘chirish"),async()=>{
-                    if(!admin()||!confirm(reports?"Shikoyat yozuvi o‘chirilsinmi?":"Shu xabar barcha o‘yinchilar uchun o‘chirilsinmi?"))return;
+                const b=btn(r,reports?window.JMLang.t("Yakunlash"):window.JMLang.t("O‘chirish"),async()=>{
+                    if(!admin()||!confirm(reports?"Shikoyat yozuvi o‘chirilsinmi?":window.JMLang.t("Shu xabar barcha o‘yinchilar uchun o‘chirilsinmi?")))return;
                     b.disabled=true;
                     try{
                         if(await call(reports?"resolve":"delete",t,reports?m.id:m.mid)!==true)throw Error();
                         if(!reports)remove(t,[m.mid]);
                         await load();
-                    }catch{notify("O‘chirilmadi. Yangilang.");b.disabled=false}
+                    }catch{notify(window.JMLang.t("O‘chirilmadi. Yangilang."));b.disabled=false}
                 });
             }
         }catch{if(ticket===seq)status.textContent="Yuklanmadi. R16 SQL va admin huquqini tekshiring."}

@@ -22,18 +22,18 @@ window.JMJoin=(()=>{
  async function edit(box){
  const msg=add(box,'p','Ochiq Telegram kanali · faqat yangi o‘yinchilar');
  const input=add(box,'input','','width:100%;margin-top:15px;padding:12px;border-radius:12px;color:#172137;background:white');input.placeholder='https://t.me/kanal_nomi';
- const save=add(box,'button',window.JMLang.t("Saqlash"),button),off=add(box,'button','Talabni o‘chirish',button+';background:#514767');
+ const save=add(box,'button',window.JMLang.t("Saqlash"),button),off=add(box,'button',window.JMLang.t("Talabni o‘chirish"),button+';background:#514767');
  async function call(value){
  save.disabled=off.disabled=true;
  try{
  const r=await window.sb.rpc('jm_channel18',{p_auth_key:window.__SHISHA_AUTH_KEY,p_name:value});
  if(r.error||typeof r.data!=='string')throw Error();
  input.value=r.data?'https://t.me/'+r.data:'';
- msg.textContent=r.data?'Faol · @'+r.data:'Obuna talabi o‘chiq';
+ msg.textContent=r.data?'Faol · @'+r.data:window.JMLang.t("Obuna talabi o‘chiq");
  }catch{msg.textContent='Kanal sozlanmadi. SQL, bot va kanalni tekshiring.'}
  finally{save.disabled=off.disabled=false}
  }
- save.onclick=()=>{const m=input.value.trim().match(/^(?:https:\/\/t\.me\/|@)?([a-z][a-z0-9_]{4,31})\/?$/i);if(m)call(m[1]);else msg.textContent='Ochiq kanal havolasini kiriting'};
+ save.onclick=()=>{const m=input.value.trim().match(/^(?:https:\/\/t\.me\/|@)?([a-z][a-z0-9_]{4,31})\/?$/i);if(m)call(m[1]);else msg.textContent=window.JMLang.t("Ochiq kanal havolasini kiriting")};
  off.onclick=()=>call('');await call(null)
  }
  return {show,close,error,edit}

@@ -33,16 +33,16 @@ window.JMSmiles=(()=>{
     status.textContent=a==="buy"?"✓ "+q+" ta smayl qo‘shildi":a==="read"?"":window.JMLang.t("Saqlandi");
     for(const p of r.packs){
      const row=document.createElement("section");list.append(row);
-     const b=document.createElement("button");row.append(b);b.textContent=p.qty+" ta · "+p.cost+" ♥"+(admin?" ✎":" · Sotib olish");
+     const b=document.createElement("button");row.append(b);b.textContent=p.qty+" ta · "+p.cost+" ♥"+(admin?" ✎":window.JMLang.t(" · Sotib olish"));
      b.onclick=()=>{if(admin){f.elements.qty.value=p.qty;f.elements.cost.value=p.cost}else draw("buy",p.qty,p.cost)};
-     if(admin){const x=document.createElement("button");row.append(x);x.textContent="Yashirish";x.onclick=()=>draw("hide",p.qty)}
+     if(admin){const x=document.createElement("button");row.append(x);x.textContent=window.JMLang.t("Yashirish");x.onclick=()=>draw("hide",p.qty)}
     }
-    if(!r.packs.length)list.textContent="Paket yo‘q";
+    if(!r.packs.length)list.textContent=window.JMLang.t("Paket yo‘q");
    }catch(e){status.textContent=e.message}finally{busy=false}
   }
   const f=document.createElement("form");
   if(admin){
-   f.innerHTML='<label>Smayl soni<input required name="qty" type="number" min="1" max="1000000"></label><label>Narx ♥<input required name="cost" type="number" min="1" max="100000000"></label><button>Qo‘shish / saqlash</button>';
+   f.innerHTML=("<label>"+window.JMLang.h("Smayl soni")+"<input required name=\"qty\" type=\"number\" min=\"1\" max=\"1000000\"></label><label>Narx ♥<input required name=\"cost\" type=\"number\" min=\"1\" max=\"100000000\"></label><button>Qo‘shish / saqlash</button>");
    f.onsubmit=e=>{e.preventDefault();draw("save",+f.elements.qty.value,+f.elements.cost.value)};d.append(f);
   }
   draw();

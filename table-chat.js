@@ -167,10 +167,10 @@ window.JMTableChat=(()=>{
  }
  function chooseSmile(item){
   if(item.id&&item.chat===true&&/^[a-zA-Z0-9_-]{1,75}$/.test(item.id)){
-   if(selected.length>=2){say("Bitta xabarga 2 tagacha jonli smayl");return false;}
+   if(selected.length>=2){say(window.JMLang.t("Bitta xabarga 2 tagacha jonli smayl"));return false;}
    const next=[...selected,item];
    const composed=[input.value.trim(),...next.map(x=>"[smile:"+x.id+"]")].filter(Boolean).join(" ");
-   if(composed.length>Math.min(100,input.maxLength>0?input.maxLength:100)){say("Xabar uzun. Matnni qisqartiring.");return false;}
+   if(composed.length>Math.min(100,input.maxLength>0?input.maxLength:100)){say(window.JMLang.t("Xabar uzun. Matnni qisqartiring."));return false;}
    selected=next;paintDraft();return true;
   }
   const v=String(item.base||item.e||"");
@@ -182,7 +182,7 @@ window.JMTableChat=(()=>{
  function readDraft(){
   const raw=input.value.trim(),text=[raw,...selected.map(x=>"[smile:"+x.id+"]")].filter(Boolean).join(" ");
   if(!text)return null;
-  if(text.length>Math.min(100,input.maxLength>0?input.maxLength:100)){say("Xabar uzun. Matn yoki smaylni kamaytiring.");return null;}
+  if(text.length>Math.min(100,input.maxLength>0?input.maxLength:100)){say(window.JMLang.t("Xabar uzun. Matn yoki smaylni kamaytiring."));return null;}
   return {room:room(),raw:input.value,items:selected.slice(),text};
  }
  function clearDraft(clearText=true){selected=[];if(clearText)input.value="";paintDraft();}
@@ -219,7 +219,7 @@ window.JMTableChat=(()=>{
  async function record(){
   if(session)return;
   const mime=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));
-  if(!mime||!navigator.mediaDevices?.getUserMedia)return say("Mikrofon bu brauzerda ishlamaydi");
+  if(!mime||!navigator.mediaDevices?.getUserMedia)return say(window.JMLang.t("Mikrofon bu brauzerda ishlamaydi"));
   const d=sheet("🎙 Ovozli xabar"),n=room(),msg=el(d,"p","jt-info",window.JMLang.t("Mikrofon uchun ruxsat bering"));
   const status=el(d,"button","jt-main",window.JMLang.t("To‘xtatish"));status.disabled=true;
   let stream,rec,clock,timer,url,started,ended=false;

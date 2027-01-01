@@ -8,7 +8,7 @@ window.JMActions=(()=>{
  async function once(k,fn){
     if(busy.has(k))return;
     busy.add(k);
-    try{return await fn()}catch{notify("Ulanish uzildi. Natijani qayta tekshiring");}finally{busy.delete(k)}
+    try{return await fn()}catch{notify(window.JMLang.t("Ulanish uzildi. Natijani qayta tekshiring"));}finally{busy.delete(k)}
  }
  const price=d=>Number(d.next_price??(Number(d.love||0)+1));
  const canTake=d=>!d.pending&&!d.uxaj_locked&&!d.already_taken&&Number(d.love_by)!==Number(user()?.pid);
@@ -34,7 +34,7 @@ window.JMActions=(()=>{
      return null;
    }));
    if(!rows.length||rows.some(x=>!x||x.kiss_blocked)){
-     notify(rows.some(x=>x?.kiss_blocked)?"O‘pish qulflangan":"Qulf holatini tekshirib bo‘lmadi");return false;
+     notify(rows.some(x=>x?.kiss_blocked)?window.JMLang.t("O‘pish qulflangan"):"Qulf holatini tekshirib bo‘lmadi");return false;
    }
    return true;
  }
@@ -75,7 +75,7 @@ window.JMActions=(()=>{
      const img=part(pic,"img","");img.alt="";img.src=p.photo;img.onerror=()=>img.remove();
    }
    nick(part(root,"div","jh-name"),p);
-   const desc=part(root,"div","jh-desc",lock?(on?window.JMLang.t("Qulflash"):window.JMLang.t("Qulfni ochish")):reply?"I LOVE oldi":remove?"Olib tashlash narxi":"Olish narxi");
+   const desc=part(root,"div","jh-desc",lock?(on?window.JMLang.t("Qulflash"):window.JMLang.t("Qulfni ochish")):reply?"I LOVE oldi":remove?window.JMLang.t("Olib tashlash narxi"):window.JMLang.t("Olish narxi"));
    part(root,"strong","jh-price",money(cost));
    const err=part(root,"div","jh-error");err.setAttribute("role","alert");
    const buttons=part(root,"div","jh-buttons");
@@ -98,8 +98,8 @@ window.JMActions=(()=>{
          if(action==="take"){
            buttons.remove();err.remove();desc.textContent="I LOVE oldingiz";return;
          }
-         close();notify(lock?(on?"Qulflandi":"Qulf ochildi"):remove?"Olib tashlandi":action==="accept"?"Qabul qilindi":"Rad etildi");
-       }catch{err.textContent="Aloqa uzildi. Profilni tekshiring"}
+         close();notify(lock?(on?window.JMLang.t("Qulflandi"):window.JMLang.t("Qulf ochildi")):remove?window.JMLang.t("Olib tashlandi"):action==="accept"?window.JMLang.t("Qabul qilindi"):window.JMLang.t("Rad etildi"));
+       }catch{err.textContent=window.JMLang.t("Aloqa uzildi. Profilni tekshiring")}
        finally{x.disabled=false;root.oncancel=e=>{e.preventDefault();close()}}
      });
    };

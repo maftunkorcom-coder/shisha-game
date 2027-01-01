@@ -33,7 +33,7 @@
  }
  function bgGrid(kind,key){
     const active=globalPick(kind),choice=active?.id||read(key),rows=entries(kind),standard=def(kind);
-    return (active?'<p class="text-xs text-center">Admin tanlagan umumiy fon</p>':'')+'<div class="grid grid-cols-3 gap-2 pt-2">'+[{id:"default",n:"Standart",e:standard},...rows].map(x=>'<button type="button" data-bg="'+key+'" data-n="'+x.id+'" '+(active?'disabled':'')+' onclick="setLook(\''+key+'\',\''+x.id+'\')" class="rounded-lg overflow-hidden border border-white/30 bg-black/40 text-[10px] font-bold">'+(x.e?'<img src="'+x.e+'" loading="lazy" alt="" style="width:100%;height:80px;object-fit:cover">':'<div style="height:80px;background:#f5f2fa"></div>')+'<span>'+esc(x.n)+((choice===x.id||(!choice&&x.id==="default"))?' ✓':'')+'</span></button>').join("")+'</div>';
+    return (active?("<p class=\"text-xs text-center\">"+window.JMLang.h("Admin tanlagan umumiy fon")+"</p>"):'')+'<div class="grid grid-cols-3 gap-2 pt-2">'+[{id:"default",n:"Standart",e:standard},...rows].map(x=>'<button type="button" data-bg="'+key+'" data-n="'+x.id+'" '+(active?'disabled':'')+' onclick="setLook(\''+key+'\',\''+x.id+'\')" class="rounded-lg overflow-hidden border border-white/30 bg-black/40 text-[10px] font-bold">'+(x.e?'<img src="'+x.e+'" loading="lazy" alt="" style="width:100%;height:80px;object-fit:cover">':'<div style="height:80px;background:#f5f2fa"></div>')+'<span>'+esc(x.n)+((choice===x.id||(!choice&&x.id==="default"))?' ✓':'')+'</span></button>').join("")+'</div>';
  }
  // Keep GIF and APNG bytes intact: drawing to a canvas freezes the animation.
  async function readAnimated(file,maxBytes=850000,maxDimension=384){
@@ -86,7 +86,7 @@
     const say=t=>status.textContent=t;
     async function load(){
         loaded=false;page.replaceChildren();say(window.JMLang.t("Yuklanmoqda…"));
-        try{rows=await window.JMCatalog.read();loaded=true;draw();say("");}catch{say("Server katalogi yuklanmadi");button(page,window.JMLang.t("Qayta yuklash"),load)}
+        try{rows=await window.JMCatalog.read();loaded=true;draw();say("");}catch{say(window.JMLang.t("Server katalogi yuklanmadi"));button(page,window.JMLang.t("Qayta yuklash"),load)}
     }
     async function save(next){
         if(!admin()||!loaded||busy)return;
@@ -104,12 +104,12 @@
         const prev=page.appendChild(el("img","width:100%;max-height:150px;object-fit:contain"));prev.hidden=true;
         let pending;
         f.onchange=()=>{const job=pending=imageFile(f.files[0],kind).catch(e=>{say(e.message);return null});job.then(data=>{if(job===pending&&data){prev.src=data;prev.hidden=false}})};
-        button(page,"＋ Yuklash",async()=>{if(!admin()||busy||!pending)return;const data=await pending;if(!data||!name.value.trim()||!f.isConnected)return say("Nomi va rasmini tanlang");if(entries(kind,rows).length>=40)return say("40 ta limit");await save([...rows,{k:"design",scope:kind,id:"jm-"+crypto.randomUUID(),n:name.value.trim(),e:data,active:false}]);});
+        button(page,window.JMLang.t("＋ Yuklash"),async()=>{if(!admin()||busy||!pending)return;const data=await pending;if(!data||!name.value.trim()||!f.isConnected)return say(window.JMLang.t("Nomi va rasmini tanlang"));if(entries(kind,rows).length>=40)return say("40 ta limit");await save([...rows,{k:"design",scope:kind,id:"jm-"+crypto.randomUUID(),n:name.value.trim(),e:data,active:false}]);});
         for(const item of entries(kind,rows)){
             const row=page.appendChild(el("div","padding:8px;border:1px solid #475569;border-radius:12px;margin-top:8px"));
             const im=row.appendChild(el("img","width:100%;max-height:110px;object-fit:contain"));im.src=item.e;im.loading="lazy";
             row.appendChild(el("div","",item.n+(item.active?" ✓":"")));
-            if(!prefixes[kind])button(row,item.active?"Standartga qaytarish":"Hammaga qo‘llash",()=>save(rows.map(x=>x.k==="design"&&x.scope===kind?{...x,active:!item.active&&x.id===item.id}:x)));
+            if(!prefixes[kind])button(row,item.active?window.JMLang.t("Standartga qaytarish"):window.JMLang.t("Hammaga qo‘llash"),()=>save(rows.map(x=>x.k==="design"&&x.scope===kind?{...x,active:!item.active&&x.id===item.id}:x)));
             button(row,window.JMLang.t("O‘chirish"),()=>{if(confirm(item.n+" o‘chirilsinmi?"))save(rows.filter(x=>!(x.k==="design"&&x.id===item.id)))});
         }
     }

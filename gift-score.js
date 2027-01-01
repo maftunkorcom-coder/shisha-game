@@ -69,9 +69,9 @@ window.JMGiftScore=(()=>{
   }finally{clearTimeout(timer);}
  }
  async function send(item,targets,price,table){
-  if(busy){notify("Oldingi sovg‘a yuborilmoqda…");return null;}
+  if(busy){notify(window.JMLang.t("Oldingi sovg‘a yuborilmoqda…"));return null;}
   const key=window.__SHISHA_AUTH_KEY,pid=num(state()?.pid);
-  if(!key||!safeId(pid)||!window.sb){notify("Serverga ulanishni kuting.");return null;}
+  if(!key||!safeId(pid)||!window.sb){notify(window.JMLang.t("Serverga ulanishni kuting."));return null;}
   const ids=targets.map(num).sort((a,b)=>a-b);
   const current={item:String(item?.id||""),targets:ids,price:Number(price),table:Number(table),balance:Number(state()?.hearts)};
   if(!current.item||current.item.length>200||!ids.length||ids.length>12||
@@ -102,7 +102,7 @@ window.JMGiftScore=(()=>{
    }
    if(!data){notify("Natija tasdiqlanmadi. Yana bosing — takror yechilmaydi.");return null;}
    if(data.ok&&String(data.event_id)!==p.event){
-    notify("Server natijasi tekshirilmadi.");return null;
+    notify(window.JMLang.t("Server natijasi tekshirilmadi."));return null;
    }
    save(pid,null);
    balance(data,key,pid);

@@ -26,7 +26,7 @@
         async function action(name,args){
             if(busy||!admin()||!box.isConnected)return;
             busy=true;content.inert=true;
-            try{await rpc(name,args);await load();say("Server tasdiqladi");}
+            try{await rpc(name,args);await load();say(window.JMLang.t("Server tasdiqladi"));}
             catch(e){say(e.message);}
             finally{busy=false;content.inert=false}
         }
@@ -38,7 +38,7 @@
             const panel=content.appendChild(el("div",""));
             function edit(){
                 panel.replaceChildren();const role=roles.find(x=>x.id===pick.value);
-                const title=panel.appendChild(el("input",field));title.placeholder="Mansab nomi";title.maxLength=40;title.value=role?.title||"";
+                const title=panel.appendChild(el("input",field));title.placeholder=window.JMLang.t("Mansab nomi");title.maxLength=40;title.value=role?.title||"";
                 const checks=perms.map(([id,name])=>{
                     const l=panel.appendChild(el("label","display:flex;gap:10px;padding:8px 0",name));
                     const c=el("input","width:20px;height:20px");c.type="checkbox";c.checked=role?.permissions?.includes(id)||false;l.prepend(c);return [id,c];
@@ -49,7 +49,7 @@
                 button(panel,"Mansabni saqlash",()=>{
                     const permissions=checks.filter(([,c])=>c.checked).map(([id])=>id);
                     const b=Number(bon.value),v=Number(vip.value);
-                    if(!title.value.trim()||!Number.isSafeInteger(b)||!Number.isSafeInteger(v)||b<0||v<0||b>1e9||v>3650)return say("Nom va limitlarni tekshiring");
+                    if(!title.value.trim()||!Number.isSafeInteger(b)||!Number.isSafeInteger(v)||b<0||v<0||b>1e9||v>3650)return say(window.JMLang.t("Nom va limitlarni tekshiring"));
                     if(permissions.includes("bon_grant")&&!b||permissions.includes("vip_grant")&&!v)return say("Har bir berish huquqiga musbat limit kerak");
                     return action("jm_staff_save",{p_role:{id:role?.id||null,title:title.value.trim(),permissions,bon_daily:permissions.includes("bon_grant")?b:0,vip_days_daily:permissions.includes("vip_grant")?v:0}});
                 });

@@ -41,7 +41,7 @@ window.JMRank=()=>{
     chest.hidden=true;
     if(d.error){msg.textContent=d.error==='paid'?window.JMLang.t("Sovrin olingan"):window.JMLang.t("Muddat tugagan");return}
     window.GAME_STATE.currentUser.hearts=d.balance;window.syncBalanceUI?.();window.scheduleSaveState?.();
-    msg.textContent='🎉 +'+d.reward+' ♥ balansga qo‘shildi';return;
+    msg.textContent='🎉 +'+d.reward+window.JMLang.t(" ♥ balansga qo‘shildi");return;
    }
    if(d.score_version!==33){
     mine.textContent="R33 SQL o‘rnatilishini kuting";
@@ -50,7 +50,7 @@ window.JMRank=()=>{
    }
    end=Date.now()+1000*count(d.seconds);claimDay=d.date;
    chest.hidden=!d.prize||!!d.paid;
-   chest.textContent='🧰 Kecha · '+d.rank+'-o‘rin · '+d.prize+window.JMLang.t(" ♥ olish")+(d.bonus?' (+30 ichida)':'')+' · 00:00 gacha';
+   chest.textContent='🧰 Kecha · '+d.rank+'-o‘rin · '+d.prize+window.JMLang.t(" ♥ olish")+(d.bonus?' (+30 ichida)':'')+window.JMLang.t(" · 00:00 gacha");
    const started=Date.parse(d.gift_count_since||"");
    if(Number.isFinite(started)&&count(d.seconds)>0&&
       started>=end-86400000&&started<end)

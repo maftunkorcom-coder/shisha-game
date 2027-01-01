@@ -44,7 +44,7 @@ window.JMMail=(()=>{
  async function request(d){
    if(!d.id||!(Number(me()?.hearts)>=2000))return toast("Do‘stlashish uchun 2 000 ♥ kerak");
    if(!confirm(d.name+" bilan do‘stlashish uchun 2 000 ♥ yechiladi. Rad etilsa 1 500 ♥ qaytadi. Yuborasizmi?"))return;
-   try{const r=await call("request",{p_peer:d.id});sync(r.balance);toast("Do‘stlik so‘rovi yuborildi");window.jmRefreshStats?.(d.name)}
+   try{const r=await call("request",{p_peer:d.id});sync(r.balance);toast(window.JMLang.t("Do‘stlik so‘rovi yuborildi"));window.jmRefreshStats?.(d.name)}
    catch(e){toast(e.message)}
  }
  let checking=false,seenRefund=null,account;
@@ -57,7 +57,7 @@ window.JMMail=(()=>{
    const d=await call("notice");
    void Ice26.alerts();
    if(pid!==me()?.pid)return;
-   if(seenRefund!==null&&d.refund>seenRefund){sync(d.balance);if(window.GAME_STATE?.settings?.notifications!==false)toast("Do‘stlik rad etildi · "+(d.refund-seenRefund)*1500+" ♥ qaytdi")}
+   if(seenRefund!==null&&d.refund>seenRefund){sync(d.balance);if(window.GAME_STATE?.settings?.notifications!==false)toast("Do‘stlik rad etildi · "+(d.refund-seenRefund)*1500+window.JMLang.t(" ♥ qaytdi"))}
    seenRefund=d.refund;
   }catch{}finally{checking=false}
  }
@@ -97,7 +97,7 @@ window.JMMail=(()=>{
  }
  async function thread(box,id){
   box.classList.add("jm-mail");const peer={p_peer:id};
-  el(box,"div",warning+" Ovoz 60 soniyagacha. Kuniga 20 ta fayl, har biri 1 MB gacha.","jm-privacy");
+  el(box,"div",warning+window.JMLang.t(" Ovoz 60 soniyagacha. Kuniga 20 ta fayl, har biri 1 MB gacha."),"jm-privacy");
   const list=el(box,"div",null,"jm-thread"),tools=el(box,"div",null,"jm-tools");
   const text=el(tools,"input");text.maxLength=500;text.placeholder=window.JMLang.t("Xabar yozing…");
   let signature="",seq=0,depth=1,legacy=[],recording,stream,stopTimer,tickTimer,previewUrl,discard=false;
@@ -114,7 +114,7 @@ window.JMMail=(()=>{
   }
   async function upload(blob,confirmed=false){
    if(!blob||blob.size>1048576)throw Error(errors.size);
-   if(!box.isConnected||(!confirmed&&!confirm("Yuborasizmi? Fayl 10 kundan keyin o‘chadi.")))return;
+   if(!box.isConnected||(!confirmed&&!confirm(window.JMLang.t("Yuborasizmi? Fayl 10 kundan keyin o‘chadi."))))return;
    const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result.split(",")[1]);fr.onerror=()=>no(Error("O‘qib bo‘lmadi"));fr.readAsDataURL(blob)});
    await send(blob.type.split(";")[0],data);
   }
@@ -124,8 +124,8 @@ window.JMMail=(()=>{
   const mic=btn(tools,"🎙️",async()=>{
     if(recording?.state==="recording"){stop();return;}
     const type=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));
-    if(!type||!navigator.mediaDevices?.getUserMedia)return toast("Bu qurilmada ovoz yozib bo‘lmaydi");
-    if(previewUrl&&!confirm("Oldingi ovoz bekor qilinsinmi?"))return;
+    if(!type||!navigator.mediaDevices?.getUserMedia)return toast(window.JMLang.t("Bu qurilmada ovoz yozib bo‘lmaydi"));
+    if(previewUrl&&!confirm(window.JMLang.t("Oldingi ovoz bekor qilinsinmi?")))return;
     clearPreview();discard=false;
     status.hidden=false;status.textContent=window.JMLang.t("Mikrofon ochilmoqda…");
     try{
@@ -133,7 +133,7 @@ window.JMMail=(()=>{
       if(!box.isConnected){discard=true;stop();return;}
       const rec=recording=new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:48000}),parts=[];
       rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
-      rec.onerror=()=>{discard=true;stop();clearPreview();toast("Ovoz yozilmadi · Qayta urinib ko‘ring")};
+      rec.onerror=()=>{discard=true;stop();clearPreview();toast(window.JMLang.t("Ovoz yozilmadi · Qayta urinib ko‘ring"))};
       rec.onstop=()=>{
         if(recording!==rec)return;
         stop();recording=null;mic.textContent="🎙️";mic.classList.remove("jm-recording");mic.setAttribute("aria-pressed","false");
@@ -141,7 +141,7 @@ window.JMMail=(()=>{
         if(discard||!box.isConnected||!parts.length)return;
         const blob=new Blob(parts,{type});
         if(blob.size>1048576){toast(errors.size);return;}
-        status.hidden=false;el(status,"b","Ovoz tayyor · Eshitib ko‘ring");
+        status.hidden=false;el(status,"b",window.JMLang.t("Ovoz tayyor · Eshitib ko‘ring"));
         const player=el(status,"audio");player.controls=true;player.setAttribute("controlslist","nodownload");previewUrl=URL.createObjectURL(blob);player.src=previewUrl;
         const actions=el(status,"div",null,"jm-rec-actions");
         btn(actions,window.JMLang.t("Yuborish"),async()=>{await upload(blob,true);clearPreview()});
@@ -149,13 +149,13 @@ window.JMMail=(()=>{
       };
       rec.start(200);mic.textContent="⏹";mic.classList.add("jm-recording");mic.setAttribute("aria-pressed","true");
       status.replaceChildren();const line=el(status,"b","● Yozilmoqda 00:00 / 01:00","jm-record-label");
-      const started=Date.now(),tick=()=>{const n=Math.min(60,Math.floor((Date.now()-started)/1000));line.textContent="● Yozilmoqda "+String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")+" / 01:00";};
+      const started=Date.now(),tick=()=>{const n=Math.min(60,Math.floor((Date.now()-started)/1000));line.textContent=window.JMLang.t("● Yozilmoqda ")+String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")+" / 01:00";};
       btn(status,window.JMLang.t("Bekor qilish"),()=>{discard=true;stop()});
       tickTimer=setInterval(tick,200);stopTimer=setTimeout(stop,60000);
-    }catch{discard=true;stop();clearPreview();mic.classList.remove("jm-recording");toast("Mikrofonga ruxsatni tekshiring")}
+    }catch{discard=true;stop();clearPreview();mic.classList.remove("jm-recording");toast(window.JMLang.t("Mikrofonga ruxsatni tekshiring"))}
   });
-  mic.setAttribute("title","60 soniyagacha");
-  mic.setAttribute("aria-label","Ovoz yozish yoki to‘xtatish · 60 soniya");
+  mic.setAttribute("title",window.JMLang.t("60 soniyagacha"));
+  mic.setAttribute("aria-label",window.JMLang.t("Ovoz yozish yoki to‘xtatish · 60 soniya"));
   mic.setAttribute("aria-pressed","false");
   const submit=btn(tools,"➤",()=>send("text",text.value.trim()));
   text.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)submit.click()};
@@ -170,12 +170,12 @@ window.JMMail=(()=>{
     });
     if(m.stamp)el(b,"small",fmt(m.stamp));
     if(m.mine&&m.id)btn(b,window.JMLang.t("O‘chirish"),async()=>{
-      if(!confirm("Ikkala tomondan o‘chirilsinmi?"))return;
+      if(!confirm(window.JMLang.t("Ikkala tomondan o‘chirilsinmi?")))return;
       await call("delete",{p_id:m.id});b.remove();await load();
     },"jm-delete");
     if(!m.mine&&m.body)window.JMModeration.report(b,id,m.body);
     if(!m.mine&&m.kind!=="text"&&m.id)btn(b,window.JMLang.t("⚑ Shikoyat"),async button=>{
-      if(!confirm("Shu faylni admin tekshirishi uchun yuborasizmi? Admin faqat shikoyat qilingan faylni ko‘radi."))return;
+      if(!confirm(window.JMLang.t("Shu faylni admin tekshirishi uchun yuborasizmi? Admin faqat shikoyat qilingan faylni ko‘radi.")))return;
       await reportCall("report",{p_id:m.id});button.textContent=window.JMLang.t("✓ Shikoyat yuborildi");toast(window.JMLang.t("Shikoyat yuborildi"));
     },"jm-delete");
   }
@@ -214,9 +214,9 @@ window.JMMail=(()=>{
   if(privateMode){
     const tabs=el(box,"div",null,"jm-report-tabs");
     btn(tabs,window.JMLang.t("Yozishmalar"),()=>{reports=false;before=null;stack=[];return load()});
-    btn(tabs,"⚑ Media shikoyatlari",()=>{reports=true;before=null;stack=[];return load()});
+    btn(tabs,window.JMLang.t("⚑ Media shikoyatlari"),()=>{reports=true;before=null;stack=[];return load()});
   }
-  btn(filters,"Izlash",()=>{
+  btn(filters,window.JMLang.t("Izlash"),()=>{
    query={p_peer:Number(peer.value)||null,p_room:Number(room?.value)||null};before=null;stack=[];return load();
   });
   const status=el(box,"p"),list=el(box,"div"),nav=el(box,"div");
@@ -226,7 +226,7 @@ window.JMMail=(()=>{
    try{
     const {items}=reports?await reportCall("list",{p_peer:query.p_peer??null,p_before:before}):await call(privateMode?"private":"public",{...query,p_before:before});
     if(!box.isConnected||t!==seq||!admin())return;
-    status.textContent=(reports?"Shikoyat qilingan media · 10 kun":privateMode?window.JMLang.t("Xabarlar"):window.JMLang.t("Stol chatlari · 24 soat"))+" · "+items.length;
+    status.textContent=(reports?window.JMLang.t("Shikoyat qilingan media · 10 kun"):privateMode?window.JMLang.t("Xabarlar"):window.JMLang.t("Stol chatlari · 24 soat"))+" · "+items.length;
     list.replaceChildren();nav.replaceChildren();
     for(const m of items){
      const row=el(list,"div",null,"jm-record");
@@ -235,21 +235,21 @@ window.JMMail=(()=>{
      el(row,"p",m.body??(m.kind==="image/jpeg"?"📷 Rasm":"🎙 Ovozli xabar"));
      el(row,"small",(m.room?window.JMLang.t("Stol ")+m.room+" · ":"")+fmt(m.stamp));
      if(reports){
-       el(row,"small"," · Shikoyat qilgan ID "+m.reporter);
-       btn(row,m.kind==="image/jpeg"?"📷 Rasmni ko‘rish":"🎧 Ovozni eshitish",async button=>{
+       el(row,"small",window.JMLang.t(" · Shikoyat qilgan ID ")+m.reporter);
+       btn(row,m.kind==="image/jpeg"?window.JMLang.t("📷 Rasmni ko‘rish"):window.JMLang.t("🎧 Ovozni eshitish"),async button=>{
          const r=await reportCall("media",{p_id:m.id});
          if(!button.isConnected||!admin())return;
          if(mediaNode(row,r))button.remove();
        });
-       btn(row,window.JMLang.t("Tekshirildi"),async()=>{if(confirm("Shikoyat yopilsinmi?")){await reportCall("resolve",{p_id:m.id});await load()}});
-     }else if(m.removed)el(row,"small"," · O‘chirilgan");
+       btn(row,window.JMLang.t("Tekshirildi"),async()=>{if(confirm(window.JMLang.t("Shikoyat yopilsinmi?"))){await reportCall("resolve",{p_id:m.id});await load()}});
+     }else if(m.removed)el(row,"small",window.JMLang.t(" · O‘chirilgan"));
      else if(!privateMode)btn(row,window.JMLang.t("O‘chirish"),async()=>{
-       if(!confirm("Stol chatidan o‘chirilsinmi?"))return;
+       if(!confirm(window.JMLang.t("Stol chatidan o‘chirilsinmi?")))return;
        await window.JMModeration.erase(m.room,m.mid);
        await call("hide",{p_id:m.id});await load();
      });
     }
-    if(stack.length)btn(nav,"‹ Yangiroq",()=>{before=stack.pop();return load()});
+    if(stack.length)btn(nav,window.JMLang.t("‹ Yangiroq"),()=>{before=stack.pop();return load()});
     if(items.length===50)btn(nav,"Oldingi 50 ›",()=>{stack.push(before);before=items.at(-1).id;return load()});
    }catch(e){status.textContent=e.message}
   }
@@ -285,7 +285,7 @@ window.Ice26=(()=>{
   if(!root){root=document.createElement("aside");root.id="iceAlerts";root.setAttribute("aria-live","polite");document.body.append(root)}
   root.querySelector("."+key)?.remove();
   const b=document.createElement("button");b.className=key;
-  b.textContent=(key==="msg"?"💬 "+event.name+" xabar yubordi":"👥 Do‘stlik taklifi keldi · "+event.name);
+  b.textContent=(key==="msg"?"💬 "+event.name+window.JMLang.t(" xabar yubordi"):"👥 Do‘stlik taklifi keldi · "+event.name);
   b.onclick=()=>{b.remove();if(key==="msg")window.social.chat(event.peer,event.name);else window.social.friends()};
   root.append(b);setTimeout(()=>b.remove(),6500);
  }
@@ -299,7 +299,7 @@ window.Ice26=(()=>{
   }catch{}
  }
  function like(b,id,own){
-  reset();b.dataset.vote=id;b.title=own?"Profil baholari":"Profilga baho berish";
+  reset();b.dataset.vote=id;b.title=own?window.JMLang.t("Profil baholari"):window.JMLang.t("Profilga baho berish");
   function render(){
    const v=ratings.get(id);
    [b,...document.querySelectorAll('[data-vote="'+id+'"]')].forEach(el=>{
@@ -311,7 +311,7 @@ window.Ice26=(()=>{
    const v=ratings.get(id);if(v?.busy)return;
    ratings.set(id,{...v,busy:true});render();
    try{ratings.set(id,await rpc(op,id))}
-   catch{ratings.set(id,v||{n:"–"});if(op!=="get")window.showToast?.("Profil serverini tekshiring")}
+   catch{ratings.set(id,v||{n:"–"});if(op!=="get")window.showToast?.(window.JMLang.t("Profil serverini tekshiring"))}
    render();
   }
   b.onclick=()=>change(ratings.get(id)?.liked?"unlike":"like");

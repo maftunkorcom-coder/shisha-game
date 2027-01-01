@@ -69,8 +69,8 @@ window.JMKick=(()=>{
    dialog.innerHTML='<div class="jk-icon"></div><h2></h2><p></p><strong></strong><div class="jk-actions"><button></button><button></button></div>';
    const [icon,name,desc,cost,actions]=dialog.children,[cancel,ok]=actions.children;
    icon.textContent=save?"🛡️":"🥾";name.textContent=k.name;
-   desc.textContent=save?"O‘yinchini stolda qoldirasizmi?":"30 soniyadan keyin o‘yinchini 15 daqiqaga stoldan chiqarasizmi?";
-   cost.textContent=k.price+" ♥";cancel.textContent=save?window.JMLang.t("Yopish"):"Qoldirish";ok.textContent=save?"Qoldirish":window.JMLang.t("Tepish");
+   desc.textContent=save?window.JMLang.t("O‘yinchini stolda qoldirasizmi?"):"30 soniyadan keyin o‘yinchini 15 daqiqaga stoldan chiqarasizmi?";
+   cost.textContent=k.price+" ♥";cancel.textContent=save?window.JMLang.t("Yopish"):window.JMLang.t("Qoldirish");ok.textContent=save?window.JMLang.t("Qoldirish"):window.JMLang.t("Tepish");
    dialog.setAttribute("aria-label",desc.textContent);
    dialog.onclose=()=>dialog.remove();cancel.onclick=()=>dialog.close();
    dialog.oncancel=e=>{if(paying)e.preventDefault()};
@@ -88,7 +88,7 @@ window.JMKick=(()=>{
          if(save)live.delete(k.id);
          window.__fxSend?.({kind:"kick-refresh"});paint();
        }
-       toast(save?"O‘yinchi qoldirildi":"Tepish boshlandi · 30 soniya");
+       toast(save?window.JMLang.t("O‘yinchi qoldirildi"):window.JMLang.t("Tepish boshlandi · 30 soniya"));
      }catch(e){desc.textContent=e.message}
      finally{paying=ok.disabled=cancel.disabled=false;refresh()}
    };

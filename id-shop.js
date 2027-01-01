@@ -53,8 +53,8 @@ window.JMIdShop=(()=>{
   .jm-id button,.jm-id input{padding:10px;border-radius:12px;font-weight:750}
   .jm-id button{background:#f1eafb;color:#582881}.jm-id button.primary{background:linear-gradient(120deg,#ffdf89,#ffbf52);color:#43274c}
   .jm-id button:disabled{opacity:.55}.jm-id input{font-size:16px;border:1px solid #d9c8ee;min-width:0;width:100%;background:white;color:#322341}
-  </style><header><div>Eski ID<b>…</b></div><div>Yangi ID<b>…</b></div></header>
-  <strong></strong><form style="display:flex;gap:6px"><input aria-label="Yangi ID" inputmode="numeric" placeholder="101 dan boshlab" required><button class="primary">Izlash</button></form>
+  </style><header><div>${window.JMLang.h("Eski ID")}<b>…</b></div><div>${window.JMLang.h("Yangi ID")}<b>…</b></div></header>
+  <strong></strong><form style="display:flex;gap:6px"><input aria-label="${window.JMLang.h("Yangi ID")}" inputmode="numeric" placeholder="101 dan boshlab" required><button class="primary">${window.JMLang.h("Izlash")}</button></form>
   <div style="display:flex;gap:5px;flex-wrap:wrap">${[101,777,1234,2026,770077].map(n=>'<button>'+n+'</button>').join('')}</div>
   <small>3–15 xona · 500 ♥ dan. Maxsus raqamlar qimmatroq. Xariddan keyin oldingi chiroyli ID ishlamaydi va qayta sotilmaydi.</small>
   <output aria-live="polite">${window.JMLang.h("Tekshirilmoqda…")}</output><button hidden class="primary"></button>`;
@@ -76,7 +76,7 @@ window.JMIdShop=(()=>{
    buy.textContent="Sotib olish · "+fmt(q.price)+" ♥";buy.hidden=false;
    buy.onclick=()=>run(async()=>{
     const d=await call("buy",num,{p_price:q.price,p_current:q.current});
-    cache.clear();confirmed.clear();if(d.current&&window.GAME_STATE?.currentUser?.pid){const uid=window.GAME_STATE.currentUser.pid;confirmed.set(+uid,d.current);try{localStorage.setItem("jm28-display-"+uid,String(d.current))}catch{}}show(d);input.value="";out.textContent="✓ Yangi ID faol";
+    cache.clear();confirmed.clear();if(d.current&&window.GAME_STATE?.currentUser?.pid){const uid=window.GAME_STATE.currentUser.pid;confirmed.set(+uid,d.current);try{localStorage.setItem("jm28-display-"+uid,String(d.current))}catch{}}show(d);input.value="";out.textContent=window.JMLang.t("✓ Yangi ID faol");
     window.GAME_STATE.currentUser.hearts=d.balance;window.syncBalanceUI?.();window.scheduleSaveState?.();
    });
   })};

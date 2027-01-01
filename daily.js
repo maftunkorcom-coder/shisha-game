@@ -18,7 +18,7 @@ window.JMDaily=(()=>{
   #jmDaily section .past{color:#8bf5d7}
   #jmDaily section .now{background-color:#ffdd8b;color:#45203d;border-color:#fff2ca;box-shadow:0 0 14px #ffbd4855}
   #jmDaily button{width:100%;border-radius:16px;background:linear-gradient(#ffe6a3,#ffb646);color:#411938;font-size:17px;font-weight:850;padding:13px;margin-top:16px}
-  </style><h2 id="dailyTitle">Kunlik sovg‘a</h2>
+  </style><h2 id="dailyTitle">${window.JMLang.h("Kunlik sovg‘a")}</h2>
   <div style="font-size:52px;line-height:1.3">🎁</div>
   <div style="font-size:30px;font-weight:900;color:#ffdb87">+${award} ♥</div>
   ${day}-kun sovg‘asi balansga qo‘shildi
