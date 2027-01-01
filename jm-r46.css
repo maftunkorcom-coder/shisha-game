@@ -10,15 +10,48 @@ html[data-jm-theme="classic"]{
 [data-preview="classic"] .jm-theme-preview i{background:#fff;border-color:#e0e3e6}
 html[data-jm-theme="classic"] body #pf2 .ice26{background:#fff!important;border:1px solid #e5e7eb!important;box-shadow:0 12px 45px #17212b45!important}
 html[data-jm-theme="classic"] body #pf2 .ice26 .iceStatus{background:#fff!important;border:0!important;box-shadow:none!important;border-bottom:1px solid #eceff2!important;border-radius:0!important;min-height:30px;padding:5px 8px}
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid{display:flex;flex-direction:column;gap:0;margin:5px 8px!important}
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid .iceTile{background:#fff!important;color:#27313f!important;border:0!important;box-shadow:none!important;border-radius:0!important;min-height:0}
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid .iceTile [data-metric]{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;width:100%;text-align:left;min-height:33px;padding:3px 34px 3px 4px;color:#27313f!important;text-shadow:none!important;background:#fff!important}
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid [data-metric] b{display:none}
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid [data-metric] span{width:30px;min-width:30px;font-size:22px;line-height:1;text-align:center;border:none!important;filter:none!important;padding:0!important}
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid [data-metric] strong{font-size:18px;font-weight:700;letter-spacing:0;color:#27313f!important;text-align:left}
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid [data-metric] em{position:static!important;display:inline;min-width:0;margin:0;padding:0!important;font-style:normal;font-size:11px!important;font-weight:400!important;border:0!important;background:none!important;box-shadow:none!important;color:#717984!important;white-space:nowrap}
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid [data-metric] em::after{content:" " attr(data-rank-label)}
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid .jh-lock{height:30px;width:30px;right:0;top:1px;bottom:auto}
+/* Classic profile statistics: defeat the older grid height/colored-border rules,
+   including the more specific kiss/music and :not(.kiss):not(.music) rules. */
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-auto-rows:auto!important;grid-template-rows:none!important;align-items:start!important;
+ gap:0!important;margin:5px 8px!important;padding:0!important;min-height:0!important;height:auto!important;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile,
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile:is(.kiss,.music){
+ grid-column:1/-1!important;position:relative;display:block!important;
+ background:#fff!important;color:#27313f!important;border:0!important;box-shadow:none!important;
+ border-radius:0!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>button[data-metric],
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile:not(.kiss):not(.music)>button[data-metric],
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile:is(.kiss,.music)>button[data-metric]{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+ flex-wrap:wrap;gap:7px!important;width:100%!important;box-sizing:border-box;min-height:34px!important;
+ height:auto!important;max-height:none!important;text-align:left!important;padding:4px 32px 4px 3px!important;
+ color:#27313f!important;text-shadow:none!important;background:transparent!important;border:0!important;
+ box-shadow:none!important;line-height:1.2!important;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>button[data-metric]>b{display:none!important}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>button[data-metric]>span{
+ flex:0 0 27px;width:27px!important;min-width:27px!important;font-size:21px!important;line-height:1!important;
+ text-align:center;border:none!important;filter:none!important;padding:0!important;margin:0!important;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>button[data-metric]>strong,
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile:is(.kiss,.music)>button[data-metric]>strong{
+ font-size:17px!important;font-weight:700!important;line-height:1.2!important;letter-spacing:0!important;
+ color:#27313f!important;-webkit-text-fill-color:currentColor!important;text-align:left!important;max-width:100%;font-variant-numeric:tabular-nums;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>button[data-metric]>em{
+ position:static!important;display:inline!important;flex:0 0 auto;min-width:0!important;margin:0!important;
+ padding:0!important;font-style:normal;font-size:11px!important;line-height:1.15!important;font-weight:400!important;
+ border:0!important;background:none!important;box-shadow:none!important;color:#717984!important;white-space:nowrap;
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>button[data-metric]>em::after{content:" " attr(data-rank-label)}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>.jh-lock{
+ position:absolute!important;height:30px!important;width:30px!important;right:0!important;top:2px!important;
+ bottom:auto!important;padding:0!important;display:grid;place-items:center;background:transparent!important;border:0!important;box-shadow:none!important;
+}
 html[data-jm-theme="classic"] body #pf2 .ice26 [data-love]{background:#f5f4f1!important;border:0!important;box-shadow:none!important;border-radius:12px!important;padding:8px!important;gap:10px!important}
 html[data-jm-theme="classic"] body #pf2 .ice26 [data-love]>div:nth-child(2){text-align:left!important}
 html[data-jm-theme="classic"] body #pf2 .ice26 [data-love]>div:nth-child(2)>div:nth-child(2){font-size:13px!important;color:#80555a!important}
