@@ -23,31 +23,31 @@ html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile:is(.kiss,.music
  background:#fff!important;color:#27313f!important;border:0!important;box-shadow:none!important;
  border-radius:0!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;
 }
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>button[data-metric],
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile:not(.kiss):not(.music)>button[data-metric],
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile:is(.kiss,.music)>button[data-metric]{
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>[data-metric],
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile:not(.kiss):not(.music)>[data-metric],
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile:is(.kiss,.music)>[data-metric]{
  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
  flex-wrap:wrap;gap:7px!important;width:100%!important;box-sizing:border-box;min-height:34px!important;
  height:auto!important;max-height:none!important;text-align:left!important;padding:4px 32px 4px 3px!important;
  color:#27313f!important;text-shadow:none!important;background:transparent!important;border:0!important;
  box-shadow:none!important;line-height:1.2!important;
 }
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>button[data-metric]>b{display:none!important}
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>button[data-metric]>span{
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>[data-metric]>b{display:none!important}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>[data-metric]>span{
  flex:0 0 27px;width:27px!important;min-width:27px!important;font-size:21px!important;line-height:1!important;
  text-align:center;border:none!important;filter:none!important;padding:0!important;margin:0!important;
 }
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>button[data-metric]>strong,
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile:is(.kiss,.music)>button[data-metric]>strong{
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>[data-metric]>strong,
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile:is(.kiss,.music)>[data-metric]>strong{
  font-size:17px!important;font-weight:700!important;line-height:1.2!important;letter-spacing:0!important;
  color:#27313f!important;-webkit-text-fill-color:currentColor!important;text-align:left!important;max-width:100%;font-variant-numeric:tabular-nums;
 }
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>button[data-metric]>em{
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>[data-metric]>em{
  position:static!important;display:inline!important;flex:0 0 auto;min-width:0!important;margin:0!important;
  padding:0!important;font-style:normal;font-size:11px!important;line-height:1.15!important;font-weight:400!important;
  border:0!important;background:none!important;box-shadow:none!important;color:#717984!important;white-space:nowrap;
 }
-html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>button[data-metric]>em::after{content:" " attr(data-rank-label)}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>[data-metric]>em::after{content:" " attr(data-rank-label)}
 html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile>.jh-lock{
  position:absolute!important;height:30px!important;width:30px!important;right:0!important;top:2px!important;
  bottom:auto!important;padding:0!important;display:grid;place-items:center;background:transparent!important;border:0!important;box-shadow:none!important;
@@ -114,14 +114,14 @@ html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-label-lega
 html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-has-remove{display:none!important}
 html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-label{display:inline!important}
 html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-fee{
- display:block!important;font:750 17px/1.2 system-ui;color:#27313f!important;padding:0!important;
+ display:flex!important;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font:750 17px/1.2 system-ui;color:#27313f!important;padding:0!important;
  margin:4px 0!important;font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-name{
  font-size:15px!important;line-height:1.25!important;font-weight:750
 }
 html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-empty{font-size:0!important;line-height:1!important}
-html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-empty::after{content:"—";font-size:15px;color:#79828b}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm48-love-empty::after{content:attr(data-jm49-empty-label);font-size:15px;color:#79828b}
 html[data-jm-theme="classic"] body #pf2 .ice26 [data-love]{
  padding:8px 12px!important;gap:9px!important;margin-top:5px!important
 }
@@ -218,4 +218,78 @@ html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] 
 }
 html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="lenta"] .jm-lenta-nick [class*="nf-lux-"]{
  color:var(--jm-nick,#fff)!important;-webkit-text-fill-color:var(--jm-nick,#fff)!important;text-shadow:0 1px 2px #000!important
+}
+
+/* R49 — display-only metrics, compact rank beside the existing iLove value. */
+#pf2 .ice26 .iceGrid [data-metric]{cursor:default!important}
+#pf2 .ice26 .iceGrid .iceTile.uxaj [data-metric]>span{
+ font-size:clamp(11px,3.65cqw,17px)!important;letter-spacing:-3px;white-space:nowrap
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile.uxaj>[data-metric]>span{
+ font-size:13px!important;letter-spacing:-4px;padding-right:3px!important
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 .iceGrid>.iceTile.spent>[data-metric]>strong{
+ color:#c82d3c!important;-webkit-text-fill-color:currentColor!important
+}
+html[data-jm-theme="classic"] body #pf2 .ice26 [data-love] .jm49-love-rank{
+ font:400 11px/1.2 system-ui!important;color:#68727b!important;white-space:nowrap
+}
+/* Same ordering in every theme. Status and warnings are utility information. */
+#bon-section-root>.bon-status-bar{order:0!important}
+#bon-section-root>.bon-clock-warn{order:1!important}
+#bon-section-root>.bon-timer-card{order:2!important}
+#bon-section-root>.jm-bon-summary{order:3!important}
+#bon-section-root>.jm-bon-friday{order:4!important}
+#bon-section-root>.bon-pkg-grid{order:5!important}
+#bon-section-root>.jm-bon-vip{order:6!important}
+#bon-section-root>.jm49-bon-staff{order:7!important}
+#bon-section-root .jm49-bon-section-title{
+ grid-column:1/-1;margin:3px 0 0;padding:0 2px;
+ color:var(--jm-text);font-size:14px;font-weight:750;line-height:1.3
+}
+/* Original JM Classic Bon layout, with calm color accents rather than heavy frames. */
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root{
+ color:#26313d!important;gap:11px;padding:2px 0 8px
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-status-bar{
+ background:#f6f7f9!important;border:1px solid #e6e9ed!important;border-radius:10px!important;padding:6px 9px!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-sec-pill{color:#53616e!important}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-vip-pill{
+ background:#f1ebf8!important;color:#5b3c7c!important;border-color:#e3d9f0!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-admin-edit-btn{
+ background:#fff6e3!important;color:#754b12!important;border-color:#ead9b9!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-timer-card{
+ background:#fffaf0!important;border-color:#ecdfbd!important;padding:12px!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root #bon-active-timer-text{
+ color:#77551e!important;background:#f7eed9!important;border:0!important;padding:5px 8px;border-radius:8px
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-progress-track{background:#eee3cd!important}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-progress-fill{background:#d8a34b!important}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .jm-bon-online-wide{
+ background:#eff6fb!important;border-color:#d4e5f0!important;padding:11px!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .jm-bon-online-icon{
+ color:#3c6280;background:#dbeaf6;border-color:#d0dfec
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-event-card.friday{
+ background:#eff8f3!important;border-color:#d5e9dc!important;padding:11px!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root :is(.bon-pkg-card,.bon-vip-card,.bon-staff-card){
+ background:#fff!important;border:1px solid #e0e5e9!important;border-radius:12px!important;box-shadow:none!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-pkg-card .bon-icon-box{
+ background:#fcf3e4!important;border-color:#f1e4cd!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-vip-card .bon-icon-box{
+ background:#f1ebf8!important;border-color:#e3d9ef!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-price-tag{
+ background:#f6f7f9!important;color:#46515d!important;border-color:#e5e8eb!important
+}
+html[data-jm-theme="classic"] body #feature-modal-dialog[data-jm-panel="bon"] #bon-section-root .bon-staff-card{
+ padding:10px!important;gap:4px!important
 }

@@ -13280,7 +13280,7 @@ function renderBonSectionInto(bodyEl, pkgs) {
                     <div class="bon-timer-info">
                         <div class="bon-icon-box bon-icon-gold">${getBonSvg("timer")}</div>
                         <div style="min-width:0;">
-                            <div class="bon-title-sm">${window.JMLang.h("Faol o'yin bon")}</div>
+                            <div class="bon-title-sm">${_bonEsc(window.JMR46.t("hourlyBon"))}</div>
                             <div id="bon-active-label" class="bon-sub-sm"></div>
                         </div>
                     </div>
@@ -13295,14 +13295,15 @@ function renderBonSectionInto(bodyEl, pkgs) {
                 </div>
             </div>
 
-            <div class="bon-pkg-grid">${pkgHtml}
+            <div class="jm-bon-summary jm-bon-summary-wide">
                 <button type="button" data-action="bon-open-activity" class="jm-bon-online-wide">
                   <span class="jm-bon-online-icon" aria-hidden="true">⏱</span>
-                  <span class="jm-bon-online-copy"><b>${window.JMLang.h("Onlayn vaqt")}</b><span>${window.JMLang.h("TOP 15 · Kunlik")}</span></span>
+                  <span class="jm-bon-online-copy"><b>${_bonEsc(window.JMR46.t("activityDaily"))}</b><span>${window.JMLang.h("TOP 15 · Kunlik")}</span></span>
                   <span class="jm-bon-online-meta"><span>${window.JMLang.h("TOP 5 sovrini")}</span><b>🥇 ${formatBonNum(SECURITY_CONFIG.ACTIVITY_REWARDS[0])} ♥</b><span id="bon-activity-card-timer">--:--:--</span></span>
-                </button></div>
+                </button>
+            </div>
 
-            <div class="bon-two-grid" style="grid-template-columns:1fr">
+            <div class="bon-two-grid jm-bon-friday" style="grid-template-columns:1fr">
                 <div class="bon-event-card friday jm-bon-friday-wide">
                     <div class="jm-bon-friday-top">
                         <div class="bon-icon-box bon-icon-green">${getBonSvg("moon")}</div>
@@ -13321,9 +13322,16 @@ function renderBonSectionInto(bodyEl, pkgs) {
 
             </div>
 
-            <div class="bon-two-grid">${vipHtml}</div>
-
-            <div class="bon-two-grid">
+            <div class="bon-pkg-grid">
+                <h3 class="jm49-bon-section-title">${_bonEsc(window.JMR46.t("bonPackages"))}</h3>
+                ${pkgHtml}
+            </div>
+            <div class="bon-two-grid jm-bon-vip">
+                <h3 class="jm49-bon-section-title">${_bonEsc(window.JMR46.t("vipTitle"))}</h3>
+                ${vipHtml}
+            </div>
+            <div class="bon-two-grid jm49-bon-staff">
+                <h3 class="jm49-bon-section-title">${_bonEsc(window.JMR46.t("staffTitle"))}</h3>
                 <button type="button" class="bon-staff-card" data-action="bon-contact-admin">
                     <div class="bon-icon-box bon-icon-gold">${getBonSvg("shield")}</div>
                     <div class="bon-staff-label">Admin (${_bonEsc(SECURITY_CONFIG.ADMIN_ID)})</div>
@@ -13331,26 +13339,13 @@ function renderBonSectionInto(bodyEl, pkgs) {
                 </button>
                 <button type="button" class="bon-staff-card" data-action="bon-contact-mod">
                     <div class="bon-icon-box bon-icon-blue">${getBonSvg("users")}</div>
-                    <div class="bon-staff-label">${_bonEsc(SECURITY_CONFIG.MODERATOR_ID)}</div>
+                    <div class="bon-staff-label">${_bonEsc(window.JMR46.t("moderator"))} (${_bonEsc(SECURITY_CONFIG.MODERATOR_ID)})</div>
                     <div class="bon-staff-sub">${window.JMLang.h("Yordam xizmati")}</div>
                 </button>
             </div>
         </div>
     `;
 
-    const visualRoot=bodyEl.querySelector("#bon-section-root");
-    if(visualRoot){
-        const list=visualRoot.querySelector(".bon-pkg-grid");
-        const time=list?.querySelector('[data-action="bon-open-activity"]');
-        if(time){
-            const summary=document.createElement("div");
-            summary.className="jm-bon-summary jm-bon-summary-wide";
-            summary.append(time);
-            visualRoot.prepend(summary);
-        }
-        visualRoot.querySelector(".bon-event-card.friday")?.parentElement.classList.add("jm-bon-friday");
-        visualRoot.querySelector(".bon-vip-card")?.parentElement.classList.add("jm-bon-vip");
-    }
     _ensureBonListeners();
     _startBonLoop();
     updateBonModalUI();
@@ -18840,25 +18835,11 @@ if (document.readyState === "loading") {
         const grid = mk(card,"div",soft), val = k => num(window.JMStats.read(account,k,d[k]));
         grid.className="iceGrid";grid.dataset.jm48Expanded=String(classicStatsExpanded);const glow = r => r === 1 ? "background:linear-gradient(135deg,#fff3a6,#ffb800);border:2px solid #ff9d00;box-shadow:0 0 12px 3px #ffc400;font-weight:900;font-size:15px" : r === 2 ? "background:linear-gradient(135deg,#fff,#c9d6ea);border:2px solid #8ea6c8;box-shadow:0 0 9px 2px #b4c8e8;font-weight:900" : r === 3 ? "background:linear-gradient(135deg,#ffe3c8,#e59a5c);border:2px solid #c8743a;box-shadow:0 0 7px 1px #e59a5c" : "background:#fff;border:1.5px solid #f0c85a";
         const rank = (p, r) => { if (!r) return; const l = mk(p, "div", "font-size:12px;font-weight:700;margin-top:2px", window.JMLang.t("O'rin ")); mk(l, "span", "display:inline-block;border-radius:8px;padding:0 9px;" + glow(Number(r)), r); };
-        [["💋", val("kiss"), d.r_kiss, "#ffe3ea", "kiss"], ["🎵", val("music"), d.r_music, "#dff3ff", "music"], ["😊", val("smile"), d.r_smile, "#fff1cc", "smile"], ["💞", val("uxaj"), d.r_uxaj, "#eee5ff", "uxaj"],
-         ["⏱", window.fmtOnline(window.JMStats.read(account,"online",d.online)), d.r_online, "#def7e8", "online"], ["❤️", val("spent"), d.r_spent, "#ffe0e0", "spent"]].forEach(c => {
+        [["💋", val("kiss"), d.r_kiss, "#ffe3ea", "kiss"], ["🎵", val("music"), d.r_music, "#dff3ff", "music"], ["😊", val("smile"), d.r_smile, "#fff1cc", "smile"], ["❤️❤️", val("uxaj"), d.r_uxaj, "#eee5ff", "uxaj"],
+         ["🕒", window.fmtOnline(window.JMStats.read(account,"online",d.online)), d.r_online, "#def7e8", "online"], ["❤️", val("spent"), d.r_spent, "#ffe0e0", "spent"]].forEach(c => {
             const withLock=own&&Number(d.id)===Number(u0.pid)&&c[4]==="kiss";
-            if(c[4]==="uxaj"){
-                const toggle=mk(grid,"button","",classicStatsExpanded?"⌃":"⌄");
-                toggle.type="button";toggle.className="jm48-stats-toggle";
-                toggle.setAttribute("aria-expanded",String(classicStatsExpanded));
-                toggle.setAttribute("aria-label",window.JMR46.t(classicStatsExpanded?"statsLess":"statsMore"));
-                toggle.onclick=e=>{
-                    const t=e.currentTarget, actual=t.closest(".iceGrid");if(!actual)return;
-                    classicStatsExpanded=actual.dataset.jm48Expanded!=="true";
-                    actual.dataset.jm48Expanded=String(classicStatsExpanded);
-                    t.textContent=classicStatsExpanded?"⌃":"⌄";
-                    t.setAttribute("aria-expanded",String(classicStatsExpanded));
-                    t.setAttribute("aria-label",window.JMR46.t(classicStatsExpanded?"statsLess":"statsMore"));
-                };
-            }
             const holder=mk(grid,"div","");holder.className="iceTile "+c[4]+(["uxaj","online","spent"].includes(c[4])?" jm48-extra-metric":"");
-            const b=mk(holder,"button","");
+            const b=mk(holder,"div","");
             if(withLock){
                 const locked=c[4]==="kiss"?d.kiss_blocked:d.uxaj_locked;
                 const lock=mk(holder,"button","",locked?"🔒":"🔓");
@@ -18866,16 +18847,23 @@ if (document.readyState === "loading") {
                 lock.setAttribute("aria-label",(c[4]==="kiss"?window.JMLang.t("O‘pish"):"Uxaj")+(locked?window.JMLang.t(" ochish"):window.JMLang.t(" qulflash"))+" · 300 ♥");
                 lock.onclick=()=>d.heartReady?window.JMActions.show(d,c[4]):window.showToast?.("R17 server ulanishini tekshiring");
             }
-            b.type="button";b.dataset.metric=c[4];
+            b.dataset.metric=c[4];b.setAttribute("role","group");
             b.title=window.JMLang.t(({kiss:"O‘pish",music:"Musiqa",smile:"Smayl",uxaj:"iLove",online:"Vaqt",spent:"Bon"})[c[4]]);b.setAttribute("aria-label",b.title+": "+c[1]);
             mk(b,"span","",c[0]);mk(b,"b","",b.title);mk(b,"strong","",c[1]);
             if(c[2]){const e=mk(b,"em",glow(Number(c[2])),c[2]);e.dataset.rankLabel=window.JMR46.t("place");}
-            b.onclick = () => {
-                if(c[4]==="music"){closeProfile();return window.jmProfileCatalog(name,false);}
-                if(c[4]==="uxaj" && box?.querySelector("[data-love]"))return box?.querySelector("[data-love]").scrollIntoView({block:"center"});
-                closeProfile();window.__ratingTab=c[4];window.openNavModal("rating");
-            };
         });
+            const toggle=mk(grid,"button","",classicStatsExpanded?"⌃":"⌄");
+            toggle.type="button";toggle.className="jm48-stats-toggle";
+            toggle.setAttribute("aria-expanded",String(classicStatsExpanded));
+            toggle.setAttribute("aria-label",window.JMR46.t(classicStatsExpanded?"statsLess":"statsMore"));
+            toggle.onclick=e=>{
+                const t=e.currentTarget, actual=t.closest(".iceGrid");if(!actual)return;
+                classicStatsExpanded=actual.dataset.jm48Expanded!=="true";
+                actual.dataset.jm48Expanded=String(classicStatsExpanded);
+                t.textContent=classicStatsExpanded?"⌃":"⌄";
+                t.setAttribute("aria-expanded",String(classicStatsExpanded));
+                t.setAttribute("aria-label",window.JMR46.t(classicStatsExpanded?"statsLess":"statsMore"));
+            };
         const gold = "background:linear-gradient(135deg,#fff1b8,#f5c542);border-radius:16px;padding:11px;font-weight:900;text-align:center";
 
         if (data && d.id) {
@@ -18891,7 +18879,7 @@ if (document.readyState === "loading") {
             const who = mk(col, "div", "font-weight:900;font-size:clamp(13px,4vw,17px);overflow-wrap:anywhere;line-height:1.2", d.love_name || "Hozircha egasi yo'q");
             who.className="jm48-love-name";
             if(lover)A.nick(who,lover);
-            else{who.classList.add("jm48-love-empty");who.setAttribute("aria-label",window.JMLang.t("Hozircha egasi yo'q"));}
+            else{who.classList.add("jm48-love-empty");who.dataset.jm49EmptyLabel=window.JMR46.t("loveEmpty");who.setAttribute("aria-label",window.JMR46.t("loveEmpty"));}
             if (d.love_name && d.love_by) ph.onclick = who.onclick = () => window.openOtherProfile(d.love_by, d.love_name, d.love_avatar);
             mk(col, "div", "font-size:21px;font-weight:900;color:#e11d6b", "iLove ♥").className="jm48-love-legacy";
             love.dataset.love="1";
@@ -18905,16 +18893,20 @@ if (document.readyState === "loading") {
             if(lover)mk(col,"div","font-size:13px;color:#a41350;font-weight:700","Oldi · "+A.money(d.paid??d.love)).className="jm48-love-legacy";
             const fee=window.JMR46.existingLoveFee(d,own,A.price);
             const feeText=fee===null?"—":num(fee)+" ♥️";
-            const compactFee=mk(col,"div","",feeText);
-            compactFee.className="jm48-love-fee";
+            const loveCount=d.love==null||!Number.isFinite(Number(d.love))||Number(d.love)<0?null:Number(d.love);
+            const compactCount=mk(col,"div","");
+            compactCount.className="jm48-love-fee";
+            mk(compactCount,"span","",loveCount===null?"—":num(loveCount)+" ♥️");
+            if(Number(d.r_love)>0&&Number.isFinite(Number(d.r_love)))mk(compactCount,"span","",num(d.r_love)+" "+window.JMR46.t("place")).className="jm49-love-rank";
             const mine=Number(me()?.pid)===Number(d.love_by);
             const label=own?(d.pending?"Javob berish":"iLove · "+num(d.love)):mine?"Sizniki ♥":d.uxaj_locked?"Yopiq":d.pending?"Javob kutilmoqda":d.already_taken?"Avval olgansiz":"Olish · "+A.money(A.price(d));
             const b=mk(col,"button",gold+";width:100%;padding:7px");
             b.className="jm48-love-primary";
             mk(b,"span","",label).className="jm48-love-label-legacy";
-            mk(b,"span","",window.JMR46.t(own?"loveReject":"loveTake")).className="jm48-love-label";
-            b.title=window.JMLang.t(label);
-            b.setAttribute("aria-label",window.JMLang.t(label)+(fee!==null?" · "+feeText:""));
+            mk(b,"span","",window.JMR46.t(own?(!d.love_by&&!d.pending?"empty":"loveReject"):"takeShort")).className="jm48-love-label";
+            const displayLabel=own&&!d.love_by&&!d.pending?window.JMR46.t("empty"):window.JMLang.t(label);
+            b.title=displayLabel;
+            b.setAttribute("aria-label",displayLabel+(fee!==null?" · "+feeText:""));
             b.disabled=own?!d.pending:!A.canTake(d);
             if(!b.disabled)b.onclick=()=>d.heartReady?A.show({...d,name},own?"reply":"take",photoSrc):window.showToast?.("R17 server ulanishini tekshiring");
             if(own&&d.heartReady&&d.love_by&&!d.pending){
@@ -18937,7 +18929,6 @@ if (document.readyState === "loading") {
         const list = own ? [{ label: "👥 Do'stlar", run: () => window.social.friends() }, { label: "💬 Xabarlar", run: () => window.social.friends(true) }, { label: "♥️ Bon so'rash", run: () => window.social.ask() }, { label: "📨 Chaqirish", run: () => window.social.invite() }, { label: "⚙️ Sozlama", run: () => openProfileSettingsModal(rec) }, music]
             : [{ label: "💬 Xabar", run: () => friend ? window.social.chat(d.id, name) : window.showToast && showToast(window.JMLang.t("Xabar yozish uchun avval do'stlashing")) }, { label: "👥 " + (friend ? "Do'stingiz" : d.friendWaiting?"So‘rov":"Do‘stlashish"), run: ()=>d.friendWaiting?window.social.friends():window.JMActions.once("friend-"+d.id,addFriend) }, { label: "♥️ Bon", run: () => window.JMR46.bonMenu(()=>{closeProfileModal();openGiftBonModal(rec,id||d.id)},()=>window.social.ask(id||d.id)) }, music, { label: "📨 Chaqirish", run: () => window.social.invite(d.id) }, { label: "🥾 Tepish", run: () => window.social.kick(d.id) }];
         if(!own)list.push({label:"🗨️ "+window.JMR46.t("writeChat"),run:()=>{closeProfile();window.closeFeatureModal?.();window.JMR46.mention(name)}});
-        else list.push({label:"🏆 Reyting",run:()=>{closeProfile();window.openNavModal("rating")}});
         if (admin) list.push({ label: "🛡 Admin panel", run: () => { closeProfileModal(); window.openAdminMenu(d.id || id); } });
         list.forEach((o, i) => {
             const label = o.label, icon = (label.match(/\p{Extended_Pictographic}\uFE0F?/u) || ["•"])[0];

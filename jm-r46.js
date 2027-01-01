@@ -12,15 +12,15 @@ const words={
 const keys=["theme","themeDesc","setup","nick","gender","male","female","next","photoHint","give","ask","close","writeChat","place","reseated","sameSeat","morePlayers","less","notSaved","table"];
 const moreTables={uz:"Ko‘proq stollar",ru:"Больше столов",en:"More tables",tr:"Daha fazla masa",az:"Daha çox masa",tg:"Мизҳои бештар",ky:"Көбүрөөк стол"};
 const compactWords={
- uz:["Barcha statistikani ko‘rsatish","Statistikani yig‘ish","i löve olish","i löve rad qilish"],
- ru:["Показать статистику","Свернуть статистику","i löve получить","i löve отклонить"],
- en:["Show all statistics","Collapse statistics","i löve take","i löve decline"],
- tr:["Tüm istatistikleri göster","İstatistikleri daralt","i löve al","i löve reddet"],
- az:["Bütün statistikanı göstər","Statistikanı yığ","i löve al","i löve rədd et"],
- tg:["Нишон додани ҳамаи омор","Ҷамъ кардани омор","i löve гирифтан","i löve рад кардан"],
- ky:["Бардык статистиканы көрсөтүү","Статистиканы жыйноо","i löve алуу","i löve четке кагуу"]
+ uz:["Barcha statistikani ko‘rsatish","Statistikani yig‘ish","i löve olish","i löve rad qilish","i Löve Bo‘sh","Bo‘sh","Olish","Soatlik bon","Kunlik faollik","Bon paketlar","VIP bo‘limi","Admin va moder","Moder"],
+ ru:["Показать статистику","Свернуть статистику","i löve получить","i löve отклонить","i Löve свободно","Свободно","Получить","Почасовой бонус","Дневная активность","Пакеты бон","VIP","Админ и модератор","Модератор"],
+ en:["Show all statistics","Collapse statistics","i löve take","i löve decline","i Löve empty","Empty","Take","Hourly bonus","Daily activity","Bon packages","VIP","Admin and moderator","Moderator"],
+ tr:["Tüm istatistikleri göster","İstatistikleri daralt","i löve al","i löve reddet","i Löve boş","Boş","Al","Saatlik bonus","Günlük etkinlik","Bon paketleri","VIP","Yönetici ve moderatör","Moderatör"],
+ az:["Bütün statistikanı göstər","Statistikanı yığ","i löve al","i löve rədd et","i Löve boş","Boş","Al","Saatlıq bonus","Gündəlik fəallıq","Bon paketləri","VIP","Admin və moderator","Moderator"],
+ tg:["Нишон додани ҳамаи омор","Ҷамъ кардани омор","i löve гирифтан","i löve рад кардан","i Löve холӣ","Холӣ","Гирифтан","Бони соатӣ","Фаъолияти рӯзона","Бастаҳои бон","VIP","Админ ва модератор","Модератор"],
+ ky:["Бардык статистиканы көрсөтүү","Статистиканы жыйноо","i löve алуу","i löve четке кагуу","i Löve бош","Бош","Алуу","Сааттык бонус","Күндөлүк активдүүлүк","Бон топтомдору","VIP","Админ жана модератор","Модератор"]
 };
-const compactKeys=["statsMore","statsLess","loveTake","loveReject"];
+const compactKeys=["statsMore","statsLess","loveTake","loveReject","loveEmpty","empty","takeShort","hourlyBon","activityDaily","bonPackages","vipTitle","staffTitle","moderator"];
 const t=k=>compactKeys.includes(k)?(compactWords[window.JMLang?.code]||compactWords.uz)[compactKeys.indexOf(k)]:k==="moreTables"?(moreTables[window.JMLang?.code]||moreTables.uz):words[window.JMLang?.code||"uz"]?.[keys.indexOf(k)]||words.uz[keys.indexOf(k)]||k;
 function add(p,tag,cls,txt){const el=document.createElement(tag);el.className=cls||"";if(txt!==undefined)el.textContent=txt;p.appendChild(el);return el}
 const pending=new Map(), key=id=>"jm-r46-profile-choice:"+String(id||"guest");
