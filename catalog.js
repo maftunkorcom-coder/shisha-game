@@ -191,7 +191,7 @@
         }
         grid.querySelectorAll(".jc-item,.jc-empty").forEach(b=>b.remove());
         const visible=items.filter(c=>cat==="all"||c.cat===cat);
-        if(!visible.length)make(grid,"div","jc-empty","Bu bo‘lim hozircha bo‘sh");
+        if(!visible.length)make(grid,"div","jc-empty",window.JMLang.t("Bu bo‘lim hozircha bo‘sh"));
         for(const c of visible){
             const lock=kind==="smile"?0:Number(c.lock)||0,locked=kisses<lock&&!admin();
             const price=kind==="smile"?0:Math.max(0,Math.trunc(Number(c.p)||0));
@@ -205,7 +205,7 @@
     }
     box.refreshCatalog=draw;box.showCategory=id=>{cat=id;draw();};box.dataset.kind=kind;draw();
     if(kind==="smile"){
-        const credit=make(box,"details","jc-credit");make(credit,"summary","","Litsenziya");
+        const credit=make(box,"details","jc-credit");make(credit,"summary","",window.JMLang.t("Litsenziya"));
         make(credit,"span","","Google Noto Emoji · CC BY 4.0 · ");
         const link=make(credit,"a","","creativecommons.org/licenses/by/4.0/");
         link.href="https://creativecommons.org/licenses/by/4.0/";link.target="_blank";link.rel="noopener";
@@ -238,9 +238,9 @@
  async function editor(win,kind="gift",category="all"){
     if(!admin())return;
     let k=kind==="smile"?"smile":"gift",cat=category||"all",list=[],saving=false,view="items",q="";
-    const box=win("Sovg‘a va smayl"),root=make(box,"div","jc-editor");
+    const box=win(window.JMLang.t("Sovg‘a va smayl")),root=make(box,"div","jc-editor");
     const notify=t=>{notice.textContent=t;};
-    const notice=make(root,"div","jc-msg","Yuklanmoqda…");notice.setAttribute("role","status");
+    const notice=make(root,"div","jc-msg",window.JMLang.t("Yuklanmoqda…"));notice.setAttribute("role","status");
     const page=make(root,"div");
     const tools=window.JMItemTools;
     const row=(p=page)=>make(p,"div","jc-row");
@@ -253,20 +253,20 @@
         return f;
     };
     async function load(){
-        notify("Yuklanmoqda…");page.replaceChildren();
+        notify(window.JMLang.t("Yuklanmoqda…"));page.replaceChildren();
         try {
             await loadPack();list=await fetchList();if(!box.isConnected||!admin())return;
             publish(list);draw();notify("");
-        }catch(err){notify(err.message);button(page,"Qayta yuklash",load);}
+        }catch(err){notify(err.message);button(page,window.JMLang.t("Qayta yuklash"),load);}
     }
     async function save(next,after){
         if(saving||!box.isConnected||!admin())return;
-        saving=true;page.inert=true;notify("Saqlanmoqda…");
+        saving=true;page.inert=true;notify(window.JMLang.t("Saqlanmoqda…"));
         try{
             const before=await fetchList();
             if(JSON.stringify(before)!==JSON.stringify(list)){
                 notify("Ro‘yxat boshqa joyda o‘zgardi. Avval qayta yuklang.");
-                if(!page.querySelector(".jc-reload"))button(page,"Qayta yuklash",load,"jc-btn jc-reload");
+                if(!page.querySelector(".jc-reload"))button(page,window.JMLang.t("Qayta yuklash"),load,"jc-btn jc-reload");
                 return;
             }
             if(!admin()||!box.isConnected)return;
@@ -277,7 +277,7 @@
             if(canon(saved)!==canon(next))throw Error("Saqlash tasdiqlanmadi. Ro‘yxatni qayta yuklang.");
             list=saved;publish(list);
             if(!box.isConnected)return;
-            after?.();draw();notify("Saqlandi");
+            after?.();draw();notify(window.JMLang.t("Saqlandi"));
         }catch(err){notify(err.message||"Ulanish xatosi");}
         finally{saving=false;page.inert=false;}
     }
@@ -291,11 +291,11 @@
     function arrows(parent,i,len,move){
         for(const [dir,txt] of [[-1,"↑"],[1,"↓"]]){
             const b=button(parent,txt,()=>move(dir));b.disabled=i+dir<0||i+dir>=len;
-            b.setAttribute("aria-label",dir<0?"Yuqoriga":"Pastga");
+            b.setAttribute("aria-label",dir<0?window.JMLang.t("Yuqoriga"):window.JMLang.t("Pastga"));
         }
     }
     function groups(){
-        const add=row(),name=input(add,"Yangi bo‘lim nomi");name.placeholder="Masalan, Kulgili";name.maxLength=28;
+        const add=row(),name=input(add,window.JMLang.t("Yangi bo‘lim nomi"));name.placeholder="Masalan, Kulgili";name.maxLength=28;
         button(add,"+ Ochish",()=>{
             try {const next=categoryChange(list,k,null,name.value);save(next,()=>{cat=next[next.length-1].id;view="items";q="";});}catch(e){notify(e.message);}
         },"jc-btn jc-primary");
@@ -309,22 +309,22 @@
             button(r,"✎",()=>{
                 const name=window.prompt("Bo‘lim nomi",c.n);if(name===null)return;
                 try{save(categoryChange(list,k,c.id,name));}catch(e){notify(e.message);}
-            }).setAttribute("aria-label","Nomini o‘zgartirish");
+            }).setAttribute("aria-label",window.JMLang.t("Nomini o‘zgartirish"));
             button(r,"×",()=>{
                 if(window.confirm(c.n+" bo‘limi o‘chirilsinmi? Ichidagi rasmlar asosiy bo‘limga o‘tadi."))save(removeCat(list,k,c.id));
-            },"jc-btn jc-danger").setAttribute("aria-label","Bo‘limni o‘chirish");
+            },"jc-btn jc-danger").setAttribute("aria-label",window.JMLang.t("Bo‘limni o‘chirish"));
         });
     }
     function edit(c){
         notify("");page.replaceChildren();box.scrollTop=0;
-        const top=row();button(top,"‹ Ro‘yxat",draw);
-        make(top,"strong","",c?"Tahrirlash":k==="gift"?"Sovg‘a qo‘shish":"Smayl qo‘shish");
+        const top=row();button(top,window.JMLang.t("‹ Ro‘yxat"),draw);
+        make(top,"strong","",c?window.JMLang.t("Tahrirlash"):k==="gift"?window.JMLang.t("Sovg‘a qo‘shish"):window.JMLang.t("Smayl qo‘shish"));
         const base=!!c?.base;
         let src=c?.e||"",pending=false;
         const sample=make(page,"div","jc-sample"),pic=image(sample,src,76);
-        const name=input(page,"Nomi",c?.n||"");name.maxLength=36;
+        const name=input(page,window.JMLang.t("Nomi"),c?.n||"");name.maxLength=36;
         if(!base){
-            const file=input(page,"Rasm, GIF yoki APNG","","file");file.accept="image/jpeg,image/png,image/gif,image/webp,image/apng,.apng";
+            const file=input(page,window.JMLang.t("Rasm, GIF yoki APNG"),"","file");file.accept="image/jpeg,image/png,image/gif,image/webp,image/apng,.apng";
             file.onchange=async()=>{
                 const f=file.files[0];if(!f)return;
                 pending=true;file.disabled=true;
@@ -342,7 +342,7 @@
         const fields=make(page,"div","jc-fields");
         const group=select(fields,"Bo‘lim",categories(k,list),c?.cat||(cat==="all"?"base":cat));
         const chat=k==="smile"?select(fields,"Chat smayllariga qo‘shish",[["no","Yo‘q"],["yes","Ha"]],c?c.chat?"yes":"no":"yes"):null;
-        const price=input(fields,"Narxi (bon)",c?.p??(k==="smile"?2:0),"number");price.min="0";price.step="1";if(k==="smile"){price.value="0";price.parentElement.style.display="none";price.hidden=true;}
+        const price=input(fields,window.JMLang.t("Narxi (bon)"),c?.p??(k==="smile"?2:0),"number");price.min="0";price.step="1";if(k==="smile"){price.value="0";price.parentElement.style.display="none";price.hidden=true;}
         const size=select(fields,"O‘lcham",[["0.75","Kichik"],["1","O‘rta"],["1.35","Katta"],...(k==="gift"?[["1.5","Katta +1"],["1.65","Katta +2"],["1.8","Katta +3"],["2","Katta +4"],["2.2","Katta +5"]]:[])],c?.z??1);
         const slot=k==="gift"?select(fields,"Joylashuv",[["head","Tepa chap"],["throw","Rasmga"],["cup","Choy"]],window.jmGiftSlot(c?.slot)):null;
         const fx=select(fields,"Effekt",effects,c?.fx);
@@ -374,7 +374,7 @@
             face.style.cssText="position:absolute;left:64px;top:57px;width:62px;height:62px;display:grid;place-items:center;border:2px solid #9ceeff;border-radius:9px;color:white;background:linear-gradient(145deg,#0da3cd,#34205e);font:bold 22px system-ui;box-sizing:border-box";
             const avatar=document.querySelector(".seat-card .seat-avatar img");
             if(avatar?.src){face.textContent="";const im=make(face,"img");im.src=avatar.src;im.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:7px;min-height:0";}
-            make(scene,"div","","O‘yinchi").style.cssText="position:absolute;top:122px;left:50%;transform:translateX(-50%);background:#10182f;color:white;padding:1px 5px;border-radius:4px;font-size:10px";
+            make(scene,"div","",window.JMLang.t("O‘yinchi")).style.cssText="position:absolute;top:122px;left:50%;transform:translateX(-50%);background:#10182f;color:white;padding:1px 5px;border-radius:4px;font-size:10px";
             holder.appendChild(pic);
             holder.style.cssText="position:absolute;touch-action:none;display:grid;place-items:center;outline:1px dashed #80ebff;cursor:move;user-select:none";
             const controls=make(page,"div");page.insertBefore(controls,fields);
@@ -386,7 +386,7 @@
             mark.style.cssText="position:absolute;color:#ffdc64;transform:translate(-50%,-50%);text-shadow:0 1px 4px #161522;pointer-events:none;font-size:16px;z-index:8";
             slot.effectFace=face;
             fxAt.onchange=fx.onchange=()=>redraw();
-            const align=button(controls,"Rasm tagiga tenglash",async()=>{
+            const align=button(controls,window.JMLang.t("Rasm tagiga tenglash"),async()=>{
                 align.disabled=true;
                 try{
                     const y=await alignBottom(pic,layout);
@@ -423,7 +423,7 @@
             };
             slot.onchange=reset;mode.onchange=redraw;
             size.onchange=()=>{const d=defaults();layout[2]=d[2];layout[3]=d[3];redraw()};
-            button(controls,"Joylashuvni tiklash",reset);
+            button(controls,window.JMLang.t("Joylashuvni tiklash"),reset);
             let drag;
             holder.onpointerdown=e=>{e.preventDefault();holder.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,layout[0],layout[1]]};
             holder.onpointermove=e=>{
@@ -439,14 +439,14 @@
 
         if(k==="gift"){
             const toggle=make(page,"label","jc-switch"),check=make(toggle,"input");check.type="checkbox";check.checked=!!c?.kiss;
-            make(toggle,"span","","💋 Hisoblagich");toggle.dataset.kiss="1";
+            make(toggle,"span","",window.JMLang.t("💋 Hisoblagich"));toggle.dataset.kiss="1";
         }
         const actions=make(page,"div","jc-actions");
-        button(actions,"▷ Sinash",async()=>{
+        button(actions,window.JMLang.t("▷ Sinash"),async()=>{
             try {sample.scrollIntoView?.({block:"center"});const settings=await sound();
                 animate(pic,{...settings,id:c?.id,k,fx:fx.value,motion:move.value},k!=="smile",slot?.effectFace);}catch(e){notify(e.message);}
         });
-        button(actions,"Saqlash",async()=>{
+        button(actions,window.JMLang.t("Saqlash"),async()=>{
             if(pending||saving)return;
             try {
                 if(!src)throw Error("Rasm yoki GIF tanlang");
@@ -467,7 +467,7 @@
     function draw(){
         page.replaceChildren();notify("");
         menu(page,[["smile","😊 Smayllar"],["gift","🎁 Sovg‘alar"]],k,key=>{k=key;cat="all";q="";draw();});
-        if(k==="smile")button(page,"😊 Smayl paketlari",()=>window.JMSmiles.shop(true));
+        if(k==="smile")button(page,window.JMLang.t("😊 Smayl paketlari"),()=>window.JMSmiles.shop(true));
         menu(page,[["items","Ro‘yxat"],["groups","Bo‘limlar"]],view,v=>{view=v;draw();});
         if(view==="groups"){groups();return;}
         if(!categories(k,list).some(x=>x[0]===cat))cat="all";
@@ -476,9 +476,9 @@
         if(k==="gift"&&!packOnServer&&list.some(c=>c.k==="pack"&&c.id===PACK)){
             button(page,"44 yangi sovg‘ani serverda saqlash",()=>save(list.slice()),"jc-btn jc-primary");
         }
-        button(toolsRow,k==="gift"?"+ Sovg‘a":"+ Smayl",()=>edit(null),"jc-btn jc-primary jc-grow");
-        button(toolsRow,"+ Bo‘lim",()=>{view="groups";draw();},"jc-btn jc-grow");
-        const search=input(page,"Qidirish",q,"search");
+        button(toolsRow,k==="gift"?window.JMLang.t("+ Sovg‘a"):window.JMLang.t("+ Smayl"),()=>edit(null),"jc-btn jc-primary jc-grow");
+        button(toolsRow,window.JMLang.t("+ Bo‘lim"),()=>{view="groups";draw();},"jc-btn jc-grow");
+        const search=input(page,window.JMLang.t("Qidirish"),q,"search");
         const results=make(page,"div");
         function show(){
             results.replaceChildren();
@@ -492,10 +492,10 @@
                 image(b,c.e,40);
                 make(b,"span","",(c.n||"№ "+(i+1))+(k==="smile"?"":" · "+(c.p||0)+" ♥"));
                 if(!q)arrows(r,i,items.length,d=>save(swap(list,k,cat,i,d)));
-                button(r,"✎",()=>edit(c)).setAttribute("aria-label","Tahrirlash");
-                if(!c.base)button(r,"×",()=>{if(window.confirm("Bu element o‘chirilsinmi?"))save(list.filter(x=>x!==c.source));},"jc-btn jc-danger").setAttribute("aria-label","O‘chirish");
+                button(r,"✎",()=>edit(c)).setAttribute("aria-label",window.JMLang.t("Tahrirlash"));
+                if(!c.base)button(r,"×",()=>{if(window.confirm("Bu element o‘chirilsinmi?"))save(list.filter(x=>x!==c.source));},"jc-btn jc-danger").setAttribute("aria-label",window.JMLang.t("O‘chirish"));
             });
-            if(!shown)make(results,"p","jc-hint",q?"Topilmadi":"Bo‘lim hozircha bo‘sh");
+            if(!shown)make(results,"p","jc-hint",q?window.JMLang.t("Topilmadi"):"Bo‘lim hozircha bo‘sh");
         }
         search.oninput=()=>{q=search.value;show();};show();
     }

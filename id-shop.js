@@ -57,12 +57,12 @@ window.JMIdShop=(()=>{
   <strong></strong><form style="display:flex;gap:6px"><input aria-label="Yangi ID" inputmode="numeric" placeholder="101 dan boshlab" required><button class="primary">Izlash</button></form>
   <div style="display:flex;gap:5px;flex-wrap:wrap">${[101,777,1234,2026,770077].map(n=>'<button>'+n+'</button>').join('')}</div>
   <small>3–15 xona · 500 ♥ dan. Maxsus raqamlar qimmatroq. Xariddan keyin oldingi chiroyli ID ishlamaydi va qayta sotilmaydi.</small>
-  <output aria-live="polite">Tekshirilmoqda…</output><button hidden class="primary"></button>`;
+  <output aria-live="polite">${window.JMLang.h("Tekshirilmoqda…")}</output><button hidden class="primary"></button>`;
   const [old,now]=root.querySelectorAll("b"),balance=root.querySelector("strong"),form=root.querySelector("form"),input=form.firstElementChild,out=root.querySelector("output"),buy=root.lastElementChild;
   function show(d){old.textContent=d.previous;now.textContent=d.current;balance.textContent="Balans · "+fmt(d.balance)+" ♥"}
   async function run(fn){
    if(root.dataset.busy)return;
-   root.dataset.busy="1";buy.hidden=true;out.textContent="Tekshirilmoqda…";
+   root.dataset.busy="1";buy.hidden=true;out.textContent=window.JMLang.t("Tekshirilmoqda…");
    const controls=root.querySelectorAll("input,button");controls.forEach(x=>x.disabled=true);
    try{await fn()}catch(e){out.textContent=e.message}finally{delete root.dataset.busy;controls.forEach(x=>x.disabled=false)}
   }

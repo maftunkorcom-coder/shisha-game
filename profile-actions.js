@@ -67,7 +67,7 @@ window.JMActions=(()=>{
    const title=lock?(mode==="kiss"?"O‘pish":"Uxaj"):"I LOVE";
    root.setAttribute("aria-label",title);
    const close=()=>{if(reply)dismissed=d.token;root.remove()};
-   const x=part(root,"button","jh-x","×");x.setAttribute("aria-label","Yopish");x.onclick=close;
+   const x=part(root,"button","jh-x","×");x.setAttribute("aria-label",window.JMLang.t("Yopish"));x.onclick=close;
    root.oncancel=e=>{e.preventDefault();close()};
    part(root,"h2","",title+(lock?"":" ♥"));
    const pic=part(root,"div","jh-pic",lock?(on?"🔒":"🔓"):p.emoji||"♥");
@@ -75,7 +75,7 @@ window.JMActions=(()=>{
      const img=part(pic,"img","");img.alt="";img.src=p.photo;img.onerror=()=>img.remove();
    }
    nick(part(root,"div","jh-name"),p);
-   const desc=part(root,"div","jh-desc",lock?(on?"Qulflash":"Qulfni ochish"):reply?"I LOVE oldi":remove?"Olib tashlash narxi":"Olish narxi");
+   const desc=part(root,"div","jh-desc",lock?(on?window.JMLang.t("Qulflash"):window.JMLang.t("Qulfni ochish")):reply?"I LOVE oldi":remove?"Olib tashlash narxi":"Olish narxi");
    part(root,"strong","jh-price",money(cost));
    const err=part(root,"div","jh-error");err.setAttribute("role","alert");
    const buttons=part(root,"div","jh-buttons");
@@ -83,7 +83,7 @@ window.JMActions=(()=>{
      const btn=part(buttons,"button",cls,label);
      btn.onclick=()=>once("heart",async()=>{
        if(!root.isConnected||user()!==u)return;
-       if(!Number.isSafeInteger(fee)||fee<0||Number(u.hearts)<fee){err.textContent="Bon yetmaydi";return}
+       if(!Number.isSafeInteger(fee)||fee<0||Number(u.hearts)<fee){err.textContent=window.JMLang.t("Bon yetmaydi");return}
        x.disabled=true;root.oncancel=e=>e.preventDefault();
        try{
          const r=await rpc(action,id,{p_price:fee,p_token:reply?d.token:null,p_on:lock?on:null});

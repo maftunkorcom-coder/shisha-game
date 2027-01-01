@@ -26,11 +26,11 @@
         box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label",title);
         const head=box.appendChild(el("div"));head.className="jm-admin-head";
         if(!main){
-            const prev=head.appendChild(el("button","","‹ Menyu"));
+            const prev=head.appendChild(el("button","",window.JMLang.t("‹ Menyu")));
             prev.onclick=backToMenu;
         }
         head.appendChild(el("strong","",title));
-        const x=head.appendChild(el("button","","✕"));x.setAttribute("aria-label","Yopish");x.onclick=close;
+        const x=head.appendChild(el("button","","✕"));x.setAttribute("aria-label",window.JMLang.t("Yopish"));x.onclick=close;
         document.body.appendChild(back);
         return box;
     }
@@ -40,12 +40,12 @@
     }
     window.jmAdminBack=backToMenu;
     const tab = key => () => {
-        if(!allowed() || !window.ShishaAdmin?.isAdmin()) return say("Ruxsat yo‘q");
+        if(!allowed() || !window.ShishaAdmin?.isAdmin()) return say(window.JMLang.t("Ruxsat yo‘q"));
         close();window.ShishaAdmin.open(key);
     };
     function moderator(){
-        const box=win("Moderator");
-        box.appendChild(el("p","margin:8px 0 14px","O‘yinchi ID "+pid));
+        const box=win(window.JMLang.t("Moderator"));
+        box.appendChild(el("p","margin:8px 0 14px",window.JMLang.t("O‘yinchi ID ")+pid));
         const target=pid;
         for (const on of [true,false]){
             const label=on?"Moderator qilish":"Moderatorlikni olish";
@@ -56,31 +56,33 @@
                 box.dataset.busy="1";
                 try {
                     const r=await window.sb.rpc("shisha_set_role",{p_auth_key:window.__SHISHA_AUTH_KEY,p_player_id:target,p_moder:on});
-                    say(r.error || r.data===false || r.data?.ok===false?"Saqlanmadi":"Saqlandi");
-                } catch {say("Ulanish xatosi");}
+                    say(r.error || r.data===false || r.data?.ok===false?window.JMLang.t("Saqlanmadi"):window.JMLang.t("Saqlandi"));
+                } catch {say(window.JMLang.t("Ulanish xatosi"));}
                 finally {delete box.dataset.busy;}
             };
         }
     }
     const items=(kind="gift",cat="all")=>window.itemsWindow(win,el,field,tile,kind,cat);
     function render(){
-        const box=win("Admin panel",true);
+        const box=win(window.JMLang.t("Admin panel"),true);
         const extra=window.adminExtra(win,el,field,tile);
-        if(pid) box.appendChild(el("div","color:#fcd372;font-size:14px;margin:4px 0 10px","O‘yinchi ID "+pid));
+        if(pid) box.appendChild(el("div","color:#fcd372;font-size:14px;margin:4px 0 10px",window.JMLang.t("O‘yinchi ID ")+pid));
         const search=box.appendChild(el("input",field));
-        search.type="search";search.placeholder="Bo‘lim qidirish";search.value=query;
+        search.type="search";search.placeholder=window.JMLang.t("Bo‘lim qidirish");search.value=query;
         search.setAttribute("aria-label",search.placeholder);
         const sections=[];
         function group(title, links){
+            title=window.JMLang.t(title);
             const block=box.appendChild(el("section"));
             block.appendChild(el("h3","",title));
             const grid=block.appendChild(el("div"));grid.className="jm-admin-grid";
             const buttons=links.map(([label,run])=>{
+                label=window.JMLang.t(label);
                 const b=grid.appendChild(el("button","",label));
                 b.onclick=async()=>{
                     if(!allowed() || !b.isConnected || b.disabled) return;
                     scroll=box.scrollTop;b.disabled=true;
-                    try {await run();} catch {say("Bo‘limni ochib bo‘lmadi");}
+                    try {await run();} catch {say(window.JMLang.t("Bo‘limni ochib bo‘lmadi"));}
                     finally {b.disabled=false;}
                 };
                 return b;
@@ -89,16 +91,16 @@
         }
         const player=[["👥 O‘yinchilar",tab("players")],["🎁 Berish va ID",()=>extra.give(pid)],["📜 Bon tarixi",()=>extra.history(pid)],["🚫 Ban boshqaruvi",()=>extra.ban(pid)],["📋 Ban ro‘yxati",()=>extra.banned()]];
         if(pid)player.unshift(["✏️ Profilni tahrirlash",()=>{close();window.ShishaAdmin.openAdminEditProfileModal(pid);}],["🛡 Moderator",moderator]);
-        group("O‘yinchilar",player);
-        group("Xabarlar", [
-            ["💬 Stol chatlari · 24 soat",()=>window.JMMail.archive(win("Stol chatlari"),false)],
-            ["✉️ Xabarlar",()=>window.JMMail.archive(win("Xabarlar"),true)],
-            ["⚑ Shikoyatlar",()=>window.JMModeration.panel(win("Shikoyatlar"),true)],
+        group(window.JMLang.t("O‘yinchilar"),player);
+        group(window.JMLang.t("Xabarlar"), [
+            ["💬 Stol chatlari · 24 soat",()=>window.JMMail.archive(win(window.JMLang.t("Stol chatlari")),false)],
+            ["✉️ Xabarlar",()=>window.JMMail.archive(win(window.JMLang.t("Xabarlar")),true)],
+            ["⚑ Shikoyatlar",()=>window.JMModeration.panel(win(window.JMLang.t("Shikoyatlar")),true)],
             ["📢 E’lon yuborish",tab("broadcast")],["📰 Yangilik va qoidalar",tab("content")]]);
-        group("O‘yin", [["🪑 Stol va musiqa",tab("tables")],["🎨 Fon, kirish rasmi va ramkalar",()=>extra.design()],["🎞 GIF / APNG ramkalar",()=>extra.design("stol")],["😊 Chat smayllari",()=>items("smile","gif")],["🎁 Sovg‘a va smayl yuklash",items]]);
-        group("Bon va VIP",[["💎 Paket va narxlar",tab("economy")],["⏱ Faollik bonusi",()=>window.activeBonusWindow(win,el,field,tile)]]);
-        group("Boshqaruv",[["📢 Obuna kanali",()=>window.JMJoin.edit(win("Obuna kanali"))],["🛡 Mansab va huquqlar",()=>window.JMStaff.open(win("Mansab va huquqlar"),el,field,tile,pid)],["📊 Statistika",tab("dashboard")],["⚙️ Tizim",tab("system")]]);
-        const empty=box.appendChild(el("p","padding:16px 0;text-align:center","Bo‘lim topilmadi"));
+        group(window.JMLang.t("O‘yin"), [["🪑 Stol va musiqa",tab("tables")],["🎨 Fon, kirish rasmi va ramkalar",()=>extra.design()],["🎞 GIF / APNG ramkalar",()=>extra.design("stol")],["😊 Chat smayllari",()=>items("smile","gif")],["🎁 Sovg‘a va smayl yuklash",items]]);
+        group(window.JMLang.t("Bon va VIP"),[["💎 Paket va narxlar",tab("economy")],["⏱ Faollik bonusi",()=>window.activeBonusWindow(win,el,field,tile)]]);
+        group(window.JMLang.t("Boshqaruv"),[["📢 Obuna kanali",()=>window.JMJoin.edit(win(window.JMLang.t("Obuna kanali")))],["🛡 Mansab va huquqlar",()=>window.JMStaff.open(win(window.JMLang.t("Mansab va huquqlar")),el,field,tile,pid)],["📊 Statistika",tab("dashboard")],["⚙️ Tizim",tab("system")]]);
+        const empty=box.appendChild(el("p","padding:16px 0;text-align:center",window.JMLang.t("Bo‘lim topilmadi")));
         const clean=s=>s.toLowerCase().replace(/['‘’`ʻʼ]/g,"").trim();
         search.oninput=()=>{
             query=search.value;const term=clean(query);

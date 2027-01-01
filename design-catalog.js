@@ -77,7 +77,7 @@
     }finally{URL.revokeObjectURL(u)}
  }
  function editor(box,el,field,tile,initial){
-    const status=box.appendChild(el("p","font-size:13px","Yuklanmoqda…"));
+    const status=box.appendChild(el("p","font-size:13px",window.JMLang.t("Yuklanmoqda…")));
     const select=box.appendChild(el("select",field));for(const [k,title] of kinds){let o=el("option","",title);o.value=k;select.appendChild(o)}
     if(kinds.some(([k])=>k===initial))select.value=initial;
     const page=box.appendChild(el("div",""));
@@ -85,20 +85,20 @@
     const button=(p,label,fn)=>{const b=p.appendChild(el("button",tile+";width:100%;margin:4px 0",label));b.onclick=fn;return b};
     const say=t=>status.textContent=t;
     async function load(){
-        loaded=false;page.replaceChildren();say("Yuklanmoqda…");
-        try{rows=await window.JMCatalog.read();loaded=true;draw();say("");}catch{say("Server katalogi yuklanmadi");button(page,"Qayta yuklash",load)}
+        loaded=false;page.replaceChildren();say(window.JMLang.t("Yuklanmoqda…"));
+        try{rows=await window.JMCatalog.read();loaded=true;draw();say("");}catch{say("Server katalogi yuklanmadi");button(page,window.JMLang.t("Qayta yuklash"),load)}
     }
     async function save(next){
         if(!admin()||!loaded||busy)return;
-        busy=true;box.inert=true;say("Saqlanmoqda…");
-        try{rows=await window.JMCatalog.write(rows,next);draw();say("Saqlandi");}
-        catch(e){say(e.message||"Saqlanmadi");button(page,"Qayta yuklash",load)}
+        busy=true;box.inert=true;say(window.JMLang.t("Saqlanmoqda…"));
+        try{rows=await window.JMCatalog.write(rows,next);draw();say(window.JMLang.t("Saqlandi"));}
+        catch(e){say(e.message||"Saqlanmadi");button(page,window.JMLang.t("Qayta yuklash"),load)}
         finally{busy=false;box.inert=false}
     }
     function draw(){
         if(!loaded||!box.isConnected)return;
         page.replaceChildren();const kind=select.value;
-        const name=page.appendChild(el("input",field));name.placeholder="Nomi";name.maxLength=40;
+        const name=page.appendChild(el("input",field));name.placeholder=window.JMLang.t("Nomi");name.maxLength=40;
         const f=page.appendChild(el("input",field));f.type="file";f.accept=prefixes[kind]?"image/png,image/jpeg,image/webp,image/gif,image/apng,.apng":"image/png,image/jpeg,image/webp";
         if(prefixes[kind])page.appendChild(el("p","font-size:12px;color:#cbd5e1;margin:4px 0","GIF/APNG: 384×384 px gacha, 850 KB gacha. Shaffof markaz · animatsiya saqlanadi."));
         const prev=page.appendChild(el("img","width:100%;max-height:150px;object-fit:contain"));prev.hidden=true;
@@ -110,7 +110,7 @@
             const im=row.appendChild(el("img","width:100%;max-height:110px;object-fit:contain"));im.src=item.e;im.loading="lazy";
             row.appendChild(el("div","",item.n+(item.active?" ✓":"")));
             if(!prefixes[kind])button(row,item.active?"Standartga qaytarish":"Hammaga qo‘llash",()=>save(rows.map(x=>x.k==="design"&&x.scope===kind?{...x,active:!item.active&&x.id===item.id}:x)));
-            button(row,"O‘chirish",()=>{if(confirm(item.n+" o‘chirilsinmi?"))save(rows.filter(x=>!(x.k==="design"&&x.id===item.id)))});
+            button(row,window.JMLang.t("O‘chirish"),()=>{if(confirm(item.n+" o‘chirilsinmi?"))save(rows.filter(x=>!(x.k==="design"&&x.id===item.id)))});
         }
     }
     select.onchange=draw;load();

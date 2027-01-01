@@ -22,7 +22,7 @@ window.JMSmiles=(()=>{
   if(document.getElementById("jm-pack"))return;
   const d=document.createElement("dialog");d.id="jm-pack";
   d.innerHTML=`<style>#jm-pack{width:min(90vw,360px);box-sizing:border-box;margin:auto;background:linear-gradient(145deg,#fff9ed,#f5edff);color:#34204e;border:2px solid #ffd675;padding:18px;border-radius:24px;max-height:83dvh;overflow:auto;font:14px system-ui}#jm-pack::backdrop{background:#170c32ac}#jm-pack button,#jm-pack input{padding:10px;border-radius:12px;background:white;font-weight:700}#jm-pack section{display:flex;gap:5px;margin:10px 0}#jm-pack section button:first-child,#jm-pack form button{background:linear-gradient(#ffe79f,#ffc04c);flex:1}#jm-pack input{width:100%;box-sizing:border-box;margin:4px 0 10px}</style>
-  <button style="float:right">✕</button><h2 style="font-size:18px;font-weight:850">Smayl paketlari</h2><b class="jm-qty"></b><main></main><output role="status"></output>`;
+  <button style="float:right">✕</button><h2 style="font-size:18px;font-weight:850">${window.JMLang.h("Smayl paketlari")}</h2><b class="jm-qty"></b><main></main><output role="status"></output>`;
   const list=d.querySelector("main"),status=d.querySelector("output");
   d.querySelector("button").onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal();
   let busy=false;
@@ -30,7 +30,7 @@ window.JMSmiles=(()=>{
    if(busy)return;busy=true;status.textContent="…";
    try{
     const r=await call(a,q,c);list.replaceChildren();
-    status.textContent=a==="buy"?"✓ "+q+" ta smayl qo‘shildi":a==="read"?"":"Saqlandi";
+    status.textContent=a==="buy"?"✓ "+q+" ta smayl qo‘shildi":a==="read"?"":window.JMLang.t("Saqlandi");
     for(const p of r.packs){
      const row=document.createElement("section");list.append(row);
      const b=document.createElement("button");row.append(b);b.textContent=p.qty+" ta · "+p.cost+" ♥"+(admin?" ✎":" · Sotib olish");

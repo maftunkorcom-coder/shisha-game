@@ -4,7 +4,8 @@ window.JMTableChat=(()=>{
  const langs={uz:"O‘zbek",ru:"Русский",tr:"Türkçe",az:"Azərbaycanca",tg:"Тоҷикӣ",en:"English",ky:"Кыргызча"};
  const labels={uz:"Tarjima",ru:"Перевести",tr:"Çevir",az:"Tərcümə",tg:"Тарҷума",en:"Translate",ky:"Которуу"};
  const el=(p,tag,cls,text)=>{const e=p.appendChild(document.createElement(tag));e.className=cls;if(text!=null)e.textContent=text;if(tag==="button")e.type="button";return e};
- let lang=(window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code||navigator.language||"uz").split("-")[0];
+ const uiLang=()=>window.JMLang?.code||"uz";
+ let lang=(window.JMLang?.code||window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code||navigator.language||"uz").split("-")[0];
  try{lang=localStorage.getItem("jm-chat-lang")||lang}catch{}
  if(!Object.hasOwn(langs,lang))lang="uz";
  const types=["audio/webm","audio/mp4","audio/ogg"];
@@ -22,7 +23,7 @@ window.JMTableChat=(()=>{
   ky:["Которууга уруксат","Бул билдирүүнүн тексти которуу үчүн Lara кызматына жөнөтүлүшү мүмкүн. Аты, ID жана профиль маалыматы жөнөтүлбөйт. Жеке маалымат камтылган билдирүүлөргө уруксат бербеңиз.","Уруксат берүү","Уруксатты жокко чыгаруу","Сакталды","Автор которууга азырынча уруксат берген жок."],
   en:["Translation permission","This message’s text may be sent to Lara for translation. Your name, ID and profile fields will not be sent. Do not allow translation of messages containing personal information.","Allow","Revoke permission","Saved","The sender has not allowed translation yet."]
  };
- const trError=(code,language)=>({
+ const trError=(code,language)=>window.JMLang.t(({
   setup:"Tarjima serveri hali sozlanmagan.",consent:consentCopy[language][5],
   missing:"Xabar topilmadi yoki juda uzun.",invalid:"Tarjima uchun xavfsiz sessiya kerak. O‘yinga qayta kiring.",
   timeout:"Tarjima vaqti tugadi.",pending:"Tarjima tayyorlanmoqda. Biroz kuting.",
@@ -32,7 +33,7 @@ window.JMTableChat=(()=>{
   edge_quota:"Supabase so‘rovni qabul qilmadi (402).",
   edge_down:"Tarjima serveri xatosi (5xx).",
   network:"Tarjima serveriga ulanib bo‘lmadi."
- })[code]||"Tarjima vaqtincha ishlamayapti.";
+ })[code]||"Tarjima vaqtincha ishlamayapti.");
  async function edgeError(r){
   if(!r?.error)return r?.data?.error||"unavailable";
   const response=r.error.context,status=Number(response?.status);
@@ -46,18 +47,18 @@ window.JMTableChat=(()=>{
  function translate(content,m){
   if(!content||content.querySelector(".jt-translate-icon"))return;
   const btn=el(content,"button","jt-translate-icon","🌐");
-  const label=labels[lang];btn.title=label;btn.setAttribute("aria-label",label);
+  const label=labels[uiLang()];btn.title=label;btn.setAttribute("aria-label",label);
   btn.onclick=()=>openTranslate(m);
  }
  function openTranslate(m){
   const n=room(),owner=m.playerId!=null&&String(m.playerId)===String(window.GAME_STATE?.currentUser?.pid);
-  const d=sheet("🌐 "+labels[lang]);d.classList.add("jt-translate-sheet");
-  const select=el(d,"select","jt-translate-select");select.setAttribute("aria-label","Tarjima tili");
+  const d=sheet("🌐 "+labels[uiLang()]);d.classList.add("jt-translate-sheet");
+  const select=el(d,"select","jt-translate-select");select.setAttribute("aria-label",window.JMLang.t("Tarjima tili"));
   for(const [code,title] of Object.entries(langs))el(select,"option","",title).value=code;
   select.value=lang;
   const notice=el(d,"p","jt-translate-notice");notice.hidden=true;
-  const act=el(d,"button","jt-main jt-translate-action",labels[lang]);
-  const revoke=owner?el(d,"button","jt-translate-revoke",consentCopy[lang][3]):null;
+  const act=el(d,"button","jt-main jt-translate-action",labels[uiLang()]);
+  const revoke=owner?el(d,"button","jt-translate-revoke",consentCopy[uiLang()][3]):null;
   if(revoke)revoke.hidden=true;
   const result=el(d,"p","jt-translate-result");result.hidden=true;result.setAttribute("aria-live","polite");
   let allowed=owner?null:false,busy=owner;
@@ -65,10 +66,10 @@ window.JMTableChat=(()=>{
   const show=t=>{if(current()){result.hidden=!t;result.textContent=t||""}};
   const refresh=()=>{
    if(!current())return;
-   const copy=consentCopy[lang];
+   const copy=consentCopy[uiLang()];
    notice.textContent=owner&&allowed===false?copy[1]:"";
    notice.hidden=!(owner&&allowed===false);
-   act.textContent=owner&&allowed===false?copy[2]+" · "+labels[lang]:labels[lang];
+   act.textContent=owner&&allowed===false?copy[2]+" · "+labels[uiLang()]:labels[uiLang()];
    act.disabled=busy||(owner&&allowed===null);
    if(revoke){revoke.textContent=copy[3];revoke.hidden=allowed!==true;revoke.disabled=busy}
    select.disabled=busy;
@@ -94,7 +95,7 @@ window.JMTableChat=(()=>{
      }),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),16000)})]);
     if(typeof r?.data?.text!=="string"||!r.data.text)throw Error(await edgeError(r));
     show(r.data.text);
-   }catch(err){show(trError(err.message,code))}
+   }catch(err){show(trError(err.message,uiLang()))}
    finally{clearTimeout(timer);busy=false;refresh()}
   };
   act.onclick=start;
@@ -106,12 +107,12 @@ window.JMTableChat=(()=>{
   if(revoke)revoke.onclick=async()=>{
    if(!current()||busy)return;
    busy=true;refresh();
-   try{allowed=await consent(false);show(consentCopy[lang][4])}
-   catch(err){show(trError(err.message,lang))}
+   try{allowed=await consent(false);show(consentCopy[uiLang()][4])}
+   catch(err){show(trError(err.message,uiLang()))}
    finally{busy=false;refresh()}
   };
   refresh();
-  if(owner)consent(null).then(v=>{allowed=v}).catch(err=>show(trError(err.message,lang)))
+  if(owner)consent(null).then(v=>{allowed=v}).catch(err=>show(trError(err.message,uiLang())))
     .finally(()=>{busy=false;refresh()});
  }
  function decorate(row,m){
@@ -119,7 +120,7 @@ window.JMTableChat=(()=>{
   const voice=/^\[voice:([a-f0-9-]{36})\]$/.exec(m.text);
   if(!m.isSystem&&voice){
    const content=body.lastElementChild;content.textContent="";
-   const play=el(content,"button","jt-play","▶ Ovozli xabar");
+   const play=el(content,"button","jt-play",window.JMLang.t("▶ Ovozli xabar"));
    play.onclick=async()=>{
     play.disabled=true;
     try{
@@ -129,7 +130,7 @@ window.JMTableChat=(()=>{
      audio.src="data:"+clip.mime+";base64,"+clip.data;
      audio.ontimeupdate=()=>{if(audio.currentTime>=30)audio.pause()};
      play.remove();audio.play().catch(()=>{});
-    }catch{say("Ovoz ochilmadi")}finally{play.disabled=false}
+    }catch{say(window.JMLang.t("Ovoz ochilmadi"))}finally{play.disabled=false}
    };return;
   }
   const content=body.lastElementChild;
@@ -156,7 +157,7 @@ window.JMTableChat=(()=>{
  function paintDraft(){
   tray.replaceChildren();tray.hidden=!selected.length;
   for(const item of selected){
-   const b=el(tray,"button","jt-draft-chip");b.title=(item.n||"Smayl")+" · olib tashlash";
+   const b=el(tray,"button","jt-draft-chip");b.title=(item.n||"Smayl")+window.JMLang.t(" · olib tashlash");
    b.setAttribute("aria-label",b.title);
    const pic=el(b,"span","jt-draft-picture");
    window.__fxPaint(pic,item.e,27);el(b,"span","jt-draft-remove","×");
@@ -175,7 +176,7 @@ window.JMTableChat=(()=>{
   const v=String(item.base||item.e||"");
   if(!v||v.startsWith("data:"))return false;
   const a=input.selectionStart??input.value.length,b=input.selectionEnd??a;
-  if(input.value.length-(b-a)+v.length>Math.min(100,input.maxLength>0?input.maxLength:100)){say("Xabar uzun");return false;}
+  if(input.value.length-(b-a)+v.length>Math.min(100,input.maxLength>0?input.maxLength:100)){say(window.JMLang.t("Xabar uzun"));return false;}
   input.setRangeText(v,a,b,"end");return true;
  }
  function readDraft(){
@@ -198,7 +199,7 @@ window.JMTableChat=(()=>{
  async function folder(){
   const d=sheet("😊 Chat smayllari"),n=room(),grid=el(d,"div","jt-grid");
   if(window.GAME_STATE?.isAdmin&&window.ShishaOnline?.serverAdmin?.())
-   el(d,"button","jt-main","＋ Smayl qo‘shish").onclick=()=>{d.close();window.openAdminMenu(undefined,"items","smile","all")};
+   el(d,"button","jt-main",window.JMLang.t("＋ Smayl qo‘shish")).onclick=()=>{d.close();window.openAdminMenu(undefined,"items","smile","all")};
   const draw=()=>{
    if(!d.open)return;
    grid.replaceChildren();
@@ -219,8 +220,8 @@ window.JMTableChat=(()=>{
   if(session)return;
   const mime=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));
   if(!mime||!navigator.mediaDevices?.getUserMedia)return say("Mikrofon bu brauzerda ishlamaydi");
-  const d=sheet("🎙 Ovozli xabar"),n=room(),msg=el(d,"p","jt-info","Mikrofon uchun ruxsat bering");
-  const status=el(d,"button","jt-main","To‘xtatish");status.disabled=true;
+  const d=sheet("🎙 Ovozli xabar"),n=room(),msg=el(d,"p","jt-info",window.JMLang.t("Mikrofon uchun ruxsat bering"));
+  const status=el(d,"button","jt-main",window.JMLang.t("To‘xtatish"));status.disabled=true;
   let stream,rec,clock,timer,url,started,ended=false;
   const release=()=>{clearInterval(clock);clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop())};
   const stop=()=>{if(ended)return;ended=true;status.disabled=true;if(rec?.state==="recording")rec.stop();release()};
@@ -232,14 +233,14 @@ window.JMTableChat=(()=>{
     rec=new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:48000});
     const chunks=[];
     rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-    rec.onerror=()=>{say("Ovoz yozilmadi");cancel()};
+    rec.onerror=()=>{say(window.JMLang.t("Ovoz yozilmadi"));cancel()};
     rec.onstop=()=>{
       release();if(!d.open)return;
       const blob=new Blob(chunks,{type:mime});
-      if(!blob.size||blob.size>524288||performance.now()-started>31500){say("Qisqaroq qayta yozing");return cancel()}
+      if(!blob.size||blob.size>524288||performance.now()-started>31500){say(window.JMLang.t("Qisqaroq qayta yozing"));return cancel()}
       const audio=el(d,"audio","jt-preview");audio.controls=true;audio.src=url=URL.createObjectURL(blob);
-      msg.textContent="Eshitib ko‘ring. × bilan bekor qilishingiz mumkin.";
-      status.disabled=false;status.textContent="Yuborish";
+      msg.textContent=window.JMLang.t("Eshitib ko‘ring. × bilan bekor qilishingiz mumkin.");
+      status.disabled=false;status.textContent=window.JMLang.t("Yuborish");
       const token=crypto.randomUUID();
       status.onclick=async()=>{
         if(n!==room())return cancel();
@@ -251,12 +252,12 @@ window.JMTableChat=(()=>{
           if(!r.ok||!r.message)throw Error();
           if(n===room())window.ShishaOnline.publishClip(r.message,n);
           cancel();
-        }catch{say("Ovoz yuborilmadi. Ulanishni tekshiring");status.disabled=false}
+        }catch{say(window.JMLang.t("Ovoz yuborilmadi. Ulanishni tekshiring"));status.disabled=false}
       };
     };
     rec.start();started=performance.now();msg.textContent="🔴 0 / 30 s";status.disabled=false;status.onclick=stop;
     timer=setTimeout(stop,30000);clock=setInterval(()=>{msg.textContent="🔴 "+Math.min(30,Math.floor((performance.now()-started)/1000))+" / 30 s"},250);
-  }catch{cancel();say("Mikrofon ruxsatini tekshiring")}
+  }catch{cancel();say(window.JMLang.t("Mikrofon ruxsatini tekshiring"))}
  }
  document.addEventListener("visibilitychange",()=>{if(document.hidden)session?.()});
  document.getElementById("jt-mic").onclick=record;

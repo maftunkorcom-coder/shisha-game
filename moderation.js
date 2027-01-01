@@ -31,7 +31,7 @@
  const make=(p,tag,text,style="")=>{const e=document.createElement(tag);e.style.cssText=style;e.textContent=text;p.appendChild(e);return e};
  const btn=(p,text,fn)=>{const b=make(p,"button",text,"padding:9px 11px;border-radius:10px;background:#334665;color:white;font-weight:700;margin:3px");b.type="button";b.onclick=fn;return b};
  function report(row,id,text){
-    const b=btn(row,"⚑ Shikoyat",async()=>{
+    const b=btn(row,window.JMLang.t("⚑ Shikoyat"),async()=>{
         if(!confirm("Faqat shu xabar va ikkala o‘yinchi ID raqami adminga yuborilsinmi?"))return;
         b.disabled=true;
         try{if(await call("report",0,id,text)!==true)throw Error();notify("Shikoyat yuborildi");b.textContent="Yuborildi"}
@@ -52,19 +52,19 @@
     async function load(auto=false){
         if(!box.isConnected||!admin()||(auto&&busy))return;
         const ticket=++seq,t=current;busy=true;
-        if(!auto){list.replaceChildren();status.textContent="Yuklanmoqda…"}
+        if(!auto){list.replaceChildren();status.textContent=window.JMLang.t("Yuklanmoqda…")}
         try{
             const data=await call(reports?"reports":"list",t);
             if(ticket!==seq||!box.isConnected||!admin())return;
             if(!Array.isArray(data))throw Error();
-            status.textContent=(reports?"Shikoyatlar":"Stol "+t+" · 10 daqiqa")+" · "+data.length;
+            status.textContent=(reports?window.JMLang.t("Shikoyatlar"):window.JMLang.t("Stol ")+t+" · 10 daqiqa")+" · "+data.length;
             list.replaceChildren();
             for(const m of data){
                 const r=make(list,"div","","border-radius:14px;background:#202d46;margin:8px 0;padding:12px;overflow-wrap:anywhere");
                 make(r,"strong",reports?"ID "+m.reporter+" shikoyati · ID "+m.other_id:(m.sender_name||"Stol")+" · ID "+(m.player_id||"—"));
                 make(r,"p",reports?m.body:m.text,"margin:7px 0;white-space:pre-wrap");
                 make(r,"small",new Date(m.sent_at||m.created_at).toLocaleTimeString());
-                const b=btn(r,reports?"Yakunlash":"O‘chirish",async()=>{
+                const b=btn(r,reports?"Yakunlash":window.JMLang.t("O‘chirish"),async()=>{
                     if(!admin()||!confirm(reports?"Shikoyat yozuvi o‘chirilsinmi?":"Shu xabar barcha o‘yinchilar uchun o‘chirilsinmi?"))return;
                     b.disabled=true;
                     try{

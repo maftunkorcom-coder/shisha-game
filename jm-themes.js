@@ -42,11 +42,11 @@
     }
     function picker() {
         syncAccount();
-        return `<fieldset class="jm-theme-picker"><legend>🎨 O‘yin dizayni</legend><div class="jm-theme-options">${sets.map(t=>`
+        return `<fieldset class="jm-theme-picker"><legend>${window.JMLang?.h("🎨 O‘yin dizayni")||"🎨 O‘yin dizayni"}</legend><div class="jm-theme-options">${sets.map(t=>`
           <label class="jm-theme-option" data-preview="${t.id}">
             <input type="radio" name="jm-ui-theme" data-jm-theme-choice value="${t.id}" ${chosen===t.id?"checked":""}>
             <span class="jm-theme-preview" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span class="jm-theme-name">${t.name}</span><small>${t.desc}</small>
+            <span class="jm-theme-name">${window.JMLang?.h(t.name)||t.name}</span><small>${window.JMLang?.h(t.desc)||t.desc}</small>
           </label>`).join("")}</div></fieldset>`;
     }
     function panel() {
@@ -55,8 +55,9 @@
         if (!title || !dialog) return;
         // Only these sections are themed. Leave all other feature modals alone.
         const text = title.textContent || "";
-        const kind = /Bon va Paketlar/i.test(text) ? "bon" : /Lenta\s*(?:&|va)\s*Stollar/i.test(text) ? "lenta" : "";
-        if (/^\s*(?:🏆\s*)?Reyting\s*$/i.test(text)) dialog.dataset.jmRanking="1";
+        const translated = s=>window.JMLang?.t(s)||s;
+        const kind = /Bon va Paketlar/i.test(text) || text===translated("🎁 Bon va Paketlar") ? "bon" : /Lenta\s*(?:&|va)\s*Stollar/i.test(text) || text===translated("👥 Lenta & Stollar") || text===translated("📋 Lenta va Stollar") ? "lenta" : "";
+        if (/^\s*(?:🏆\s*)?Reyting\s*$/i.test(text)||text===translated("🏆 Reyting")) dialog.dataset.jmRanking="1";
         else delete dialog.dataset.jmRanking;
         if (kind) dialog.dataset.jmPanel=kind;
         else delete dialog.dataset.jmPanel;

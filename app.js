@@ -1059,14 +1059,14 @@ window.logoutAdminMode = logoutAdminMode;
     const oldSide = document.getElementById("side-nav"); if (oldSide) oldSide.remove();
     const ORDER = ["hearts","daily-rank","rating","menu","settings","lenta"];
     container.innerHTML = ORDER.map(id => allItems.find(it => it.id === id)).map(item => {
-                if(item.id==="daily-rank")return '<button type="button" title="Kun faoli" aria-label="Kun faoli" onclick="window.JMRank()" class="nav-tab" style="color:white;line-height:1.1">🏅<small style="display:block;font-size:9px;font-weight:800">Kun</small></button>';
+                if(item.id==="daily-rank")return ("<button type=\"button\" title=\""+window.JMLang.h("Kun faoli")+"\" aria-label=\""+window.JMLang.h("Kun faoli")+"\" onclick=\"window.JMRank()\" class=\"nav-tab\" style=\"color:white;line-height:1.1\">🏅<small style=\"display:block;font-size:9px;font-weight:800\">"+window.JMLang.h("Kun")+"</small></button>");
                 if (item.isBalance) {
-                    return `<button type="button" data-action="open-nav" data-id="hearts" class="nav-tab" title="Bon va paketlar"><span>❤️ Bon</span><b id="nav-hearts-count">${Number(GAME_STATE.currentUser.hearts)||0}</b></button>`;
+                    return `<button type="button" data-action="open-nav" data-id="hearts" class="nav-tab" title="${window.JMLang.h("Bon va paketlar")}"><span>${window.JMLang.h("❤️ Bon")}</span><b id="nav-hearts-count">${Number(GAME_STATE.currentUser.hearts)||0}</b></button>`;
                 }
                 if (item.isTableBadge) {
-                    return `<button type="button" data-action="open-nav" data-id="lenta" title="${escapeHtml(item.title)}" class="nav-tab flex items-center justify-center gap-0.5 text-white font-extrabold"><span style="font-size:19px">🔄</span><span style="font-size:13px">${escapeHtml(item.label)}</span></button>`;
+                    return `<button type="button" data-action="open-nav" data-id="lenta" title="${escapeHtml(window.JMLang.t(item.title))}" class="nav-tab flex items-center justify-center gap-0.5 text-white font-extrabold"><span style="font-size:19px">🔄</span><span style="font-size:13px">${escapeHtml(item.label)}</span></button>`;
                 }
-                return `<button type="button" data-action="open-nav" data-id="${escapeHtml(item.id)}" class="nav-tab py-2 px-0.5 flex items-center justify-center text-[11px] font-extrabold text-slate-100 hover:bg-white/10 active:scale-95" title="${escapeHtml(item.title)}">${escapeHtml(item.label)}</button>`;
+                return `<button type="button" data-action="open-nav" data-id="${escapeHtml(item.id)}" class="nav-tab py-2 px-0.5 flex items-center justify-center text-[11px] font-extrabold text-slate-100 hover:bg-white/10 active:scale-95" title="${escapeHtml(window.JMLang.t(item.title))}">${escapeHtml(item.label)}</button>`;
             }).join("");
             syncBalanceUI();
         }
@@ -2373,7 +2373,7 @@ function _ensureUnifiedShopModal() {
           <div class="flex items-center gap-2">
             <span class="text-base">💎</span>
             <div>
-              <div class="text-xs font-extrabold text-pink-200 leading-tight">Ramkalar Do'koni</div>
+              <div class="text-xs font-extrabold text-pink-200 leading-tight">${window.JMLang.h("Ramkalar Do'koni")}</div>
               <div id="rmk-shop-balance" class="text-[10px] text-amber-200 font-bold">Balans: 0 ♥️</div>
             </div>
           </div>
@@ -2503,7 +2503,7 @@ function _renderAdminPricePanel(bodyEl) {
               <label class="text-[9px] text-slate-300">1 oylik ♥️
                 <input type="number" min="0" id="adm-p30-${c.id}" value="${sample.p30}" class="mt-0.5 w-full rounded-lg bg-black/50 border border-white/20 px-2 py-1 text-[11px] text-white" />
               </label>
-              <button type="button" onclick="saveAdminCatPrices('${c.id}')" class="mt-3 py-1.5 px-2 rounded-lg bg-amber-500/80 hover:bg-amber-400 text-slate-950 text-[10px] font-extrabold active:scale-95">Saqlash</button>
+              <button type="button" onclick="saveAdminCatPrices('${c.id}')" class="mt-3 py-1.5 px-2 rounded-lg bg-amber-500/80 hover:bg-amber-400 text-slate-950 text-[10px] font-extrabold active:scale-95">${window.JMLang.h("Saqlash")}</button>
             </div>
           </div>
         `;
@@ -2537,7 +2537,7 @@ function _renderUnifiedShop() {
     const prevEl = m.querySelector("#rmk-shop-preview");
     const bodyEl = m.querySelector("#rmk-shop-body");
 
-    if (balEl) balEl.textContent = `Balans: ${Number(me.hearts) || 0} ♥️`;
+    if (balEl) balEl.textContent = `${window.JMLang.t("Balans: ")}${Number(me.hearts) || 0} ♥️`;
     if (tabsEl) {
         const cls = st.isAdmin ? "rmk-modal-tabs has-admin" : "rmk-modal-tabs";
         let html = UNIFIED_FRAME_CATS.map(c =>
@@ -2574,7 +2574,7 @@ function _renderUnifiedShop() {
                 </div>
                 ${_buildPreviewMarkup(_rmkActiveCat, pItem, me)}
                 ${pItem.key === "none" ? `
-                  <button type="button" onclick="buyUnifiedFrame('${_rmkActiveCat}', 'none', 0)" class="w-full py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold">Standartni tanlash (Bepul)</button>
+                  <button type="button" onclick="buyUnifiedFrame('${_rmkActiveCat}', 'none', 0)" class="w-full py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold">${window.JMLang.h("Standartni tanlash (Bepul)")}</button>
                 ` : `
                   <div class="grid grid-cols-2 gap-1.5">
                     <button type="button" onclick="buyUnifiedFrame('${_rmkActiveCat}', '${pItem.key}', 7)" class="py-1.5 px-2 rounded-xl bg-sky-500/30 hover:bg-sky-500/45 border border-sky-400/50 text-[10.5px] font-extrabold active:scale-95">7 kunlik • ${pItem.p7} ♥️</button>
@@ -2586,7 +2586,7 @@ function _renderUnifiedShop() {
         } else {
             prevEl.innerHTML = remTxt
                 ? `<div class="text-[10px] text-emerald-300 font-bold text-center py-0.5">Faol ramka: ${_rmkEsc((items.find(x => x.key === equippedKey) || items[0]).name)} (${remTxt})</div>`
-                : `<div class="text-[10px] text-slate-400 text-center py-0.5">Ko'rib chiqish uchun istalgan ramkani bosing</div>`;
+                : `<div class="text-[10px] text-slate-400 text-center py-0.5">${window.JMLang.h("Ko'rib chiqish uchun istalgan ramkani bosing")}</div>`;
         }
     }
 
@@ -2697,12 +2697,12 @@ function renderDmMessages() {
     const me = _pfGetCurrentUser();
     const target = st.activeDmTarget;
     if (!target) {
-        box.innerHTML = `<div class="text-center text-[11px] text-slate-400 py-8">Xabar yozish uchun o'yinchini tanlang</div>`;
+        box.innerHTML = `<div class="text-center text-[11px] text-slate-400 py-8">${window.JMLang.h("Xabar yozish uchun o'yinchini tanlang")}</div>`;
         return;
     }
     const list = ensureDmStore(target);
     if (!list.length) {
-        box.innerHTML = `<div class="text-center text-[11px] text-slate-400 py-8">Hali xabar yo'q. Birinchi bo'lib yozing!</div>`;
+        box.innerHTML = `<div class="text-center text-[11px] text-slate-400 py-8">${window.JMLang.h("Hali xabar yo'q. Birinchi bo'lib yozing!")}</div>`;
         return;
     }
     box.innerHTML = list.map(m => {
@@ -2811,8 +2811,8 @@ function openGiftBonModal(rec, gameId) {
             }
             <div id="gift-bon-preview" class="text-[10.5px] text-cyan-200 font-bold"></div>
             <div class="flex gap-2">
-                <button type="button" data-action="close-feature" class="flex-1 py-2 rounded-xl bg-white/10 text-slate-200 font-bold">Bekor</button>
-                <button type="button" ${remaining < minAmt ? "disabled" : ""} data-action="confirm-gift-bon" data-name="${_pfEsc(rec.name)}" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 text-white font-extrabold disabled:opacity-40">Yuborish</button>
+                <button type="button" data-action="close-feature" class="flex-1 py-2 rounded-xl bg-white/10 text-slate-200 font-bold">${window.JMLang.h("Bekor")}</button>
+                <button type="button" ${remaining < minAmt ? "disabled" : ""} data-action="confirm-gift-bon" data-name="${_pfEsc(rec.name)}" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 text-white font-extrabold disabled:opacity-40">${window.JMLang.h("Yuborish")}</button>
             </div>
         </div>
     `;
@@ -2855,7 +2855,7 @@ async function confirmGiftBon(targetName) {
     if(!connected && (window.__SHISHA_AUTH_KEY || api?.isActive?.() || api?.hasTgInitData?.()))
         return _pfToast("Serverga ulanishni kuting");
     if(connected && (!Number.isSafeInteger(pid)||pid<=0))return _pfToast("Qabul qiluvchi ID topilmadi");
-    if(!confirm("Sizdan −"+raw+" bon. "+rec.name+" ga +"+received+" bon (50%). Tasdiqlaysizmi?"))return;
+    if(!confirm("Sizdan −"+raw+window.JMLang.t(" bon. ")+rec.name+" ga +"+received+" bon (50%). Tasdiqlaysizmi?"))return;
     bonTransferBusy=true;inp.disabled=true;
     try {
         const res=await window.ShishaSync.sendBonGift({...rec,pid},raw,received);
@@ -2957,33 +2957,33 @@ function openProfileSettingsModal(rec) {
                 </label>
             </div>
             <div>
-                <label class="adm-label block text-[10px] font-bold text-slate-300 mb-0.5">Nik (ism)</label>
+                <label class="adm-label block text-[10px] font-bold text-slate-300 mb-0.5">${window.JMLang.h("Nik (ism)")}</label>
                 <input id="set-prof-nick" type="text" maxlength="20" value="${_pfEsc(rec.name)}" class="adm-input w-full bg-black/40 border border-white/20 rounded-xl px-3 py-1.5 text-white outline-none">
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="adm-label block text-[10px] font-bold text-slate-300 mb-0.5">Yosh</label>
+                    <label class="adm-label block text-[10px] font-bold text-slate-300 mb-0.5">${window.JMLang.h("Yosh")}</label>
                     <input id="set-prof-age" type="number" min="12" max="99" value="${_pfEsc(rec.age || 21)}" class="adm-input w-full bg-black/40 border border-white/20 rounded-xl px-3 py-1.5 text-white outline-none">
                 </div>
                 <div>
-                    <label class="adm-label block text-[10px] font-bold text-slate-300 mb-0.5">Jinsi</label>
+                    <label class="adm-label block text-[10px] font-bold text-slate-300 mb-0.5">${window.JMLang.h("Jinsi")}</label>
                     <select id="set-prof-gender" class="adm-input w-full bg-slate-900 border border-white/20 rounded-xl px-2.5 py-1.5 text-white outline-none">
-                        <option value="Ayol" ${rec.gender === "Ayol" ? "selected" : ""}>Ayol</option>
-                        <option value="Erkak" ${rec.gender === "Erkak" ? "selected" : ""}>Erkak</option>
+                        <option value="Ayol" ${rec.gender === "Ayol" ? "selected" : ""}>${window.JMLang.h("Ayol")}</option>
+                        <option value="Erkak" ${rec.gender === "Erkak" ? "selected" : ""}>${window.JMLang.h("Erkak")}</option>
                     </select>
                 </div>
             </div>
             <div>
-                <label class="adm-label block text-[10px] font-bold text-slate-300 mb-0.5">Davlat</label>
+                <label class="adm-label block text-[10px] font-bold text-slate-300 mb-0.5">${window.JMLang.h("Davlat")}</label>
                 <input id="set-prof-country" type="text" maxlength="28" value="${_pfEsc(rec.country || "O'zbekiston")}" class="adm-input w-full bg-black/40 border border-white/20 rounded-xl px-3 py-1.5 text-white outline-none">
             </div>
             <div>
-                <label class="adm-label block text-[10px] font-bold text-slate-300 mb-0.5">Maqola / qisqa iqtibos</label>
+                <label class="adm-label block text-[10px] font-bold text-slate-300 mb-0.5">${window.JMLang.h("Maqola / qisqa iqtibos")}</label>
                 <input id="set-prof-quote" type="text" maxlength="90" value="${_pfEsc(rec.quote || "")}" placeholder="Profil rasmi ostida ko'rinadi..." class="adm-input w-full bg-black/40 border border-white/20 rounded-xl px-3 py-1.5 text-white outline-none">
             </div>
             <div class="flex gap-2 pt-1">
-                <button type="button" data-action="close-feature" class="flex-1 py-2 rounded-xl bg-white/10 text-slate-200 font-bold">Bekor</button>
-                <button type="button" data-action="save-profile-settings" data-name="${_pfEsc(rec.name)}" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-pink-600 text-white font-extrabold">Saqlash</button>
+                <button type="button" data-action="close-feature" class="flex-1 py-2 rounded-xl bg-white/10 text-slate-200 font-bold">${window.JMLang.h("Bekor")}</button>
+                <button type="button" data-action="save-profile-settings" data-name="${_pfEsc(rec.name)}" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-pink-600 text-white font-extrabold">${window.JMLang.h("Saqlash")}</button>
             </div>
         </div>
     `;
@@ -3551,7 +3551,7 @@ function _ensureUxajActionModal() {
     el.className = "fixed inset-0 z-[120] hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm";
     el.innerHTML = `
       <div class="w-full max-w-[330px] rounded-2xl border border-pink-400/50 bg-gradient-to-b from-slate-900 via-indigo-950/95 to-slate-950 p-4 shadow-2xl text-white relative">
-        <button type="button" id="uxaj-act-x" aria-label="Yopish" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold flex items-center justify-center active:scale-95 transition">✕</button>
+        <button type="button" id="uxaj-act-x" aria-label="${window.JMLang.h("Yopish")}" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold flex items-center justify-center active:scale-95 transition">✕</button>
         <div class="text-center pr-6 pl-6">
           <div id="uxaj-act-icon" class="text-3xl mb-1">💞</div>
           <h3 id="uxaj-act-title" class="text-sm font-extrabold text-pink-200">Uxaj harakati</h3>
@@ -3665,7 +3665,7 @@ if (typeof window !== "undefined") {
             const now = Date.now();
             const cd = Math.max(0, Number(GAME_CONFIG.chatCooldownMs) || 1200);
             if (now - GAME_STATE.lastChatSentAt < cd) {
-                showToast("Biroz kutib yozing...");
+                showToast(window.JMLang.t("Biroz kutib yozing..."));
                 return;
             }
             GAME_STATE.lastChatSentAt = now;
@@ -3968,7 +3968,7 @@ if (typeof window !== "undefined") {
     const title = document.getElementById("feature-modal-title");
     const modal = document.getElementById("feature-modal");
     if (modal && body) {
-      if (title) title.textContent = "📋 Lenta va Stollar";
+      if (title) title.textContent = window.JMLang.t("📋 Lenta va Stollar");
       renderLentaModalBody(body, false);
       modal.classList.remove("hidden");
     }
@@ -3997,45 +3997,46 @@ if (typeof window !== "undefined") {
             window.LentaModule?.stopRefresh?.();
             window.SHISHA_BON_UI?.leave();
             if (id === "hearts") {
-                titleEl.textContent = "🎁 Bon va Paketlar";
+                titleEl.textContent = window.JMLang.t("🎁 Bon va Paketlar");
                 renderBonSectionInto(bodyEl, PACKAGES);
             } else if (id === "season") {
-                titleEl.textContent = "📅 Sezon (30 kun)";
+                titleEl.textContent = window.JMLang.t("📅 Sezon (30 kun)");
                 renderSeasonModalBody(bodyEl);
 
             } else if (id === "rating") {
-                titleEl.textContent = "🏆 Reyting";
+                titleEl.textContent = window.JMLang.t("🏆 Reyting");
                 window.renderRatingModalBody(bodyEl);
             } else if (id === "menu") {
-                titleEl.textContent = "☰ Yangiliklar & H/K";
+                titleEl.textContent = window.JMLang.t("☰ Yangiliklar & H/K");
                 bodyEl.innerHTML = `
                     <div class="space-y-3 text-xs">
                         <div class="p-3 rounded-xl bg-white/5 border border-white/15">
                             <button type="button" onclick="openNavModal('season')" class="w-full mb-2 py-2 font-extrabold text-left">📅 Sezon</button>
-                    <h4 class="font-extrabold text-pink-200 mb-1.5">📰 Yangiliklar</h4>
+                    <h4 class="font-extrabold text-pink-200 mb-1.5">${window.JMLang.h("📰 Yangiliklar")}</h4>
                             <ul class="space-y-1.5 text-slate-200 list-disc pl-4">
                                 ${(GAME_CONFIG.newsList || []).map(n => `<li>${escapeHtml(n)}</li>`).join("")}
                             </ul>
                         </div>
                         <div class="p-3 rounded-xl bg-white/5 border border-white/15">
-                            <h4 class="font-extrabold text-amber-200 mb-1.5">📜 H/K (Qoidalar)</h4>
+                            <h4 class="font-extrabold text-amber-200 mb-1.5">${window.JMLang.h("📜 H/K (Qoidalar)")}</h4>
                             <p class="text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(GAME_CONFIG.rulesText || "")}</p>
                         </div>
                     </div>
                 `;
             } else if (id === "settings") {
-                titleEl.textContent = "⚙ Nastroyka";
+                titleEl.textContent = window.JMLang.t("⚙ Nastroyka");
                 bodyEl.innerHTML = `
                     <div class="space-y-2 text-xs">
+                        ${window.JMLang.settingsHtml()}
                         ${window.JMTheme?.picker() || ""}
-                        <details class="rounded-xl bg-white p-3" ontoggle="if(this.open)JMIdShop.mount(this)"><summary class="font-extrabold py-2">💎 Chiroyli ID</summary><div class="jm-id"></div></details>
+                        <details class="rounded-xl bg-white p-3" ontoggle="if(this.open)JMIdShop.mount(this)"><summary class="font-extrabold py-2">${window.JMLang.h("💎 Chiroyli ID")}</summary><div class="jm-id"></div></details>
                         <details id="jm-performance" class="rounded-xl p-2">
-                          <summary class="font-extrabold py-2">⚡ FPS va umumiy sozlamalar</summary>
+                          <summary class="font-extrabold py-2">${window.JMLang.h("⚡ FPS va umumiy sozlamalar")}</summary>
                           <div class="space-y-2">${renderFpsSelector()}
-                        ${renderSettingToggle("sound", "Ovoz effektlari")}
-                        ${renderSettingToggle("animations", "Animatsiyalar")}
-                        ${renderSettingToggle("liteMode", "Lite GPU rejimi (qotmaslik)")}
-                        ${renderSettingToggle("notifications", "Bildirishnomalar")}
+                        ${renderSettingToggle("sound", window.JMLang.t("Ovoz effektlari"))}
+                        ${renderSettingToggle("animations", window.JMLang.t("Animatsiyalar"))}
+                        ${renderSettingToggle("liteMode", window.JMLang.t("Lite GPU rejimi (qotmaslik)"))}
+                        ${renderSettingToggle("notifications", window.JMLang.t("Bildirishnomalar"))}
                           </div>
                         </details>
                         ${window.lookSettingsHtml ? window.lookSettingsHtml() : ""}
@@ -4045,7 +4046,7 @@ if (typeof window !== "undefined") {
                 titleEl.textContent = "🛡 ID 1 Admin Panel";
                 return window.openAdminMenu();
             } else if (id === "lenta") {
-                titleEl.textContent = "👥 Lenta & Stollar";
+                titleEl.textContent = window.JMLang.t("👥 Lenta & Stollar");
                 renderLentaModalBody(bodyEl);
             }
             modal.classList.remove("hidden");
@@ -4060,8 +4061,8 @@ if (typeof window !== "undefined") {
             const claimed = tab === "free" ? GAME_STATE.claimedFreeDays : GAME_STATE.claimedPaidDays;
             body.innerHTML = `
                 <div class="flex gap-2 mb-3">
-                    <button type="button" data-action="season-tab" data-tab="free" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold border ${tab === "free" ? "bg-emerald-500/30 border-emerald-300 text-white" : "bg-white/5 border-white/15 text-slate-300"}">Bepul</button>
-                    <button type="button" data-action="season-tab" data-tab="paid" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold border ${tab === "paid" ? "bg-amber-500/30 border-amber-300 text-white" : "bg-white/5 border-white/15 text-slate-300"}">Pullik (VIP)</button>
+                    <button type="button" data-action="season-tab" data-tab="free" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold border ${tab === "free" ? "bg-emerald-500/30 border-emerald-300 text-white" : "bg-white/5 border-white/15 text-slate-300"}">${window.JMLang.h("Bepul")}</button>
+                    <button type="button" data-action="season-tab" data-tab="paid" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold border ${tab === "paid" ? "bg-amber-500/30 border-amber-300 text-white" : "bg-white/5 border-white/15 text-slate-300"}">${window.JMLang.h("Pullik (VIP)")}</button>
                 </div>
                 ${tab === "paid" && !GAME_STATE.currentUser.hasPaidSeason ? `<div class="p-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-[11px] text-amber-100 mb-2.5 text-center">Pullik sezon qulflangan (admin faollashtiradi).</div>` : ""}
                 <div class="grid grid-cols-5 gap-1.5">
@@ -4070,7 +4071,7 @@ if (typeof window !== "undefined") {
                         const isClaimed = claimed.has(d);
                         return `
                             <button type="button" data-action="claim-season" data-day="${d}" data-tab="${tab}" class="p-1.5 rounded-xl border text-center active:scale-95 transition ${isClaimed ? "bg-emerald-500/25 border-emerald-400/60 opacity-75" : "bg-white/5 border-white/15 hover:bg-white/10"}">
-                                <div class="text-[9.5px] text-slate-300 font-bold">Kun ${d}</div>
+                                <div class="text-[9.5px] text-slate-300 font-bold">${window.JMLang.h("Kun ")}${d}</div>
                                 <div class="text-[10px] font-extrabold ${tab === "paid" ? "text-amber-200" : "text-pink-200"} mt-0.5 leading-tight">${escapeHtml(it.label)}</div>
                                 <div class="text-[8.5px] mt-0.5 ${isClaimed ? "text-emerald-300" : "text-slate-400"}">${isClaimed ? "Olindi" : "Olish"}</div>
                             </button>
@@ -4394,7 +4395,7 @@ function renderFpsSelector() {
     return `
         <div id="fps-settings-card" class="p-2.5 rounded-xl bg-white/5 border border-emerald-400/25 space-y-2">
             <div class="flex items-center justify-between gap-2">
-                <div class="text-[11px] font-extrabold text-emerald-200">⚡ FPS va Qotmaslik</div>
+                <div class="text-[11px] font-extrabold text-emerald-200">${window.JMLang.h("⚡ FPS va Qotmaslik")}</div>
                 <span id="fps-live-badge" class="fps-live-pill ${stats.lowFpsActive || stats.liveFps < 35 ? "warn" : ""}">${stats.liveFps} FPS • ${stats.lowFpsActive ? "Yengil" : "Barqaror"}</span>
             </div>
             <div class="fps-chip-grid">
@@ -4407,7 +4408,7 @@ function renderFpsSelector() {
                 ${curMode === "auto" ? `Avto rejim faol (${stats.targetFps} FPS maqsad). ` : `${curMode} FPS rejimi yoqilgan.`}
             </div>
             <button type="button" data-action="toggle-anti-lag" onclick="toggleAutoAntiLag()" class="w-full p-2 rounded-lg bg-black/30 border border-white/15 flex items-center justify-between active:scale-95 transition">
-                <span class="text-[10.5px] font-bold text-slate-100">🛡️ Avto qotishga qarshi himoya</span>
+                <span class="text-[10.5px] font-bold text-slate-100">${window.JMLang.h("🛡️ Avto qotishga qarshi himoya")}</span>
                 <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${antiLagOn ? "bg-emerald-500/30 text-emerald-200 border border-emerald-400/50" : "bg-rose-500/25 text-rose-200 border border-rose-400/40"}">${antiLagOn ? "YOQILGAN" : "O'CHIQ"}</span>
             </button>
         </div>
@@ -5020,7 +5021,7 @@ function toggleSetting(key) {
       <h3 class="sa-reward-title">${esc(o.title || "Tabriklaymiz!")}</h3>
       ${o.amountText ? `<div class="sa-reward-amount ${isNeg ? "neg" : ""}">${esc(o.amountText)}</div>` : ""}
       ${o.text ? `<p class="sa-reward-text">${esc(o.text)}</p>` : ""}
-      <div class="sa-reward-from">Kimdan: <b style="color:#fbbf24;">👑 ${esc(ADMIN_DISPLAY_NAME)} (@${esc(ADMIN_USERNAME)})</b></div>
+      <div class="sa-reward-from">${window.JMLang.h("Kimdan: ")}<b style="color:#fbbf24;">👑 ${esc(ADMIN_DISPLAY_NAME)} (@${esc(ADMIN_USERNAME)})</b></div>
       <button type="button" class="sa-reward-btn" id="sa-reward-ok">${esc(o.btnText || "Ajoyib! Qabul qilish")}</button>
     `;
     ov.classList.add("open");
@@ -5765,7 +5766,7 @@ function toggleSetting(key) {
   // 5. O'YINCHI AMALLARI (Real-time Broadcast + Popup bilan)
   // =========================================================================
   async function modifyPlayerBon(targetRec, mode, amount, announce, customText) {
-    if (!targetRec) { toast("O'yinchi topilmadi!"); return false; }
+    if (!targetRec) { toast(window.JMLang.t("O'yinchi topilmadi!")); return false; }
     const amt = Math.round(Number(amount) || 0);
     if (amt < 0 || (mode !== "set" && amt === 0)) { toast("To'g'ri miqdor kiriting!"); return false; }
 
@@ -5835,7 +5836,7 @@ function toggleSetting(key) {
     }
 
     if (announce) postAdminChat(msgText, true);
-    toast(`✅ ${targetRec.name}: ${num(newBal)} Bon${statusTag}`);
+    toast(`✅ ${targetRec.name}: ${num(newBal)}${window.JMLang.t(" Bon")}${statusTag}`);
     if (_panelOpen) renderBody();
     return true;
   }
@@ -6007,9 +6008,9 @@ function toggleSetting(key) {
       ov.id = "sa-overlay";
       ov.innerHTML = `
         <div class="sa-header">
-          <button class="jm-return" id="sa-menu-btn" type="button">‹ Menyu</button>
+          <button class="jm-return" id="sa-menu-btn" type="button">${window.JMLang.h("‹ Menyu")}</button>
           <div class="sa-title"><span id="sa-current"></span><span id="sa-sb-status" class="sa-status-pill">🟡 Ulanmoqda</span></div>
-          <button class="sa-close" id="sa-close-btn" aria-label="Yopish" type="button">✕</button>
+          <button class="sa-close" id="sa-close-btn" aria-label="${window.JMLang.h("Yopish")}" type="button">✕</button>
         </div>
         <div class="sa-body" id="sa-body"></div>
       `;
@@ -6091,12 +6092,12 @@ function toggleSetting(key) {
       </div>
       <div class="sa-card">
         <h3><span>👑 Mening hisobim (Admin ID 1)</span><span class="sa-badge adm">${esc(ADMIN_DISPLAY_NAME)}</span></h3>
-        <div class="sa-muted" style="margin-bottom:8px;">Balans: <b style="color:#fbbf24;font-size:15px;">${num(getBal(cu))} ${esc(ADMIN_DATA.economy.bonSymbol)}</b> • VIP: <b>${esc(getVipText(cu))}</b></div>
+        <div class="sa-muted" style="margin-bottom:8px;">${window.JMLang.h("Balans: ")}<b style="color:#fbbf24;font-size:15px;">${num(getBal(cu))} ${esc(ADMIN_DATA.economy.bonSymbol)}</b> • VIP: <b>${esc(getVipText(cu))}</b></div>
         <div class="sa-grid-3" style="margin-bottom:8px;">
           <button class="sa-btn gold sm" data-sa-action="self-bon" data-amt="1000">+1 000 Bon</button>
           <button class="sa-btn gold sm" data-sa-action="self-bon" data-amt="10000">+10 000 Bon</button>
           <button class="sa-btn gold sm" data-sa-action="self-bon" data-amt="100000">+100 000 Bon</button>
-          <button class="sa-btn purple sm" data-sa-action="self-vip" data-days="7">VIP 7 kun</button>
+          <button class="sa-btn purple sm" data-sa-action="self-vip" data-days="7">${window.JMLang.h("VIP 7 kun")}</button>
           <button class="sa-btn purple sm" data-sa-action="self-vip" data-days="-1">VIP Cheksiz</button>
 
         </div>
@@ -6110,13 +6111,13 @@ function toggleSetting(key) {
         <h3>⚡ Tezkor boshqaruv</h3>
         <div class="sa-grid-2">
           <button class="sa-btn gold" data-sa-goto="broadcast">📢 Hammaga SMS</button>
-          <button class="sa-btn green" data-sa-goto="players">👥 O'yinchilar</button>
+          <button class="sa-btn green" data-sa-goto="players">${window.JMLang.h("👥 O'yinchilar")}</button>
           <button class="sa-btn purple" data-sa-goto="economy">💎 Narx/VIP</button>
           <button class="sa-btn blue" data-sa-action="refresh-all">🔄 Bazadan yangilash</button>
         </div>
       </div>
       <div class="sa-card">
-        <h3><span>📜 Oxirgi amallar</span><button class="sa-btn sm" data-sa-goto="system">Barchasi</button></h3>
+        <h3><span>📜 Oxirgi amallar</span><button class="sa-btn sm" data-sa-goto="system">${window.JMLang.h("Barchasi")}</button></h3>
         ${ADMIN_DATA.actionLogs.slice(0, 6).map((l) => `<div class="sa-muted" style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);"><b>[${esc(l.ts)}]</b> ${esc(l.text)}</div>`).join("") || `<div class="sa-muted">Hali amallar yo'q.</div>`}
       </div>
     `;
@@ -6153,7 +6154,7 @@ function toggleSetting(key) {
           <input class="sa-input" id="sa-p-bon-amt" type="number" placeholder="Miqdor (masalan 5000)" style="flex:1;">
         </div>
         <div class="sa-grid-3" style="margin-bottom:8px;">
-          <button class="sa-btn green sm" data-sa-action="p-bon-add">+ Qo'shish</button>
+          <button class="sa-btn green sm" data-sa-action="p-bon-add">${window.JMLang.h("+ Qo'shish")}</button>
           <button class="sa-btn red sm" data-sa-action="p-bon-sub">- Ayirish</button>
           <button class="sa-btn gold sm" data-sa-action="p-bon-set">= Aniq qo'yish</button>
         </div>
@@ -6166,8 +6167,8 @@ function toggleSetting(key) {
         <div class="sa-divider"></div>
         <label class="sa-label">👑 VIP, TOP va Blok</label>
         <div class="sa-grid-3" style="margin-bottom:6px;">
-          <button class="sa-btn purple sm" data-sa-action="p-vip" data-days="7">VIP 7 kun</button>
-          <button class="sa-btn purple sm" data-sa-action="p-vip" data-days="30">VIP 30 kun</button>
+          <button class="sa-btn purple sm" data-sa-action="p-vip" data-days="7">${window.JMLang.h("VIP 7 kun")}</button>
+          <button class="sa-btn purple sm" data-sa-action="p-vip" data-days="30">${window.JMLang.h("VIP 30 kun")}</button>
           <button class="sa-btn purple sm" data-sa-action="p-vip" data-days="-1">VIP ∞</button>
           <button class="sa-btn sm" data-sa-action="p-vip" data-days="0">VIP o'chir</button>
           <button class="sa-btn blue sm" data-sa-action="p-toggle-top">${selected.top ? "TOP o'chir" : "TOP yoq"}</button>
@@ -6181,7 +6182,7 @@ function toggleSetting(key) {
           <div><label class="sa-label">Daraja (Level)</label><input class="sa-input" id="sa-pe-level" type="number" value="${esc(selected.level || 1)}"></div>
 
           <div><label class="sa-label">555 Layklar</label><input class="sa-input" id="sa-pe-likes" type="number" value="${esc(selected.likes555 || 0)}"></div>
-          <div><label class="sa-label">Sovg'alar</label><input class="sa-input" id="sa-pe-gifts" type="number" value="${esc(selected.gifts || 0)}"></div>
+          <div><label class="sa-label">${window.JMLang.h("Sovg'alar")}</label><input class="sa-input" id="sa-pe-gifts" type="number" value="${esc(selected.gifts || 0)}"></div>
           <div><label class="sa-label">Mamlakat</label><input class="sa-input" id="sa-pe-country" value="${esc(selected.country || "")}"></div>
           <div><label class="sa-label">Avatar URL</label><input class="sa-input" id="sa-pe-avatar" value="${esc(selected.customAvatar || "")}"></div>
         </div>
@@ -6215,7 +6216,7 @@ function toggleSetting(key) {
               </div>
               <div style="font-size:12px;font-weight:800;color:#fbbf24;white-space:nowrap;">${num(getBal(p))}</div>
             </div>`;
-          }).join("") || `<div class="sa-muted">O'yinchi topilmadi.</div>`}
+          }).join("") || `<div class="sa-muted">${window.JMLang.h("O'yinchi topilmadi.")}</div>`}
         </div>
       </div>
       ${selected ? '<button class="sa-btn" type="button" data-jm-list>‹ Ro‘yxatga qaytish</button>' : ""}
@@ -6308,7 +6309,7 @@ function toggleSetting(key) {
         <div class="sa-divider"></div>
         <div class="sa-grid-2">
           <input class="sa-input" id="sa-pkg-title" placeholder="Paket nomi">
-          <input class="sa-input" id="sa-pkg-bon" type="number" placeholder="Bon soni">
+          <input class="sa-input" id="sa-pkg-bon" type="number" placeholder="${window.JMLang.h("Bon soni")}">
           <input class="sa-input" id="sa-pkg-price" placeholder="Narxi (150 000 so'm)">
           <input class="sa-input" id="sa-pkg-badge" placeholder="Belgi (TOP/HIT)"><input class="sa-input" id="sa-pkg-extra" placeholder="Bonus yozuvi (+20 bonus)">
         </div>
@@ -6346,7 +6347,7 @@ function toggleSetting(key) {
         <button class="sa-btn red block sm" style="margin-top:6px;" data-sa-action="clear-top-banner">❌ Muhrlangan SMS ni butunlay o'chirish</button>
         <label class="sa-label">Salomlashish xabari</label><textarea class="sa-textarea" id="sa-ct-welcome">${esc(c.welcomeMessage || "")}</textarea>
         <label class="sa-label">O'yin qoidalari</label><textarea class="sa-textarea" id="sa-ct-rules">${esc(c.rulesText || "")}</textarea>
-        <label class="sa-label">Yangiliklar</label><textarea class="sa-textarea" id="sa-ct-news">${esc(c.newsText || "")}</textarea>
+        <label class="sa-label">${window.JMLang.h("Yangiliklar")}</label><textarea class="sa-textarea" id="sa-ct-news">${esc(c.newsText || "")}</textarea>
         <label class="sa-label">Qo'llab-quvvatlash aloqa</label><input class="sa-input" id="sa-ct-support" value="${esc(c.supportContact || "")}">
         <button class="sa-btn gold block" style="margin-top:10px;" data-sa-action="save-content">💾 Kontentni saqlash</button>
       </div>
@@ -6506,7 +6507,7 @@ function toggleSetting(key) {
         saveOverride(sp, fields, { immediate: true });
         refreshGameUI();
         await syncPlayerToSupabase(sp, fields);
-        toast(`✅ ${fields.name} saqlandi`);
+        toast(`✅ ${fields.name}${window.JMLang.t(" saqlandi")}`);
         renderBody();
       }
       // --- SMS / E'lon / Banner ---
@@ -6544,7 +6545,7 @@ function toggleSetting(key) {
         if (sb && authKey) {
           const bRes = await sb.rpc("shisha_admin_broadcast_bon", { p_auth_key: authKey, p_amount: amt });
           if (bRes.error) { toast("❌ Xato: " + fmtErr(bRes.error)); return; }
-          if (bRes.data && bRes.data.ok === false) { toast("❌ Rad etildi: " + String(bRes.data.error)); return; }
+          if (bRes.data && bRes.data.ok === false) { toast(window.JMLang.t("❌ Rad etildi: ") + String(bRes.data.error)); return; }
           await loadPlayersFromSupabase(true);
           refreshGameUI();
           broadcastGlobalEvent({ kind: "mass_bon", amount: amt, text: msg || "Bayram muborak! Hammaga sovg'a Bon!" });
@@ -7027,9 +7028,9 @@ function _ensureKlipStageDom() {
         const controls = document.createElement("div");
         controls.id = "klip-yt-controls";
         controls.innerHTML = [
-            '<button type="button" id="klip-yt-mute-btn" class="klip-yt-mini-btn" title="Ovoz" aria-label="Ovoz">🔊</button>',
+            ("<button type=\"button\" id=\"klip-yt-mute-btn\" class=\"klip-yt-mini-btn\" title=\""+window.JMLang.h("Ovoz")+"\" aria-label=\""+window.JMLang.h("Ovoz")+"\">🔊</button>"),
             '<button type="button" id="klip-yt-ext-btn" class="klip-yt-mini-btn" title="YouTube\'da ochish" aria-label="YouTube\'da ochish">↗</button>',
-            '<button type="button" id="klip-yt-stop-btn" class="klip-yt-mini-btn" title="To\'xtatish" aria-label="To\'xtatish">✕</button>'
+            ("<button type=\"button\" id=\"klip-yt-stop-btn\" class=\"klip-yt-mini-btn\" title=\""+window.JMLang.h("To'xtatish")+"\" aria-label=\""+window.JMLang.h("To'xtatish")+"\">✕</button>")
         ].join("");
         stage.appendChild(controls);
 
@@ -7953,7 +7954,7 @@ function syncYtLockUI() {
         if (badge) badge.classList.remove("on");
         if (putBtn) {
             putBtn.disabled = false;
-            putBtn.textContent = (isAdm || cost === 0) ? "Qo'yish" : `Qo'yish (${cost} ♥️)`;
+            putBtn.textContent = (isAdm || cost === 0) ? window.JMLang.t("Qo'yish") : `Qo'yish (${cost} ♥️)`;
         }
     }
 }
@@ -8282,7 +8283,7 @@ async function loadYtItems(reset = true) {
     _ytLoading = true;
     if (emptyEl) {
         emptyEl.style.display = "block";
-        emptyEl.textContent = "Yuklanmoqda...";
+        emptyEl.textContent = window.JMLang.t("Yuklanmoqda...");
     }
     if (moreBtn) moreBtn.style.display = "none";
 
@@ -9007,7 +9008,7 @@ if (document.readyState === "loading") {
       <div class="sg-sheet" role="dialog" aria-label="Smayllar va GIFlar">
         <div class="sg-sheet-head">
           <div style="font-size:14px;font-weight:900;color:#fbcfe8;">😄 Smayllar va Animatsion GIFlar</div>
-          <button type="button" id="sg-close-btn" class="sg-bar-btn sg-bar-btn--ghost">✕ Yopish</button>
+          <button type="button" id="sg-close-btn" class="sg-bar-btn sg-bar-btn--ghost">${window.JMLang.h("✕ Yopish")}</button>
         </div>
         <div id="sg-target-lbl" style="font-size:11px;color:#cbd5e1;"></div>
         <label class="sg-pin-row" id="sg-pin-wrap">
@@ -9015,7 +9016,7 @@ if (document.readyState === "loading") {
           <input type="checkbox" id="sg-pin-check">
         </label>
         <div class="sg-sheet-tabs" id="sg-tabs">
-          <button type="button" class="sg-tab active" data-sg-cat="all">Barchasi</button>
+          <button type="button" class="sg-tab active" data-sg-cat="all">${window.JMLang.h("Barchasi")}</button>
           <button type="button" class="sg-tab" data-sg-cat="love">Sevgi & O'pish</button>
           <button type="button" class="sg-tab" data-sg-cat="mood">Kayfiyat</button>
           <button type="button" class="sg-tab" data-sg-cat="vip">VIP & Aksiya</button>
@@ -9434,11 +9435,11 @@ if (document.readyState === "loading") {
           </div>
         </div>
         <div class="sgf-target-row">
-          <span style="font-size:11px;font-weight:800;color:#cbd5e1;white-space:nowrap;">Kimga:</span>
+          <span style="font-size:11px;font-weight:800;color:#cbd5e1;white-space:nowrap;">${window.JMLang.h("Kimga:")}</span>
           <select id="sgf-target-sel" class="sgf-select"></select>
         </div>
         <div class="sgf-tabs" id="sgf-tabs">
-          <button type="button" class="sgf-tab active" data-sgf-cat="all">Barchasi</button>
+          <button type="button" class="sgf-tab active" data-sgf-cat="all">${window.JMLang.h("Barchasi")}</button>
           <button type="button" class="sgf-tab" data-sgf-cat="love">Romantik</button>
           <button type="button" class="sgf-tab" data-sgf-cat="vip">VIP & Luks</button>
           <button type="button" class="sgf-tab" data-sgf-cat="cafe">Kafe & Shisha</button>
@@ -10711,7 +10712,7 @@ window.ONLINE_CONFIG = {
             const now = Date.now();
             const cd = (typeof GAME_CONFIG !== "undefined" && Number(GAME_CONFIG.chatCooldownMs)) || 1200;
             if (typeof GAME_STATE !== "undefined" && now - (GAME_STATE.lastChatSentAt || 0) < cd) {
-                if (typeof showToast === "function") showToast("Biroz kuting...");
+                if (typeof showToast === "function") showToast(window.JMLang.t("Biroz kuting..."));
                 return;
             }
             if (typeof GAME_STATE !== "undefined") GAME_STATE.lastChatSentAt = now;
@@ -10719,7 +10720,7 @@ window.ONLINE_CONFIG = {
             const ok = await sendChatMessage(txt, false);
             if(!ok){
                 window.JMTableChat.restoreDraft(draft);
-                if(typeof showToast==="function")showToast("Xabar yuborilmadi — internetni tekshiring.");
+                if(typeof showToast==="function")showToast(window.JMLang.t("Xabar yuborilmadi — internetni tekshiring."));
             }else if(!window.JMTableChat.hasDraft())inp.blur();
         });
     }
@@ -12628,7 +12629,7 @@ function _savePriceOverrides(obj) {
 function refreshBonPrices() {
     const body = _bonLastBodyEl;
     if (!body?.isConnected || !body.querySelector("#bon-section-root") ||
-        body.closest(".hidden") || document.getElementById("feature-modal-title")?.textContent !== "🎁 Bon va Paketlar") return;
+        body.closest(".hidden") || document.getElementById("feature-modal-title")?.textContent !== window.JMLang.t("🎁 Bon va Paketlar")) return;
     const y = body.scrollTop;
     renderBonSectionInto(body,_bonLastPkgsArg);
     body.scrollTop = y;
@@ -13205,7 +13206,7 @@ function renderBonSectionInto(bodyEl, pkgs) {
                 <div class="bon-icon-box${p.featured ? " lg" : ""} bon-icon-${iconTint}">${getBonSvg(p.tier)}</div>
                 <div style="min-width:0;">
                     ${(p.title && p.title!==p.hearts+" bon") || p.badge ? '<div class="bon-sub-sm">'+_bonEsc([p.title,p.badge].filter(Boolean).join(" · "))+'</div>' : ""}
-                    <div class="bon-amount-lg">${_bonEsc(formatBonNum(p.hearts))} bon</div>
+                    <div class="bon-amount-lg">${_bonEsc(formatBonNum(p.hearts))}${window.JMLang.h(" bon")}</div>
                     <div class="bon-price-tag">${_bonEsc(p.price)}</div>
                 </div>
             </div>
@@ -13238,7 +13239,7 @@ function renderBonSectionInto(bodyEl, pkgs) {
                     <div class="bon-price-tag" style="color:#e9d5ff;">${_bonEsc(v.price)}</div>
                 </div>
             </div>
-            <button type="button" class="bon-btn bon-btn-purple" data-action="bon-pick-vip" data-vip-id="${_bonEsc(v.id)}" data-vip="${_bonEsc(v.fullTitle)}" data-price="${_bonEsc(v.price)}" data-icon="${_bonEsc(v.icon)}" style="width:100%;">Olish</button>
+            <button type="button" class="bon-btn bon-btn-purple" data-action="bon-pick-vip" data-vip-id="${_bonEsc(v.id)}" data-vip="${_bonEsc(v.fullTitle)}" data-price="${_bonEsc(v.price)}" data-icon="${_bonEsc(v.icon)}" style="width:100%;">${window.JMLang.h("Olish")}</button>
         </div>`;
     }).join("");
 
@@ -13250,7 +13251,7 @@ function renderBonSectionInto(bodyEl, pkgs) {
                     <span class="truncate" id="bon-sec-text">${_bonEsc(secStatus)}</span>
                 </div>
                 <div class="bon-status-right">
-                    ${isAdmin ? `<button type="button" class="bon-admin-edit-btn" data-action="bon-open-price-editor">Nom va narx</button>` : ""}
+                    ${isAdmin ? `<button type="button" class="bon-admin-edit-btn" data-action="bon-open-price-editor">${window.JMLang.h("Nom va narx")}</button>` : ""}
                     <span class="bon-vip-pill" id="bon-vip-badge">${_bonEsc(vipText)}</span>
                 </div>
             </div>
@@ -13264,7 +13265,7 @@ function renderBonSectionInto(bodyEl, pkgs) {
                     <div class="bon-timer-info">
                         <div class="bon-icon-box bon-icon-gold">${getBonSvg("timer")}</div>
                         <div style="min-width:0;">
-                            <div class="bon-title-sm">Faol o'yin bon</div>
+                            <div class="bon-title-sm">${window.JMLang.h("Faol o'yin bon")}</div>
                             <div id="bon-active-label" class="bon-sub-sm"></div>
                         </div>
                     </div>
@@ -13274,16 +13275,16 @@ function renderBonSectionInto(bodyEl, pkgs) {
                     <div class="bon-progress-fill" id="bon-active-timer-bar"></div>
                 </div>
                 <div style="display:flex;gap:7px;">
-                    <button type="button" class="bon-btn bon-btn-gold" id="bon-claim-timer-btn" data-action="bon-claim-timer" style="flex:1;" disabled>Jarayonda</button>
-                    <button type="button" class="bon-btn bon-btn-ghost" data-action="bon-reset-timer">Qayta boshlash</button>
+                    <button type="button" class="bon-btn bon-btn-gold" id="bon-claim-timer-btn" data-action="bon-claim-timer" style="flex:1;" disabled>${window.JMLang.h("Jarayonda")}</button>
+                    <button type="button" class="bon-btn bon-btn-ghost" data-action="bon-reset-timer">${window.JMLang.h("Qayta boshlash")}</button>
                 </div>
             </div>
 
             <div class="bon-pkg-grid">${pkgHtml}
                 <button type="button" data-action="bon-open-activity" class="jm-bon-online-wide">
                   <span class="jm-bon-online-icon" aria-hidden="true">⏱</span>
-                  <span class="jm-bon-online-copy"><b>Onlayn vaqt</b><span>TOP 15 · Kunlik</span></span>
-                  <span class="jm-bon-online-meta"><span>TOP 5 sovrini</span><b>🥇 ${formatBonNum(SECURITY_CONFIG.ACTIVITY_REWARDS[0])} ♥</b><span id="bon-activity-card-timer">--:--:--</span></span>
+                  <span class="jm-bon-online-copy"><b>${window.JMLang.h("Onlayn vaqt")}</b><span>${window.JMLang.h("TOP 15 · Kunlik")}</span></span>
+                  <span class="jm-bon-online-meta"><span>${window.JMLang.h("TOP 5 sovrini")}</span><b>🥇 ${formatBonNum(SECURITY_CONFIG.ACTIVITY_REWARDS[0])} ♥</b><span id="bon-activity-card-timer">--:--:--</span></span>
                 </button></div>
 
             <div class="bon-two-grid" style="grid-template-columns:1fr">
@@ -13291,15 +13292,15 @@ function renderBonSectionInto(bodyEl, pkgs) {
                     <div class="jm-bon-friday-top">
                         <div class="bon-icon-box bon-icon-green">${getBonSvg("moon")}</div>
                         <div class="jm-bon-friday-copy">
-                            <div class="bon-title-sm">Juma sovg‘asi</div>
+                            <div class="bon-title-sm">${window.JMLang.h("Juma sovg‘asi")}</div>
                             <div class="bon-sub-sm">${_bonEsc(fridayRange)}</div>
                         </div>
                         <div class="jm-bon-friday-meta">
-                            <div class="bon-amount-lg">${_bonEsc(formatBonNum(SECURITY_CONFIG.FRIDAY_REWARD))} bon</div>
+                            <div class="bon-amount-lg">${_bonEsc(formatBonNum(SECURITY_CONFIG.FRIDAY_REWARD))}${window.JMLang.h(" bon")}</div>
                             <div id="bon-friday-greet"></div>
                         </div>
                     </div>
-                    <button type="button" class="bon-btn bon-btn-green" id="bon-claim-friday-btn" data-action="bon-claim-friday" disabled>Juma kuni</button>
+                    <button type="button" class="bon-btn bon-btn-green" id="bon-claim-friday-btn" data-action="bon-claim-friday" disabled>${window.JMLang.h("Juma kuni")}</button>
                 </div>
 
 
@@ -13311,12 +13312,12 @@ function renderBonSectionInto(bodyEl, pkgs) {
                 <button type="button" class="bon-staff-card" data-action="bon-contact-admin">
                     <div class="bon-icon-box bon-icon-gold">${getBonSvg("shield")}</div>
                     <div class="bon-staff-label">Admin (${_bonEsc(SECURITY_CONFIG.ADMIN_ID)})</div>
-                    <div class="bon-staff-sub">Telegram lichka</div>
+                    <div class="bon-staff-sub">${window.JMLang.h("Telegram lichka")}</div>
                 </button>
                 <button type="button" class="bon-staff-card" data-action="bon-contact-mod">
                     <div class="bon-icon-box bon-icon-blue">${getBonSvg("users")}</div>
                     <div class="bon-staff-label">${_bonEsc(SECURITY_CONFIG.MODERATOR_ID)}</div>
-                    <div class="bon-staff-sub">Yordam xizmati</div>
+                    <div class="bon-staff-sub">${window.JMLang.h("Yordam xizmati")}</div>
                 </button>
             </div>
         </div>
@@ -13377,7 +13378,7 @@ function updateBonModalUI() {
             ? "Kutilmoqda..."
             : rem <= 0
                 ? ("Olish (+" + formatBonNum(SECURITY_CONFIG.ACTIVE_TIMER_REWARD) + ")")
-                : (_clockTampered && !SECURITY_CONFIG.SERVER_API_URL ? "Tekshirilmoqda" : "Jarayonda");
+                : (_clockTampered && !SECURITY_CONFIG.SERVER_API_URL ? window.JMLang.t("Tekshirilmoqda") : window.JMLang.t("Jarayonda"));
     }
 
     if (actTimer) actTimer.textContent = formatBonClock(getSecondsUntilNextMidnightTk());
@@ -13398,10 +13399,10 @@ function updateBonModalUI() {
             fridayBtn.textContent = "Kutilmoqda...";
         } else if (inFridayWindow && (!_clockTampered || Boolean(SECURITY_CONFIG.SERVER_API_URL))) {
             fridayBtn.disabled = false;
-            fridayBtn.textContent = "Olish";
+            fridayBtn.textContent = window.JMLang.t("Olish");
         } else {
             fridayBtn.disabled = true;
-            fridayBtn.textContent = isFriday ? fridayRange : "Juma kuni";
+            fridayBtn.textContent = isFriday ? fridayRange : window.JMLang.t("Juma kuni");
         }
     }
 
@@ -13426,7 +13427,7 @@ function updateBonModalUI() {
 
         if (_clockTampered && !SECURITY_CONFIG.SERVER_API_URL) {
             leagueBtn.disabled = true;
-            leagueBtn.textContent = "Tekshirilmoqda";
+            leagueBtn.textContent = window.JMLang.t("Tekshirilmoqda");
             leagueStatus.textContent = "Vaqt xatoligi";
             leagueTimer.textContent = "--:--:--";
         } else if (cycle.inWindow && isRank1 && alreadyClaimed) {
@@ -13436,7 +13437,7 @@ function updateBonModalUI() {
             leagueTimer.textContent = formatBonClock(cycle.nextUnlockSec);
         } else if (cycle.inWindow && isRank1 && !alreadyClaimed) {
             leagueBtn.disabled = Boolean(_bonClaimBusy.league);
-            leagueBtn.textContent = _bonClaimBusy.league ? "Kutilmoqda..." : "Olish";
+            leagueBtn.textContent = _bonClaimBusy.league ? "Kutilmoqda..." : window.JMLang.t("Olish");
             leagueStatus.textContent = "1-o'rin! Olmasangiz kuyadi:";
             leagueTimer.className = "bon-league-timer open";
             leagueTimer.textContent = formatBonClock(cycle.remainingClaimSec);
@@ -13651,11 +13652,11 @@ function openBonPriceEditor() {
     const vips = getEffectiveVipPackages();
     const rows = pkgs.map(function (p) {
         return `<div style="padding:10px 0;border-bottom:1px solid #ffffff44" data-edit-pack="${_bonEsc(p.id)}">
-        <label>Bon soni<input style="width:100%" type="number" min="1" value="${p.hearts}" data-qty></label>
-        <label>Nomi<input style="width:100%" data-title-id="${_bonEsc(p.id)}" value="${_bonEsc(p.title)}"></label>
-        <label>Narxi<input style="width:100%" data-price-id="${_bonEsc(p.id)}" value="${_bonEsc(p.price)}"></label>
-        <label>Belgi<input style="width:100%" data-tag value="${_bonEsc(p.badge)}"></label>
-        <label>Bonus yozuvi<input style="width:100%" data-extra value="${_bonEsc(p.bonus)}"></label></div>`;
+        <label>${window.JMLang.h("Bon soni")}<input style="width:100%" type="number" min="1" value="${p.hearts}" data-qty></label>
+        <label>${window.JMLang.h("Nomi")}<input style="width:100%" data-title-id="${_bonEsc(p.id)}" value="${_bonEsc(p.title)}"></label>
+        <label>${window.JMLang.h("Narxi")}<input style="width:100%" data-price-id="${_bonEsc(p.id)}" value="${_bonEsc(p.price)}"></label>
+        <label>${window.JMLang.h("Belgi")}<input style="width:100%" data-tag value="${_bonEsc(p.badge)}"></label>
+        <label>${window.JMLang.h("Bonus yozuvi")}<input style="width:100%" data-extra value="${_bonEsc(p.bonus)}"></label></div>`;
 
     }).join("") + vips.map(function (v) {
         return `<div class="bon-price-edit-row"><label>${_bonEsc(v.label)}</label><input type="text" data-price-id="${_bonEsc(v.id)}" value="${_bonEsc(v.price)}" placeholder="80 ming so'm"></div>`;
@@ -13664,14 +13665,14 @@ function openBonPriceEditor() {
     overlay.innerHTML = `
         <div class="bon-v21-sheet" role="dialog" aria-modal="true">
             <div class="bon-sheet-head">
-                <div class="bon-sheet-title">Paket nomi va narxi</div>
+                <div class="bon-sheet-title">${window.JMLang.h("Paket nomi va narxi")}</div>
                 <button type="button" class="bon-sheet-close" data-action="bon-close-price-editor">×</button>
             </div>
             <div class="bon-sub-sm">Har bir paketni alohida tahrirlang.</div>
             <div id="bon-price-inputs">${rows}</div>
             <div style="display:flex;gap:8px;margin-top:12px;">
-                <button type="button" class="bon-btn bon-btn-gold" id="bon-save-prices-btn" style="flex:1;">Saqlash</button>
-                <button type="button" class="bon-btn bon-btn-ghost" data-action="bon-close-price-editor">Bekor</button>
+                <button type="button" class="bon-btn bon-btn-gold" id="bon-save-prices-btn" style="flex:1;">${window.JMLang.h("Saqlash")}</button>
+                <button type="button" class="bon-btn bon-btn-ghost" data-action="bon-close-price-editor">${window.JMLang.h("Bekor")}</button>
             </div>
         </div>
     `;
@@ -13694,7 +13695,7 @@ function openBonPriceEditor() {
                 _bonToast("Narxlar o‘zgardi. Oynani qayta oching");return;
             }
             saveBtn.disabled=true;
-            saveBtn.textContent="Saqlanmoqda…";
+            saveBtn.textContent=window.JMLang.t("Saqlanmoqda…");
             try {
                 const changes=new Map();
                 for(const row of overlay.querySelectorAll("[data-edit-pack]")){
@@ -13707,7 +13708,7 @@ function openBonPriceEditor() {
                 if(saveBtn.isConnected)overlay.classList.remove("open");
                 _bonToast("Nom va narxlar saqlandi");
             } catch(e) {
-                saveBtn.textContent="Qayta urinish";
+                saveBtn.textContent=window.JMLang.t("Qayta urinish");
                 _bonToast(e.message || "Saqlash tasdiqlanmadi");
             } finally {saveBtn.disabled=false;}
         });
@@ -13735,8 +13736,8 @@ function openSafeConfirm(title, body, onConfirm) {
                 </div>
                 <div class="bon-sub-sm" id="sec-confirm-body" style="color:#e2e8f0;margin-bottom:14px;font-size:12.5px;"></div>
                 <div style="display:flex;gap:8px;">
-                    <button type="button" class="bon-btn bon-btn-gold" id="sec-confirm-yes" style="flex:1;">Tasdiqlash</button>
-                    <button type="button" class="bon-btn bon-btn-ghost" id="sec-confirm-no">Yo'q</button>
+                    <button type="button" class="bon-btn bon-btn-gold" id="sec-confirm-yes" style="flex:1;">${window.JMLang.h("Tasdiqlash")}</button>
+                    <button type="button" class="bon-btn bon-btn-ghost" id="sec-confirm-no">${window.JMLang.h("Yo'q")}</button>
                 </div>
             </div>
         `;
@@ -16360,7 +16361,7 @@ if (document.readyState === "loading") {
                 '<div class="yt-v36-cd-title">⏳ Kutish vaqti</div>' +
                 '<div class="yt-v36-cd-num" id="yt-v36-cd-num">60s</div>' +
                 '<div class="yt-v36-cd-sub">Keyingi klipni shu vaqtdan keyin qo\'yishingiz mumkin.</div>' +
-                '<button type="button" class="yt-v36-cd-btn" id="yt-v36-cd-ok">Yopish</button>' +
+                ("<button type=\"button\" class=\"yt-v36-cd-btn\" id=\"yt-v36-cd-ok\">"+window.JMLang.h("Yopish")+"</button>") +
             '</div>';
         document.body.appendChild(bd);
         bd.onclick = function (e) {
@@ -16636,7 +16637,7 @@ if (document.readyState === "loading") {
                 '<div id="yt-v33-c-song" class="yt-v33-confirm-song"></div>' +
                 '<div id="yt-v33-c-bal" class="yt-v33-confirm-bal"></div>' +
                 '<div class="yt-v33-confirm-actions">' +
-                    '<button type="button" id="yt-v33-c-no" class="yt-v33-btn-no">Yo\'q</button>' +
+                    ("<button type=\"button\" id=\"yt-v33-c-no\" class=\"yt-v33-btn-no\">"+window.JMLang.h("Yo'q")+"</button>") +
                     '<button type="button" id="yt-v33-c-yes" class="yt-v33-btn-yes">Ha, qo\'yish (' + KLIP_PRICE_BON + ' ♥️)</button>' +
                 '</div>' +
             '</div>';
@@ -16839,8 +16840,8 @@ if (document.readyState === "loading") {
             '<div class="yt-v37-video-col" id="yt-v37-video-col">' +
                 '<div class="yt-v37-tap-zone" id="yt-v37-tap-zone"></div>' +
                 '<button type="button" class="yt-v37-center-play" id="yt-v37-center-play" title="Pauza/Davom">⏸</button>' +
-                '<button type="button" class="yt-v37-ov-btn yt-v37-ov-close" id="yt-v37-close-btn" title="Yig\'ish">×</button>' +
-                '<button type="button" class="yt-v37-ov-btn yt-v37-ov-vol" id="yt-v37-vol-btn" title="Ovoz">' + getSpeakerSvg(false, 12) + '</button>' +
+                ("<button type=\"button\" class=\"yt-v37-ov-btn yt-v37-ov-close\" id=\"yt-v37-close-btn\" title=\""+window.JMLang.h("Yig'ish")+"\">×</button>") +
+                ("<button type=\"button\" class=\"yt-v37-ov-btn yt-v37-ov-vol\" id=\"yt-v37-vol-btn\" title=\""+window.JMLang.h("Ovoz")+"\">") + getSpeakerSvg(false, 12) + '</button>' +
                 '<button type="button" class="yt-v37-ov-btn yt-v37-ov-x2" id="yt-v37-x2-btn" title="O\'lcham (X1 / X2)">X2</button>' +
             '</div>';
 
@@ -17583,7 +17584,7 @@ if (document.readyState === "loading") {
     window.lookSettingsHtml = function () {
         const grid=k=>window.JMDesign.bgGrid(k==="bg_table"?"table":"chat",k);
         const sec = (t, h) => `<details class="rounded-xl bg-white/5 border border-white/15 p-2"><summary class="font-extrabold py-1">${t}</summary>${h}</details>`;
-        const panel = admin() ? `<button type="button" onclick="closeFeatureModal(); window.openAdminMenu()" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold">🛡 Admin panel</button>` : "";
+        const panel = admin() ? `<button type="button" onclick="closeFeatureModal(); window.openAdminMenu()" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold">${window.JMLang.h("🛡 Admin panel")}</button>` : "";
         const slider=(k,title)=>`<section class="rounded-xl p-3 bg-white"><label class="font-extrabold" for="${k}">${title}</label><div class="flex items-center gap-2 pt-2">🔈<input id="${k}" type="range" min="0" max="100" value="${vol(k)}" oninput="setVol(this.id,this.value)" style="flex:1;min-width:0;height:36px;accent-color:#087fea"><output style="width:42px;text-align:right">${vol(k)}%</output><button type="button" style="width:40px;height:40px" aria-label="${vol(k)?'Ovozni o‘chirish':'Ovozni yoqish'}" onclick="jmToggleVol('${k}')">${vol(k)?'🔇':'🔊'}</button></div></section>`;
         const list = (k, arr, color) => `<div class="grid grid-cols-3 gap-1 pt-2">${arr.map((x, i) => `<button type="button" onclick="setStyle('${k}',${i})" class="py-2 rounded-lg border border-white/30 text-[10px] font-bold" style="${color(x)}">${x[0]}</button>`).join("")}</div>`;
         return slider("vol_music","🎵 Musiqa ovozi")+slider("vol_gift","🎁 Sovg‘alar ovozi")
@@ -18075,7 +18076,7 @@ if (document.readyState === "loading") {
         box.style.cssText = "width:100%;max-width:340px;background:linear-gradient(#fff,#fdf0f8);border-radius:28px;padding:24px;text-align:center;color:#3b2f55;box-shadow:0 14px 44px rgba(255,61,127,.45)";
         const h = box.appendChild(document.createElement("div")); h.style.cssText = "font-size:20px;font-weight:900;margin-bottom:12px"; h.textContent = title;
         const t = box.appendChild(document.createElement("div")); t.style.cssText = "font-size:16px;white-space:pre-line;word-break:break-word;max-height:50vh;overflow-y:auto"; t.textContent = text;
-        const b = box.appendChild(document.createElement("button")); b.type = "button"; b.textContent = "Yopish";
+        const b = box.appendChild(document.createElement("button")); b.type = "button"; b.textContent = window.JMLang.t("Yopish");
         b.style.cssText = "margin-top:18px;padding:12px 40px;border-radius:24px;background:linear-gradient(90deg,#ff3d7f,#a855f7);color:#fff;font-weight:800";
         b.onclick = () => back.remove();
         document.body.appendChild(back);
@@ -18130,7 +18131,7 @@ if (document.readyState === "loading") {
         try { r = window.sb ? await window.sb.rpc("shisha_top",{p_metric:want}) : {error:true}; }
         catch (_) { r={error:true}; }
         if (want !== tab || !list.isConnected) return;
-        list.textContent = r.error ? "Reytingni yuklab bo'lmadi" : (r.data && r.data.length ? "" : "Hali ochko yo'q");
+        list.textContent = r.error ? window.JMLang.t("Reytingni yuklab bo'lmadi") : (r.data && r.data.length ? "" : window.JMLang.t("Hali ochko yo'q"));
         (Array.isArray(r.data) ? r.data : []).forEach((p,i)=>{
             const row=list.appendChild(document.createElement("button"));row.type="button";
             row.className="jm-ice-ranking-row";
@@ -18198,7 +18199,7 @@ if (document.readyState === "loading") {
             const r=await window.sb.rpc(n,a||{});
             if(r.error) window.showToast?.("Xato: "+r.error.message);
             return r;
-        } catch {window.showToast?.("Ulanish xatosi");return {error:true};}
+        } catch {window.showToast?.(window.JMLang.t("Ulanish xatosi"));return {error:true};}
     };
     const key = () => window.__SHISHA_AUTH_KEY;
     window.adminExtra = function (win, el, field, tile) {
@@ -18213,7 +18214,7 @@ if (document.readyState === "loading") {
             return b;
         };
         const line = (box, text) => box.appendChild(el("div", "background:#1e293b;border-radius:12px;padding:10px;margin-top:8px;font-size:12px;white-space:pre-line", text));
-        const idInput = (box, pid) => { const i = box.appendChild(el("input", field)); i.type = "number"; i.placeholder = "O'yinchi ID"; if (pid) i.value = pid; return i; };
+        const idInput = (box, pid) => { const i = box.appendChild(el("input", field)); i.type = "number"; i.placeholder = window.JMLang.t("O'yinchi ID"); if (pid) i.value = pid; return i; };
         const X = {
             give(pid) {
                 const box = win("🎁 Berish"), id = idInput(box, pid);
@@ -18238,7 +18239,7 @@ if (document.readyState === "loading") {
                 const show = async () => {
                     const pid = Number(id.value); if (!(pid > 0)) { info.textContent = "ID yozing"; return; }
                     const r = await rpc("shisha_profile_stats", { p_player_id: pid, p_name: "" }), d = r.data;
-                    if (!box.isConnected || Number(id.value)!==pid) return; if(r.error){info.textContent="Ulanish xatosi";return;}
+                    if (!box.isConnected || Number(id.value)!==pid) return; if(r.error){info.textContent=window.JMLang.t("Ulanish xatosi");return;}
                     info.textContent = d ? `${d.name} · ID ${d.id} · ${d.role || ""}\n💋 ${d.kiss}  🎵 ${d.music}  😊 ${d.smile}  💞 ${d.uxaj}\n♥️ I LOVE ${d.love}  ❤️ sarflagan ${d.spent}  ⏱ ${Math.floor(d.online / 60)} daq` : "Bunday ID topilmadi";
                 };
                 let delay; id.oninput=()=>{clearTimeout(delay); info.textContent="…"; delay=setTimeout(()=>{if(box.isConnected)show();},300);}; show();
@@ -18283,7 +18284,7 @@ if (document.readyState === "loading") {
                 });
             },
             history(pid) {
-                const box = win("📜 Bon tarixi"), id = idInput(box, pid), out = el("div", "");
+                const box = win(window.JMLang.t("📜 Bon tarixi")), id = idInput(box, pid), out = el("div", "");
                 btn(box, "Ko'rish", "#2563eb", async () => {
                     const r = await rpc("shisha_history", { p_auth_key: key(), p_player_id: Number(id.value) || 0 });
                     out.textContent = r.error || (r.data && r.data.length) ? "" : "Yozuv yo'q";
@@ -18613,7 +18614,7 @@ if (document.readyState === "loading") {
         const btn = ev.target.closest && ev.target.closest('[data-id="lenta"]');
         if (!btn || left() <= 0) return;
         ev.stopPropagation(); ev.preventDefault();
-        if (window.showToast) showToast(`Kuting: ${left()} soniya`);
+        if (window.showToast) showToast(`Kuting: ${left()}${window.JMLang.t(" soniya")}`);
     }, true);
 })();
 
@@ -18827,7 +18828,7 @@ if (document.readyState === "loading") {
                 const locked=c[4]==="kiss"?d.kiss_blocked:d.uxaj_locked;
                 const lock=mk(holder,"button","",locked?"🔒":"🔓");
                 lock.className="jh-lock";lock.type="button";
-                lock.setAttribute("aria-label",(c[4]==="kiss"?"O‘pish":"Uxaj")+(locked?" ochish":" qulflash")+" · 300 ♥");
+                lock.setAttribute("aria-label",(c[4]==="kiss"?window.JMLang.t("O‘pish"):"Uxaj")+(locked?" ochish":window.JMLang.t(" qulflash"))+" · 300 ♥");
                 lock.onclick=()=>d.heartReady?window.JMActions.show(d,c[4]):window.showToast?.("R17 server ulanishini tekshiring");
             }
             b.type="button";b.dataset.metric=c[4];
@@ -18958,7 +18959,7 @@ if (document.readyState === "loading") {
     const S = window.social = {
         async pay(fn, args, price) { if ((Number(me().hearts) || 0) < price) { toast(price + " ♥️ kerak"); return false; } const r = await rpc(fn, args); if (!r.data) { if (!r.error) toast("Bajarib bo'lmadi"); return false; } spend(price); return true; },
         async friends(forChat) {
-            const box=win(forChat?"💬 Xabarlar":"👥 Do‘stlar");
+            const box=win(forChat?window.JMLang.t("💬 Xabarlar"):window.JMLang.t("👥 Do‘stlar"));
             try{await window.JMMail.contacts(box,forChat)}catch(e){toast(e.message)}
         },
         async chat(id,name) {
@@ -19039,7 +19040,7 @@ if (document.readyState === "loading") {
                 before=check.data;
                 if(before.love_by && Number(before.love_by)!==Number(q.from))return toast("So‘rov eskirgan");
                 fee=window.JMActions.price(before);
-                if(Number(me().hearts)<fee)return toast("Bon yetmaydi");
+                if(Number(me().hearts)<fee)return toast(window.JMLang.t("Bon yetmaydi"));
                 if(!box.dataset.confirmed){box.dataset.confirmed="1";box.lastElementChild.textContent="Rad etish · "+fee+" ♥";return;}
             }
             if(!box.isConnected)return;
@@ -19052,7 +19053,7 @@ if (document.readyState === "loading") {
                     me().hearts=r.data.balance;window.syncBalanceUI?.();window.scheduleSaveState?.();
                 }else spend(n);
                 if(r.data?.received!=null && Number(r.data.received)!==n/2)toast("Server summasi farq qiladi. Tarixni tekshiring");
-                else toast(r.data?.received!=null?"Qabul qilindi · "+n/2+" bon":"So‘rov bajarildi · "+n+" bon yechildi");
+                else toast(r.data?.received!=null?"Qabul qilindi · "+n/2+window.JMLang.t(" bon"):"So‘rov bajarildi · "+n+" bon yechildi");
             }
             if(before){
                 if(r.data?.balance!=null && Number.isSafeInteger(r.data.balance) && r.data.balance>=0){
@@ -19061,7 +19062,7 @@ if (document.readyState === "loading") {
                 else toast("Rad etish summasi serverda tekshiriladi");
                 window.jmRefreshStats?.(me().name);
             }
-            if(q.kind==="love"){window.jmRefreshStats?.(me().name);toast(yes?"Qabul qilindi":"Rad etildi");}
+            if(q.kind==="love"){window.jmRefreshStats?.(me().name);toast(yes?window.JMLang.t("Qabul qilindi"):window.JMLang.t("Rad etildi"));}
             if(yes&&q.kind==="invite")await window.LentaModule.enter(q.table,true);
         });
         mk(box, "button", gold, q.kind === "bon" ? "Ha, beraman" : "Qabul qilish").onclick = () => answer(true);

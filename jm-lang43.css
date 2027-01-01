@@ -1,0 +1,17 @@
+#jm-language-overlay{position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:rgba(9,13,27,.97);padding:14px;overflow:auto;color:#f5f7ff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#jm-language-overlay *{box-sizing:border-box}
+.jm-language-card{width:min(100%,410px);max-height:100%;overflow:auto;border:1px solid #d7aa62;border-radius:24px;background:linear-gradient(160deg,#262a42,#121623 75%);padding:18px;box-shadow:0 16px 48px #0008;text-align:start}
+.jm-language-card header{display:flex;align-items:center;justify-content:space-between;background:none!important;border:0!important}
+.jm-language-brand{color:#ffd28c;font-weight:900;letter-spacing:2px;font-size:18px}
+.jm-language-card h1{font-weight:800;font-size:23px;line-height:1.16;margin:13px 0 5px;color:#fff}
+.jm-language-card p{margin:0 0 13px;color:#ced4e5;font-size:13px;line-height:1.4}
+.jm-language-options{display:grid;gap:6px}
+.jm-language-options button{width:100%;display:flex;gap:12px;align-items:center;min-height:44px;padding:9px 12px;background:#fff1;border:1px solid #ffffff21;border-radius:12px;text-align:start;color:#fff;font-size:15px;font-weight:650}
+.jm-language-options button[aria-checked=true]{background:#b99a412b;border-color:#ffd181;color:#ffe2ad}
+.jm-language-flag{font-size:21px;line-height:1}.jm-language-mark{margin-inline-start:auto;font-size:18px;color:#ffd181}
+.jm-language-confirm{font-size:15px;font-weight:850;width:100%;min-height:46px;padding:11px;margin-top:14px;border:0;border-radius:12px;background:linear-gradient(110deg,#ffe2a1,#ffbc4d);color:#22190f}
+.jm-language-close{background:#fff1;border:0;border-radius:50%;width:34px;height:34px;color:#fff;font-size:24px}
+.jm-language-setting{box-sizing:border-box;width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:46px;padding:12px;border:1px solid #d8b97070;border-radius:13px;background:#fff;color:#253044;font-size:13px;font-weight:800;text-align:start}
+.jm-language-setting span:last-child{font-weight:700;color:#526078;white-space:nowrap}
+#jm-language-overlay button:focus-visible,.jm-language-setting:focus-visible{outline:2px solid #67dfff;outline-offset:2px}
+@media(max-height:620px){.jm-language-card{padding:12px;border-radius:17px}.jm-language-options{gap:4px}.jm-language-options button{min-height:38px;padding:6px 10px}.jm-language-card h1{font-size:20px;margin:7px 0 4px}.jm-language-card p{font-size:12px;margin-bottom:8px}.jm-language-confirm{margin-top:9px}}

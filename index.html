@@ -20,10 +20,10 @@
     <link rel="stylesheet" href="catalog.css?v=19">
     <link rel="stylesheet" href="jm-themes.css?v=32">
     <link rel="stylesheet" href="jm-rank-ice.css?v=34compact">
-    <script src="jm-themes.js?v=32"></script>
+    <script src="jm-themes.js?v=43lang"></script>
     <link rel="preload" href="https://cdn.tailwindcss.com" as="script">
     <link rel="preload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" as="script">
-    <link rel="preload" href="app.js?v=40net" as="script">
+    <link rel="stylesheet" href="jm-lang43.css?v=43lang">
 <style>
 #chat-form .jt-compose-field{position:relative;display:flex;flex:1;min-width:0}
 html body #chat-form #chat-input{padding-inline-start:var(--jt-smile-padding,11px)!important}
@@ -371,28 +371,21 @@ try{
     
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>window.Telegram?.WebApp?.ready?.()</script>
+<script src="jm-lang43.js?v=43lang"></script>
+<script>
+if(!window.JMLang){
+  window.JMLang={ready:true,code:"uz",t:s=>s,h:s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),settingsHtml:()=>""};
+}
+</script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="join.js?v=19"></script>
-<script src="profile-stats.js?v=19"></script>
-    <script src="design-assets.js?v=19"></script>
-    <script src="design-catalog.js?v=39anim"></script>
-    <script src="smile-wallet.js?v=24a"></script>
-    <script src="jm-egress.js?v=40"></script>
-    <script src="catalog.js?v=40net"></script>
-    <script src="staff-roles.js?v=19"></script>
-    <script src="moderation.js?v=19"></script>
-    <script src="admin-menu.js?v=39anim"></script>
-    <script src="chat-runtime.js?v=39chat"></script>
-    <script src="profile-actions.js?v=24a"></script>
-    <script src="room-life.js?v=19"></script>
-    <script src="mail.js?v=28ice"></script>
-    <script src="kick.js?v=19"></script>
-    <script src="table-chat.js?v=42compact"></script>
-    <script src="gift-score.js?v=33"></script>
-    <script src="rank.js?v=38edge"></script>
-    <script src="daily.js?v=21a"></script>
-    <script src="id-shop.js?v=28ice"></script>
-    <script src="app.js?v=40net"></script>
+<script>
+if(window.JMLang?.ready){
+  window.JMLang.localizeInitial?.();
+  for(const src of ["join.js?v=43lang", "profile-stats.js?v=19", "design-assets.js?v=19", "design-catalog.js?v=43lang", "smile-wallet.js?v=43lang", "jm-egress.js?v=40", "catalog.js?v=43lang", "staff-roles.js?v=43lang", "moderation.js?v=43lang", "admin-menu.js?v=43lang", "chat-runtime.js?v=39chat", "profile-actions.js?v=43lang", "room-life.js?v=19", "mail.js?v=43lang", "kick.js?v=43lang", "table-chat.js?v=43lang", "gift-score.js?v=33", "rank.js?v=43lang", "daily.js?v=21a", "id-shop.js?v=43lang", "app.js?v=43lang"]){
+    document.write('<script src="'+src+'"><\/script>');
+  }
+}
+</script>
 </body>
 </html>

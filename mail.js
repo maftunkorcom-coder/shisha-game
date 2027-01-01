@@ -76,13 +76,13 @@ window.JMMail=(()=>{
       if(f.status==="yes"){friends.set(Number(f.id),f);continue}
       const row=el(list,"div",null,"jm-note");
       JMIdShop.badge(el(row,"b",f.name+" · ID …"),f.id,f.name+" · ID ");
-      el(row,"div",f.incoming?"Do‘stlik so‘rovi":"Javob kutilmoqda · 2 000 ♥");
+      el(row,"div",f.incoming?window.JMLang.t("Do‘stlik so‘rovi"):"Javob kutilmoqda · 2 000 ♥");
       if(f.incoming)for(const [a,label] of [["no","Rad etish"],["yes","Qabul qilish"]]){
        btn(row,label,async()=>{await call(a,{p_id:f.request});void Ice26.alerts();window.jmRefreshStats?.(f.name);await load()});
       }
     }
     for(const f of friends.values()){const b=btn(list,f.name+" · ID …",()=>{box.close();if(forChat)window.social.chat(f.id,f.name);else window.openOtherProfile(f.id,f.name,f.avatar)},"jm-person");b.dataset.icecount=f.id;JMIdShop.badge(b,f.id,f.name+" · ID ")} Ice26.paint();
-    if(!list.childElementCount)el(list,"p","Hali do‘st yo‘q");
+    if(!list.childElementCount)el(list,"p",window.JMLang.t("Hali do‘st yo‘q"));
   }
   await load();watch(box,load,8000);
  }
@@ -99,7 +99,7 @@ window.JMMail=(()=>{
   box.classList.add("jm-mail");const peer={p_peer:id};
   el(box,"div",warning+" Ovoz 60 soniyagacha. Kuniga 20 ta fayl, har biri 1 MB gacha.","jm-privacy");
   const list=el(box,"div",null,"jm-thread"),tools=el(box,"div",null,"jm-tools");
-  const text=el(tools,"input");text.maxLength=500;text.placeholder="Xabar yozing…";
+  const text=el(tools,"input");text.maxLength=500;text.placeholder=window.JMLang.t("Xabar yozing…");
   let signature="",seq=0,depth=1,legacy=[],recording,stream,stopTimer,tickTimer,previewUrl,discard=false;
   const status=el(box,"div",null,"jm-rec-status");status.hidden=true;status.setAttribute("role","status");
   const clearPreview=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}status.replaceChildren();status.hidden=true;};
@@ -120,14 +120,14 @@ window.JMMail=(()=>{
   }
   const picker=el(box,"input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";picker.hidden=true;
   picker.onchange=async()=>{try{if(picker.files[0])await upload(await picture(picker.files[0]))}catch(e){toast(e.message)}finally{picker.value=""}};
-  btn(tools,"📷",()=>picker.click()).setAttribute("aria-label","Rasm tanlash");
+  btn(tools,"📷",()=>picker.click()).setAttribute("aria-label",window.JMLang.t("Rasm tanlash"));
   const mic=btn(tools,"🎙️",async()=>{
     if(recording?.state==="recording"){stop();return;}
     const type=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));
     if(!type||!navigator.mediaDevices?.getUserMedia)return toast("Bu qurilmada ovoz yozib bo‘lmaydi");
     if(previewUrl&&!confirm("Oldingi ovoz bekor qilinsinmi?"))return;
     clearPreview();discard=false;
-    status.hidden=false;status.textContent="Mikrofon ochilmoqda…";
+    status.hidden=false;status.textContent=window.JMLang.t("Mikrofon ochilmoqda…");
     try{
       stream=await navigator.mediaDevices.getUserMedia({audio:true});
       if(!box.isConnected){discard=true;stop();return;}
@@ -144,13 +144,13 @@ window.JMMail=(()=>{
         status.hidden=false;el(status,"b","Ovoz tayyor · Eshitib ko‘ring");
         const player=el(status,"audio");player.controls=true;player.setAttribute("controlslist","nodownload");previewUrl=URL.createObjectURL(blob);player.src=previewUrl;
         const actions=el(status,"div",null,"jm-rec-actions");
-        btn(actions,"Yuborish",async()=>{await upload(blob,true);clearPreview()});
-        btn(actions,"Bekor qilish",()=>{player.pause();clearPreview()});
+        btn(actions,window.JMLang.t("Yuborish"),async()=>{await upload(blob,true);clearPreview()});
+        btn(actions,window.JMLang.t("Bekor qilish"),()=>{player.pause();clearPreview()});
       };
       rec.start(200);mic.textContent="⏹";mic.classList.add("jm-recording");mic.setAttribute("aria-pressed","true");
       status.replaceChildren();const line=el(status,"b","● Yozilmoqda 00:00 / 01:00","jm-record-label");
       const started=Date.now(),tick=()=>{const n=Math.min(60,Math.floor((Date.now()-started)/1000));line.textContent="● Yozilmoqda "+String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")+" / 01:00";};
-      btn(status,"Bekor qilish",()=>{discard=true;stop()});
+      btn(status,window.JMLang.t("Bekor qilish"),()=>{discard=true;stop()});
       tickTimer=setInterval(tick,200);stopTimer=setTimeout(stop,60000);
     }catch{discard=true;stop();clearPreview();mic.classList.remove("jm-recording");toast("Mikrofonga ruxsatni tekshiring")}
   });
@@ -162,21 +162,21 @@ window.JMMail=(()=>{
   function row(m){
     const b=el(list,"div",null,m.mine?"jm-note mine":"jm-note");
     if(m.kind==="text")el(b,"div",m.body);
-    else btn(b,m.kind==="image/jpeg"?"📷 Rasmni ochish":"🎧 Ovozni ochish",async button=>{
+    else btn(b,m.kind==="image/jpeg"?window.JMLang.t("📷 Rasmni ochish"):window.JMLang.t("🎧 Ovozni ochish"),async button=>{
       const r=await call("media",{p_id:m.id});
       if(!button.isConnected||!["image/jpeg",...types].includes(r.kind))return;
       mediaNode(b,r,true);
       button.remove();
     });
     if(m.stamp)el(b,"small",fmt(m.stamp));
-    if(m.mine&&m.id)btn(b,"O‘chirish",async()=>{
+    if(m.mine&&m.id)btn(b,window.JMLang.t("O‘chirish"),async()=>{
       if(!confirm("Ikkala tomondan o‘chirilsinmi?"))return;
       await call("delete",{p_id:m.id});b.remove();await load();
     },"jm-delete");
     if(!m.mine&&m.body)window.JMModeration.report(b,id,m.body);
-    if(!m.mine&&m.kind!=="text"&&m.id)btn(b,"⚑ Shikoyat",async button=>{
+    if(!m.mine&&m.kind!=="text"&&m.id)btn(b,window.JMLang.t("⚑ Shikoyat"),async button=>{
       if(!confirm("Shu faylni admin tekshirishi uchun yuborasizmi? Admin faqat shikoyat qilingan faylni ko‘radi."))return;
-      await reportCall("report",{p_id:m.id});button.textContent="✓ Shikoyat yuborildi";toast("Shikoyat yuborildi");
+      await reportCall("report",{p_id:m.id});button.textContent=window.JMLang.t("✓ Shikoyat yuborildi");toast(window.JMLang.t("Shikoyat yuborildi"));
     },"jm-delete");
   }
   async function load(){
@@ -193,7 +193,7 @@ window.JMMail=(()=>{
     const bottom=!signature||list.scrollHeight-list.scrollTop-list.clientHeight<50,top=list.scrollTop;
     signature=next;list.replaceChildren();
     const received=items.filter(m=>!m.mine).at(-1);if(received&&!document.hidden)void Ice26.alerts(id,received.id);
-    if(more)btn(list,"Avvalgi xabarlar",async()=>{
+    if(more)btn(list,window.JMLang.t("Avvalgi xabarlar"),async()=>{
       const h=list.scrollHeight;depth++;await load();list.scrollTop=list.scrollHeight-h;
     });
     else legacy.forEach(row);
@@ -208,12 +208,12 @@ window.JMMail=(()=>{
   if(!admin())return;
   box.classList.add("jm-archive");
   const filters=el(box,"div"),peer=el(filters,"input"),room=privateMode?null:el(filters,"input");
-  peer.placeholder="O‘yinchi ID";peer.type="number";
+  peer.placeholder=window.JMLang.t("O‘yinchi ID");peer.type="number";
   if(room){room.type="number";room.placeholder="Stol №"}
   let seq=0,before=null,query={},stack=[],reports=false;
   if(privateMode){
     const tabs=el(box,"div",null,"jm-report-tabs");
-    btn(tabs,"Yozishmalar",()=>{reports=false;before=null;stack=[];return load()});
+    btn(tabs,window.JMLang.t("Yozishmalar"),()=>{reports=false;before=null;stack=[];return load()});
     btn(tabs,"⚑ Media shikoyatlari",()=>{reports=true;before=null;stack=[];return load()});
   }
   btn(filters,"Izlash",()=>{
@@ -226,14 +226,14 @@ window.JMMail=(()=>{
    try{
     const {items}=reports?await reportCall("list",{p_peer:query.p_peer??null,p_before:before}):await call(privateMode?"private":"public",{...query,p_before:before});
     if(!box.isConnected||t!==seq||!admin())return;
-    status.textContent=(reports?"Shikoyat qilingan media · 10 kun":privateMode?"Xabarlar":"Stol chatlari · 24 soat")+" · "+items.length;
+    status.textContent=(reports?"Shikoyat qilingan media · 10 kun":privateMode?window.JMLang.t("Xabarlar"):window.JMLang.t("Stol chatlari · 24 soat"))+" · "+items.length;
     list.replaceChildren();nav.replaceChildren();
     for(const m of items){
      const row=el(list,"div",null,"jm-record");
      const target=m.b?(m.recipient||"")+" #"+m.b:"Hamma";
      el(row,"b",(m.sender||"Stol")+" #"+(m.a||"—")+" → "+target);
      el(row,"p",m.body??(m.kind==="image/jpeg"?"📷 Rasm":"🎙 Ovozli xabar"));
-     el(row,"small",(m.room?"Stol "+m.room+" · ":"")+fmt(m.stamp));
+     el(row,"small",(m.room?window.JMLang.t("Stol ")+m.room+" · ":"")+fmt(m.stamp));
      if(reports){
        el(row,"small"," · Shikoyat qilgan ID "+m.reporter);
        btn(row,m.kind==="image/jpeg"?"📷 Rasmni ko‘rish":"🎧 Ovozni eshitish",async button=>{
@@ -241,9 +241,9 @@ window.JMMail=(()=>{
          if(!button.isConnected||!admin())return;
          if(mediaNode(row,r))button.remove();
        });
-       btn(row,"Tekshirildi",async()=>{if(confirm("Shikoyat yopilsinmi?")){await reportCall("resolve",{p_id:m.id});await load()}});
+       btn(row,window.JMLang.t("Tekshirildi"),async()=>{if(confirm("Shikoyat yopilsinmi?")){await reportCall("resolve",{p_id:m.id});await load()}});
      }else if(m.removed)el(row,"small"," · O‘chirilgan");
-     else if(!privateMode)btn(row,"O‘chirish",async()=>{
+     else if(!privateMode)btn(row,window.JMLang.t("O‘chirish"),async()=>{
        if(!confirm("Stol chatidan o‘chirilsinmi?"))return;
        await window.JMModeration.erase(m.room,m.mid);
        await call("hide",{p_id:m.id});await load();

@@ -5,21 +5,21 @@ window.JMRank=()=>{
  box.id='jmRank';
  box.setAttribute("aria-labelledby","jmRankTitle");
  box.innerHTML=`<header class="jm-ice-daily-head">
- <button class="jm-ice-rank-close" type="button" aria-label="Yopish">✕</button>
- <h2 id="jmRankTitle">🏆 Kun faoli</h2>
- <div class="jm-ice-countdown">Yakuniga <strong>…</strong> · Toshkent</div>
+ <button class="jm-ice-rank-close" type="button" aria-label="${window.JMLang.h("Yopish")}">✕</button>
+ <h2 id="jmRankTitle">${window.JMLang.h("🏆 Kun faoli")}</h2>
+ <div class="jm-ice-countdown">${window.JMLang.h("Yakuniga ")}<strong>…</strong>${window.JMLang.h(" · Toshkent")}</div>
  <details class="jm-ice-rules">
- <summary><span aria-hidden="true">📊</span> Kunlik faollik · Hisoblash qoidalari</summary>
- <div><p>10 ta o‘pishdan boshlab reytingga kirasiz.<br>1 o‘pish = 1 ball · 1 yuborilgan sovg‘a = 1 ball</p>
- <small>Sovg‘aning narxi ballga ta’sir qilmaydi. O‘zingizga sovg‘a yuborish hisoblanmaydi.</small>
+ <summary><span aria-hidden="true">📊</span>${window.JMLang.h(" Kunlik faollik · Hisoblash qoidalari")}</summary>
+ <div><p>${window.JMLang.h("10 ta o‘pishdan boshlab reytingga kirasiz.")}<br>${window.JMLang.h("1 o‘pish = 1 ball · 1 yuborilgan sovg‘a = 1 ball")}</p>
+ <small>${window.JMLang.h("Sovg‘aning narxi ballga ta’sir qilmaydi. O‘zingizga sovg‘a yuborish hisoblanmaydi.")}</small>
  <p class="jm-ice-daily-prizes">🥇 60 · 🥈 40 · 🥉 25 · ④ 15 · ⑤ 10 ♥</p>
- <small>Kecha egallagan o‘rningizdan yuqoriga chiqsangiz, sovringa yana 30 ♥ qo‘shiladi.</small></div>
+ <small>${window.JMLang.h("Kecha egallagan o‘rningizdan yuqoriga chiqsangiz, sovringa yana 30 ♥ qo‘shiladi.")}</small></div>
  </details></header>
  <section class="jm-ice-daily-body">
- <aside class="jm-ice-self-result">Yuklanmoqda…</aside>
+ <aside class="jm-ice-self-result">${window.JMLang.h("Yuklanmoqda…")}</aside>
  <button type="button" class="jm-ice-daily-claim" hidden></button>
  <div class="jm-ice-message" role="status"></div>
- <h3 class="jm-ice-list-heading">Bugungi TOP 20</h3>
+ <h3 class="jm-ice-list-heading">${window.JMLang.h("Bugungi TOP 20")}</h3>
  <main class="jm-ice-ranking-list"></main></section>`;
  const close=box.querySelector('.jm-ice-rank-close'),chest=box.querySelector('.jm-ice-daily-claim'),clock=box.querySelector('.jm-ice-countdown strong'),mine=box.querySelector('aside'),list=box.querySelector('main'),msg=box.querySelector('[role=status]');
  let end=0,busy=false,claimDay,key=window.__SHISHA_AUTH_KEY;
@@ -39,7 +39,7 @@ window.JMRank=()=>{
    if(error||!d||key!==window.__SHISHA_AUTH_KEY||!box.isConnected)throw Error();
    if(claim){
     chest.hidden=true;
-    if(d.error){msg.textContent=d.error==='paid'?'Sovrin olingan':'Muddat tugagan';return}
+    if(d.error){msg.textContent=d.error==='paid'?window.JMLang.t("Sovrin olingan"):window.JMLang.t("Muddat tugagan");return}
     window.GAME_STATE.currentUser.hearts=d.balance;window.syncBalanceUI?.();window.scheduleSaveState?.();
     msg.textContent='🎉 +'+d.reward+' ♥ balansga qo‘shildi';return;
    }
@@ -50,13 +50,13 @@ window.JMRank=()=>{
    }
    end=Date.now()+1000*count(d.seconds);claimDay=d.date;
    chest.hidden=!d.prize||!!d.paid;
-   chest.textContent='🧰 Kecha · '+d.rank+'-o‘rin · '+d.prize+' ♥ olish'+(d.bonus?' (+30 ichida)':'')+' · 00:00 gacha';
+   chest.textContent='🧰 Kecha · '+d.rank+'-o‘rin · '+d.prize+window.JMLang.t(" ♥ olish")+(d.bonus?' (+30 ichida)':'')+' · 00:00 gacha';
    const started=Date.parse(d.gift_count_since||"");
    if(Number.isFinite(started)&&count(d.seconds)>0&&
       started>=end-86400000&&started<end)
     msg.textContent="Bugungi sovg‘alar yangi hisob ishga tushgan vaqtdan boshlab sanaladi.";
    const items=Array.isArray(d.items)?d.items:[],m=items.find(x=>x.mine);
-   mine.textContent=m?(m.rank?'Siz · '+m.rank+'-o‘rin':'Siz · '+count(m.k)+'/10 💋')+' · '+points(m)+' ball':'Siz · 0/10 💋';
+   mine.textContent=m?(m.rank?'Siz · '+m.rank+window.JMLang.t("-o‘rin"):'Siz · '+count(m.k)+'/10 💋')+' · '+points(m)+window.JMLang.t(" ball"):'Siz · 0/10 💋';
    list.replaceChildren();
    for(const p of items.filter(p=>p.rank&&p.rank<=20)){
     const row=el(list,'article','jm-ice-ranking-row');
@@ -72,10 +72,10 @@ window.JMRank=()=>{
     const text=el(row,'div','jm-ice-rank-name');
     el(text,'b','',p.name||'O‘yinchi');
     el(text,'small','jm-ice-breakdown',count(p.k)+' 💋 · '+count(p.g)+' 🎁');
-    el(row,'strong','jm-ice-rank-value',points(p)+' ball');
+    el(row,'strong','jm-ice-rank-value',points(p)+window.JMLang.t(" ball"));
    }
    if(!list.children.length)list.textContent='Hali hech kim 10 ta o‘pish yig‘madi.';
-  }catch{msg.textContent='Reyting yuklanmadi. Ulanishni tekshiring.'}
+  }catch{msg.textContent=window.JMLang.t("Reyting yuklanmadi. Ulanishni tekshiring.")}
   finally{busy=false;chest.disabled=false}
  }
  chest.onclick=()=>load(claimDay);

@@ -10,19 +10,19 @@ window.JMJoin=(()=>{
  modal.oncancel=e=>e.preventDefault();
  add(modal,'div','JM SPIN','letter-spacing:5px;color:#ffdd98;font:bold 15px system-ui');
  add(modal,'div','➤','margin:22px auto 16px;border-radius:50%;background:linear-gradient(120deg,#60daff,#1374df);width:66px;line-height:66px;font-size:34px;transform:rotate(-32deg)');
- add(modal,'h2','Kanalga obuna bo‘ling','font:bold 23px system-ui');
- add(modal,'p',again?'Obuna tasdiqlanmadi. Kanalga qo‘shilib, yana tekshiring.':'O‘yinga kirish uchun kanalga qo‘shiling va shu yerga qayting.','margin:12px auto;color:#ded7f5');
+ add(modal,'h2',window.JMLang.t("Kanalga obuna bo‘ling"),'font:bold 23px system-ui');
+ add(modal,'p',again?window.JMLang.t("Obuna tasdiqlanmadi. Kanalga qo‘shilib, yana tekshiring."):window.JMLang.t("O‘yinga kirish uchun kanalga qo‘shiling va shu yerga qayting."),'margin:12px auto;color:#ded7f5');
  add(modal,'strong','@'+name,'color:#79dbff');
  const url='https://t.me/'+name;
- add(modal,'button','Kanalga o‘tish',button).onclick=()=>{const tg=window.Telegram?.WebApp;if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank','noopener')};
- const b=add(modal,'button','Obuna bo‘ldim · Tekshirish',button+';background:#ffda8a;color:#302044');
- b.onclick=async()=>{b.disabled=true;b.textContent='Tekshirilmoqda…';try{await retry()}finally{b.disabled=false;b.textContent='Qayta tekshirish'}};
+ add(modal,'button',window.JMLang.t("Kanalga o‘tish"),button).onclick=()=>{const tg=window.Telegram?.WebApp;if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank','noopener')};
+ const b=add(modal,'button',window.JMLang.t("Obuna bo‘ldim · Tekshirish"),button+';background:#ffda8a;color:#302044');
+ b.onclick=async()=>{b.disabled=true;b.textContent=window.JMLang.t("Tekshirilmoqda…");try{await retry()}finally{b.disabled=false;b.textContent=window.JMLang.t("Qayta tekshirish")}};
  modal.showModal()
  }
  async function edit(box){
  const msg=add(box,'p','Ochiq Telegram kanali · faqat yangi o‘yinchilar');
  const input=add(box,'input','','width:100%;margin-top:15px;padding:12px;border-radius:12px;color:#172137;background:white');input.placeholder='https://t.me/kanal_nomi';
- const save=add(box,'button','Saqlash',button),off=add(box,'button','Talabni o‘chirish',button+';background:#514767');
+ const save=add(box,'button',window.JMLang.t("Saqlash"),button),off=add(box,'button','Talabni o‘chirish',button+';background:#514767');
  async function call(value){
  save.disabled=off.disabled=true;
  try{

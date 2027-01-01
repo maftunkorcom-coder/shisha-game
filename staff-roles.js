@@ -55,7 +55,7 @@
                 });
             }
             pick.onchange=edit;edit();
-            const id=content.appendChild(el("input",field));id.type="number";id.placeholder="O‘yinchi ID";id.value=pid||"";
+            const id=content.appendChild(el("input",field));id.type="number";id.placeholder=window.JMLang.t("O‘yinchi ID");id.value=pid||"";
             const assign=content.appendChild(el("select",field));
             for(const role of [{id:"",title:"Mansabni olish"},...roles]){const o=el("option","",role.title);o.value=role.id;assign.appendChild(o)}
             button(content,"O‘yinchiga mansab berish / olish",()=>{
