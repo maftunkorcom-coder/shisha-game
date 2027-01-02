@@ -17972,31 +17972,44 @@ if (document.readyState === "loading") {
     // A cancelled touchend replaces the delayed compatibility click. Leave
     // scrolling, keyboard, accessibility clicks and non-cancellable events native.
     function bindGiftTaps(grid){
-        let tap=null;
-        grid.style.touchAction="manipulation";
+        const taps=new Map();
+        grid.style.touchAction="pan-y";
         grid.style.webkitUserSelect="none";
         grid.style.userSelect="none";
         grid.style.webkitTouchCallout="none";
+        const button=el=>el?.closest?.("button.jc-item");
+        const moved=(a,t)=>Math.hypot(t.clientX-a.x,t.clientY-a.y)>9||grid.scrollTop!==a.scroll;
         grid.addEventListener("touchstart",e=>{
-            tap=null;
-            const b=e.target.closest?.("button.jc-item");
-            if(!b||b.disabled||e.touches.length!==1)return;
-            const t=e.touches[0];
-            tap={b,id:t.identifier,x:t.clientX,y:t.clientY,scroll:grid.scrollTop,time:e.timeStamp};
+            for(const t of Array.from(e.changedTouches)){
+                taps.delete(t.identifier);
+                const b=button(t.target||e.target);
+                if(!b||b.disabled||!grid.contains(b))continue;
+                taps.set(t.identifier,{b,x:t.clientX,y:t.clientY,scroll:grid.scrollTop,time:e.timeStamp});
+            }
         },{passive:true});
-        const moved=(a,t)=>!t||a.id!==t.identifier||Math.hypot(t.clientX-a.x,t.clientY-a.y)>9||grid.scrollTop!==a.scroll;
         grid.addEventListener("touchmove",e=>{
-            if(tap&&(e.touches.length!==1||moved(tap,e.touches[0])))tap=null;
+            for(const t of Array.from(e.changedTouches)){
+                const a=taps.get(t.identifier);
+                if(a&&moved(a,t))a.cancel=true;
+            }
         },{passive:true});
-        grid.addEventListener("touchcancel",()=>{tap=null},{passive:true});
+        grid.addEventListener("touchcancel",e=>{
+            for(const t of Array.from(e.changedTouches))taps.delete(t.identifier);
+        },{passive:true});
         grid.addEventListener("touchend",e=>{
-            const a=tap;tap=null;
-            if(!a||!e.cancelable||e.defaultPrevented||e.touches.length||e.timeStamp-a.time>550||
-               moved(a,e.changedTouches[0])||!grid.contains(a.b)||a.b.disabled)return;
-            const t=e.changedTouches[0];
-            if(document.elementFromPoint(t.clientX,t.clientY)?.closest("button.jc-item")!==a.b)return;
+            const fire=[];
+            let tracked=false;
+            for(const t of Array.from(e.changedTouches)){
+                const a=taps.get(t.identifier);
+                taps.delete(t.identifier);
+                if(!a)continue;
+                tracked=true;
+                if(a.cancel||e.timeStamp-a.time>550||moved(a,t)||!grid.contains(a.b)||a.b.disabled)continue;
+                if(button(document.elementFromPoint(t.clientX,t.clientY))===a.b)fire.push(a.b);
+            }
+            if(!tracked||!e.cancelable||e.defaultPrevented)return;
             e.preventDefault();
-            if(e.defaultPrevented)a.b.click();
+            if(e.defaultPrevented)for(const b of fire)if(grid.contains(b)&&!b.disabled)b.click();
         },{passive:false});
     }
     function panel(kind, target, targetId) {
@@ -18059,7 +18072,8 @@ if (document.readyState === "loading") {
             if(kind!=="gift"||!targets.length)return send(kind,it,targets,selected);
             const names=targets.slice(),ids=new Map(names.map(n=>[n,selected.get(n)]));
             const group=JSON.stringify([it[3]?.id,it[1],Array.from(ids)]);
-            window.JMGiftFlow.add((valid,n)=>send(kind,it,names,ids,valid,n),group);
+            window.JMGiftFlow.add((valid,n)=>send(kind,it,names,ids,valid,n),group,
+                window.jmIsKissGift(it[0],it[3])?null:{scope:JSON.stringify(Array.from(ids)),names,cost:it[1]*ids.size});
         }});
         box.appendChild(grid);document.body.appendChild(box);
         if(!target&&kind==="gift")openRecipientList?.();
@@ -19406,7 +19420,7 @@ if (document.readyState === "loading") {
                 (seed[0]+(i+1)*.618034)%1,(seed[1]+(i+1)*.381966+i*i*.137)%1]};
             const rec=window.jmDecor?.note(part,it);
             if(window.JMRoom?.paused)return;
-            window.JMChat.visual(JSON.stringify([p.fromId||p.from,p.toId||p.to,p.slot]),(done,valid)=>showGiftVisual(part,card,it,done,valid,rec));
+            window.JMChat.visual(JSON.stringify([p.fromId||p.from,p.toId||p.to,p.slot,p.itemId]),(done,valid)=>showGiftVisual(part,card,it,done,valid,rec));
         }
     };
     function showGiftVisual(p,card,it,done,valid,rec){

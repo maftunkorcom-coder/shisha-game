@@ -140,7 +140,7 @@ window.JMGiftFlow=(()=>{
  // Store a run of identical taps once. Never mix people, prices or sessions.
  let first=null,last=null,queued=0;
  function reset(){first=last=null;queued=0;}
- let running=false,stopButton,frame=0,generation=0,submitted=0;
+ let running=false,generation=0,submitted=0;
  const labels={
   uz:["Navbatni to‘xtatish","Navbat to‘ldi","Navbat to‘xtadi"],
   ru:["Остановить очередь","Очередь заполнена","Очередь остановлена"],
@@ -151,30 +151,10 @@ window.JMGiftFlow=(()=>{
   ky:["Кезекти токтотуу","Кезек толду","Кезек токтоду"]
  };
  const words=()=>labels[window.JMLang?.code]||labels.uz;
- function paint(){
-  if(frame)return;
-  frame=requestAnimationFrame(()=>{
-   frame=0;
-   const left=queued-submitted;
-   if(left<=0){
-    stopButton?.remove();stopButton=null;return;
-   }
-   if(!stopButton){
-    stopButton=document.createElement('button');
-    stopButton.type='button';
-    stopButton.style.cssText='position:fixed;right:10px;bottom:47%;z-index:9200;background:#721637;color:white;border:1px solid #fff8;border-radius:18px;width:34px;height:34px;font:600 12px system-ui';
-    stopButton.onclick=()=>stop(true);
-    document.body.appendChild(stopButton);
-   }
-   stopButton.setAttribute("aria-label",words()[0]);
-   stopButton.title=words()[0];
-   if(!stopButton.textContent)stopButton.textContent='⏹';
-  });
- }
  function stop(report=false){
   generation++;
   const count=Math.max(0,queued-submitted);
-  reset();submitted=0;paint();
+  reset();submitted=0;
   if(count&&report)window.showToast?.(words()[2]+' · '+count);
  }
  const room=()=>Number(window.GAME_STATE.activeTable);
@@ -183,6 +163,29 @@ window.JMGiftFlow=(()=>{
   return job.generation===generation&&!document.hidden&&!window.JMRoom?.paused&&
    job.room===room()&&job.owner===owner()&&job.auth===window.__SHISHA_AUTH_KEY;
  }
+ // Compact alternating ordinary gifts only within a funded, same-recipient
+ // window. Keep the last choice last. One authenticated request at a time.
+ function compact(job,limit){
+  if(!job.mix||!job.next||job.count>=limit)return;
+  const dj=window.__dj;
+  if(dj&&dj.table===job.room&&job.mix.names.includes(dj.n)&&Date.now()<(dj.until??dj.t+360000))return;
+  let budget=Number(window.GAME_STATE.currentUser.hearts);
+  if(!Number.isSafeInteger(budget))return;
+  budget-=job.count*job.mix.cost;
+  let prev=job,node=job.next;
+  for(let i=0;node&&i<200&&job.count<limit;i++){
+   if(!node.mix||node.mix.scope!==job.mix.scope||!valid(node))break;
+   const cost=node.count*node.mix.cost;
+   if(!Number.isSafeInteger(cost)||cost<0||cost>budget)break;
+   budget-=cost;
+   if(node.key===job.key){
+    const take=Math.min(limit-job.count,node.count-(node===last?1:0));
+    job.count+=take;node.count-=take;
+    if(!node.count){prev.next=node.next;node=prev.next;continue;}
+   }
+   prev=node;node=node.next;
+  }
+ }
  async function drain(){
   running=true;
   try{
@@ -190,8 +193,9 @@ window.JMGiftFlow=(()=>{
     const job=first;
     if(!valid(job)){stop(true);break}
     const limit=job.key?window.JMGiftScore.limit():1;
+    compact(job,limit);
     const n=Math.min(limit,job.count);
-    submitted=n;paint();
+    submitted=n;
     const result=await job.run(()=>valid(job),n);
     submitted=0;
     if(first!==job)continue;
@@ -208,21 +212,20 @@ window.JMGiftFlow=(()=>{
 
    }
   }catch(error){submitted=0;console.warn('Gift queue stopped',error);stop(true)}
-  finally{running=false;paint()}
+  finally{running=false}
  }
- function add(run,key=null){
+ function add(run,key=null,mix=null){
   if(document.hidden||window.JMRoom?.paused)return;
   if(!Number.isSafeInteger(queued+1)){window.showToast?.(words()[1]);return}
   if(key&&last&&last.key===key&&valid(last)){
    last.count++;
   }else{
-   const job={run,key,count:1,next:null,room:room(),owner:owner(),auth:window.__SHISHA_AUTH_KEY,generation};
+   const job={run,key,mix,count:1,next:null,room:room(),owner:owner(),auth:window.__SHISHA_AUTH_KEY,generation};
    if(last)last.next=job;else first=job;
    last=job;
   }
   queued++;
   if(!running)void drain();
-  else paint();
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  window.addEventListener('pagehide',()=>stop());
