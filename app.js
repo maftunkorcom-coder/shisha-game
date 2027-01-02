@@ -17661,8 +17661,8 @@ if (document.readyState === "loading") {
     window.jmGiftSize=(slot,z)=>Math.round((slot==="throw"?30:slot==="head"?48:37)*Math.min(2.2,Math.max(.75,Number(z)||1)));
     window.jmLayout=(slot,id,size,custom,at)=>{
         at=at||[.5,.5];
-        const car=/^jm19-car-/.test(id||"");
-        const d=slot==="head"?[8,1,48,36,-33,15]:slot==="cup"?(car?[66,44,42,36,1,0]:[67,48,37,27,0,33]):[10+42*at[0],10+42*at[1],30,30,0,0];
+        const car=/^jm19-car-/.test(id||""),drink=/^jm19-drink-/.test(id||"");
+        const d=slot==="head"?[8,1,48,36,-33,15]:slot==="cup"?(car?[66,44,42,36,1,0]:drink?[67,44,37,37,0,0]:[67,48,37,27,0,33]):[10+42*at[0],10+42*at[1],30,30,0,0];
         const f=size/window.jmGiftSize(slot,1);
         d[2]=Math.round(d[2]*f);d[3]=Math.round(d[3]*f);
         const bounds=[[-24,90],[-24,86],[10,108],[10,108],[-180,180],[-60,60]];
@@ -17702,7 +17702,8 @@ if (document.readyState === "loading") {
                 const size=w[slot].size;
                 e.style.cssText="position:absolute;display:grid;place-items:center;z-index:45;pointer-events:none";
                 window.jmPlace(e,slot,w[slot].itemId,size,window.__picBox(c),null,w[slot].layout);
-                if (e._jmGift !== w[slot]) { e._jmGift = w[slot]; window.__fxPaint(e, w[slot].e, size); }
+                if (e._jmGift?.e !== w[slot].e || e._jmGift?.size !== size) window.__fxPaint(e, w[slot].e, size);
+                e._jmGift=w[slot];
                 
             });
         });
@@ -17968,6 +17969,36 @@ if (document.readyState === "loading") {
         if(shared)window.__fxSend?.(shared);
         return receipt?.quantity||true;
     }
+    // A cancelled touchend replaces the delayed compatibility click. Leave
+    // scrolling, keyboard, accessibility clicks and non-cancellable events native.
+    function bindGiftTaps(grid){
+        let tap=null;
+        grid.style.touchAction="manipulation";
+        grid.style.webkitUserSelect="none";
+        grid.style.userSelect="none";
+        grid.style.webkitTouchCallout="none";
+        grid.addEventListener("touchstart",e=>{
+            tap=null;
+            const b=e.target.closest?.("button.jc-item");
+            if(!b||b.disabled||e.touches.length!==1)return;
+            const t=e.touches[0];
+            tap={b,id:t.identifier,x:t.clientX,y:t.clientY,scroll:grid.scrollTop,time:e.timeStamp};
+        },{passive:true});
+        const moved=(a,t)=>!t||a.id!==t.identifier||Math.hypot(t.clientX-a.x,t.clientY-a.y)>9||grid.scrollTop!==a.scroll;
+        grid.addEventListener("touchmove",e=>{
+            if(tap&&(e.touches.length!==1||moved(tap,e.touches[0])))tap=null;
+        },{passive:true});
+        grid.addEventListener("touchcancel",()=>{tap=null},{passive:true});
+        grid.addEventListener("touchend",e=>{
+            const a=tap;tap=null;
+            if(!a||!e.cancelable||e.defaultPrevented||e.touches.length||e.timeStamp-a.time>550||
+               moved(a,e.changedTouches[0])||!grid.contains(a.b)||a.b.disabled)return;
+            const t=e.changedTouches[0];
+            if(document.elementFromPoint(t.clientX,t.clientY)?.closest("button.jc-item")!==a.b)return;
+            e.preventDefault();
+            if(e.defaultPrevented)a.b.click();
+        },{passive:false});
+    }
     function panel(kind, target, targetId) {
         const old = document.getElementById("fx-panel"); if (old) old.remove();
         const box = $("div", "position:fixed;left:0;right:0;bottom:0;height:46%;z-index:9000;background:#fff;color:#333;border-radius:18px 18px 0 0;display:flex;flex-direction:column");
@@ -18023,6 +18054,7 @@ if (document.readyState === "loading") {
             yt.onclick = () => { box.remove(); window.openYtMusicModal?.("popular",target); };
         }
         box.appendChild(head);box.appendChild(bar);
+        if(kind==="gift")bindGiftTaps(grid);
         window.JMCatalog.mount({box,head,grid,kind,target,kisses,send:it=>{
             if(kind!=="gift"||!targets.length)return send(kind,it,targets,selected);
             const names=targets.slice(),ids=new Map(names.map(n=>[n,selected.get(n)]));
@@ -19247,10 +19279,12 @@ if (document.readyState === "loading") {
             const dt=previous?now-previous:16;previous=now;
             slow=Math.min(15,Math.max(0,slow+(dt>32?2:-1)));
             const ratio=slow>=10?1:Math.min(1.5,window.devicePixelRatio||1);
-            if(!layer._ratio||slow>=10)layer._ratio=ratio;
-            const d=layer._ratio,w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);
-            if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;ctx.setTransform(d,0,0,d,0,0);}
-            ctx.clearRect(0,0,innerWidth,innerHeight);
+            if(layer){
+                if(!layer._ratio||slow>=10)layer._ratio=ratio;
+                const d=layer._ratio,w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);
+                if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;ctx.setTransform(d,0,0,d,0,0);}
+                ctx.clearRect(0,0,innerWidth,innerHeight);
+            }
             const boxes=new Map(),finished=[];
             for(const f of active){
                 try{
@@ -19302,7 +19336,8 @@ if (document.readyState === "loading") {
         }
         function add(f){
             try{
-                if(!layer){
+                const useNode=f.drink||/^data:image\/gif/i.test(f.value);
+                if(!useNode&&!layer){
                     layer=document.createElement("canvas");ctx=layer.getContext("2d");
                     if(!ctx){layer=null;return false;}
                     layer.setAttribute("aria-hidden","true");
@@ -19310,7 +19345,7 @@ if (document.readyState === "loading") {
                     document.body.appendChild(layer);
                 }
                 // Keep animated GIFs live: canvas drawImage can freeze at frame one.
-                if(/^data:image\/gif/i.test(f.value)){
+                if(useNode){
                     f.node=mk(document.body,"div","position:fixed;left:0;top:0;pointer-events:none;z-index:50;transform:translateX(-200%);width:"+f.size+"px;height:"+f.size+"px");
                     f.node.className="gift-fly";window.__fxPaint(f.node,f.value,f.size);
                 }else f.image=sprite(f.value);
@@ -19415,7 +19450,7 @@ if (document.readyState === "loading") {
         const A=(from.querySelector(".seat-avatar")||from).getBoundingClientRect();
         const duration=GAME_STATE.settings?.animations===false?0:
             window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?140:2800;
-        if(!duration||!giftStream.add({duration,size,value:p.e,done,valid,arrive,
+        if(!duration||!giftStream.add({duration,size,drink:slot==="cup"&&/^jm19-drink-/.test(id||""),value:p.e,done,valid,arrive,
             key:String(p.toId||p.to),find:()=>card(p.to,p.toId),
             ax:A.left+A.width/2,ay:A.top+A.height/2,
             scatter:slot==="throw"&&!it.layout,layout:window.jmLayout(slot,id,size,it.layout,rnd)})){
@@ -19529,6 +19564,8 @@ html body #bo-result-note,html body #bo-arc-top-holder,html body #bo-arc-bot-hol
     css+=`
 #game-table .seat-card>.bo-avatar-box,#game-table .seat-card>.seat-avatar{isolation:isolate;z-index:1!important}
 #game-table .seat-card>:is(.fx-head,.fx-cup,.fx-fly){z-index:45!important;overflow:visible!important;pointer-events:none}
+#game-table .seat-card>.fx-cup,.gift-fly{transform-origin:center center;box-sizing:border-box;padding:0;border:0}
+#game-table .seat-card>.fx-cup>img,.gift-fly>img{display:block;min-width:0;min-height:0;max-width:100%;max-height:100%}
 #game-table .seat-card>:is(.fx-head,.fx-cup,.fx-fly)>img,.gift-fly>img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
 #game-table #bo-panel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;padding:0!important;border:0!important;pointer-events:none}
 #bo-panel .bo-choice-title{position:absolute;left:calc(50% - 42px);top:calc(50% - 85px);width:88px;height:14px;line-height:14px;font-size:12px!important;white-space:nowrap;letter-spacing:0;margin:0;padding:0}
