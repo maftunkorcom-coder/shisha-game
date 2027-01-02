@@ -10416,6 +10416,7 @@ window.ONLINE_CONFIG = {
     }
 
     function _clearChatForTable() {
+        window.JMGiftFlow.stop(true);
         window.JMTableChat.cancel();
         window.jmCancelPair?.();
         _seenMsgIds = new Set();
@@ -17831,7 +17832,7 @@ if (document.readyState === "loading") {
     setInterval(() => {
         const room=Number(GAME_STATE.activeTable);
         if(visualRoom!==room){
-            if(visualRoom){window.JMChat.resetVisual();window.__clearGiftDecor();}
+            if(visualRoom){window.JMGiftFlow.stop(true);window.JMChat.resetVisual();window.__clearGiftDecor();}
             visualRoom=room;
         }
         if(!window.JMRoom?.paused && !document.hidden && (Object.keys(worn).length||Object.keys(thrown).length)){tidy();if(Object.keys(worn).length)dress();}
@@ -17844,7 +17845,7 @@ if (document.readyState === "loading") {
             let n = 0; const go = () => { if (!(window.boRemoteChoice && window.boRemoteChoice(p.name,p.choice,p.pid,p.round)) && n++ < 20) setTimeout(go, 300); }; go();
             return;
         }
-        if (p.kind === "gift") return window.__giftShow && window.__giftShow(p, card);
+        if (p.kind === "gift") return window.JMGiftFlow.receive(p, gift=>window.__giftShow?.(gift,card));
         const to = card(p.to,p.toId); if (!to || !p.e) return; 
         if(p.kind==="smile" && (String(p.e).startsWith("data:image/") || window.JMCatalog.get("smile",p.e,p.itemId))){
             window.JMCatalog.showSmile(to,p);return;
@@ -17864,7 +17865,7 @@ if (document.readyState === "loading") {
         img.src = `https://fonts.gstatic.com/s/e/notoemoji/latest/${code}/512.webp`;
     };
     window.jmIsKissGift=(e,it)=>it?.kiss===true||/^([💋👄😘])️?$/u.test(e)||(!Object.prototype.hasOwnProperty.call(it||{},"kiss")&&/^(kiss|o[‘’ʻ']?pish|o[‘’ʻ']?pich|ўпиш|поцелуй)$/i.test(String(it?.n||"").trim()));
-    async function send(kind, item, targets, selected) {
+    async function send(kind, item, targets, selected, valid=()=>true) {
         targets = [...new Set(targets.filter(Boolean))];
         const u = me(), table=Number(GAME_STATE.activeTable), owner=String(u.pid||u.id);
         if (!targets.length) { if (window.showToast) showToast(window.JMLang.t("Hech kim tanlanmadi")); return; }
@@ -17889,6 +17890,7 @@ if (document.readyState === "loading") {
                 if(!await window.JMActions.allowKiss([...recipients.values()]))return;
                 if(!sameAccount()||table!==Number(GAME_STATE.activeTable)||targets.some(n=>!card(n,recipients.get(n))))return;
             }
+            if(!valid())return;
             receipt=await window.JMGiftScore?.send(item[3],[...recipients.values()],item[1],table);
             if(!receipt?.ok)return;
             if(!sameAccount()||table!==Number(GAME_STATE.activeTable)){
@@ -17903,8 +17905,7 @@ if (document.readyState === "loading") {
 
 
 
-        if (window.syncBalanceUI) window.syncBalanceUI();
-        if (window.scheduleSaveState) window.scheduleSaveState();
+        if(free){window.syncBalanceUI?.();window.scheduleSaveState?.();}
         const batch=targets.length>1?(receipt?.event_id||globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random()):"";
         targets.forEach(to => {
             const own = item[3];
@@ -17916,8 +17917,9 @@ if (document.readyState === "loading") {
                 if(p.slot==="throw")p.at=nextPoint(decorKey(p));
             }
             window.__fxShow(p);
-            if (window.__fxSend) window.__fxSend(p);
+            if (window.__fxSend) window.__fxSend(window.JMGiftFlow.wire(p));
         });
+        return true;
     }
     function panel(kind, target, targetId) {
         const old = document.getElementById("fx-panel"); if (old) old.remove();
@@ -17974,7 +17976,11 @@ if (document.readyState === "loading") {
             yt.onclick = () => { box.remove(); window.openYtMusicModal?.("popular",target); };
         }
         box.appendChild(head);box.appendChild(bar);
-        window.JMCatalog.mount({box,head,grid,kind,target,kisses,send:it=>send(kind,it,targets,selected)});
+        window.JMCatalog.mount({box,head,grid,kind,target,kisses,send:it=>{
+            if(kind!=="gift"||!targets.length)return send(kind,it,targets,selected);
+            const names=targets.slice(),ids=new Map(names.map(n=>[n,selected.get(n)]));
+            window.JMGiftFlow.add(valid=>send(kind,it,names,ids,valid));
+        }});
         box.appendChild(grid);document.body.appendChild(box);
         if(!target&&kind==="gift")openRecipientList?.();
         window.JMCatalog.refresh();

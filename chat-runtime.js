@@ -130,20 +130,28 @@
     let next=0;
     function pump(){
         wake=0;
-        if(document.hidden||!pending.length||active>=16)return;
+        if(document.hidden||!pending.length||active>=8)return;
         const task=pending.shift();
         active++;let done=false;
         const finish=()=>{if(done)return;done=true;clearTimeout(timeout);active--;running.delete(finish);requestPump()};
         const timeout=setTimeout(finish,6000);running.add(finish);
-        next=Date.now()+(pending.length>20?95:125);
+        next=Date.now()+(pending.length>4?85:125);
         try{task(()=>finish(),()=>task.epoch===epoch&&!document.hidden)}catch{finish()}
         requestPump();
     }
-    function requestPump(){if(!wake&&pending.length&&active<16&&!document.hidden)wake=setTimeout(pump,Math.max(0,next-Date.now()))}
+    function requestPump(){if(!wake&&pending.length&&active<8&&!document.hidden)wake=setTimeout(pump,Math.max(0,next-Date.now()))}
     function visual(key,run){
         const generation=epoch;
         const task=(finish,valid)=>run(finish,valid);
         task.epoch=generation;
+  task.key=key;
+  // Only collapse waiting visuals. Chat, score and latest decor are already recorded.
+  if(pending.length>=6){
+    const prior=pending.findLastIndex?pending.findLastIndex(t=>t.key===key):
+      pending.map(t=>t.key).lastIndexOf(key);
+    if(prior>=0)pending.splice(prior,1);
+    else if(pending.length>=12)pending.shift();
+  }
         pending.push(task);requestPump()
     }
     document.addEventListener("visibilitychange",requestPump);

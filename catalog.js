@@ -511,5 +511,5 @@
     const result=await fetchList();if(canon(result)!==canon(next))throw Error("Serverdagi ro‘yxat tasdiqlanmadi");
     publish(result);return result;
  }
- window.JMCatalog={chat:()=>entries("smile").filter(c=>(c.chat===true&&c.id)||(!c.id&&c.base&&!c.lock)),read:fetchList,write,editor,mount,refresh,animate,showSmile,get,packSlot,register:(k,items)=>{builtin[k]=items;}};
+ window.JMCatalog={loadPack,chat:()=>entries("smile").filter(c=>(c.chat===true&&c.id)||(!c.id&&c.base&&!c.lock)),read:fetchList,write,editor,mount,refresh,animate,showSmile,get,packSlot,register:(k,items)=>{builtin[k]=items;}};
 })();

@@ -118,3 +118,81 @@ window.JMGiftScore=(()=>{
  }
  return {send};
 })();
+
+// R50. Only one purchase can use the current server balance at a time.
+// Unsent intents are session-only. R33 retains the one uncertain receipt.
+window.JMGiftFlow=(()=>{
+ const waiting=[];
+ let running=false,stopButton,frame=0,generation=0;
+ const labels={
+  uz:["Navbatni to‘xtatish","Navbat to‘ldi","Navbat to‘xtadi"],
+  ru:["Остановить очередь","Очередь заполнена","Очередь остановлена"],
+  en:["Stop queue","Queue full","Queue stopped"],
+  tr:["Sırayı durdur","Sıra dolu","Sıra durdu"],
+  az:["Növbəni dayandır","Növbə doludur","Növbə dayandı"],
+  tg:["Қатъи навбат","Навбат пур аст","Навбат қатъ шуд"],
+  ky:["Кезекти токтотуу","Кезек толду","Кезек токтоду"]
+ };
+ const words=()=>labels[window.JMLang?.code]||labels.uz;
+ function paint(){
+  if(frame)return;
+  frame=requestAnimationFrame(()=>{
+   frame=0;
+   if(!waiting.length){stopButton?.remove();stopButton=null;return}
+   if(!stopButton){
+    stopButton=document.createElement('button');
+    stopButton.type='button';
+    stopButton.style.cssText='position:fixed;right:8px;bottom:47%;z-index:9200;background:#721637;color:white;border:1px solid #fff8;border-radius:18px;padding:8px 12px;font:600 13px system-ui';
+    stopButton.onclick=()=>stop(true);
+    document.body.appendChild(stopButton);
+   }
+   stopButton.textContent='🎁 '+waiting.length+' · '+words()[0];
+  });
+ }
+ function stop(report=false){
+  generation++;
+  const count=waiting.length;
+  waiting.length=0;paint();
+  if(count&&report)window.showToast?.(words()[2]+' · '+count);
+ }
+ const room=()=>Number(window.GAME_STATE.activeTable);
+ const owner=()=>String(window.GAME_STATE.currentUser.pid||window.GAME_STATE.currentUser.id);
+ function valid(job){
+  return job.generation===generation&&!document.hidden&&!window.JMRoom?.paused&&
+   job.room===room()&&job.owner===owner()&&job.auth===window.__SHISHA_AUTH_KEY;
+ }
+ async function drain(){
+  running=true;
+  try{
+   while(waiting.length){
+    const job=waiting.shift();paint();
+    if(!valid(job)||!await job.run(()=>valid(job))){stop(true);break}
+   }
+  }catch(error){console.warn('Gift queue stopped',error);stop(true)}
+  finally{running=false;paint()}
+ }
+ function add(run){
+  if(waiting.length>=5000){window.showToast?.(words()[1]);return}
+  waiting.push({run,room:room(),owner:owner(),auth:window.__SHISHA_AUTH_KEY,generation});
+  if(!running)void drain();
+  else paint();
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ window.addEventListener('pagehide',()=>stop());
+ // Pack v20 is shipped with the app. Never substitute a changed admin image.
+ const image=id=>window.JM19_GIFTS?.find(x=>x.k==='gift'&&x.id===id)?.e;
+ function wire(p){
+  return p.kind==='gift'&&p.itemId&&p.e&&image(p.itemId)===p.e?
+   {...p,e:'🎁',pack20:true}:p;
+ }
+ function receive(p,show){
+  if(p.pack20!==true)return show(p);
+  const table=room(),account=owner();
+  const render=()=>{
+   if(room()===table&&owner()===account)show({...p,e:image(p.itemId)||'🎁'});
+  };
+  if(window.JM19_GIFTS)render();
+  else window.JMCatalog.loadPack().then(render,render);
+ }
+ return {add,stop,wire,receive};
+})();
