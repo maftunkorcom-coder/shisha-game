@@ -193,7 +193,7 @@
     const host=to.querySelector(".seat-avatar")||to;
     host.querySelector(".jc-reaction")?.remove();
     const e=make(host,"span","jc-reaction");
-    const size=Math.round((host.clientWidth||56)*Math.min(1.3,Math.max(.5,Number(item.z)||1))*.62);
+    const size=Math.round((host.clientWidth||56)*Math.min(1.3,Math.max(.5,Number(item.z)||1))*.78*.82);
     const img=image(e,p.e,size);
     img.style.fontSize=size*.83+"px";
     if(item.base===p.e && p.e.length<=32){
@@ -234,10 +234,23 @@
     return refreshPending;
  }
  function mount({box,head,grid,kind,target,send,kisses}){
-    if(kind==="smile")window.JMSmiles.mount(box);
+    const smiles=kind==="smile";
+    if(smiles)window.JMSmiles.mount(box);
     if(kind==="gift")loadPack().catch(()=>{});
     const bar=make(box,"div","jc-tabs");
-    let cat="all";
+    let cat=smiles?"base":"all";
+    if(smiles){
+        const shop=box.querySelector(".jm-qty")?.parentElement;
+        const first=head.children[0];
+        head.insertBefore(bar,first);
+        if(shop){
+            shop.title=window.JMLang.t("Smayl sotib olish");
+            shop.setAttribute("aria-label",shop.title);
+            shop.className="jm60-wallet";
+            shop.replaceChildren(shop.querySelector(".jm-qty"));
+            head.insertBefore(shop,first);
+        }
+    }
     const isAdmin=admin();
     if(isAdmin){
         const b=button(head,window.JMLang.t("⚙ Admin"),()=>{if(!admin())return;window.openAdminMenu(undefined,"items",kind,cat);},"jc-manage");
@@ -245,9 +258,10 @@
     }
     function draw(){
         const cats=categories(kind),items=entries(kind);
-        if(!cats.some(t=>t[0]===cat))cat="all";
+        if(!cats.some(t=>t[0]===cat))cat=smiles?"base":"all";
+        const options=smiles?[cats[0],cats[2],cats[1],...cats.slice(3)]:[["all","Hammasi"],...cats];
         bar.replaceChildren();
-        for(const [key,name] of [["all","Hammasi"],...cats]){
+        for(const [key,name] of options){
             const b=button(bar,key==="all"?window.JMLang.t(name):name,()=>{cat=key;grid.scrollTop=0;draw();},"jc-tab");
             b.setAttribute("aria-pressed",String(cat===key));
             if(cat===key)queueMicrotask(()=>{if(b.isConnected)bar.scrollLeft=Math.max(0,b.offsetLeft-bar.offsetLeft-24);});

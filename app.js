@@ -1505,9 +1505,11 @@ function renderPlayers() {
     const frag = document.createDocumentFragment();
 
     const attachedGifts=new Map();
+    const sameVisit=table.dataset.giftTable===String(gs.activeTable);
+    table.dataset.giftTable=String(gs.activeTable);
     table.querySelectorAll(".seat-slot .seat-card").forEach(seat=>{
         const nodes=seat.querySelectorAll(":scope > [class^='fx-'], :scope > .jm-full-gift");
-        if(nodes.length)attachedGifts.set(seat.dataset.id,{name:seat.dataset.name,nodes});
+        if(sameVisit&&nodes.length)attachedGifts.set(seat.dataset.id,{name:seat.dataset.name,nodes});
     });
     table.querySelectorAll(".seat-slot, .empty-seat, .empty-seat-slot").forEach(el => el.remove());
 
@@ -1693,14 +1695,14 @@ function spinBottle(forcedWinnerId, isRemote) {
             function refresh(face,id){
                 const p=chatPlayer(face.name,id);
                 if(!p)return;
-                const src=chatPortrait(p),emoji=p.emoji||"🙂";
+                const src=chatPortrait(p)||(g.image==="🎵"&&face.src)||"",emoji=p.emoji||"🙂";
                 if(face.src!==src||face.emoji!==emoji){
                     face.src=src;face.emoji=emoji;changed=true;
                 }
             }
             refresh(g.sender,g.fromId);
             if(g.people)for(const a of g.people)refresh(a,a.playerId);
-            else refresh(g.receiver,g.toId);
+            else if(!g.whole)refresh(g.receiver,g.toId);
             return changed;
         }
         function chatReply(msg){
@@ -1724,6 +1726,16 @@ function spinBottle(forcedWinnerId, isRemote) {
         }
         function buildChatRowElement(msg,senderRec,reply=chatReply(msg)) {
             if(msg.gift)return window.JMChat.giftRow(msg);
+            if(msg.music){
+                const row=window.JMChat.giftRow({gift:msg.music});
+                row.classList.add("jm-music-row");
+                const mid=row.querySelector(".jm-gift-middle");
+                mid.classList.add("jm-music-middle");
+                const title=document.createElement("span");
+                title.className="jm-music-title";title.textContent=title.title=msg.music.title;
+                mid.insertBefore(title,mid.querySelector(".jm-gift-arrow"));
+                return row;
+            }
             const musicRow=window.JMR46.musicRow(msg,chatPlayer,chatPortrait);
             if(musicRow)return musicRow;
             const maxLen = Math.max(10, Number(GAME_CONFIG.chatMaxLength) || 100);
@@ -1792,6 +1804,7 @@ function spinBottle(forcedWinnerId, isRemote) {
                 const frame=sender?syncNickFrameExpiry(sender):"none";
                 if(entry && (entry.portrait!==portrait || entry.emoji!==sender?.emoji || entry.frame!==frame))entry=null;
                 if(msg.gift && refreshGiftFaces(msg.gift))entry=null;
+                if(msg.music && refreshGiftFaces(msg.music))entry=null;
                 if(entry && msg.gift && entry.revision!==(msg._revision||0)){
                     const counter=entry.node.querySelector(".jm-gift-count");
                     if(counter&&!msg.gift.people){counter.textContent="×"+msg.gift.count;entry.revision=msg._revision||0;}
@@ -10267,6 +10280,7 @@ window.ONLINE_CONFIG = {
         try { window.ShishaAdmin?.refreshMaintenanceAccess?.(); } catch (_) {}
         if (mapped.tableNum >= 1 && mapped.tableNum <= 600) {
             GAME_STATE.activeTable = mapped.tableNum;
+            window.jmChangeClipRoom?.();
         }
         try { if (typeof renderTopNav === "function") renderTopNav(); } catch (_) {}
         try { if (typeof applyGlobalConfigUI === "function") applyGlobalConfigUI(); } catch (_) {}
@@ -10436,6 +10450,8 @@ window.ONLINE_CONFIG = {
     }
 
     function _clearChatForTable() {
+        window.jmChangeClipRoom?.();
+        window.jmClosePicker?.();
         window.JMGiftFlow.stop(true);
         window.JMTableChat.cancel();
         window.jmCancelPair?.();
@@ -10887,6 +10903,11 @@ window.ONLINE_CONFIG = {
             const seatChanged=prevSeat>0 && Number(data.seat_slot)>0 && Number(data.seat_slot)!==prevSeat;
             if (typeof GAME_STATE !== "undefined") {
                 if(finalTable!==prevTable||seatChanged)window.resetVisitKisses?.();
+                if(finalTable===prevTable&&seatChanged){
+                    window.JMChat.resetVisual();
+                    window.__clearGiftDecor?.();
+                    window.JMRoom?.forget();
+                }
                 GAME_STATE.activeTable = finalTable;
 
                 if (GAME_STATE.currentUser) {
@@ -10897,7 +10918,7 @@ window.ONLINE_CONFIG = {
             // Eski so'rovlarni bekor qilamiz
             window.scheduleSaveState?.();
             if (finalTable !== prevTable) {
-                _clearChatForTable(); window.__dj = null;
+                _clearChatForTable();
                 window.closeProfileModal?.();window.closeYtConfirm?.();window.closeYtMusicModal?.();
                 document.getElementById("fx-panel")?.remove();
                 players.length=0;window.renderPlayers?.();
@@ -16208,6 +16229,7 @@ if (document.readyState === "loading") {
     function parseDurationToSec(durStr) {
         if (!durStr) return 0;
         if (typeof durStr === "number" && !isNaN(durStr) && durStr > 0) return Math.floor(durStr);
+        if(/^\d+$/.test(String(durStr)))return Number(durStr);
         var parts = String(durStr).trim().split(":").map(function (p) { return parseInt(p, 10) || 0; });
         if (parts.length === 2) return parts[0] * 60 + parts[1];
         if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
@@ -16221,13 +16243,39 @@ if (document.readyState === "loading") {
         }
     }
 
+    const roomClips=new Map();
+    let clipRoom=getActiveTableNum(),clipVersion=0;
+    function changeClipRoom(){
+        const next=getActiveTableNum();
+        if(next===clipRoom)return;
+        const dj=window.__dj;
+        const end=dj?.video===state.currentVideoId?dj?.until:null;
+        if(state.currentVideoId && (!end||end>Date.now())){
+            roomClips.set(clipRoom,{tableNum:clipRoom,id:state.currentVideoId,title:state.currentTitle,
+                author:state.currentAuthor,sender:state.currentSender,avatar:state.currentSenderAvatar,
+                duration:end?Math.ceil((end-state.currentStartedAt)/1000):state.currentDurationSec,startedAt:state.currentStartedAt});
+        }
+        closeKlipCompletely();
+        window.__dj=null;
+        document.getElementById("klip-time")?.remove();
+        closeYtConfirm();closeYtMusicModal();closeCooldownModal();
+        clipRoom=next;
+        const cached=roomClips.get(next);
+        roomClips.delete(next);
+        for(const [n,c] of roomClips)if(Date.now()>=c.startedAt+1000*c.duration)roomClips.delete(n);
+        if(cached)handleIncomingYtClip(cached,true);
+    }
+    window.jmChangeClipRoom=()=>{changeClipRoom();ensureSupabaseYtChannel()};
     function closeKlipCompletely() {
+        clipVersion++;
+        clearTimeout(state.pauseFadeTimer);
         clearAutoCloseTimer();
         if (window.__dj?.video === state.currentVideoId) window.__dj = null;
         toggleVolPopup(false);
         state.isPlaying = false;
         state.isMinimized = false;
         state.currentVideoId = null;
+        state.currentStartedAt=0;state.currentSender=state.currentSenderAvatar="";
         state.currentTitle = "";
         state.currentAuthor = "";
         state.currentDurationSec = 0;
@@ -16728,11 +16776,17 @@ if (document.readyState === "loading") {
         state.pendingItem = null;
     }
 
-    function postClipToChat(item,senderName){
+    function postClipToChat(item,senderName,pid,photo){
         const sender=senderName||getMySenderName();
         const target=item.dedicatedTo;
         const label=target?(sender===target?"o‘zi":target):"stol";
-        addChatMessage({sender,isSystem:true,text:"🎵 "+sender+" → "+label+" · "+(item.title||"Klip")});
+        const fromId=String(pid||""),toId=String(item.targetId||"").slice(0,40);
+        const face=window.JMChat.avatar(sender,fromId);
+        if(!face.src&&typeof photo==="string"&&/^https?:\/\//i.test(photo))face.src=photo;
+        const receiver=target?window.JMChat.avatar(target,toId):{name:label,emoji:"👥",src:""};
+        const title=String(item.title||"Klip").slice(0,500);
+        addChatMessage({sender,isSystem:true,text:"🎵 "+sender+" → "+label+" · "+title,
+            music:{sender:face,receiver,fromId,toId,title,image:"🎵",whole:!target}});
     }
 
     function buildEmbedUrl(videoId, startSec) {
@@ -16965,6 +17019,7 @@ if (document.readyState === "loading") {
         iframe.allowFullscreen = true;
         iframe.onload = function () {
             setTimeout(function () {
+                if(!iframe.isConnected)return;
                 sendYtListeningHandshake();
                 sendYtCommand("setVolume", [state.volume]);
                 if (state.isMuted) sendYtCommand("mute");
@@ -16993,6 +17048,7 @@ if (document.readyState === "loading") {
         var avatar = opts.avatar || "";
         var startSec = Math.max(0, Math.floor(Number(opts.startSec) || 0));
 
+        const version=++clipVersion;
         state.currentVideoId = item.id;
         state.currentTitle = item.title || "";
         state.currentAuthor = item.author || "";
@@ -17057,7 +17113,7 @@ if (document.readyState === "loading") {
             scheduleAutoClose(300, startSec);
             var vidSnapshot = item.id;
             fetchDurationFromYtApi(item.id).then(function (apiSec) {
-                if (apiSec > 0 && state.currentVideoId === vidSnapshot) {
+                if (apiSec > 0 && version===clipVersion && state.currentVideoId === vidSnapshot) {
                     var elapNow = Math.max(0, Math.floor((Date.now() - state.currentStartedAt) / 1000));
                     scheduleAutoClose(apiSec, elapNow);
                 }
@@ -17100,7 +17156,10 @@ if (document.readyState === "loading") {
         var myTable = getActiveTableNum();
         if (payload.tableNum && Number(payload.tableNum) !== myTable) return;
 
-        if (isLateSync && state.isPlaying && state.currentVideoId === String(payload.id)) return;
+        if(clipRoom!==myTable)return;
+        const start=Number(payload.startedAt||payload.ts||Date.now());
+        if(!Number.isFinite(start)||Date.now()-start>=(parseDurationToSec(payload.duration)||300)*1000)return;
+        if(state.currentVideoId && (start<state.currentStartedAt || (isLateSync&&start===state.currentStartedAt)))return;
 
         var eid = payload.eventId || (payload.id + "_" + (payload.ts || ""));
         if (!isLateSync && !rememberEventId(eid)) return;
@@ -17127,12 +17186,12 @@ if (document.readyState === "loading") {
         });
 
         if (!isLateSync) {
-            postClipToChat({...item,dedicatedTo:String(payload.dedicatedTo||"").slice(0,64)}, sender);
+            postClipToChat({...item,dedicatedTo:String(payload.dedicatedTo||"").slice(0,64),targetId:payload.targetId}, sender,payload.pid,avatar);
         }
     }
 
     function sendActiveClipReply(targetTable) {
-        if (!state.currentVideoId) return;
+        if (!state.currentVideoId||clipRoom!==getActiveTableNum()||window.__dj?.ended) return;
         var tNum = getActiveTableNum();
         if (targetTable && Number(targetTable) !== tNum) return;
 
@@ -17175,6 +17234,7 @@ if (document.readyState === "loading") {
     }
 
     function ensureSupabaseYtChannel() {
+        changeClipRoom();
         var sb = window.sb;
         if (!sb || typeof sb.channel !== "function") return null;
         var tNum = getActiveTableNum();
@@ -17194,20 +17254,23 @@ if (document.readyState === "loading") {
                 config: { broadcast: { self: false, ack: false } }
             });
             ch.on("broadcast", { event: "yt_klip" }, function (msg) {
+                if(state.ytChannel!==ch||tNum!==getActiveTableNum())return;
                 var data = (msg && msg.payload) ? msg.payload : msg;
                 handleIncomingYtClip(data, false);
             });
             ch.on("broadcast", { event: "yt_klip_ask" }, function (msg) {
+                if(state.ytChannel!==ch||tNum!==getActiveTableNum())return;
                 var data = (msg && msg.payload) ? msg.payload : msg;
                 sendActiveClipReply(data && data.tableNum);
             });
             ch.on("broadcast", { event: "yt_klip_sync" }, function (msg) {
+                if(state.ytChannel!==ch||tNum!==getActiveTableNum())return;
                 var data = (msg && msg.payload) ? msg.payload : msg;
                 handleIncomingYtClip(data, true);
             });
             ch.subscribe(function (status) {
                 if (status === "SUBSCRIBED") {
-                    setTimeout(askActiveClipFromTable, 300);
+                    setTimeout(()=>{if(state.ytChannel===ch&&tNum===getActiveTableNum())askActiveClipFromTable()}, 300);
                 }
             });
             state.ytChannel = ch;
@@ -17242,7 +17305,7 @@ if (document.readyState === "loading") {
 
         var payload = {
             eventId: eventId,
-            dedicatedTo:item.dedicatedTo||"",
+            dedicatedTo:item.dedicatedTo||"",targetId:item.targetId||"",
             id: item.id,
             title: item.title || "YouTube Video",
             author: item.author || "",
@@ -17298,6 +17361,7 @@ if (document.readyState === "loading") {
     }
 
     function confirmPutYtMusic() {
+        changeClipRoom();
         if (!state.pendingItem) return;
 
         if (getCooldownRemainingSec() > 0) {
@@ -17318,7 +17382,7 @@ if (document.readyState === "loading") {
         state.history.unshift(item);
         if (state.history.length > 30) state.history.pop();
         saveStore("shisha_yt_hist", state.history);
-        item={...item,dedicatedTo:state.dedicatedTo||""};
+        item={...item,dedicatedTo:state.dedicatedTo||"",targetId:state.targetId};
 
         closeYtConfirm();
         closeYtMusicModal();
@@ -17329,7 +17393,7 @@ if (document.readyState === "loading") {
         state.lastClipAt = startedAt;
         updateLiveCooldownUI();
         playClipOnOverlay(item, myName, { avatar: myAvatar, startSec: 0, startedAt: startedAt, needTap: false });
-        postClipToChat(item, myName);
+        postClipToChat(item, myName,getMySenderPid(),myAvatar);
         broadcastClipToTable(item, startedAt, myAvatar);
     }
 
@@ -17366,7 +17430,8 @@ if (document.readyState === "loading") {
         }
     }
 
-    function openYtMusicModal(tab,target) {
+    function openYtMusicModal(tab,target,targetId) {
+        state.targetId=String(targetId||"").replace(/^p-/,"");
         state.dedicatedTo=String(target||"").slice(0,64);
         injectStyles();
         var bd = document.getElementById("smBackdrop");
@@ -17845,12 +17910,13 @@ if (document.readyState === "loading") {
         },
         sync(){for(const r of latest.values())commit(r);tidy();dress();}
     };
-    let visualRoom=0;
+    let visualRoom=0,visit=0;
     window.__clearGiftDecor=()=>{
+        visit++;
         window.resetVisitKisses?.();
         for(const r of latest.values())clearTimeout(r.timer);latest.clear();lastLanded.clear();positions.clear();
         for(const x of [thrown,worn,gone])Object.keys(x).forEach(k=>delete x[k]);
-        document.querySelectorAll(".seat-card .fx-fly,.seat-card .fx-head,.seat-card .fx-headr,.seat-card .fx-cup,.seat-card .fx-cupl,.seat-card .jm-full-gift").forEach(e=>e.remove());
+        document.querySelectorAll(".seat-card .jc-reaction,.seat-card .fx-fly,.seat-card .fx-head,.seat-card .fx-headr,.seat-card .fx-cup,.seat-card .fx-cupl,.seat-card .jm-full-gift").forEach(e=>e.remove());
         visualRoom=Number(GAME_STATE.activeTable);
     };
     setInterval(() => {
@@ -17869,7 +17935,10 @@ if (document.readyState === "loading") {
             let n = 0; const go = () => { if (!(window.boRemoteChoice && window.boRemoteChoice(p.name,p.choice,p.pid,p.round)) && n++ < 20) setTimeout(go, 300); }; go();
             return;
         }
+        if(p.tableNum && Number(p.tableNum)!==Number(GAME_STATE.activeTable))return;
+        const here=visit;
         if (p.kind === "gift") return window.JMGiftFlow.receive(p, gift=>{
+            if(here!==visit)return;
             const {also,...first}=gift;
             window.__giftShow?.(first,card);
             if(!first.batch||!Array.isArray(also)||also.length>11)return;
@@ -17904,7 +17973,7 @@ if (document.readyState === "loading") {
     let lastKissCheck=null;
     async function send(kind, item, targets, selected, valid=()=>true, quantity=1) {
         targets = [...new Set(targets.filter(Boolean))];
-        const u = me(), table=Number(GAME_STATE.activeTable), owner=String(u.pid||u.id);
+        const here=visit,u = me(), table=Number(GAME_STATE.activeTable), owner=String(u.pid||u.id);
         if (!targets.length) { if (window.showToast) showToast(window.JMLang.t("Hech kim tanlanmadi")); return; }
         const free = kind==="smile";
         const sameAccount=()=>String(me().pid||me().id)===owner;
@@ -17940,7 +18009,7 @@ if (document.readyState === "loading") {
             if(!valid())return;
             receipt=await window.JMGiftScore?.send(item[3],[...recipients.values()],item[1],table,quantity);
             if(!receipt?.ok){lastKissCheck=null;return;}
-            if(!sameAccount()||table!==Number(GAME_STATE.activeTable)){
+            if(here!==visit||!sameAccount()||table!==Number(GAME_STATE.activeTable)){
                 window.showToast?.("Sovg‘a serverda tasdiqlandi. Stol o‘zgardi.");return;
             }
             // Gift-kiss stat is already written by the server. Do not increment again.
@@ -17948,7 +18017,7 @@ if (document.readyState === "loading") {
             targets.forEach(to => window.JMStats.musicGift(to));
         }
         if(free&&(targets.length!==1||targets[0]!==u.name||String(recipients.get(u.name)).replace(/^p-/,"")!==owner.replace(/^p-/,"")))return;
-        if(free && (!await window.JMSmiles.use()||!sameAccount()||table!==Number(GAME_STATE.activeTable)))return;
+        if(free && (!await window.JMSmiles.use()||here!==visit||!sameAccount()||table!==Number(GAME_STATE.activeTable)))return;
         if (kind === "smile") void window.JMStats.point(u.name,"smile");
 
 
@@ -17959,7 +18028,7 @@ if (document.readyState === "loading") {
         const combine=kind==="gift"&&targets.length>1&&targets.length<=12;
         targets.forEach(to => {
             const own = item[3];
-            const p = { batch, kind: kind, kiss:kind==="gift"&&!!receipt?.kiss, itemId:own?.id, e: item[0], from: u.name, to: to,
+            const p = { tableNum:table,batch, kind: kind, kiss:kind==="gift"&&!!receipt?.kiss, itemId:own?.id, e: item[0], from: u.name, to: to,
                 eventId:receipt?.event_id?receipt.event_id+"-"+String(recipients.get(to)).replace(/^p-/,""):(globalThis.crypto?.randomUUID?.() || (Date.now()+"-"+Math.random())),
                 fromId:u.pid||u.id, toId:recipients.get(to), slot: (own && own.slot) || (HATS.includes(item[0]) ? "head" : "☕🍺🍹🍾".includes(item[0]) ? "cup" : "throw") };
             if(kind==="gift"){
@@ -18129,7 +18198,7 @@ if (document.readyState === "loading") {
                 if(targets.length!==1){window.showToast?.(t("🎁 Kimga sovg‘a?"));open();return}
                 const n=targets[0];
                 if(!selected.get(n)||card(n,selected.get(n))?.dataset.name!==n){window.showToast?.(t("O‘yinchi o‘zgardi. Qayta tanlang."));return}
-                close();window.openYtMusicModal?.("popular",n);
+                close();window.openYtMusicModal?.("popular",n,selected.get(n));
             });
             yt.className="jm59-media";yt.innerHTML='<span>▶</span><small>YouTube</small>';
             const mp=btn(grid,"MP3","",()=>{});mp.disabled=true;mp.className="jm59-media";
@@ -18160,6 +18229,18 @@ if (document.readyState === "loading") {
         document.getElementById("fx-panel")?.setAttribute("data-profile-panel","1");
     };
     let timer = null, last = "", lastAt = 0;
+    window.jmClosePicker=()=>{
+        clearTimeout(timer);lastAt=0;
+        const box=document.getElementById("fx-panel");
+        box?.clearMarks?.();box?.remove();
+    };
+    window.addEventListener("click",ev=>{
+        const box=document.getElementById("fx-panel");
+        if(!box||box.contains(ev.target)||ev.target.closest?.(".jm59-mark"))return;
+        if(ev.target.closest?.("#game-table,.app-shell")||ev.target===document.body){
+            box.clearMarks?.();box.remove();
+        }
+    },true);
     document.addEventListener("click", ev => {
         const c = ev.target.closest && ev.target.closest(".seat-card");
         if (!c || !c.dataset.name) return;
@@ -19576,7 +19657,7 @@ if (document.readyState === "loading") {
                 t.anchor.replaceWith(t.seat);
             }else{
                 const fresh=Array.from(table.querySelectorAll(".seat-slot .seat-card")).find(c=>c.dataset.id===id);
-                if(fresh && fresh!==t.seat && fresh.dataset.name===t.seat.dataset.name){
+                if(t.room===Number(GAME_STATE.activeTable)&&fresh && fresh!==t.seat && fresh.dataset.name===t.seat.dataset.name){
                     for(const node of t.seat.querySelectorAll(":scope > [class^='fx-'], :scope > .jm-full-gift")){
                         fresh.style.position="relative";fresh.appendChild(node);
                     }
@@ -19608,7 +19689,7 @@ if (document.readyState === "loading") {
             seat.classList.add("bo-copy");seat._jmWidth=0;
             pc.prepend(seat);
             window.jmDecorateSeat?.(seat,{id:seat.dataset.id});
-            travelers.set(seat.dataset.id,t);
+            t.room=Number(GAME_STATE.activeTable);travelers.set(seat.dataset.id,t);
         }
 
         if(moves.length)window.jmRefitGifts?.();
