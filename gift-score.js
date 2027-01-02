@@ -137,9 +137,9 @@ window.JMGiftScore=(()=>{
 // R50. Only one purchase can use the current server balance at a time.
 // Unsent intents are session-only. R33 retains the one uncertain receipt.
 window.JMGiftFlow=(()=>{
- const waiting=[];
- // A tap is an intent. Only server receipts increase the confirmed total.
- let taps=0,paid=0,lastTap=-Infinity,hideTimer=0;
+ // Store a run of identical taps once. Never mix people, prices or sessions.
+ let first=null,last=null,queued=0;
+ function reset(){first=last=null;queued=0;}
  let running=false,stopButton,frame=0,generation=0,submitted=0;
  const labels={
   uz:["Navbatni to‘xtatish","Navbat to‘ldi","Navbat to‘xtadi"],
@@ -155,31 +155,26 @@ window.JMGiftFlow=(()=>{
   if(frame)return;
   frame=requestAnimationFrame(()=>{
    frame=0;
-   const left=waiting.length-submitted;
-   if(!waiting.length&&(!paid||performance.now()-lastTap>=1200)){
+   const left=queued-submitted;
+   if(left<=0){
     stopButton?.remove();stopButton=null;return;
    }
    if(!stopButton){
     stopButton=document.createElement('button');
     stopButton.type='button';
-    stopButton.style.cssText='position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:47%;z-index:9200;background:#721637;color:white;border:1px solid #fff8;border-radius:18px;padding:6px 9px;font:600 12px system-ui';
+    stopButton.style.cssText='position:fixed;right:10px;bottom:47%;z-index:9200;background:#721637;color:white;border:1px solid #fff8;border-radius:18px;width:34px;height:34px;font:600 12px system-ui';
     stopButton.onclick=()=>stop(true);
     document.body.appendChild(stopButton);
    }
    stopButton.setAttribute("aria-label",words()[0]);
-   stopButton.disabled=left<=0;
-   stopButton.style.pointerEvents=left>0?"auto":"none";
-   stopButton.textContent='🎁 ×'+taps+'   ✓ '+paid+(left>0?'   ⏹':'');
-   if(!waiting.length){
-    clearTimeout(hideTimer);
-    hideTimer=setTimeout(paint,1250);
-   }
+   stopButton.title=words()[0];
+   if(!stopButton.textContent)stopButton.textContent='⏹';
   });
  }
  function stop(report=false){
   generation++;
-  const count=Math.max(0,waiting.length-submitted);
-  waiting.length=0;submitted=0;taps=paid=0;paint();
+  const count=Math.max(0,queued-submitted);
+  reset();submitted=0;paint();
   if(count&&report)window.showToast?.(words()[2]+' · '+count);
  }
  const room=()=>Number(window.GAME_STATE.activeTable);
@@ -191,31 +186,41 @@ window.JMGiftFlow=(()=>{
  async function drain(){
   running=true;
   try{
-   while(waiting.length){
-    const job=waiting[0];
+   while(first){
+    const job=first;
     if(!valid(job)){stop(true);break}
     const limit=job.key?window.JMGiftScore.limit():1;
-    let n=1;
-    while(n<limit&&n<waiting.length&&waiting[n].key===job.key&&valid(waiting[n]))n++;
+    const n=Math.min(limit,job.count);
     submitted=n;paint();
     const result=await job.run(()=>valid(job),n);
     submitted=0;
-    if(waiting[0]!==job)continue;
+    if(first!==job)continue;
     if(!result){stop(true);break}
     const used=result===true?1:result;
     if(!Number.isInteger(used)||used<1){stop(true);break}
-    paid+=used;waiting.splice(0,Math.min(n,used));
-    if(!waiting.length)lastTap=performance.now();
+    const taken=Math.min(n,used);
+    queued-=taken;
+    job.count-=taken;
+    if(!job.count){
+     first=job.next;
+     if(!first)last=null;
+    }
+
    }
   }catch(error){submitted=0;console.warn('Gift queue stopped',error);stop(true)}
   finally{running=false;paint()}
  }
  function add(run,key=null){
-  if(waiting.length>=5000){window.showToast?.(words()[1]);return}
-  const now=performance.now();
-  if(!waiting.length&&now-lastTap>1200)taps=paid=0;
-  taps++;lastTap=now;
-  waiting.push({run,key,room:room(),owner:owner(),auth:window.__SHISHA_AUTH_KEY,generation});
+  if(document.hidden||window.JMRoom?.paused)return;
+  if(!Number.isSafeInteger(queued+1)){window.showToast?.(words()[1]);return}
+  if(key&&last&&last.key===key&&valid(last)){
+   last.count++;
+  }else{
+   const job={run,key,count:1,next:null,room:room(),owner:owner(),auth:window.__SHISHA_AUTH_KEY,generation};
+   if(last)last.next=job;else first=job;
+   last=job;
+  }
+  queued++;
   if(!running)void drain();
   else paint();
  }

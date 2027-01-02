@@ -145,7 +145,10 @@
             const when=launched.get(pending[i].key)??-Infinity;
             if(when<oldest){oldest=when;pick=i;}
         }
-        const delay=oldest+105-Date.now();
+        // Pack a burst more tightly without changing flight duration.
+        let depth=0;
+        for(const task of pending)if(task.key===pending[pick].key)depth++;
+        const delay=oldest+(depth>=4?72:105)-Date.now();
         if(delay>0){wake=setTimeout(pump,delay);return;}
         const task=pending.splice(pick,1)[0];
         launched.delete(task.key);launched.set(task.key,Date.now());
@@ -171,14 +174,17 @@
         }
         if(count>=8)pending.splice(first,1);
         else if(pending.length>=MAX_WAIT){
-            // Prefer replacing a repeated slot to skipping another player's only flight.
-            const last=new Set([key]);
-            let duplicate=-1;
-            for(let i=pending.length-1;i>=0;i--){
-                if(last.has(pending[i].key))duplicate=i;
-                last.add(pending[i].key);
+            // Discard a redundant visual from the fullest stream, leaving
+            // the last image for every sender/recipient wherever possible.
+            const sizes=new Map([[key,1]]);
+            let fullest=key,max=1;
+            for(const t of pending){
+                const n=(sizes.get(t.key)||0)+1;
+                sizes.set(t.key,n);
+                if(n>max){max=n;fullest=t.key}
             }
-            pending.splice(Math.max(0,duplicate),1);
+            const at=max>1?pending.findIndex(t=>t.key===fullest):0;
+            pending.splice(Math.max(0,at),1);
         }
         pending.push(task);requestPump()
     }
