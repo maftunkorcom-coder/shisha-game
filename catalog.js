@@ -78,8 +78,69 @@
     return holder;
  };
  const effects=[["","Effektsiz"],["✨","Uchqun"],["🎉","Konfetti"],["⭐","Yulduzlar"],["🌸","Gullar"],["❄️","Qor"],["🫧","Pufaklar"],["❤️","Yuraklar"],["💋","O‘pichlar"]];
- function burst(x,y,fx){
+ // One transparent layer for simultaneous gift particles. Static glyphs are rasterized once.
+ const sparks=(()=>{
+    let layer,ctx,frame=0;
+    const groups=[],icons=new Map();
+    function sprite(fx){
+        if(icons.has(fx))return icons.get(fx);
+        const icon=document.createElement("canvas");icon.width=icon.height=56;
+        const brush=icon.getContext("2d");
+        if(!brush)return null;
+        brush.textAlign="center";brush.textBaseline="middle";brush.font="36px sans-serif";
+        brush.fillText(fx,28,28);
+        icons.set(fx,icon);return icon;
+    }
+    function clear(){
+        if(frame)cancelAnimationFrame(frame);
+        frame=0;groups.length=0;layer?.remove();layer=ctx=null;
+    }
+    function draw(now){
+        frame=0;
+        if(!ctx||document.hidden)return clear();
+        const scale=Math.min(devicePixelRatio||1,1.5);
+        const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale);
+        if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;}
+        ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);
+        for(let j=groups.length-1;j>=0;j--){
+            const g=groups[j],t=Math.max(0,(now-g.start)/900);
+            if(t>=1){groups.splice(j,1);continue;}
+            const progress=1-(1-t)**2;
+            ctx.globalAlpha=1-progress;
+            const size=scale*(.3+.7*progress);
+            for(const dot of g.dots){
+                const a=dot.turn*progress,c=size*Math.cos(a),s=size*Math.sin(a);
+                ctx.setTransform(c,s,-s,c,scale*(g.x+dot.dx*progress),scale*(g.y+dot.dy*progress));
+                ctx.drawImage(g.icon,-14,-14,28,28);
+            }
+        }
+        if(groups.length)frame=requestAnimationFrame(draw);else clear();
+    }
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)clear()});
+    function add(x,y,fx){
+        const icon=sprite(fx);if(!icon)return false;
+        if(!layer){
+            layer=document.createElement("canvas");ctx=layer.getContext("2d");
+            if(!ctx){layer=null;return false;}
+            layer.style.cssText="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483646";
+            layer.setAttribute("aria-hidden","true");document.body.appendChild(layer);
+        }
+        const n=groups.length<5?10:5,dots=[];
+        for(let i=0;i<n;i++){
+            const a=i*2*Math.PI/n;
+            dots.push({turn:i*27*Math.PI/180,dx:Math.cos(a)*(38+i*3),
+                dy:fx==="❄️"?35+i*6:fx==="🫧"?-40-i*6:Math.sin(a)*(40+i*3)});
+        }
+        if(groups.length>=20)groups.shift();
+        groups.push({icon,x,y,dots,start:performance.now()});
+        if(!frame)frame=requestAnimationFrame(draw);
+        return true;
+    }
+    return {add,clear};
+ })();
+ function burst(x,y,fx,gift=false){
     if(window.GAME_STATE?.settings?.animations===false||!fx||!effects.some(t=>t[0]===fx)||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+    if(gift&&sparks.add(x,y,fx))return;
     for(let i=0;i<10;i++){
         const e=make(document.body,"span","jc-particle",fx),a=i*Math.PI/5;e.style.translate="-50% -50%";e.style.zIndex="2147483646";
         e.style.left=x+"px";e.style.top=y+"px";
@@ -100,7 +161,7 @@
  }
  function animate(el,item,withAudio=true,face){
     const [x,y]=effectPoint(el,face,item.fxAt);
-    burst(x,y,item.fx);
+    burst(x,y,item.fx,item.k==="gift");
     motion(el,item.motion);
     if(withAudio){
         if(item.file||item.snd)window.giftSound?.(item.snd,item.file,item.id);
@@ -511,5 +572,5 @@
     const result=await fetchList();if(canon(result)!==canon(next))throw Error("Serverdagi ro‘yxat tasdiqlanmadi");
     publish(result);return result;
  }
- window.JMCatalog={loadPack,chat:()=>entries("smile").filter(c=>(c.chat===true&&c.id)||(!c.id&&c.base&&!c.lock)),read:fetchList,write,editor,mount,refresh,animate,showSmile,get,packSlot,register:(k,items)=>{builtin[k]=items;}};
+ window.JMCatalog={clearGiftSparks:sparks.clear,loadPack,chat:()=>entries("smile").filter(c=>(c.chat===true&&c.id)||(!c.id&&c.base&&!c.lock)),read:fetchList,write,editor,mount,refresh,animate,showSmile,get,packSlot,register:(k,items)=>{builtin[k]=items;}};
 })();

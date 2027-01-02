@@ -17703,23 +17703,27 @@ if (document.readyState === "loading") {
         window.__fxPaint(node,t.e,t.size);
         fadeOld(t);
     }
+    // R51: start the clock on arrival. Only the most recent landing is pinned.
+    const HOLD_MS=4300, FADE_MS=650;
     function fadeOld(t){
-        if(!t.node||!t.replaced)return;
-        t.node.animate([{opacity:1},{opacity:0}],{delay:t.replaced-Date.now(),duration:3000,easing:"ease-in-out",fill:"forwards"});
+        if(!t.node||!t.fadeAt)return;
+        const delay=t.fadeAt-Date.now();
+        if(delay<=-FADE_MS){t.node.remove();return;}
+        const node=t.node;
+        const fade=node.animate?.([{opacity:1},{opacity:0}],
+            {delay,duration:FADE_MS,easing:"ease-in-out",fill:"forwards"});
+        if(fade)fade.onfinish=()=>node.remove();
     }
     function splat(p){
         const list=thrown[decorKey(p)] ||= [];
-        const c=card(p.to,p.toId);
+        const c=card(p.to,p.toId),now=Date.now();
         const previous=list[list.length-1];
-        if(previous){previous.replaced=Date.now();fadeOld(previous);}
-        if(list.length>=3){
-            const old=list.shift().node;
-            if(old?.isConnected){
-                old.animate([{opacity:getComputedStyle(old).opacity},{opacity:0}],{duration:1000,fill:"forwards"});
-                setTimeout(()=>old.remove(),1020);
-            }
+        if(previous){
+            // A long-lived last gift fades when replaced. Do not restart its hold.
+            previous.fadeAt=Math.max(now,previous.born+HOLD_MS,(list[list.length-2]?.fadeAt||0)+36);
+            fadeOld(previous);
         }
-        const t={born:Date.now(),itemId:p.itemId,layout:p.layout,size:p.size||22,at:p.at||[.5,.5],e:p.e};
+        const t={born:now,itemId:p.itemId,layout:p.layout,size:p.size||22,at:p.at||[.5,.5],e:p.e};
         list.push(t); if(c)mountThrow(c,t);
     }
     function tidy(){
@@ -17739,7 +17743,7 @@ if (document.readyState === "loading") {
                 delete worn[n];delete thrown[n];delete gone[n];continue;}
             if(!thrown[n])continue;
             thrown[n]=thrown[n].filter(t=>{
-                if(t.replaced && now>=t.replaced+3000){t.node?.remove();return false;}
+                if(t.fadeAt && now>=t.fadeAt+FADE_MS){t.node?.remove();return false;}
                 if(c)mountThrow(c,t);
                 return true;
             });
@@ -17772,7 +17776,10 @@ if (document.readyState === "loading") {
             const at=slot==="throw"?(validAt?p.at:nextPoint(decorKey(p))):[.5,.5];
             const rec={key,order:++giftOrder,p:{to:p.to,toId:p.toId,e:p.e,itemId:p.itemId||it.id,layout:it.layout,slot,size:window.jmGiftSize(slot,p.z??it.z),at}};
             latest.set(key,rec);
-            if(window.JMRoom?.paused){commit(rec);window.JMRoom?.dirty?.();}
+            if(window.JMRoom?.paused){
+                // Persist just the last receipt for each slot while offscreen.
+                window.JMRoom?.dirty?.();
+            }
             else rec.timer=setTimeout(()=>commit(rec),8000+(window.JMChat.load().pending||0)*200);
             return rec;
         },
@@ -17781,15 +17788,9 @@ if (document.readyState === "loading") {
             if(!rec)return window.__fxLand(p);
             clearTimeout(rec.timer);
             if(latest.get(rec.key)===rec){rec.p=p;commit(rec);}
-            else if(p.slot!=="throw"&&latest.has(rec.key)&&(lastLanded.get(rec.key)||0)<rec.order){
+            else if(latest.has(rec.key)&&(lastLanded.get(rec.key)||0)<rec.order){
+                // Intermediate landings use the same timeline, even during a burst.
                 lastLanded.set(rec.key,rec.order);window.__fxLand(p);
-            }
-            else if(p.slot==="throw" && latest.has(rec.key)){
-                const c=card(p.to,p.toId);
-                if(c){
-                    const t={...p,born:Date.now(),replaced:Date.now()};
-                    mountThrow(c,t);setTimeout(()=>t.node?.remove(),3050);
-                }
             }
         },
         snapshot(){return Array.from(latest.values(),r=>r.p)},
@@ -19169,7 +19170,13 @@ if (document.readyState === "loading") {
     };
     const mk = (p, tag, css, txt) => { const e = p.appendChild(document.createElement(tag)); e.style.cssText = css || ""; if (txt !== undefined) e.textContent = txt; return e; };
     const burst = (x, y, ch) => { for (let i = 0; ch && i < 12; i++) { const e = mk(document.body, "span", "position:fixed;left:0;top:0;z-index:9999;pointer-events:none;font-size:18px", ch), a = i * .52; e.animate([{ transform: `translate(${x}px,${y}px) scale(.4)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * 60}px,${y + Math.sin(a) * 60}px) scale(1.2)`, opacity: 0 }], { duration: 900, fill: "forwards" }).onfinish = () => e.remove(); } };
+    let lastFlightSound=-Infinity;
     function giftTap(landed){
+        if(!landed){
+            const now=performance.now();
+            if(now-lastFlightSound<100)return;
+            lastFlightSound=now;
+        }
         if(GAME_STATE.settings?.sound===false)return;
         try{
             const vol=Math.min(1,Math.max(0,Number(localStorage.getItem("vol_gift")??100)/100));
@@ -19200,6 +19207,7 @@ if (document.readyState === "loading") {
             itemId:String(p.itemId||""),image:p.e,title:String(it.n||"").slice(0,48),count:1,sender,receiver}});
         if (p.kiss===true || window.jmIsKissGift(p.e,it)) window.__kissUp?.(p.to,p.toId);
         const rec=window.jmDecor?.note(p,it);
+        if(window.JMRoom?.paused)return;
         window.JMChat.visual(String(p.toId||p.to)+"|"+String(p.slot||it.slot||"throw"),(done,valid)=>showGiftVisual(p,card,it,done,valid,rec),[p.fromId||p.from,p.itemId||p.e]);
     };
     function showGiftVisual(p,card,it,done,valid,rec){
