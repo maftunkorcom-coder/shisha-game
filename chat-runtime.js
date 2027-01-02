@@ -26,7 +26,13 @@
         return t;
     }
     const recent=(m,now=Date.now())=>!!m && now-stamp(m,now)<(m.gift||(m.isSystem&&/🎁|sovg/i.test(m.text||""))?GIFT_TTL:TTL);
-    const trim=(rows,now=Date.now())=>rows.filter(m=>recent(m,now)).sort((a,b)=>a._born-b._born).slice(-MAX_ROWS);
+    function trim(rows,now=Date.now()){
+        const ordered=rows.filter(m=>recent(m,now)).sort((a,b)=>a._born-b._born);
+        if(ordered.length<=MAX_ROWS)return ordered;
+        const keep=new Set(ordered.filter(m=>!m.isSystem&&!m.gift).slice(-30));
+        for(let i=ordered.length-1;i>=0&&keep.size<MAX_ROWS;i--)keep.add(ordered[i]);
+        return ordered.filter(m=>keep.has(m));
+    }
     let frame=0;
     function schedule(fn){
         if(frame)return;
@@ -127,7 +133,7 @@
     }
     // The receipt is recorded before visual work enters this bounded queue.
     const pending=[],running=new Set();let active=0,wake=0,epoch=0;
-    const MAX_ACTIVE=32,MAX_WAIT=28;
+    const MAX_ACTIVE=72,MAX_WAIT=36;
     const launched=new Map();
     let next=0;
     function pump(){
@@ -139,14 +145,16 @@
             const when=launched.get(pending[i].key)??-Infinity;
             if(when<oldest){oldest=when;pick=i;}
         }
+        const delay=oldest+105-Date.now();
+        if(delay>0){wake=setTimeout(pump,delay);return;}
         const task=pending.splice(pick,1)[0];
         launched.delete(task.key);launched.set(task.key,Date.now());
         if(launched.size>96)launched.delete(launched.keys().next().value);
         active++;let done=false;
         const finish=()=>{if(done)return;done=true;clearTimeout(timeout);active--;running.delete(finish);requestPump()};
         const timeout=setTimeout(finish,6000);running.add(finish);
-        next=Date.now()+(pending.some(t=>t.key!==task.key)?24:54);
-        try{task(()=>finish(),()=>task.epoch===epoch&&!document.hidden)}catch{finish()}
+        next=Date.now()+42;
+        try{task(()=>finish(),()=>!done&&task.epoch===epoch&&!document.hidden)}catch{finish()}
         requestPump();
     }
     function requestPump(){if(!wake&&pending.length&&active<MAX_ACTIVE&&!document.hidden)wake=setTimeout(pump,Math.max(0,next-Date.now()))}
@@ -161,7 +169,7 @@
             if(first<0)first=i;
             count++;
         }
-        if(count>=10)pending.splice(first,1);
+        if(count>=8)pending.splice(first,1);
         else if(pending.length>=MAX_WAIT){
             // Prefer replacing a repeated slot to skipping another player's only flight.
             const last=new Set([key]);
@@ -174,8 +182,8 @@
         }
         pending.push(task);requestPump()
     }
-    document.addEventListener("visibilitychange",requestPump);
-    function resetVisual(){window.JMCatalog?.clearGiftSparks?.();epoch++;launched.clear();clearTimeout(wake);wake=next=0;pending.length=0;for(const finish of [...running])finish();document.querySelectorAll(".gift-fly,.gift-note,.jm-full-gift").forEach(e=>e.remove());}
+    document.addEventListener("visibilitychange",()=>document.hidden?resetVisual():requestPump());
+    function resetVisual(){window.JMCatalog?.clearGiftSparks?.();epoch++;launched.clear();clearTimeout(wake);wake=next=0;pending.length=0;window.jmClearFlights?.();for(const finish of [...running])finish();document.querySelectorAll(".gift-fly,.gift-note,.jm-full-gift").forEach(e=>e.remove());}
     window.JMChat={MAX_ROWS,TTL,GIFT_TTL,stamp,recent,trim,schedule,giftUnique,addGift,avatar,giftRow,visual,resetVisual,
         load:()=>({active,pending:pending.length})};
 })();

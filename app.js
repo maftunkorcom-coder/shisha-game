@@ -1790,7 +1790,7 @@ function spinBottle(forcedWinnerId, isRemote) {
                 if(msg.gift && refreshGiftFaces(msg.gift))entry=null;
                 if(entry && msg.gift && entry.revision!==(msg._revision||0)){
                     const counter=entry.node.querySelector(".jm-gift-count");
-                    if(counter){counter.textContent="×"+msg.gift.count;entry.revision=msg._revision||0;}
+                    if(counter&&!msg.gift.people){counter.textContent="×"+msg.gift.count;entry.revision=msg._revision||0;}
                 }
                 if(!entry || entry.revision!==(msg._revision||0)){
                     entry={node:buildChatRowElement(msg,sender,reply),replyKey:reply?.frame.key,replyName:reply?.name,portrait,emoji:sender?.emoji,frame,revision:msg._revision||0};
@@ -1809,7 +1809,22 @@ function spinBottle(forcedWinnerId, isRemote) {
 
         function addChatMessage(msg) {
             if(!window.__chatKeep(msg))return;
-            if(msg.gift)chatMessages=window.JMChat.addGift(chatMessages,msg);
+            if(msg.gift){
+                const tail=chatMessages[chatMessages.length-1],rev=tail?._revision||0;
+                chatMessages=window.JMChat.addGift(chatMessages,msg);
+                // The last visible row already has both faces. Change only its number.
+                if(tail?.gift&&!tail.gift.batch&&tail._revision>rev&&tail===chatMessages[chatMessages.length-1]){
+                    const entry=chatNodes.get(tail);
+                    if(entry?.node.isConnected&&entry.node.parentNode?.lastElementChild===entry.node){
+                        const count=entry.node.querySelector(".jm-gift-count");
+                        if(count){
+                            count.textContent="×"+tail.gift.count;
+                            entry.revision=tail._revision;
+                            return;
+                        }
+                    }
+                }
+            }
             else{
                 chatMessages.push(msg);
                 chatMessages=window.JMChat.trim(chatMessages);
@@ -19202,7 +19217,112 @@ if (document.readyState === "loading") {
     };
     const mk = (p, tag, css, txt) => { const e = p.appendChild(document.createElement(tag)); e.style.cssText = css || ""; if (txt !== undefined) e.textContent = txt; return e; };
     const burst = (x, y, ch) => { for (let i = 0; ch && i < 12; i++) { const e = mk(document.body, "span", "position:fixed;left:0;top:0;z-index:9999;pointer-events:none;font-size:18px", ch), a = i * .52; e.animate([{ transform: `translate(${x}px,${y}px) scale(.4)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * 60}px,${y + Math.sin(a) * 60}px) scale(1.2)`, opacity: 0 }], { duration: 900, fill: "forwards" }).onfinish = () => e.remove(); } };
-    let lastFlightSound=-Infinity,lastLandingSound=-Infinity,flightIndex=0;
+    // Shared overlay. Read each moving avatar once per frame, then commit arrivals.
+    const giftStream=(()=>{
+        const active=new Set(),images=new Map();
+        let layer,ctx,raf=0,previous=0,slow=0;
+        function sprite(value){
+            if(images.has(value))return images.get(value);
+            let im;
+            if(value.startsWith("data:image/")){
+                im=new Image();im.decoding="async";im.src=value;
+            }else{
+                im=document.createElement("canvas");im.width=im.height=96;
+                const brush=im.getContext("2d");
+                brush.textAlign="center";brush.textBaseline="middle";
+                brush.font="78px sans-serif";brush.fillText(value,48,50,96);
+            }
+            if(images.size>=48)images.delete(images.keys().next().value);
+            images.set(value,im);return im;
+        }
+        function clear(){
+            cancelAnimationFrame(raf);raf=previous=slow=0;
+            layer?.remove();layer=ctx=null;
+            for(const f of active){f.node?.remove();f.done();}
+            active.clear();
+        }
+        function paint(now){
+            raf=0;
+            if(document.hidden){clear();return;}
+            const dt=previous?now-previous:16;previous=now;
+            slow=Math.min(15,Math.max(0,slow+(dt>32?2:-1)));
+            const ratio=slow>=10?1:Math.min(1.5,window.devicePixelRatio||1);
+            if(!layer._ratio||slow>=10)layer._ratio=ratio;
+            const d=layer._ratio,w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);
+            if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;ctx.setTransform(d,0,0,d,0,0);}
+            ctx.clearRect(0,0,innerWidth,innerHeight);
+            const boxes=new Map(),finished=[];
+            for(const f of active){
+                try{
+                    if(!f.valid()){finished.push([f,false]);continue;}
+                    if(!boxes.has(f.key)){
+                        const el=f.find();
+                        boxes.set(f.key,el?(el.querySelector(".seat-avatar")||el).getBoundingClientRect():null);
+                    }
+                    const b=boxes.get(f.key);
+                    const t=Math.min(1,Math.max(0,(now-f.start)/f.duration));
+                    if(t>=1){finished.push([f,!!b]);continue;}
+                    if(b&&b.width&&b.height){
+                        const [x,y]=f.layout;
+                        // Unpositioned throws share a lane until the final approach.
+                        const u=Math.max(0,(t-.78)/.22),spread=u*u*(3-2*u);
+                        const tx=b.left+(f.scatter?31+(x-31)*spread:x)*b.width/62;
+                        const ty=b.top+(f.scatter?31+(y-31)*spread:y)*b.height/62;
+                        // Ease sudden seat replacements while following continuous motion.
+                        const gain=Math.min(1,Math.max(0,dt)/Math.max(1,Math.min(80,(1-t)*f.duration)));
+                        f.x=f.x==null?tx:f.x+(tx-f.x)*gain;
+                        f.y=f.y==null?ty:f.y+(ty-f.y)*gain;
+                        f.w=b.width;f.h=b.height;
+                    }
+                    if(f.x==null)continue;
+                    const [,,width,height,angle,tilt]=f.layout;
+                    const x=f.ax+(f.x-f.ax)*t,y=f.ay+(f.y-f.ay)*t;
+                    const sw=width*f.w/62,sh=height*f.h/62;
+                    if(f.node){
+                        f.node.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%) rotateZ('+angle+'deg) rotateX('+tilt+'deg) scale('+sw/f.size+','+sh/f.size+')';
+                        continue;
+                    }
+                    const im=f.image;
+                    if(im.complete===false)continue;
+                    const iw=im.naturalWidth??im.width,ih=im.naturalHeight??im.height;
+                    if(!iw||!ih)continue;
+                    const m=Math.max(iw,ih),dw=sw*iw/m,dh=sh*ih/m*Math.cos(tilt*Math.PI/180);
+                    ctx.save();
+                    try{ctx.translate(x,y);ctx.rotate(angle*Math.PI/180);ctx.drawImage(im,-dw/2,-dh/2,dw,dh);}
+                    finally{ctx.restore();}
+                }catch{finished.push([f,true]);}
+            }
+            for(const [f,land] of finished){
+                if(!active.delete(f))continue;
+                f.node?.remove();
+                try{if(land&&f.valid())f.arrive();}catch(err){console.warn("Gift landing",err);}
+                finally{f.done();}
+            }
+            if(active.size)raf=requestAnimationFrame(paint);else clear();
+        }
+        function add(f){
+            try{
+                if(!layer){
+                    layer=document.createElement("canvas");ctx=layer.getContext("2d");
+                    if(!ctx){layer=null;return false;}
+                    layer.setAttribute("aria-hidden","true");
+                    layer.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50";
+                    document.body.appendChild(layer);
+                }
+                // Keep animated GIFs live: canvas drawImage can freeze at frame one.
+                if(/^data:image\/gif/i.test(f.value)){
+                    f.node=mk(document.body,"div","position:fixed;left:0;top:0;pointer-events:none;z-index:50;transform:translateX(-200%);width:"+f.size+"px;height:"+f.size+"px");
+                    f.node.className="gift-fly";window.__fxPaint(f.node,f.value,f.size);
+                }else f.image=sprite(f.value);
+                f.start=performance.now();active.add(f);
+                if(!raf)raf=requestAnimationFrame(paint);
+                return true;
+            }catch{active.delete(f);f.node?.remove();if(!active.size)clear();return false;}
+        }
+        return {add,clear};
+    })();
+    window.jmClearFlights=giftStream.clear;
+    let lastFlightSound=-Infinity,lastLandingSound=-Infinity,lastGiftEffect=-Infinity;
     function giftTap(landed){
         if(landed){
             const time=performance.now();
@@ -19251,7 +19371,7 @@ if (document.readyState === "loading") {
                 (seed[0]+(i+1)*.618034)%1,(seed[1]+(i+1)*.381966+i*i*.137)%1]};
             const rec=window.jmDecor?.note(part,it);
             if(window.JMRoom?.paused)return;
-            window.JMChat.visual(String(p.toId||p.to)+"|"+p.slot,(done,valid)=>showGiftVisual(part,card,it,done,valid,rec));
+            window.JMChat.visual(JSON.stringify([p.fromId||p.from,p.toId||p.to,p.slot]),(done,valid)=>showGiftVisual(part,card,it,done,valid,rec));
         }
     };
     function showGiftVisual(p,card,it,done,valid,rec){
@@ -19280,54 +19400,27 @@ if (document.readyState === "loading") {
             return;
         }
         const slot = ["throw","head","headr","cup","cupl","full"].includes(p.slot||it.slot)?(p.slot||it.slot):"throw"; let size = rec?.p.size||window.jmGiftSize(slot,p.z??it.z);
-        const C = to.getBoundingClientRect(), k = C.width / (to.offsetWidth || C.width) || 1, box = window.__picBox(to), A = (from.querySelector(".seat-avatar") || from).getBoundingClientRect();
-        const rnd = rec?.p.at||[Math.random(), Math.random()];
-        const poseFor=b=>window.jmPose(slot,p.itemId||it.id,size,b,rnd,it.layout);
-        const target=(r,b,scale)=>{
-            const point=poseFor(b);
-            return [r.left+point.left*scale,r.top+point.top*scale];
-        };
-        const end=target(C,box,k);
-        const start = [A.left + A.width / 2 - size * k / 2, A.top + A.height / 2 - size * k / 2];
-        const e = mk(document.body, "div", `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:50;pointer-events:none;font-size:${size - 8}px;transform-origin:0 0`);
-        e.className = "gift-fly";e.style.display="grid";e.style.placeItems="center";e.style.lineHeight=size+"px";
-        window.__fxPaint(e, p.e, size);
-        const pose=poseFor(box).transform,h=size/2;
-        const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) ${pose} translate(${-h}px,${-h}px)`;
-        e.style.fontSize=size*.82+"px";
-        const duration=GAME_STATE.settings?.animations===false?0:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?140:
-            700;
-        const lane=(++flightIndex*5%11-5)/5;
-        function glide(a,b,time){
-            const dx=b[0]-a[0],dy=b[1]-a[1],dist=Math.hypot(dx,dy);
-            const lift=time<300?0:Math.min(55,16+dist*.14);
-            const spread=lift*lane;
-            const frames=Array.from({length:lift?13:2},(_,i)=>{
-                const t=lift?i/12:i,arc=4*t*(1-t);
-                return {transform:at([a[0]+dx*t+spread*arc,a[1]+dy*t-lift*arc*(.8+.28*lane)])};
-            });
-            return e.animate(frames,{duration:time,easing:"linear",fill:"forwards"});
-        }
-        const finish=()=>{e.remove();done();};
+        const rnd=rec?.p.at||[.5,.5],id=p.itemId||it.id;
         const arrive=()=>{
-            try{
-                if(!e.isConnected||!valid())return;
-                const recipient=card(p.to,p.toId);
-                if(!recipient)return;
-                window.jmDecor.land(rec,{to:p.to,toId:p.toId,e:p.e,slot,at:rnd,size,layout:it.layout,itemId:p.itemId||it.id});
-                const landed=slot==="throw"?Array.from(recipient.querySelectorAll(".fx-fly")).pop():recipient.querySelector(".fx-"+slot);
-                const target=landed||recipient.querySelector(".seat-avatar")||recipient;
-                window.JMCatalog.animate(target,{...it,motion:landed?it.motion:""},true,recipient.querySelector(".seat-avatar"));
-            }finally{finish();}
+            const recipient=card(p.to,p.toId);
+            if(!recipient||!valid())return;
+            window.jmDecor.land(rec,{to:p.to,toId:p.toId,e:p.e,slot,at:rnd,size,layout:it.layout,itemId:id});
+            const landed=slot==="throw"?recipient.querySelectorAll(".fx-fly"):null;
+            const node=landed?landed[landed.length-1]:recipient.querySelector(".fx-"+slot);
+            const face=recipient.querySelector(".seat-avatar");
+            const now=performance.now(),audible=now-lastGiftEffect>=90;
+            if(audible)lastGiftEffect=now;
+            if(it.fx||it.motion||audible)window.JMCatalog.animate(node||face||recipient,{...it,motion:node?it.motion:""},audible,face);
         };
-        glide(start,end,duration).onfinish=()=>{
-            if(!e.isConnected||!valid())return finish();
-            const c=card(p.to,p.toId);if(!c)return finish();
-            const r=c.getBoundingClientRect(),goal=target(r,window.__picBox(c),r.width/(c.offsetWidth||r.width)||1);
-            if(Math.hypot(goal[0]-end[0],goal[1]-end[1])>3)glide(end,goal,150).onfinish=arrive;
-            else arrive();
-        };
-        setTimeout(()=>{if(e.isConnected)finish();},duration+1200);
+        const A=(from.querySelector(".seat-avatar")||from).getBoundingClientRect();
+        const duration=GAME_STATE.settings?.animations===false?0:
+            window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?140:2800;
+        if(!duration||!giftStream.add({duration,size,value:p.e,done,valid,arrive,
+            key:String(p.toId||p.to),find:()=>card(p.to,p.toId),
+            ax:A.left+A.width/2,ay:A.top+A.height/2,
+            scatter:slot==="throw"&&!it.layout,layout:window.jmLayout(slot,id,size,it.layout,rnd)})){
+            try{arrive();}finally{done();}
+        }
     }
     const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
     const picture = async f => { const src = await read(f); if (f.type === "image/gif") { if (f.size > 150000) throw new Error("GIF 150 KB dan kichik bo'lsin"); return src; }
