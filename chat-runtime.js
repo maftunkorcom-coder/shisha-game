@@ -133,12 +133,15 @@
     }
     // The receipt is recorded before visual work enters this bounded queue.
     const pending=[],running=new Set();let active=0,wake=0,epoch=0;
-    const MAX_ACTIVE=72,MAX_WAIT=36;
+    const MAX_WAIT=192;
+    let slowUntil=0;
+    function slowFrames(){slowUntil=Date.now()+1800}
+    const ceiling=()=>Date.now()<slowUntil?72:160;
     const launched=new Map();
     let next=0;
     function pump(){
         wake=0;
-        if(document.hidden||!pending.length||active>=MAX_ACTIVE)return;
+        if(document.hidden||!pending.length||active>=ceiling())return;
         // Give fresh recipients priority, retaining FIFO within each slot.
         let pick=0,oldest=Infinity;
         for(let i=0;i<pending.length;i++){
@@ -148,7 +151,7 @@
         // Pack a burst more tightly without changing flight duration.
         let depth=0;
         for(const task of pending)if(task.key===pending[pick].key)depth++;
-        const delay=oldest+(depth>=4?72:105)-Date.now();
+        const delay=oldest+(depth>=8?17:depth>=4?32:depth>=2?48:80)-Date.now();
         if(delay>0){wake=setTimeout(pump,delay);return;}
         const task=pending.splice(pick,1)[0];
         launched.delete(task.key);launched.set(task.key,Date.now());
@@ -156,14 +159,15 @@
         active++;let done=false;
         const finish=()=>{if(done)return;done=true;clearTimeout(timeout);active--;running.delete(finish);requestPump()};
         const timeout=setTimeout(finish,6000);running.add(finish);
-        next=Date.now()+42;
+        next=Date.now()+(Date.now()<slowUntil?42:pending.length>=6?17:32);
         try{task(()=>finish(),()=>!done&&task.epoch===epoch&&!document.hidden)}catch{finish()}
         requestPump();
     }
-    function requestPump(){if(!wake&&pending.length&&active<MAX_ACTIVE&&!document.hidden)wake=setTimeout(pump,Math.max(0,next-Date.now()))}
-    function visual(key,run){
+    function requestPump(){if(!wake&&pending.length&&active<ceiling()&&!document.hidden)wake=setTimeout(pump,Math.max(0,next-Date.now()))}
+    function visual(key,run,units=1,credit=()=>{}){
         const generation=epoch;
-        const task=(finish,valid)=>run(finish,valid);
+        const task=(finish,valid)=>run(finish,valid,task.units);
+        task.units=units;task.credit=credit;
         task.epoch=generation;
         task.key=key;
         // Preserve a short sequence for each avatar. Coalesce only visual overflow.
@@ -172,7 +176,9 @@
             if(first<0)first=i;
             count++;
         }
-        if(count>=8)pending.splice(first,1);
+        if(count>=160){
+            task.units+=pending.splice(first,1)[0].units;
+        }
         else if(pending.length>=MAX_WAIT){
             // Discard a redundant visual from the fullest stream, leaving
             // the last image for every sender/recipient wherever possible.
@@ -184,13 +190,17 @@
                 if(n>max){max=n;fullest=t.key}
             }
             const at=max>1?pending.findIndex(t=>t.key===fullest):0;
-            pending.splice(Math.max(0,at),1);
+            const old=pending.splice(Math.max(0,at),1)[0];
+            // Transfer the receipt to a real landing, never discard its count.
+            const peer=old.key===key?task:pending.find(t=>t.key===old.key);
+            if(peer)peer.units+=old.units;
+            else setTimeout(()=>{if(epoch===old.epoch)old.credit(old.units)},2800);
         }
         pending.push(task);requestPump()
     }
     document.addEventListener("visibilitychange",()=>document.hidden?resetVisual():requestPump());
-    function resetVisual(){window.JMCatalog?.clearGiftSparks?.();epoch++;launched.clear();clearTimeout(wake);wake=next=0;pending.length=0;window.jmClearFlights?.();for(const finish of [...running])finish();document.querySelectorAll(".gift-fly,.gift-note,.jm-full-gift").forEach(e=>e.remove());}
-    window.JMChat={MAX_ROWS,TTL,GIFT_TTL,stamp,recent,trim,schedule,giftUnique,addGift,avatar,giftRow,visual,resetVisual,
+    function resetVisual(){window.JMCatalog?.clearGiftSparks?.();epoch++;launched.clear();clearTimeout(wake);wake=next=0;for(const task of pending)task.credit(task.units);pending.length=0;window.jmClearFlights?.();for(const finish of [...running])finish();document.querySelectorAll(".gift-fly,.gift-note,.jm-full-gift").forEach(e=>e.remove());}
+    window.JMChat={MAX_ROWS,TTL,GIFT_TTL,stamp,recent,trim,schedule,giftUnique,addGift,avatar,giftRow,visual,resetVisual,slowFrames,
         load:()=>({active,pending:pending.length})};
 })();
 

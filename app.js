@@ -729,7 +729,11 @@ function syncBalanceUI() {
     const subHearts = document.getElementById("sub-hearts");
 
     const subTable = document.getElementById("sub-table");
-    if (navHearts) navHearts.textContent = String(GAME_STATE.currentUser.hearts);
+    if(navHearts){
+        const v=String(GAME_STATE.currentUser.hearts);
+        navHearts.textContent=v;
+        navHearts.style.fontSize=v.length>6?"clamp(8px,"+(24/v.length)+"vw,11px)":"";
+    }
     if (subHearts) subHearts.textContent = String(GAME_STATE.currentUser.hearts);
 
     if (subTable) subTable.textContent = String(GAME_STATE.activeTable);
@@ -1061,7 +1065,7 @@ window.logoutAdminMode = logoutAdminMode;
     container.innerHTML = ORDER.map(id => allItems.find(it => it.id === id)).map(item => {
                 if(item.id==="daily-rank")return ("<button type=\"button\" title=\""+window.JMLang.h("Kun faoli")+"\" aria-label=\""+window.JMLang.h("Kun faoli")+"\" onclick=\"window.JMRank()\" class=\"nav-tab\" style=\"color:white;line-height:1.1\">🏅<small style=\"display:block;font-size:9px;font-weight:800\">"+window.JMLang.h("Kun")+"</small></button>");
                 if (item.isBalance) {
-                    return `<button type="button" data-action="open-nav" data-id="hearts" class="nav-tab" title="${window.JMLang.h("Bon va paketlar")}"><span>${window.JMLang.h("❤️ Bon")}</span><b id="nav-hearts-count">${Number(GAME_STATE.currentUser.hearts)||0}</b></button>`;
+                    return `<button type="button" data-action="open-nav" data-id="hearts" class="nav-tab" title="${window.JMLang.h("Bon va paketlar")}"><span>❤️</span><b id="nav-hearts-count">${Number(GAME_STATE.currentUser.hearts)||0}</b></button>`;
                 }
                 if (item.isTableBadge) {
                     return `<button type="button" data-action="open-nav" data-id="lenta" title="${escapeHtml(window.JMLang.t(item.title))}" class="nav-tab flex items-center justify-center gap-0.5 text-white font-extrabold"><span style="font-size:19px">🔄</span><span style="font-size:13px">${escapeHtml(item.label)}</span></button>`;
@@ -4039,6 +4043,7 @@ if (typeof window !== "undefined") {
                 bodyEl.innerHTML = `
                     <div class="space-y-2 text-xs">
                         ${window.JMLang.settingsHtml()}
+                        <details class="rounded-xl bg-white p-3"><summary>${window.JMLang.h("Litsenziya")}</summary><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Google Noto Emoji · CC BY 4.0</a></details>
                         ${window.JMTheme?.picker() || ""}
                         <details class="rounded-xl bg-white p-3" ontoggle="if(this.open)JMIdShop.mount(this)"><summary class="font-extrabold py-2">${window.JMLang.h("💎 Chiroyli ID")}</summary><div class="jm-id"></div></details>
                         <details id="jm-performance" class="rounded-xl p-2">
@@ -17736,7 +17741,7 @@ if (document.readyState === "loading") {
         const previous=list[list.length-1];
         if(previous){
             // A long-lived last gift fades when replaced. Do not restart its hold.
-            previous.fadeAt=Math.max(now,previous.born+HOLD_MS,(list[list.length-2]?.fadeAt||0)+36);
+            previous.fadeAt=Math.max(now,previous.born+HOLD_MS,Math.min(now+HOLD_MS+250,(list[list.length-2]?.fadeAt||0)+36));
             fadeOld(previous);
         }
         const t={born:now,itemId:p.itemId,layout:p.layout,size:p.size||22,at:p.at||[.5,.5],e:p.e};
@@ -17877,7 +17882,8 @@ if (document.readyState === "loading") {
             }
         });
         const to = card(p.to,p.toId); if (!to || !p.e) return; 
-        if(p.kind==="smile" && (String(p.e).startsWith("data:image/") || window.JMCatalog.get("smile",p.e,p.itemId))){
+        if(p.kind==="smile"){
+            if(p.fromId&&p.toId?String(p.fromId).replace(/^p-/,"")!==String(p.toId).replace(/^p-/,""):p.from!==p.to)return;
             window.JMCatalog.showSmile(to,p);return;
         }
         if(typeof p.e!=="string" || p.e.length>32)return;
@@ -17941,7 +17947,8 @@ if (document.readyState === "loading") {
             if(receipt.kiss)targets.forEach(n=>window.jmRefreshStats?.(n));
             targets.forEach(to => window.JMStats.musicGift(to));
         }
-        if(free && !await window.JMSmiles.use())return;
+        if(free&&(targets.length!==1||targets[0]!==u.name||String(recipients.get(u.name)).replace(/^p-/,"")!==owner.replace(/^p-/,"")))return;
+        if(free && (!await window.JMSmiles.use()||!sameAccount()||table!==Number(GAME_STATE.activeTable)))return;
         if (kind === "smile") void window.JMStats.point(u.name,"smile");
 
 
@@ -18013,60 +18020,122 @@ if (document.readyState === "loading") {
         },{passive:false});
     }
     function panel(kind, target, targetId) {
-        const old = document.getElementById("fx-panel"); if (old) old.remove();
+        const old = document.getElementById("fx-panel"); if (old){old.clearMarks?.();old.remove();}
         const box = $("div", "position:fixed;left:0;right:0;bottom:0;height:46%;z-index:9000;background:#fff;color:#333;border-radius:18px 18px 0 0;display:flex;flex-direction:column");
         box.id = "fx-panel";
         const head = $("div", "display:flex;justify-content:space-between;padding:8px 14px;font-weight:800;font-size:13px");
         head.className="jc-head";
-        const title = head.appendChild($("span", "", kind === "smile" ? "😊 Smayllar" : (target ? "🎁 Sovg'a: " + target : "🎁 Kimga sovg‘a?")));
-        let targets = target ? [target] : [];
-        let openRecipientList;
-        const selected=new Map();
-        for(const seat of document.querySelectorAll(".seat-card")){
-            const {name,pid,id}=seat.dataset;
-            if(name)selected.set(name,selected.has(name)?null:pid||id);
+        const t=s=>window.JMLang.t(s);
+        const smile=kind==="smile";
+        if(smile&&target!==me().name)return;
+        let targets=target?[target]:[],choosing=false;
+        const selected=new Map(),self=String(me().pid||me().id).replace(/^p-/,"");
+        const seats=()=>Array.from(document.querySelectorAll("#game-table .seat-card")).filter(c=>c.dataset.name);
+        const sid=c=>c.dataset.pid||c.dataset.id;
+        const mine=c=>String(sid(c)).replace(/^p-/,"")===self;
+        function refreshSeats(){
+            const seen=new Map();
+            for(const c of seats()){
+                const n=c.dataset.name,id=sid(c);
+                if(!id||mine(c))continue;
+                seen.set(n,seen.has(n)&&seen.get(n)!==id?null:id);
+            }
+            for(const [n,id] of seen)if(!targets.includes(n)||!selected.has(n))selected.set(n,id);
+            return seen;
         }
+        refreshSeats();
         if(targetId)selected.set(target,targetId);
-        if(kind==="smile")selected.set(target,me().pid||me().id);
-        const bar = $("div", "display:none;flex-wrap:wrap;gap:4px;padding:0 10px 6px;font-size:11px;font-weight:700;max-height:90px;overflow-y:auto");
-        const others = () => [...new Set(Array.from(document.querySelectorAll(".seat-slot .seat-card, .bo-pair-card .bo-copy"), c=>c.dataset.name).filter(n=>n && n!==me().name))];
-        const gender = n => String(((typeof findPlayerRecord === "function" && findPlayerRecord(n)) || {}).gender || "");
-        const chip = (label, fn) => { const c = $("button", "border:1px solid #bbb;border-radius:12px;padding:3px 9px", label); c.onclick = () => fn(c); bar.appendChild(c); return c; };
-        const pick = (list, label) => { targets = list; title.textContent = "🎁 " + label + " (" + list.length + ")"; };
-        if (kind !== "smile") {
-            const plus = head.appendChild($("button", "background:#f59e0b;color:#fff;border-radius:50%;width:28px;height:28px;margin-left:auto;margin-right:8px;font-size:18px", "+"));
-            let marks = [], markTimer;
-            const clear = () => { clearInterval(markTimer);marks.forEach(m => m.remove()); marks = []; };
-            box.clearMarks=clear;
-            plus.onclick = () => {
-                const open = bar.style.display === "none"; bar.style.display = open ? "flex" : "none"; clear(); if (!open) return;
-                Array.from(bar.children).filter(c => /^[☐☑] /.test(c.textContent)).forEach(c => {
-                    const name = c.textContent.slice(2), seat = card(name); if (!seat) return;
-                    const r = seat.getBoundingClientRect(), m = document.body.appendChild(document.createElement("button"));
-                    const paint = () => { const on = c.textContent[0] === "☑"; m.textContent = on ? "✓" : "+"; m.style.background = on ? "#22c55e" : "#f59e0b"; };
-                    m.style.cssText = `position:fixed;left:${r.left + r.width / 2 - 18}px;top:${r.top + r.height / 2 - 18}px;width:36px;height:36px;border-radius:50%;color:#fff;font-size:22px;font-weight:900;z-index:9990;border:2px solid #fff`;
-                    m.onclick = ev => { ev.stopPropagation(); c.click(); paint(); }; paint(); marks.push(m);
+        if(smile)selected.set(target,me().pid||me().id);
+        const title=head.appendChild($("span",""));
+        const bar=head.appendChild($("div","display:flex;gap:3px;align-items:center"));
+        const btn=(parent,label,icon,fn)=>{
+            const b=parent.appendChild($("button","",icon));
+            b.type="button";b.title=t(label);b.setAttribute("aria-label",b.title);
+            b.onclick=fn;return b;
+        };
+        let plus,observer;
+        function marks(){
+            if(!box.isConnected){clear();return}
+            const seen=refreshSeats();
+            for(const c of seats()){
+                const n=c.dataset.name,face=c.querySelector(".seat-avatar")||c;
+                let mark=face.querySelector(".jm59-mark");
+                if(!choosing||mine(c)||!seen.get(n)){mark?.remove();continue}
+                if(!mark){
+                    mark=face.appendChild($("button",""));
+                    mark.type="button";mark.className="jm59-mark";
+                }
+                const on=targets.includes(n)&&String(selected.get(n))===String(sid(c));
+                mark.setAttribute("aria-label",n);mark.setAttribute("aria-pressed",String(on));
+                const symbol=on?"✓":"+";
+                if(mark.textContent!==symbol)mark.textContent=symbol;
+            }
+        }
+        function clear(){
+            choosing=false;observer?.disconnect();
+            document.querySelectorAll(".jm59-mark").forEach(m=>m.remove());
+            plus?.setAttribute("aria-pressed","false");
+        }
+        box.clearMarks=clear;
+        function paint(){
+            title.textContent=smile?t("😊 Smayllar"):targets.length===1?"🎁 "+targets[0]:targets.length?"🎁 "+t("Tanlanganlar")+" · "+targets.length:t("🎁 Kimga sovg‘a?");
+            title.title=targets.join(", ");
+            if(choosing)marks();
+        }
+        function open(){
+            choosing=true;
+            plus.setAttribute("aria-pressed","true");
+            observer??=new MutationObserver(records=>{
+                if(!box.isConnected){clear();return}
+                if(records.some(r=>r.type==="attributes"||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(".seat-card,.seat-avatar")||n.querySelector(".seat-card,.seat-avatar")))))marks();
+            });
+            observer.observe(document.body,{childList:true});
+            const table=document.getElementById("game-table");
+            if(table)observer.observe(table,{childList:true,subtree:true,attributes:true,attributeFilter:["data-pid","data-name","data-id"]});
+            paint();
+        }
+        box.toggleSeat=c=>{
+            if(!choosing||mine(c))return;
+            const n=c.dataset.name;
+            if(!refreshSeats().get(n))return;
+            if(targets.includes(n)&&selected.get(n)===sid(c))targets=targets.filter(x=>x!==n);
+            else {targets=[...new Set([...targets,n])];selected.set(n,sid(c));}
+            paint();
+        };
+        if(!smile){
+            for(const [icon,label,gender] of [["👥","Hammaga",""],["👧","Qizlarga","Ayol"],["👦","Bolalarga","Erkak"]]){
+                btn(bar,label,icon,()=>{
+                    const list=refreshSeats();
+                    targets=[];
+                    for(const [n,id] of list){
+                        if(!id)continue;
+                        const rec=typeof findPlayerRecord==="function"?findPlayerRecord(n):null;
+                        if(gender&&rec?.gender!==gender)continue;
+                        selected.set(n,id);targets.push(n);
+                    }
+                    open();
                 });
-                markTimer=setInterval(()=>{if(!bar.isConnected)clear();},300);
-            };
-            openRecipientList=()=>plus.click();
-            chip("Hammaga", () => pick(others(), "Hammaga"));
-            chip("Qizlarga", () => pick(others().filter(n => gender(n) === "Ayol"), "Qizlarga"));
-            chip("Bolalarga", () => pick(others().filter(n => gender(n) === "Erkak"), "Bolalarga"));
-            Array.from(new Set(Array.from(document.querySelectorAll(".seat-card")).map(c => c.dataset.name).filter(Boolean))).forEach(n => chip("☐ " + n, c => {
-                const on = c.textContent[0] === "☐";
-                c.textContent = (on ? "☑ " : "☐ ") + n;
-                pick(Array.from(bar.children).filter(k => k.textContent[0] === "☑").map(k => k.textContent.slice(2)), "Tanlanganlar");
-            }));
+            }
+            plus=btn(bar,"Tanlanganlar","+",()=>{if(choosing){clear();paint()}else open()});
+            plus.className="jm59-plus";
         }
-        const x = $("button", "background:#7cc242;color:#fff;border-radius:50%;width:28px;height:28px", "✕"); x.onclick = () => {box.clearMarks?.();box.remove();}; head.appendChild(x);
-        const grid = $("div", "overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 8px 20px");
-        const kisses = Number((me().stsMetrics || {}).kiss) || 0;
-        if (kind !== "smile" && target) {
-            const yt = grid.appendChild($("button", "grid-column:1/-1;background:#e11d48;color:#fff;border-radius:12px;padding:9px;font-weight:800", "▶ YouTube — " + target + " uchun musiqa"));
-            yt.onclick = () => { box.remove(); window.openYtMusicModal?.("popular",target); };
+        const close=()=>{clear();box.remove()};
+        const x=btn(head,"Yopish","×",close);x.className="jm59-close";
+        paint();
+        const grid=$("div","overflow-y:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px 8px 20px;align-content:start;min-height:0");
+        const kisses=Number((me().stsMetrics||{}).kiss)||0;
+        if(!smile){
+            const yt=btn(grid,"YouTube","",()=>{
+                if(targets.length!==1){window.showToast?.(t("🎁 Kimga sovg‘a?"));open();return}
+                const n=targets[0];
+                if(!selected.get(n)||card(n,selected.get(n))?.dataset.name!==n){window.showToast?.(t("O‘yinchi o‘zgardi. Qayta tanlang."));return}
+                close();window.openYtMusicModal?.("popular",n);
+            });
+            yt.className="jm59-media";yt.innerHTML='<span>▶</span><small>YouTube</small>';
+            const mp=btn(grid,"MP3","",()=>{});mp.disabled=true;mp.className="jm59-media";
+            mp.innerHTML='<span>🎵</span><small>MP3 🔒</small>';
         }
-        box.appendChild(head);box.appendChild(bar);
+        box.appendChild(head);
         if(kind==="gift")bindGiftTaps(grid);
         window.JMCatalog.mount({box,head,grid,kind,target,kisses,send:it=>{
             if(kind!=="gift"||!targets.length)return send(kind,it,targets,selected);
@@ -18076,7 +18145,7 @@ if (document.readyState === "loading") {
                 window.jmIsKissGift(it[0],it[3])?null:{scope:JSON.stringify(Array.from(ids)),names,cost:it[1]*ids.size});
         }});
         box.appendChild(grid);document.body.appendChild(box);
-        if(!target&&kind==="gift")openRecipientList?.();
+        if(!target&&kind==="gift")open();
         window.JMCatalog.refresh();
 
     }
@@ -18095,10 +18164,14 @@ if (document.readyState === "loading") {
         const c = ev.target.closest && ev.target.closest(".seat-card");
         if (!c || !c.dataset.name) return;
         ev.stopPropagation(); ev.preventDefault();
+        if(ev.target.closest(".jm59-mark")){
+            ev.stopImmediatePropagation();clearTimeout(timer);lastAt=0;
+            document.getElementById("fx-panel")?.toggleSeat?.(c);return;
+        }
         const name = c.dataset.name;
         if (last === name && Date.now() - lastAt < 600) {
             clearTimeout(timer); lastAt = 0;
-            const old = document.getElementById("fx-panel"); if (old) old.remove();
+            const old = document.getElementById("fx-panel"); if (old){old.clearMarks?.();old.remove();}
             if (typeof openProfileByName === "function") openProfileByName(name);
             return;
         }
@@ -19292,6 +19365,7 @@ if (document.readyState === "loading") {
             if(document.hidden){clear();return;}
             const dt=previous?now-previous:16;previous=now;
             slow=Math.min(15,Math.max(0,slow+(dt>32?2:-1)));
+            if(slow>=10)window.JMChat?.slowFrames?.();
             const ratio=slow>=10?1:Math.min(1.5,window.devicePixelRatio||1);
             if(layer){
                 if(!layer._ratio||slow>=10)layer._ratio=ratio;
@@ -19371,17 +19445,8 @@ if (document.readyState === "loading") {
         return {add,clear};
     })();
     window.jmClearFlights=giftStream.clear;
-    let lastFlightSound=-Infinity,lastLandingSound=-Infinity,lastGiftEffect=-Infinity;
+    let lastGiftEffect=-Infinity;
     function giftTap(landed){
-        if(landed){
-            const time=performance.now();
-            if(time-lastLandingSound<85)return;
-            lastLandingSound=time;
-        }else{
-            const now=performance.now();
-            if(now-lastFlightSound<100)return;
-            lastFlightSound=now;
-        }
         if(GAME_STATE.settings?.sound===false)return;
         try{
             const vol=Math.min(1,Math.max(0,Number(localStorage.getItem("vol_gift")??100)/100));
@@ -19392,7 +19457,7 @@ if (document.readyState === "loading") {
             const gain=ac.createGain(),o=ac.createOscillator();
             o.type="sine";o.frequency.setValueAtTime(landed?360:470,t);
             o.frequency.exponentialRampToValueAtTime(landed?110:740,t+len*.52);
-            gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(vol*(landed ? 0.23 : 0.12),t+.004);
+            gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(vol*(landed ? 0.16 : 0.08),t+.004);
             gain.gain.exponentialRampToValueAtTime(.0001,t+len);
             o.connect(gain);gain.connect(ac.destination);o.start(t);o.stop(t+len);
         }catch{}
@@ -19411,19 +19476,29 @@ if (document.readyState === "loading") {
         addChatMessage({isSystem:true,sender:p.from,text:"🎁 "+p.from+" → "+p.to,
             gift:{batch:String(p.batch||"").slice(0,80),from:p.from,to:p.to,fromId:String(p.fromId||""),toId:String(p.toId||""),
             itemId:String(p.itemId||""),image:p.e,title:String(it.n||"").slice(0,48),count:amount,sender,receiver}});
-        if (p.kiss===true || window.jmIsKissGift(p.e,it)) window.__kissUp?.(p.to,p.toId,amount);
-        // One confirmed receipt, a bounded number of flights, one final landing.
-        const flights=window.JMRoom?.paused||it.cat==="anim"?1:Math.min(8,amount);
+        const kiss=p.kiss===true||window.jmIsKissGift(p.e,it);
+        const room=GAME_STATE.activeTable;
+        const credit=units=>{
+            if(kiss&&GAME_STATE.activeTable===room)window.__kissUp?.(p.to,p.toId,units);
+        };
+        const pressure=window.JMChat.load?.().pending||0;
+        const flights=window.JMRoom?.paused||it.cat==="anim"?1:
+            Math.min(amount,Math.max(1,160-pressure));
+        const key=JSON.stringify([p.fromId||p.from,p.toId||p.to,p.slot,p.itemId||p.e.slice(0,32),kiss]);
         for(let i=0;i<flights;i++){
             const seed=Array.isArray(p.at)&&p.at.every(Number.isFinite)?p.at:[.5,.5];
             const part=i===flights-1||p.slot!=="throw"?p:{...p,at:[
                 (seed[0]+(i+1)*.618034)%1,(seed[1]+(i+1)*.381966+i*i*.137)%1]};
             const rec=window.jmDecor?.note(part,it);
-            if(window.JMRoom?.paused)return;
-            window.JMChat.visual(JSON.stringify([p.fromId||p.from,p.toId||p.to,p.slot,p.itemId]),(done,valid)=>showGiftVisual(part,card,it,done,valid,rec));
+            if(window.JMRoom?.paused){credit(amount);return;}
+            window.JMChat.visual(key,(done,valid,units=1)=>showGiftVisual(part,card,it,done,valid,rec,()=>credit(units)),Math.floor((i+1)*amount/flights)-Math.floor(i*amount/flights),credit);
         }
     };
-    function showGiftVisual(p,card,it,done,valid,rec){
+    function showGiftVisual(p,card,it,done,valid,rec,credit){
+        let credited=false;
+        const apply=()=>{if(!credited){credited=true;credit();}};
+        const finish=done;
+        done=()=>{apply();finish()};
         const to=card(p.to,p.toId),from=card(p.from,p.fromId)||to;
         if(!valid() || !to){done();return;}
         if(rec){
@@ -19432,7 +19507,7 @@ if (document.readyState === "loading") {
         giftTap(false);
 
         const land = (node) => {
-            if(valid() && node){window.JMCatalog.animate(node,it,true);}
+            if(valid() && node){apply();window.JMCatalog.animate(node,it,true);}
         };
         if (it.cat === "anim" && !it.layout) {
             const chatEl=document.getElementById("chat-list");if(!chatEl){done();return;}
@@ -19454,12 +19529,14 @@ if (document.readyState === "loading") {
             const recipient=card(p.to,p.toId);
             if(!recipient||!valid())return;
             window.jmDecor.land(rec,{to:p.to,toId:p.toId,e:p.e,slot,at:rnd,size,layout:it.layout,itemId:id});
+            apply();
             const landed=slot==="throw"?recipient.querySelectorAll(".fx-fly"):null;
             const node=landed?landed[landed.length-1]:recipient.querySelector(".fx-"+slot);
             const face=recipient.querySelector(".seat-avatar");
             const now=performance.now(),audible=now-lastGiftEffect>=90;
             if(audible)lastGiftEffect=now;
-            if(it.fx||it.motion||audible)window.JMCatalog.animate(node||face||recipient,{...it,motion:node?it.motion:""},audible,face);
+            else if(it.landingMute!==true)giftTap(true);
+            if(it.fx||it.motion||audible)window.JMCatalog.animate(node||face||recipient,{...it,k:"gift",motion:node?it.motion:""},audible,face);
         };
         const A=(from.querySelector(".seat-avatar")||from).getBoundingClientRect();
         const duration=GAME_STATE.settings?.animations===false?0:

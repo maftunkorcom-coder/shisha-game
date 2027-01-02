@@ -45,6 +45,35 @@ html body #chat-form #chat-input{padding-inline-start:var(--jt-smile-padding,11p
       .jt-translate-notice[hidden],.jt-translate-revoke[hidden],.jt-translate-result[hidden]{display:none!important}
       .jt-translate-result{margin:10px 0 0;padding:10px 12px;border-radius:11px;border:1px solid #acd9e5;background:#edf8fb;color:#172e41;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
     </style>
+<style id="jm59">
+html body .app-shell #top-nav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:0!important;padding:0!important;align-items:center}
+html body .app-shell #top-nav>button.nav-tab{width:100%!important;min-width:0!important;min-height:38px!important;padding:0!important;display:flex;justify-content:center;align-items:center;color:white;text-shadow:0 1px 3px #49240c88}
+html body .app-shell #top-nav>button.nav-tab:not([data-id]){flex-direction:column}
+html body .app-shell #top-nav>button.nav-tab[data-id=hearts]{background:none!important;border:0!important;box-shadow:none!important;line-height:1.05}
+#top-nav button[data-id=hearts]>span{font-size:17px}
+#top-nav button #nav-hearts-count{font-size:clamp(10px,3vw,14px);overflow-wrap:normal;white-space:nowrap}
+#fx-panel .jc-head{gap:4px!important;align-items:center;padding:4px 7px!important;min-height:39px;background:white;color:#30283a;border-radius:15px 15px 0 0}
+#fx-panel .jc-head button{border:0;display:grid;place-items:center;font-size:18px;line-height:1;min-height:29px;width:29px;padding:0;border-radius:50%;background:#f5f3fa}
+#fx-panel .jc-head .jm59-plus,#fx-panel .jc-head .jm59-close{background:#86c433;color:white;font-size:23px}
+#fx-panel .jc-head .jm59-plus[aria-pressed=true]{background:#338544}
+#fx-panel .jc-head .jc-manage{background:#126451;color:white;font-size:16px}
+#fx-panel .jc-tabs{gap:4px;padding:6px;scrollbar-width:none;border-bottom:1px solid #eee}
+#fx-panel .jc-tab{padding:7px clamp(7px,2vw,11px);font-size:12px}
+#fx-panel .jc-item{touch-action:pan-y}
+#fx-panel .jm59-media{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:13px;min-height:66px}
+.jm59-media span{display:grid;place-items:center;border-radius:9px;font-size:17px;color:white;width:40px;height:29px;background:#ff1423;margin:5px auto}
+.jm59-media:disabled{color:#777}.jm59-media:disabled span{background:#eceaf3;color:#888}
+#game-table .seat-avatar>.jm59-mark,#game-table .seat-card>.jm59-mark{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:grid!important;place-items:center;background:#130b2144;color:white;font:800 28px/1 system-ui;border:1px solid white;border-radius:inherit;z-index:110;pointer-events:auto;text-shadow:0 1px 4px #444;touch-action:manipulation}
+#game-table .jm59-mark[aria-pressed=true]{background:#75bd17b8;border-color:#bcf464}
+#fx-panel[data-kind=smile] .jc-item{min-height:52px}
+#fx-panel[data-kind=smile]>button:has(.jm-qty){font-size:12px;padding:5px!important;margin:2px 8px!important}
+#fx-panel .jc-img canvas{width:100%;height:100%;object-fit:contain}
+@media(min-height:640px){
+ body:has(#fx-panel[data-kind=gift]:not([data-profile-panel])) .app-shell{padding-top:39px!important;box-sizing:border-box}
+ #fx-panel[data-kind=gift]:not([data-profile-panel]) .jc-head{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(440px,100vw);height:39px;border-radius:0;box-sizing:border-box}
+ #fx-panel[data-kind=gift]:not([data-profile-panel]){height:clamp(183px,calc(100dvh - 456px),46dvh)!important}
+}
+</style>
 </head>
 <body><div id="jmBoot">JM SPIN</div>
 <script>
@@ -383,7 +412,7 @@ if(!window.JMLang){
 <script>
 if(window.JMLang?.ready){
   window.JMLang.localizeInitial?.();
-  for(const src of ["join.js?v=46classic", "profile-stats.js?v=19", "design-assets.js?v=19", "design-catalog.js?v=44lang", "smile-wallet.js?v=44lang", "jm-egress.js?v=40", "catalog.js?v=51land", "staff-roles.js?v=44lang", "moderation.js?v=44lang", "admin-menu.js?v=44lang", "chat-runtime.js?v=56flow", "profile-actions.js?v=44lang", "room-life.js?v=19", "mail.js?v=44lang", "kick.js?v=44lang", "table-chat.js?v=44lang", "gift-score.js?v=58clean", "rank.js?v=44lang", "daily.js?v=44lang", "id-shop.js?v=44lang", "jm-r46.js?v=49classic", "app.js?v=57dual"]){
+  for(const src of ["join.js?v=46classic", "profile-stats.js?v=19", "design-assets.js?v=19", "design-catalog.js?v=44lang", "smile-wallet.js?v=44lang", "jm-egress.js?v=40", "catalog.js?v=59panel", "staff-roles.js?v=44lang", "moderation.js?v=44lang", "admin-menu.js?v=44lang", "chat-runtime.js?v=59panel", "profile-actions.js?v=44lang", "room-life.js?v=19", "mail.js?v=44lang", "kick.js?v=44lang", "table-chat.js?v=44lang", "gift-score.js?v=58clean", "rank.js?v=44lang", "daily.js?v=44lang", "id-shop.js?v=44lang", "jm-r46.js?v=49classic", "app.js?v=59panel"]){
     document.write('<script src="'+src+'"><\/script>');
   }
 }

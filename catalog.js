@@ -189,11 +189,11 @@
     return Math.floor(62-visibleBottom(ctx.getImageData(0,0,w,h).data,w,h,layout)+1e-6);
  }
  function showSmile(to,p){
-    const item=get("smile",p.e,p.itemId)||{};
+    const item=get("smile",p.e,p.itemId)||{base:p.e};
     const host=to.querySelector(".seat-avatar")||to;
     host.querySelector(".jc-reaction")?.remove();
     const e=make(host,"span","jc-reaction");
-    const size=Math.round((host.clientWidth||56)*Math.min(1.3,Math.max(.5,Number(item.z)||1))*.78);
+    const size=Math.round((host.clientWidth||56)*Math.min(1.3,Math.max(.5,Number(item.z)||1))*.62);
     const img=image(e,p.e,size);
     img.style.fontSize=size*.83+"px";
     if(item.base===p.e && p.e.length<=32){
@@ -202,6 +202,8 @@
         animated.onload=()=>{if(img.isConnected)img.replaceChildren(animated);};
         animated.src="https://fonts.gstatic.com/s/e/notoemoji/latest/"+code+"/512.webp";
     }
+    if(window.GAME_STATE?.settings?.animations!==false&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+        e.animate?.([{opacity:0,transform:"scale(.82)"},{opacity:1,transform:"scale(1)",offset:.065},{opacity:1,transform:"scale(1)",offset:.92},{opacity:0,transform:"scale(.95)"}],{duration:3500,easing:"ease-out"});
     animate(img,item,false);
     setTimeout(()=>e.remove(),3500);
  }
@@ -239,7 +241,7 @@
     const isAdmin=admin();
     if(isAdmin){
         const b=button(head,window.JMLang.t("⚙ Admin"),()=>{if(!admin())return;window.openAdminMenu(undefined,"items",kind,cat);},"jc-manage");
-        head.insertBefore(b,b.previousElementSibling);
+        b.title=b.textContent;b.setAttribute("aria-label",b.title);b.textContent="⚙";head.insertBefore(b,b.previousElementSibling);
     }
     function draw(){
         const cats=categories(kind),items=entries(kind);
@@ -260,17 +262,25 @@
             b.disabled=locked;b.dataset.cat=c.cat;
             if(c.prem||c.cat==="prem")b.classList.add("jc-prem");
             if(c.n)b.title=c.n;
-            image(b,c.e,40);
+            const holder=image(b,c.e,40);
+            if(kind==="smile"){
+                const raw=holder.querySelector("img");
+                if(raw){
+                    const freeze=()=>{
+                        if(!raw.naturalWidth||!raw.naturalHeight)return;
+                        const cv=document.createElement("canvas");cv.width=cv.height=80;
+                        const f=80/Math.max(raw.naturalWidth,raw.naturalHeight),w=raw.naturalWidth*f,h=raw.naturalHeight*f;
+                        const ctx=cv.getContext("2d");if(!ctx)return;
+                        ctx.drawImage(raw,(80-w)/2,(80-h)/2,w,h);
+                        raw.replaceWith(cv);
+                    };
+                    if(raw.complete)freeze();else raw.addEventListener("load",freeze,{once:true});
+                }
+            }
             if(kind!=="smile")make(b,"small","",locked?"🔒 "+lock:"❤️ "+price);
         }
     }
     box.refreshCatalog=draw;box.showCategory=id=>{cat=id;draw();};box.dataset.kind=kind;draw();
-    if(kind==="smile"){
-        const credit=make(box,"details","jc-credit");make(credit,"summary","",window.JMLang.t("Litsenziya"));
-        make(credit,"span","","Google Noto Emoji · CC BY 4.0 · ");
-        const link=make(credit,"a","","creativecommons.org/licenses/by/4.0/");
-        link.href="https://creativecommons.org/licenses/by/4.0/";link.target="_blank";link.rel="noopener";
-    }
  }
  function swap(list,k,cat,i,step){
     const all=entries(k,list),vis=all.filter(c=>cat==="all"||c.cat===cat);
@@ -550,7 +560,21 @@
                 shown++;
                 const r=row(results);
                 const b=button(r,"",()=>edit(c),"jc-entry");
-                image(b,c.e,40);
+                const holder=image(b,c.e,40);
+            if(kind==="smile"){
+                const raw=holder.querySelector("img");
+                if(raw){
+                    const freeze=()=>{
+                        if(!raw.naturalWidth||!raw.naturalHeight)return;
+                        const cv=document.createElement("canvas");cv.width=cv.height=80;
+                        const f=80/Math.max(raw.naturalWidth,raw.naturalHeight),w=raw.naturalWidth*f,h=raw.naturalHeight*f;
+                        const ctx=cv.getContext("2d");if(!ctx)return;
+                        ctx.drawImage(raw,(80-w)/2,(80-h)/2,w,h);
+                        raw.replaceWith(cv);
+                    };
+                    if(raw.complete)freeze();else raw.addEventListener("load",freeze,{once:true});
+                }
+            }
                 make(b,"span","",(c.n||"№ "+(i+1))+(k==="smile"?"":" · "+(c.p||0)+" ♥"));
                 if(!q)arrows(r,i,items.length,d=>save(swap(list,k,cat,i,d)));
                 button(r,"✎",()=>edit(c)).setAttribute("aria-label",window.JMLang.t("Tahrirlash"));
