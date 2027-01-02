@@ -17693,11 +17693,11 @@ if (document.readyState === "loading") {
         });
     }
     const thrown=Object.create(null),gone=Object.create(null);
-    function mountThrow(c,t) {
-        if(t.node?.parentNode===c&&t.width===c.offsetWidth)return;
-        t.width=c.offsetWidth;t.node?.remove();
+    function mountThrow(c,t,width=c.offsetWidth,box) {
+        if(t.node?.parentNode===c&&t.width===width)return;
+        t.width=width;t.node?.remove();
         const node=$("span","position:absolute;display:grid;place-items:center;z-index:44;pointer-events:none");
-        window.jmPlace(node,"throw",t.itemId,t.size,window.__picBox(c),t.at,t.layout);
+        window.jmPlace(node,"throw",t.itemId,t.size,box||window.__picBox(c),t.at,t.layout);
         node.className="fx-fly";
         c.style.position="relative"; c.appendChild(node); t.node=node;
         window.__fxPaint(node,t.e,t.size);
@@ -17742,9 +17742,11 @@ if (document.readyState === "loading") {
                 for(const slot of slots){const key=JSON.stringify([n,slot]);latest.delete(key);lastLanded.delete(key);}
                 delete worn[n];delete thrown[n];delete gone[n];continue;}
             if(!thrown[n])continue;
+            const width=c?.offsetWidth;
+            let box;
             thrown[n]=thrown[n].filter(t=>{
                 if(t.fadeAt && now>=t.fadeAt+FADE_MS){t.node?.remove();return false;}
-                if(c)mountThrow(c,t);
+                if(c&&(t.node?.parentNode!==c||t.width!==width))mountThrow(c,t,width,box??=window.__picBox(c));
                 return true;
             });
             if(!thrown[n].length)delete thrown[n];
@@ -17846,7 +17848,18 @@ if (document.readyState === "loading") {
             let n = 0; const go = () => { if (!(window.boRemoteChoice && window.boRemoteChoice(p.name,p.choice,p.pid,p.round)) && n++ < 20) setTimeout(go, 300); }; go();
             return;
         }
-        if (p.kind === "gift") return window.JMGiftFlow.receive(p, gift=>window.__giftShow?.(gift,card));
+        if (p.kind === "gift") return window.JMGiftFlow.receive(p, gift=>{
+            const {also,...first}=gift;
+            window.__giftShow?.(first,card);
+            if(!first.batch||!Array.isArray(also)||also.length>11)return;
+            const seen=new Set([String(first.toId)]);
+            for(const row of also){
+                if(!row||typeof row.to!=="string"||!["string","number"].includes(typeof row.toId)||
+                    typeof row.eventId!=="string"||!row.eventId||seen.has(String(row.toId)))continue;
+                seen.add(String(row.toId));
+                window.__giftShow?.({...first,to:row.to,toId:row.toId,at:row.at,eventId:row.eventId},card);
+            }
+        });
         const to = card(p.to,p.toId); if (!to || !p.e) return; 
         if(p.kind==="smile" && (String(p.e).startsWith("data:image/") || window.JMCatalog.get("smile",p.e,p.itemId))){
             window.JMCatalog.showSmile(to,p);return;
@@ -17919,6 +17932,8 @@ if (document.readyState === "loading") {
 
         if(free){window.syncBalanceUI?.();window.scheduleSaveState?.();}
         const batch=targets.length>1?(receipt?.event_id||globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random()):"";
+        let shared;
+        const combine=kind==="gift"&&targets.length>1&&targets.length<=12;
         targets.forEach(to => {
             const own = item[3];
             const p = { batch, kind: kind, kiss:kind==="gift"&&!!receipt?.kiss, itemId:own?.id, e: item[0], from: u.name, to: to,
@@ -17930,8 +17945,12 @@ if (document.readyState === "loading") {
                 if(p.slot==="throw")p.at=nextPoint(decorKey(p));
             }
             window.__fxShow(p);
-            if (window.__fxSend) window.__fxSend(window.JMGiftFlow.wire(p));
+            if(combine){
+                if(!shared)shared={...window.JMGiftFlow.wire(p),also:[]};
+                else shared.also.push({to,toId:p.toId,eventId:p.eventId,at:p.at});
+            }else if (window.__fxSend) window.__fxSend(window.JMGiftFlow.wire(p));
         });
+        if(shared)window.__fxSend?.(shared);
         return receipt?.quantity||true;
     }
     function panel(kind, target, targetId) {
@@ -19183,9 +19202,13 @@ if (document.readyState === "loading") {
     };
     const mk = (p, tag, css, txt) => { const e = p.appendChild(document.createElement(tag)); e.style.cssText = css || ""; if (txt !== undefined) e.textContent = txt; return e; };
     const burst = (x, y, ch) => { for (let i = 0; ch && i < 12; i++) { const e = mk(document.body, "span", "position:fixed;left:0;top:0;z-index:9999;pointer-events:none;font-size:18px", ch), a = i * .52; e.animate([{ transform: `translate(${x}px,${y}px) scale(.4)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * 60}px,${y + Math.sin(a) * 60}px) scale(1.2)`, opacity: 0 }], { duration: 900, fill: "forwards" }).onfinish = () => e.remove(); } };
-    let lastFlightSound=-Infinity;
+    let lastFlightSound=-Infinity,lastLandingSound=-Infinity,flightIndex=0;
     function giftTap(landed){
-        if(!landed){
+        if(landed){
+            const time=performance.now();
+            if(time-lastLandingSound<85)return;
+            lastLandingSound=time;
+        }else{
             const now=performance.now();
             if(now-lastFlightSound<100)return;
             lastFlightSound=now;
@@ -19223,7 +19246,9 @@ if (document.readyState === "loading") {
         // One confirmed receipt, a bounded number of flights, one final landing.
         const flights=window.JMRoom?.paused||it.cat==="anim"?1:Math.min(8,amount);
         for(let i=0;i<flights;i++){
-            const part=i===flights-1||p.slot!=="throw"?p:{...p,at:[(i*3%7)/6,(i*5%7)/6]};
+            const seed=Array.isArray(p.at)&&p.at.every(Number.isFinite)?p.at:[.5,.5];
+            const part=i===flights-1||p.slot!=="throw"?p:{...p,at:[
+                (seed[0]+(i+1)*.618034)%1,(seed[1]+(i+1)*.381966+i*i*.137)%1]};
             const rec=window.jmDecor?.note(part,it);
             if(window.JMRoom?.paused)return;
             window.JMChat.visual(String(p.toId||p.to)+"|"+p.slot,(done,valid)=>showGiftVisual(part,card,it,done,valid,rec));
@@ -19271,9 +19296,17 @@ if (document.readyState === "loading") {
         const at = q => `translate(${q[0]}px,${q[1]}px) scale(${k}) translate(${h}px,${h}px) ${pose} translate(${-h}px,${-h}px)`;
         e.style.fontSize=size*.82+"px";
         const duration=GAME_STATE.settings?.animations===false?0:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?140:
-            (p.quantity>1?780:950);
+            700;
+        const lane=(++flightIndex*5%11-5)/5;
         function glide(a,b,time){
-            return e.animate([{transform:at(a)},{transform:at(b)}],{duration:time,easing:"linear",fill:"forwards"});
+            const dx=b[0]-a[0],dy=b[1]-a[1],dist=Math.hypot(dx,dy);
+            const lift=time<300?0:Math.min(55,16+dist*.14);
+            const spread=lift*lane;
+            const frames=Array.from({length:lift?13:2},(_,i)=>{
+                const t=lift?i/12:i,arc=4*t*(1-t);
+                return {transform:at([a[0]+dx*t+spread*arc,a[1]+dy*t-lift*arc*(.8+.28*lane)])};
+            });
+            return e.animate(frames,{duration:time,easing:"linear",fill:"forwards"});
         }
         const finish=()=>{e.remove();done();};
         const arrive=()=>{
@@ -19291,7 +19324,7 @@ if (document.readyState === "loading") {
             if(!e.isConnected||!valid())return finish();
             const c=card(p.to,p.toId);if(!c)return finish();
             const r=c.getBoundingClientRect(),goal=target(r,window.__picBox(c),r.width/(c.offsetWidth||r.width)||1);
-            if(Math.hypot(goal[0]-end[0],goal[1]-end[1])>3)glide(end,goal,280).onfinish=arrive;
+            if(Math.hypot(goal[0]-end[0],goal[1]-end[1])>3)glide(end,goal,150).onfinish=arrive;
             else arrive();
         };
         setTimeout(()=>{if(e.isConnected)finish();},duration+1200);

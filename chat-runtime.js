@@ -127,16 +127,25 @@
     }
     // The receipt is recorded before visual work enters this bounded queue.
     const pending=[],running=new Set();let active=0,wake=0,epoch=0;
-    const MAX_ACTIVE=24,MAX_WAIT=36;
+    const MAX_ACTIVE=32,MAX_WAIT=28;
+    const launched=new Map();
     let next=0;
     function pump(){
         wake=0;
         if(document.hidden||!pending.length||active>=MAX_ACTIVE)return;
-        const task=pending.shift();
+        // Give fresh recipients priority, retaining FIFO within each slot.
+        let pick=0,oldest=Infinity;
+        for(let i=0;i<pending.length;i++){
+            const when=launched.get(pending[i].key)??-Infinity;
+            if(when<oldest){oldest=when;pick=i;}
+        }
+        const task=pending.splice(pick,1)[0];
+        launched.delete(task.key);launched.set(task.key,Date.now());
+        if(launched.size>96)launched.delete(launched.keys().next().value);
         active++;let done=false;
         const finish=()=>{if(done)return;done=true;clearTimeout(timeout);active--;running.delete(finish);requestPump()};
         const timeout=setTimeout(finish,6000);running.add(finish);
-        next=Date.now()+(pending.length>4?55:78);
+        next=Date.now()+(pending.some(t=>t.key!==task.key)?24:54);
         try{task(()=>finish(),()=>task.epoch===epoch&&!document.hidden)}catch{finish()}
         requestPump();
     }
@@ -166,7 +175,7 @@
         pending.push(task);requestPump()
     }
     document.addEventListener("visibilitychange",requestPump);
-    function resetVisual(){window.JMCatalog?.clearGiftSparks?.();epoch++;clearTimeout(wake);wake=next=0;pending.length=0;for(const finish of [...running])finish();document.querySelectorAll(".gift-fly,.gift-note,.jm-full-gift").forEach(e=>e.remove());}
+    function resetVisual(){window.JMCatalog?.clearGiftSparks?.();epoch++;launched.clear();clearTimeout(wake);wake=next=0;pending.length=0;for(const finish of [...running])finish();document.querySelectorAll(".gift-fly,.gift-note,.jm-full-gift").forEach(e=>e.remove());}
     window.JMChat={MAX_ROWS,TTL,GIFT_TTL,stamp,recent,trim,schedule,giftUnique,addGift,avatar,giftRow,visual,resetVisual,
         load:()=>({active,pending:pending.length})};
 })();
